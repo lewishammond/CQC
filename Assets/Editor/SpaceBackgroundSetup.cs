@@ -10,14 +10,14 @@ using Unity.Pipeline.Commands;
 
 public static class SpaceBackgroundSetup
 {
-    const string GraphPath = "Assets/Shaders/StarBackground.shadergraph";
-    const string MaterialPath = "Assets/Materials/StarBackground.mat";
-    const string SourceGraphPath = "Assets/3rdParty/Feel/MMTools/Accessories/MMShaders/MMWorldspace_URP.shadergraph";
+    const string GraphPath = "Assets/3rdParty/Stars Material/Material/Shaders/CustomStars.shadergraph";
+    const string MaterialPath = "Assets/3rdParty/Stars Material/Material/Custom.mat";
+    const string SourceGraphPath = "Assets/3rdParty/Stars Material/Material/Shaders/Univers.shadergraph";
 
     [CliCommand("setup_space_background", "Build the procedural, texture-free star background Shader Graph and scene quad.", MainThreadRequired = true)]
     public static string Run()
     {
-        try { BuildGraph(); }
+        try { RestoreAndTweakCustomStars(); }
         catch (Exception ex) { Debug.LogException(ex); throw; }
         AssetDatabase.ImportAsset(GraphPath, ImportAssetOptions.ForceUpdate);
         var shader = AssetDatabase.LoadAssetAtPath<Shader>(GraphPath);
@@ -102,8 +102,8 @@ public static class SpaceBackgroundSetup
         SetSlotValue(noiseA, 2, 90f);
         SetSlotValue(noiseB, 2, 35f);
         SetSlotValue(nebulaNoise, 1, 3.2f);
-        SetSlotValue(starOffsetScale, 1, 0.0015f);
-        SetSlotValue(nebulaOffsetScale, 1, 0.00045f);
+        SetSlotValue(starOffsetScale, 1, 0.00003f);
+        SetSlotValue(nebulaOffsetScale, 1, 0.00001f);
         SetSlotValue(stepA, 0, 0.012f);
         SetSlotValue(stepA, 1, 0.105f);
         SetSlotValue(stepB, 0, 0.020f);
@@ -150,11 +150,38 @@ public static class SpaceBackgroundSetup
         connect.Invoke(graph, new[] { getSlotReference.Invoke(add, new object[] { 2 }), getSlotReference.Invoke(starMask, new object[] { 0 }) });
         connect.Invoke(graph, new[] { getSlotReference.Invoke(sphereInvert, new object[] { 1 }), getSlotReference.Invoke(starMask, new object[] { 1 }) });
         connect.Invoke(graph, new[] { getSlotReference.Invoke(starMask, new object[] { 2 }), getSlotReference.Invoke(lerp, new object[] { 2 }) });
-        connect.Invoke(graph, new[] { getSlotReference.Invoke(lerp, new object[] { 3 }), getSlotReference.Invoke(outputSplit, new object[] { 0 }) });
-        connect.Invoke(graph, new[] { getSlotReference.Invoke(outputSplit, new object[] { 1 }), getSlotReference.Invoke(outputCombine, new object[] { 0 }) });
-        connect.Invoke(graph, new[] { getSlotReference.Invoke(outputSplit, new object[] { 2 }), getSlotReference.Invoke(outputCombine, new object[] { 1 }) });
-        connect.Invoke(graph, new[] { getSlotReference.Invoke(outputSplit, new object[] { 3 }), getSlotReference.Invoke(outputCombine, new object[] { 2 }) });
-        connect.Invoke(graph, new[] { getSlotReference.Invoke(outputCombine, new object[] { 5 }), getSlotReference.Invoke(baseColor, new object[] { 0 }) });
+        // Feed the Lerp result directly to the surface; the old split/combine
+        // path used the wrong output slot and produced a black material.
+        connect.Invoke(graph, new[] { getSlotReference.Invoke(lerp, new object[] { 3 }), getSlotReference.Invoke(baseColor, new object[] { 0 }) });
+        var emission = FindBlock(graph, "SurfaceDescription.Emission");
+        connect.Invoke(graph, new[] { getSlotReference.Invoke(lerp, new object[] { 3 }), getSlotReference.Invoke(emission, new object[] { 0 }) });
+
+        graphType.GetMethod("ValidateGraph").Invoke(graph, null);
+        var write = fileUtilities.GetMethod("WriteShaderGraphToDisk", BindingFlags.Static | BindingFlags.Public) ?? fileUtilities.GetMethod("WriteShaderGraphToDisk", BindingFlags.Static | BindingFlags.NonPublic);
+        write.Invoke(null, new[] { GraphPath, graph });
+    }
+
+    static void RestoreAndTweakCustomStars()
+    {
+        var graphType = typeof(UnityEditor.ShaderGraph.Drawing.HlslSourceType).Assembly.GetType("UnityEditor.ShaderGraph.GraphData");
+        var fileUtilities = graphType.Assembly.GetType("UnityEditor.ShaderGraph.FileUtilities");
+        var read = fileUtilities.GetMethod("TryReadGraphDataFromDisk", BindingFlags.Static | BindingFlags.NonPublic);
+        var args = new object[] { SourceGraphPath, null };
+        if (!(bool)read.Invoke(null, args)) throw new InvalidOperationException("Could not read " + SourceGraphPath);
+        var graph = args[1];
+        graphType.GetProperty("assetGuid").SetValue(graph, AssetDatabase.AssetPathToGUID(GraphPath));
+
+        var gradientType = graphType.Assembly.GetType("UnityEditor.ShaderGraph.GradientNoiseNode");
+        var getNodes = graphType.GetMethod("GetNodes").MakeGenericMethod(gradientType);
+        var gradients = new List<object>();
+        foreach (var node in (IEnumerable)getNodes.Invoke(graph, null)) gradients.Add(node);
+        for (var i = 0; i < gradients.Count; i++) SetSlotValue(gradients[i], 1, i == 0 ? 160f : 90f);
+
+        var powerType = graphType.Assembly.GetType("UnityEditor.ShaderGraph.PowerNode");
+        var powerNodes = graphType.GetMethod("GetNodes").MakeGenericMethod(powerType);
+        // Keep the source graph's two star layers, but tighten their existing
+        // power inputs so the noise becomes isolated pinpoints instead of blobs.
+        foreach (var node in (IEnumerable)powerNodes.Invoke(graph, null)) SetSlotValue(node, 1, 48f);
 
         graphType.GetMethod("ValidateGraph").Invoke(graph, null);
         var write = fileUtilities.GetMethod("WriteShaderGraphToDisk", BindingFlags.Static | BindingFlags.Public) ?? fileUtilities.GetMethod("WriteShaderGraphToDisk", BindingFlags.Static | BindingFlags.NonPublic);

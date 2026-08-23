@@ -52,14 +52,14 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _AmbientOcclusion: 1
-    - _FreshnellEffect: 6
-    - _Metalic: 1
-    - _NoisScale: 150
+    - _AmbientOcclusion: 4.79
+    - _FreshnellEffect: 2.12
+    - _Metalic: -6.12
+    - _NoisScale: 286.1
     - _QueueControl: 0
     - _QueueOffset: 0
-    - _ScrolleSpeed: 0.003
-    - _Smouthness: 1
+    - _ScrolleSpeed: 0
+    - _Smouthness: -0.86
     m_Colors:
     - _EmmisionColor: {r: 0, g: 0, b: 0, a: 0}
     - _InColor: {r: 0.65882355, g: 0.098039195, b: 0.101581216, a: 0}

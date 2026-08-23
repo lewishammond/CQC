@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "com.cqc.fair-voronoi-split-screen": "1.0.0",
     "com.unity.2d.animation": "15.1.0",
     "com.unity.2d.aseprite": "5.0.3",
     "com.unity.2d.psdimporter": "14.0.3",
@@ -9,6 +10,8 @@
     "com.unity.2d.tilemap.extras": "8.0.3",
     "com.unity.2d.tooling": "3.0.1",
     "com.unity.addressables": "2.9.1",
+    "com.unity.ai.assistant": "2.18.0-pre.2",
+    "com.unity.ai.inference": "2.6.1",
     "com.unity.cinemachine": "3.1.7",
     "com.unity.collab-proxy": "2.13.6",
     "com.unity.editorcoroutines": "1.1.0",
@@ -52,7 +55,6 @@
     "com.unity.modules.unitywebrequesttexture": "1.0.0",
     "com.unity.modules.unitywebrequestwww": "1.0.0",
     "com.unity.modules.vectorgraphics": "1.0.0",
-    "com.unity.modules.video": "1.0.0",
-    "com.cqc.fair-voronoi-split-screen": "1.0.0"
+    "com.unity.modules.video": "1.0.0"
   }
 }
