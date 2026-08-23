@@ -19,9 +19,9 @@ MonoBehaviour:
   maxAngularVelocity: 720
   flightAssistOffTorqueMultiplier: 0.25
   angularVelocityDeadZone: 0.5
-  thrustStrength: 500
+  thrustStrength: 2000
   maxSpeed: 20
-  linearDamping: 3
+  linearDamping: 300
   linearVelocityDeadZone: 0.05
   movementAssistCurve:
     serializedVersion: 2
@@ -66,6 +66,6 @@ MonoBehaviour:
     m_PostInfinity: 2
     m_RotationOrder: 4
   rotationalFlightAssistOnStrength: 1
-  linearFlightAssistOnStrength: 3
-  rotationalFlightAssistOffStrength: 0.3
+  linearFlightAssistOnStrength: 5
+  rotationalFlightAssistOffStrength: 0.01
   linearFlightAssistOffStrength: 0
