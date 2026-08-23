@@ -23,7 +23,12 @@ namespace Game.Ship
             public Vector2 rotation;
             public Vector2 move;
         }
-        
+
+        private void Start()
+        {
+            input.actions["FlightAssistToggle"].started += OnToggleFlightAssist;
+        }
+
         private void Update()
         {
             UpdatePlayerInput();
@@ -38,6 +43,11 @@ namespace Game.Ship
         {
             lastInput.rotation = input.actions["Rotate"].ReadValue<Vector2>();
             lastInput.move = input.actions["Move"].ReadValue<Vector2>();
+        }
+        
+        private void OnToggleFlightAssist(InputAction.CallbackContext obj)
+        {
+           shipMovement.SetFlightAssist(!shipMovement.FlightAssistOn);
         }
 
     }

@@ -1,0 +1,87 @@
+using UnityEngine;
+
+namespace Game.Ship
+{
+    public partial class ShipMovement
+    {
+        [Header("Movement Debug")]
+        [SerializeField] private bool drawMovementDebug = true;
+        [SerializeField] private float debugVectorLength = 2f;
+        [SerializeField] private bool drawFlightAssistDebug = true;
+        [SerializeField] private float debugAssistVectorScale = 0.1f;
+
+        private Vector2 debugMovementDirection;
+        private float debugFacingDot;
+        private float debugAssistAmount;
+        private Vector2 debugLinearAssistForce;
+        private float debugRotationalAssistTorque;
+
+        partial void DebugRecordMovement(Vector2 direction, float facingDot, float assistAmount)
+        {
+            debugMovementDirection = direction;
+            debugFacingDot = facingDot;
+            debugAssistAmount = assistAmount;
+            debugLinearAssistForce = Vector2.zero;
+        }
+
+        partial void DebugRecordLinearAssist(Vector2 force)
+        {
+            debugLinearAssistForce = force;
+        }
+
+        partial void DebugRecordRotationalAssist(float torque)
+        {
+            debugRotationalAssistTorque = torque;
+        }
+
+        private void OnDrawGizmosSelected()
+        {
+            if (!Debug.isDebugBuild || (!drawMovementDebug && !drawFlightAssistDebug))
+            {
+                return;
+            }
+
+            Vector3 origin = transform.position;
+
+            if (drawMovementDebug)
+            {
+                Vector3 facingVector = transform.up.normalized * debugVectorLength;
+                Vector3 movementVector = (Vector3)debugMovementDirection * debugVectorLength;
+                Vector3 assistVector = movementVector * debugAssistAmount;
+
+                Gizmos.color = Color.green;
+                Gizmos.DrawLine(origin, origin + facingVector);
+                Gizmos.DrawSphere(origin + facingVector, 0.06f);
+
+                Gizmos.color = Color.blue;
+                Gizmos.DrawLine(origin, origin + movementVector);
+                Gizmos.DrawSphere(origin + movementVector, 0.06f);
+
+                Gizmos.color = Color.yellow;
+                Gizmos.DrawLine(origin, origin + assistVector);
+                Gizmos.DrawSphere(origin + assistVector, 0.08f);
+            }
+
+            if (drawFlightAssistDebug)
+            {
+                Gizmos.color = Color.cyan;
+                Gizmos.DrawLine(origin, origin + (Vector3)rb.linearVelocity * debugAssistVectorScale);
+
+                Gizmos.color = Color.magenta;
+                Gizmos.DrawLine(origin, origin + (Vector3)debugLinearAssistForce * debugAssistVectorScale);
+
+                Gizmos.color = new Color(1f, 0.5f, 0f);
+                Gizmos.DrawLine(origin, origin + transform.up.normalized * (debugRotationalAssistTorque * debugAssistVectorScale));
+            }
+
+#if UNITY_EDITOR
+            UnityEditor.Handles.color = Color.white;
+            UnityEditor.Handles.Label(
+                origin + Vector3.up * (debugVectorLength + 0.25f),
+                $"Facing dot: {debugFacingDot:0.00}\nAssist: {debugAssistAmount:0.00}x\n" +
+                $"FA: {(m_FlightAssist ? "On" : "Off")}\n" +
+                $"Speed: {rb.linearVelocity.magnitude:0.00}  Angular: {rb.angularVelocity:0.00}");
+#endif
+        }
+    }
+}

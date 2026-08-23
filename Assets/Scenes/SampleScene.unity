@@ -788,8 +788,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_ActionEvents: []
-  m_NeverAutoSwitchControlSchemes: 0
-  m_DefaultControlScheme: 
+  m_NeverAutoSwitchControlSchemes: 1
+  m_DefaultControlScheme: Gamepad
   m_DefaultActionMap: Player
   m_SplitScreenIndex: -1
   m_Camera: {fileID: 0}
@@ -805,61 +805,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 96eb98f5cf82400987e260c23b9ff0e5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.Ship::ShipMovement
+  drawMovementDebug: 1
+  debugVectorLength: 2
+  drawFlightAssistDebug: 1
+  debugAssistVectorScale: 0.1
   rb: {fileID: 1092105743}
-  torqueStrength: 100
-  damping: 60
-  rotationDeadZone: 2
-  maxTorque: 100
-  maxAngularVelocity: 360
-  flightAssistOffTorqueMultiplier: 0.25
-  angularVelocityDeadZone: 0.5
-  thrustStrength: 10
-  maxSpeed: 25
-  linearDamping: 3
-  linearVelocityDeadZone: 0.05
-  movementAssistCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: -1
-      value: 0.1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 0
-      value: 0.15
-      inSlope: 0.1474227
-      outSlope: 0.1474227
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.15973626
-      outWeight: 0.33333334
-    - serializedVersion: 3
-      time: 0.3
-      value: 0.5
-      inSlope: 0.9905451
-      outSlope: 0.9905451
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.07928001
-      outWeight: 0.33333334
-    - serializedVersion: 3
-      time: 1
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  flightAssist: 1
+  movementProfile: {fileID: 11400000, guid: ab869b398f58fc44e89c3277acb1dbd6, type: 2}
 --- !u!1 &1499106277
 GameObject:
   m_ObjectHideFlags: 0
