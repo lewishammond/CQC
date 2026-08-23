@@ -1,5 +1,11 @@
 {
   "dependencies": {
+    "com.cqc.fair-voronoi-split-screen": {
+      "version": "file:com.cqc.fair-voronoi-split-screen",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {}
+    },
     "com.unity.2d.animation": {
       "version": "15.1.0",
       "depth": 0,
