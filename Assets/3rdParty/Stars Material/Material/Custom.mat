@@ -21,7 +21,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Custom
-  m_Shader: {fileID: -6465566751694194690, guid: 9040739de3f79d742ba93276497a9605, type: 3}
+  m_Shader: {fileID: -6465566751694194690, guid: b1f909ef0a9a04744989e902d55cb385, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -31,12 +31,27 @@ Material:
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
   stringTagMap: {}
-  disabledShaderPasses:
-  - MOTIONVECTORS
+  disabledShaderPasses: []
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
+    - _NebulaColourLUT:
+        m_Texture: {fileID: 2800000, guid: 068e46c953da40b478d3b1dc2ad9bcb9, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SampleTexture2D_961ed2182b3540f58355767910d08d58_Texture_1_Texture2D:
+        m_Texture: {fileID: 2800000, guid: 4cae4fabc0817e54a97650246ca5e668, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SampleTexture2D_e1aa77837cd04b3e939d959a5ed43a15_Texture_1_Texture2D:
+        m_Texture: {fileID: 2800000, guid: 4cae4fabc0817e54a97650246ca5e668, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _StarColourLUT:
+        m_Texture: {fileID: 2800000, guid: 4cae4fabc0817e54a97650246ca5e668, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - unity_Lightmaps:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
@@ -52,29 +67,33 @@ Material:
     m_Ints: []
     m_Floats:
     - _AmbientOcclusion: 1
-    - _Coverage: 0.4
-    - _FreshnellEffect: 6
+    - _Brightness: 1
+    - _Coverage: 0.417
+    - _FreshnellEffect: 0.51
     - _LargeDensity: 12
-    - _MediumDensity: 22
-    - _Metalic: 1
-    - _NebulaIntensity: 0.5
-    - _NebulaScale: 4
-    - _NoisScale: 150
+    - _MediumDensity: 165
+    - _Metalic: 0.56
+    - _NebulaIntensity: 3.15
+    - _NebulaScale: 11.54
+    - _NebularBrightness: 27.37
+    - _NoisScale: 645.4
     - _QueueControl: 0
     - _QueueOffset: 0
-    - _ScrolleSpeed: 0.000000003
-    - _SmallDensity: 40
-    - _Smouthness: 1
-    - _StarBrightness: 6
-    - _StarSharpness: 100
+    - _Scale: 2.69
+    - _ScrolleSpeed: 3.4
+    - _SmallDensity: 211
+    - _Smouthness: 0.63
+    - _StarBrightness: 3.96
+    - _StarSharpness: 224
+    - _Tiling: 17.5
     - _TwinkleAmount: 0.7
-    - _TwinkleSpeed: 1
+    - _TwinkleSpeed: 8.12
     m_Colors:
     - White: {r: 1, g: 1, b: 1, a: 1}
-    - _EmmisionColor: {r: 0, g: 0, b: 0, a: 0}
-    - _InColor: {r: 0.031149892, g: 0.32055917, b: 0.9433962, a: 0}
+    - _EmmisionColor: {r: 0, g: 0.569185, b: 1, a: 0}
+    - _InColor: {r: 6.0302973, g: 9.415162, b: 10.926692, a: 0}
     - _NebulaColor: {r: 0.4, g: 0.12, b: 0.6, a: 1}
-    - _OutColor: {r: 1, g: 1, b: 1, a: 0}
+    - _OutColor: {r: 1024.0006, g: 0, b: 90.70098, a: 0}
     - _SpaceColor: {r: 0.01, g: 0.01, b: 0.03, a: 1}
     - _StarColorA: {r: 1, g: 1, b: 1, a: 1}
     - _StarColorB: {r: 0.55, g: 0.72, b: 1, a: 1}

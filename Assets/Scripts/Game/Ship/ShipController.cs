@@ -13,9 +13,7 @@ namespace Game.Ship
 
         [Header("Components")] 
         [SerializeField] ShipMovement shipMovement;
-        
         [SerializeField] private Rigidbody2D rb;
-        [SerializeField] private Transform[] engine;
 
         private Input lastInput;
         private struct Input
@@ -27,6 +25,12 @@ namespace Game.Ship
         private void Start()
         {
             input.actions["FlightAssistToggle"].started += OnToggleFlightAssist;
+            input.actions["PrimaryFire"].started += OnPrimaryFire;
+        }
+
+        private void OnPrimaryFire(InputAction.CallbackContext obj)
+        {
+            
         }
 
         private void Update()
