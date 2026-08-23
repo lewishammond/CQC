@@ -174,20 +174,12 @@ namespace Game.Ship.Tests
             SetFloat(profile, "linearFlightAssistOffStrength", 0f);
             SetFloat(profile, "rotationalFlightAssistOnStrength", 1f);
             SetFloat(profile, "rotationalFlightAssistOffStrength", 0.3f);
-            SetBool(profile, "flightAssist", true);
         }
 
         private static void SetFloat(Object target, string fieldName, float value)
         {
             SerializedObject serializedObject = new SerializedObject(target);
             serializedObject.FindProperty(fieldName).floatValue = value;
-            serializedObject.ApplyModifiedPropertiesWithoutUndo();
-        }
-
-        private static void SetBool(Object target, string fieldName, bool value)
-        {
-            SerializedObject serializedObject = new SerializedObject(target);
-            serializedObject.FindProperty(fieldName).boolValue = value;
             serializedObject.ApplyModifiedPropertiesWithoutUndo();
         }
 
