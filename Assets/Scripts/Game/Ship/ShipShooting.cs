@@ -13,6 +13,8 @@ namespace Game.Ship
         private void Start()
         {
             input.actions["PrimaryFire"].performed += OnPrimaryFire;
+            input.actions["PrimaryFire"].started += OnPrimaryFire;
+            input.actions["PrimaryFire"].canceled += OnPrimaryFire;
             //input.actions["SecondaryFire"].started += OnPrimaryFire;
         }
 
@@ -30,6 +32,13 @@ namespace Game.Ship
                 foreach (var weapon in weapons)
                 {
                     weapon.PrimaryFireEnded();
+                }
+            }
+            else if(obj.performed)
+            {
+                foreach (var weapon in weapons)
+                {
+                    weapon.PrimaryFirePerformed();
                 }
             }
         }

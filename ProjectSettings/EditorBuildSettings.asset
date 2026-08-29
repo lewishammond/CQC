@@ -5,9 +5,18 @@ EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Scenes:
+  - enabled: 0
+    path: Assets/Scenes/LoadingScene.unity
+    guid: 00000000000000000000000000000000
   - enabled: 1
     path: Assets/Scenes/SampleScene.unity
     guid: 8c9cfa26abfee488c85f1582747f6a02
+  - enabled: 1
+    path: Assets/Tests/PlayMode/Scenes/LoadingScene.unity
+    guid: d0b5eec6ceaf3ef4c9675bf8c981e288
+  - enabled: 1
+    path: Assets/Tests/PlayMode/Scenes/FakeGameScene.unity
+    guid: 253c4066e56a917428b4151d201c8953
   m_configObjects:
     com.unity.addressableassets: {fileID: 11400000, guid: 0473bcb0a70d7c947bcfb0d7f71a50a3, type: 2}
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}

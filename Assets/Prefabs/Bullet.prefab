@@ -10,6 +10,10 @@ GameObject:
   m_Component:
   - component: {fileID: 2350476063893324359}
   - component: {fileID: 8888378877754817810}
+  - component: {fileID: 2325952481556810790}
+  - component: {fileID: 1694210609568852791}
+  - component: {fileID: -2266136802245969696}
+  - component: {fileID: 1684091602563443495}
   m_Layer: 0
   m_Name: Bullet
   m_TagString: Untagged
@@ -58,7 +62,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  - {fileID: 2100000, guid: 1f8314d49a3d69643b7406f46e17bcfd, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -92,3 +96,120 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &2325952481556810790
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3526982896141232599}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e14d775eb9e4db9b5109f0523b44179, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Weapons::Game.Weapons.Bullet
+  explosionPrefab:
+    m_AssetGUID: 72db8168da543ee468a74c44f2eda95d
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  nonCollisionTime: 0.1
+  collider: {fileID: 1684091602563443495}
+  returnToPool: {fileID: -2266136802245969696}
+  bulletTransform: {fileID: 2350476063893324359}
+  rb: {fileID: 1694210609568852791}
+--- !u!50 &1694210609568852791
+Rigidbody2D:
+  serializedVersion: 5
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3526982896141232599}
+  m_BodyType: 0
+  m_Simulated: 1
+  m_UseFullKinematicContacts: 0
+  m_UseAutoMass: 0
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_GravityScale: 0
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_Interpolate: 2
+  m_SleepingMode: 1
+  m_CollisionDetection: 1
+  m_Constraints: 0
+--- !u!114 &-2266136802245969696
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3526982896141232599}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05fa9c8e79794928a545a8a2baeeb725, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Weapons::Game.Weapons.BulletReturnToPool
+--- !u!60 &1684091602563443495
+PolygonCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3526982896141232599}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 0}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0.5, y: 0.5}
+    oldSize: {x: 0.084, y: 0.028}
+    newSize: {x: 0.084, y: 0.028}
+    adaptiveTilingThreshold: 0.5
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Points:
+    m_Paths:
+    - - {x: 0.028, y: -0.002}
+      - {x: 0.028, y: 0.002}
+      - {x: 0.026, y: 0.004}
+      - {x: -0.028, y: 0.004}
+      - {x: -0.030000001, y: 0.002}
+      - {x: -0.030000001, y: -0.002}
+      - {x: -0.028, y: -0.004}
+      - {x: 0.026, y: -0.004}
+  m_UseDelaunayMesh: 1

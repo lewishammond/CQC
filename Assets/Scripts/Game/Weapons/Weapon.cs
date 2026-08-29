@@ -4,7 +4,10 @@ namespace Game.Weapons
 {
     public abstract class Weapon : MonoBehaviour
     {
-        public abstract void PrimaryFireStarted();
-        public abstract void PrimaryFireEnded();
+        public virtual void PrimaryFireStarted() { }
+
+        public virtual void PrimaryFirePerformed() { }
+
+        public virtual void PrimaryFireEnded() { }
     }
 }

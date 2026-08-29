@@ -1,0 +1,22 @@
+{
+    "name": "CQC.Game.ObjectPool.PlayModeTests",
+    "rootNamespace": "",
+    "references": [
+        "GUID:1eca9dbc8db0405ab0dbbf6b8b30a4e2",
+        "GUID:0acc523941302664db1f4e527237feb3",
+        "GUID:27619889b8ba8c24980f49ee34dbb44a"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
