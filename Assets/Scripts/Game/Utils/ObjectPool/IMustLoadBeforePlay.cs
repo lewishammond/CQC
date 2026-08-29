@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Game.Weapons
+namespace Game.Utils
 {
     public interface IMustLoadBeforePlay
     {

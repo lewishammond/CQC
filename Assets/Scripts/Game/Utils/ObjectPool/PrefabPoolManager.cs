@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using extDebug.Menu;
+using Game.Weapons;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 
-namespace Game.Weapons
+namespace Game.Utils.ObjectPools
 {
     [Serializable]
     public class PoolDefinition
@@ -19,7 +19,7 @@ namespace Game.Weapons
     }
 
     [DefaultExecutionOrder(-1000)]
-    public class PrefabPoolManager : MonoBehaviour, IMustLoadBeforePlay
+    public partial class PrefabPoolManager : MonoBehaviour, IMustLoadBeforePlay
     {
         private static PrefabPoolManager s_instance;
         public static PrefabPoolManager Instance
@@ -44,8 +44,6 @@ namespace Game.Weapons
         private bool m_HasLoadFailed;
         private float m_LoadProgress;
         private string m_LoadingStatus = "Waiting for object pools";
-        private bool m_DebuggerRegistered;
-
         public bool IsLoaded => m_IsLoaded;
         public bool HasLoadFailed => m_HasLoadFailed;
         public float LoadProgress => m_LoadProgress;
@@ -61,7 +59,9 @@ namespace Game.Weapons
 
             s_instance = this;
             DontDestroyOnLoad(gameObject);
+#if CQC_DEBUG_OBJECTPOOLS
             RegisterDebugger();
+#endif
         }
 
         public async Awaitable LoadBeforePlayAsync()
@@ -163,24 +163,6 @@ namespace Game.Weapons
 
             if (s_instance == this)
                 s_instance = null;
-        }
-
-        private void RegisterDebugger()
-        {
-            if (m_DebuggerRegistered)
-                return;
-
-            DM.Add("Object Pools", () => m_Pools.Values, BuildPoolDebugMenu, pool => pool.DisplayName);
-            m_DebuggerRegistered = true;
-        }
-
-        private static void BuildPoolDebugMenu(DMBranch branch, GameObjectPool pool)
-        {
-            branch.Add("Current Use", () => pool.CurrentUseCount);
-            branch.Add("Maximum Use", () => pool.MaxUseCount);
-            branch.Add("Capacity", () => pool.MaxCapacity);
-            branch.Add("Current Use Rate", () => pool.CurrentUseRate).SetPrecision(2);
-            branch.Add("Maximum Use Rate", () => pool.MaxUseRate).SetPrecision(2);
         }
     }
 }

@@ -24,6 +24,7 @@ MonoBehaviour:
   m_Scenes: []
   m_HasScriptingDefines: 1
   m_ScriptingDefines:
+  - CQC_DEBUG_OBJECTPOOLS
   - MOREMOUNTAINS_NICEVIBRATIONS_INSTALLED
   m_PlayerSettingsYaml:
     m_Settings: []
@@ -55,3 +56,16 @@ MonoBehaviour:
         m_CopyPDBFiles: 0
         m_WindowsDevicePortalAddress: 
         m_WindowsDevicePortalUsername: 
+--- !u!114 &5002271753662800146
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0da65af0c40ade540ad3de4c8fcc4e2b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp-Editor::CqcBuildProfileDefinesSettings
+  m_Version: 1

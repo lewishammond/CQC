@@ -1,9 +1,10 @@
 ﻿using System;
 using Game.Utils;
+using Game.Utils.ObjectPools;
 using UnityEngine;
 using UnityEngine.Pool;
 
-namespace Game.Weapons
+namespace Game.Utils.ObjectPools
 {
     public class ReturnToPool : MonoBehaviour, IReturnToPool<GameObject>
     {

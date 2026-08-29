@@ -1,7 +1,7 @@
 ﻿using UnityEngine;
 using UnityEngine.Pool;
 
-namespace Game.Utils
+namespace Game.Utils.ObjectPools
 {
     public interface IReturnToPool<T> where T : class
     {
