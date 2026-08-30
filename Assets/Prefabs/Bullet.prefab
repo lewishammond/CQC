@@ -114,7 +114,7 @@ MonoBehaviour:
     m_SubObjectType: 
     m_SubObjectGUID: 
     m_EditorAssetChanged: 0
-  nonCollisionTime: 0.1
+  nonCollisionTime: 0.01
   collider: {fileID: 1684091602563443495}
   returnToPool: {fileID: -2266136802245969696}
   bulletTransform: {fileID: 2350476063893324359}

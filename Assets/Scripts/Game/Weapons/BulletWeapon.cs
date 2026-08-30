@@ -14,6 +14,15 @@ namespace Game.Weapons
         private ITimer bulletTimer;
         private bool m_IsFiring;
         private bool m_IsPoolReady;
+        private Collider2D[] ownerColliders;
+
+        private void Awake()
+        {
+            var ownerBody = GetComponentInParent<Rigidbody2D>();
+            ownerColliders = ownerBody != null
+                ? ownerBody.GetComponentsInChildren<Collider2D>(true)
+                : transform.root.GetComponentsInChildren<Collider2D>(true);
+        }
 
         private void Start()
         {
@@ -68,7 +77,7 @@ namespace Game.Weapons
                 return;
             }
 
-            bullet.StartFire(launchTransform, profile.BulletSpeed, profile.BulletLife);
+            bullet.StartFire(launchTransform, profile.BulletSpeed, profile.BulletLife, ownerColliders);
         }
     }
 }

@@ -8,31 +8,80 @@ namespace Game.Weapons
     public class Bullet : MonoBehaviour, IBullet
     {
         [SerializeField] private AssetReferenceGameObject explosionPrefab;
-        [SerializeField] private float nonCollisionTime = 0.1f;
         [SerializeField] private Collider2D collider;
         [SerializeField] private ReturnToPool returnToPool;
         [SerializeField] private Transform bulletTransform;
         [SerializeField] private Rigidbody2D rb;
 
         private GameObjectPool pool;
+        private Collider2D[] ignoredOwnerColliders;
 
-        public void StartFire(Transform launchTransform, float speed, float lifeTime)
+        private void Awake()
         {
-            transform.SetPositionAndRotation(launchTransform.position, launchTransform.rotation);
-            rb.linearVelocity = launchTransform.right * speed;
-            StartCoroutine(DestroyAfterLifeTime(lifeTime));
+            rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+        }
 
-            if (nonCollisionTime > 0f)
+        public void StartFire(Transform launchTransform, float speed, float lifeTime, Collider2D[] ownerColliders)
+        {
+            RestoreOwnerCollisions();
+
+            transform.SetPositionAndRotation(launchTransform.position, launchTransform.rotation);
+            IgnoreOwnerCollisions(ownerColliders);
+            rb.linearVelocity = launchTransform.right * speed;
+            StartCoroutine(RestoreOwnerCollisionsAfterClear());
+            StartCoroutine(DestroyAfterLifeTime(lifeTime));
+        }
+
+        private void IgnoreOwnerCollisions(Collider2D[] ownerColliders)
+        {
+            ignoredOwnerColliders = ownerColliders;
+
+            if (ignoredOwnerColliders == null)
+                return;
+
+            foreach (var ownerCollider in ignoredOwnerColliders)
             {
-                collider.enabled = false;
-                StartCoroutine(EnableColliderAfterTime(nonCollisionTime));
+                if (ownerCollider != null)
+                    Physics2D.IgnoreCollision(collider, ownerCollider, true);
             }
         }
 
-        private IEnumerator EnableColliderAfterTime(float time)
+        private void RestoreOwnerCollisions()
         {
-            yield return new WaitForSeconds(time);
-            collider.enabled = true;
+            if (ignoredOwnerColliders == null)
+                return;
+
+            foreach (var ownerCollider in ignoredOwnerColliders)
+            {
+                if (ownerCollider != null)
+                    Physics2D.IgnoreCollision(collider, ownerCollider, false);
+            }
+
+            ignoredOwnerColliders = null;
+        }
+
+        private IEnumerator RestoreOwnerCollisionsAfterClear()
+        {
+            yield return new WaitForFixedUpdate();
+
+            while (IsOverlappingOwner())
+                yield return new WaitForFixedUpdate();
+
+            RestoreOwnerCollisions();
+        }
+
+        private bool IsOverlappingOwner()
+        {
+            if (ignoredOwnerColliders == null)
+                return false;
+
+            foreach (var ownerCollider in ignoredOwnerColliders)
+            {
+                if (ownerCollider != null && ownerCollider.enabled && collider.Distance(ownerCollider).isOverlapped)
+                    return true;
+            }
+
+            return false;
         }
 
         private IEnumerator DestroyAfterLifeTime(float time)
@@ -48,6 +97,13 @@ namespace Game.Weapons
             var pt = other.GetContact(0).point;
             explosionVFX.transform.SetPositionAndRotation(pt, other.transform.rotation);
             returnToPool.Return();
+        }
+
+        private void OnDisable()
+        {
+            rb.linearVelocity = Vector2.zero;
+            rb.angularVelocity = 0f;
+            RestoreOwnerCollisions();
         }
     }
 }
