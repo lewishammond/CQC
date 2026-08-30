@@ -1,0 +1,19 @@
+{
+    "name": "CQC.Game.Loading.Editor",
+    "rootNamespace": "CQC.Game.Loading.Editor",
+    "references": [
+        "GUID:b9bcc270e0194313b13eb4eebd21ce30",
+        "GUID:caca889fed6088d40b22c2d7e2909c31"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

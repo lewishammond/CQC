@@ -13,15 +13,17 @@ namespace CQC.Game.Loading
     public sealed partial class GameStartupCoordinator : MonoBehaviour
     {
         [SerializeField] private SceneReference GameScene;
-        [SerializeField] private SceneReference GameplayScene;
 
         private readonly List<IMustLoadBeforePlay> m_Loaders = new();
 
-        private async void Start()
+        public async void LoadLevel(SceneReference levelScene)
         {
             try
             {
-                await LoadGameAsync();
+                if (levelScene == null)
+                    throw new ArgumentNullException(nameof(levelScene));
+
+                await LoadGameAsync(levelScene);
             }
             catch (Exception e)
             {
@@ -30,13 +32,13 @@ namespace CQC.Game.Loading
             }
         }
 
-        private async Awaitable LoadGameAsync()
+        private async Awaitable LoadGameAsync(SceneReference levelScene)
         {
             await Awaitable.MainThreadAsync();
 
             DebugLoadingStarted();
 
-            SceneReference[] scenesToLoad = new[] { GameScene, GameplayScene };
+            SceneReference[] scenesToLoad = new[] { GameScene, levelScene };
 
             SceneInstance[] scenes = new SceneInstance[scenesToLoad.Length];
             for (var index = 0; index < scenesToLoad.Length; index++)

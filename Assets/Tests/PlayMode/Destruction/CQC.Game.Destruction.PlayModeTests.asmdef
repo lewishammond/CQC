@@ -1,0 +1,21 @@
+{
+    "name": "CQC.Game.Destruction.PlayModeTests",
+    "rootNamespace": "CQC.Game.Destruction.Tests.PlayMode",
+    "references": [
+        "GUID:9ac9b6b61df8d624fbf7a8e207f444e0"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
