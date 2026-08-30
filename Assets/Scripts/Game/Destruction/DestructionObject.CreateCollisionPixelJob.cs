@@ -35,7 +35,8 @@ namespace CQC.Game.Destruction
             var job = new TextureCollisionPointJob
             {
                 WorldPoint = worldPoint,
-                Radius = settings.CollisionSearchRadius,
+                Radius =
+                    settings.CollisionSearchRadius * DestructionMultiplier,
                 AlphaThreshold = settings.AlphaThreshold,
 
                 WorldToLocal = t.worldToLocalMatrix,

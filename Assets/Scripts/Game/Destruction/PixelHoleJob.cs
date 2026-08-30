@@ -3,6 +3,7 @@ using Unity.Collections;
 using Unity.Jobs;
 using Unity.Mathematics;
 using UnityEngine;
+using Random = Unity.Mathematics.Random;
 
 namespace CQC.Game.Destruction
 {
@@ -28,7 +29,11 @@ namespace CQC.Game.Destruction
         [ReadOnly] public bool FlipX;
         [ReadOnly] public bool FlipY;
         [ReadOnly] public NativeArray<byte> DestructionMap;
-        [ReadOnly] public float DestructionMapRatio;
+        [ReadOnly] public int2 DestructionMapSize;
+        [ReadOnly] public Color32 BrowningColor;
+        [ReadOnly] public float BrowningStrength;
+        [ReadOnly] public float BrowningRadius;
+        [ReadOnly] public Unity.Mathematics.Random random;
 
         public NativeArray<Color32> Pixels;
 
@@ -48,7 +53,7 @@ namespace CQC.Game.Destruction
                 return;
             }
 
-            float radiusSq = Radius * Radius;
+            float randRadiusSq = (Radius * Radius) * random.NextFloat(0.75f, 2f);
             float2 localPixelSize = SpriteBoundsSize / TextureRectSize;
 
             // Transform the world-space circle to a conservative local AABB.
@@ -132,10 +137,21 @@ namespace CQC.Game.Destruction
                             LocalToWorld,
                             new float3(blockCenterLocal, 0f)).xy;
 
-                    if (math.lengthsq(blockCenterWorld - hit.WorldPosition) > radiusSq)
+                    float distanceSq =
+                        math.lengthsq(blockCenterWorld - hit.WorldPosition);
+                    if (distanceSq > randRadiusSq)
                         continue;
 
-                    ClearBlock(blockX, blockY, blockWidth, blockHeight);
+                    ClearBlock(
+                        blockX,
+                        blockY,
+                        blockWidth,
+                        blockHeight,
+                        math.sqrt(distanceSq) / Radius,
+                        localPixelSize,
+                        new float2(
+                            worldUnitsPerPixelX,
+                            worldUnitsPerPixelY));
                 }
             }
         }
@@ -144,7 +160,10 @@ namespace CQC.Game.Destruction
             int blockX,
             int blockY,
             int blockWidth,
-            int blockHeight)
+            int blockHeight,
+            float normalizedDistance,
+            float2 localPixelSize,
+            float2 worldUnitsPerPixel)
         {
             for (int y = blockY; y < blockY + blockHeight; y++)
             {
@@ -171,11 +190,121 @@ namespace CQC.Game.Destruction
 
                     int pixelIndex =
                         texturePixel.y * TextureWidth + texturePixel.x;
+
+                    byte destructibility = SampleDestructibility(texturePixel);
+                    if (destructibility == 0)
+                        continue;
+
+                    if (normalizedDistance > destructibility / 255f)
+                        continue;
+
                     Color32 color = Pixels[pixelIndex];
                     color.a = 0;
                     Pixels[pixelIndex] = color;
+
+                    BrownPixelsAround(
+                        texturePixel,
+                        localPixelSize,
+                        worldUnitsPerPixel);
                 }
             }
+        }
+
+        private void BrownPixelsAround(
+            int2 destroyedPixel,
+            float2 localPixelSize,
+            float2 worldUnitsPerPixel)
+        {
+            float radius = math.max(0f, BrowningRadius);
+            float baseStrength = math.saturate(BrowningStrength);
+            if (radius <= 0f || baseStrength <= 0f)
+                return;
+
+            int pixelRadiusX = (int)math.ceil(
+                radius / math.max(worldUnitsPerPixel.x, math.EPSILON));
+            int pixelRadiusY = (int)math.ceil(
+                radius / math.max(worldUnitsPerPixel.y, math.EPSILON));
+            float radiusSq = radius * radius;
+
+            for (int offsetY = -pixelRadiusY;
+                 offsetY <= pixelRadiusY;
+                 offsetY++)
+            {
+                for (int offsetX = -pixelRadiusX;
+                     offsetX <= pixelRadiusX;
+                     offsetX++)
+                {
+                    if (offsetX == 0 && offsetY == 0)
+                        continue;
+
+                    float2 localOffset =
+                        new float2(offsetX, offsetY) * localPixelSize;
+                    float2 worldOffset = math.mul(
+                        LocalToWorld,
+                        new float4(localOffset, 0f, 0f)).xy;
+                    float distanceSq = math.lengthsq(worldOffset);
+                    if (distanceSq > radiusSq)
+                        continue;
+
+                    float falloff = math.saturate(
+                        1f - math.sqrt(distanceSq) / radius);
+                    BrownPixel(
+                        destroyedPixel + new int2(offsetX, offsetY),
+                        baseStrength * falloff);
+                }
+            }
+        }
+
+        private void BrownPixel(int2 texturePixel, float strength)
+        {
+            if (strength <= 0f ||
+                texturePixel.x < TextureRectMin.x ||
+                texturePixel.y < TextureRectMin.y ||
+                texturePixel.x >= TextureRectMin.x + TextureRectSize.x ||
+                texturePixel.y >= TextureRectMin.y + TextureRectSize.y)
+            {
+                return;
+            }
+
+            int pixelIndex =
+                texturePixel.y * TextureWidth + texturePixel.x;
+            if ((uint)pixelIndex >= (uint)Pixels.Length)
+                return;
+
+            Color32 color = Pixels[pixelIndex];
+            if (color.a == 0)
+                return;
+
+            color.r = BlendChannel(color.r, BrowningColor.r, strength);
+            color.g = BlendChannel(color.g, BrowningColor.g, strength);
+            color.b = BlendChannel(color.b, BrowningColor.b, strength);
+            Pixels[pixelIndex] = color;
+        }
+
+        private static byte BlendChannel(byte from, byte to, float strength)
+        {
+            return (byte)math.clamp(
+                (int)math.round(math.lerp((float)from, to, strength)),
+                0,
+                255);
+        }
+
+        private byte SampleDestructibility(int2 texturePixel)
+        {
+            if (!DestructionMap.IsCreated ||
+                DestructionMap.Length == 0 ||
+                !math.all(DestructionMapSize > 0))
+            {
+                return byte.MaxValue;
+            }
+
+            int2 mapPixel = new int2(
+                texturePixel.x * DestructionMapSize.x / TextureWidth,
+                texturePixel.y * DestructionMapSize.y / TextureHeight);
+            mapPixel = math.clamp(mapPixel, 0, DestructionMapSize - 1);
+
+            return DestructionMap[
+                mapPixel.y * DestructionMapSize.x + mapPixel.x];
         }
     }
 }

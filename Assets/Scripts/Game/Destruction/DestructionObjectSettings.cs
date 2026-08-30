@@ -26,9 +26,26 @@ namespace CQC.Game.Destruction
         [Tooltip("Minimum source alpha that counts as solid.")]
         private int alphaThreshold = 1;
 
+        [Header("Impact Browning")]
+        [SerializeField]
+        [Tooltip("Colour that surviving pixels beside newly destroyed pixels move toward.")]
+        private Color browningColor = new(0.36f, 0.16f, 0.05f, 1f);
+
+        [SerializeField, Range(0f, 1f)]
+        [Tooltip("Amount adjacent pixels move toward the browning colour per shot.")]
+        private float browningStrength = 0.15f;
+
+        [SerializeField, Min(0f)]
+        [Tooltip(
+            "Browning radius in world units. Strength falls off with distance.")]
+        private float browningRadius = 0.08f;
+
         public float DestructionRadius => Mathf.Max(0.01f, destructionRadius);
         public float DestructionPixelSize => Mathf.Max(0.001f, destructionPixelSize);
         public float CollisionSearchRadius => Mathf.Max(0.001f, collisionSearchRadius);
         public byte AlphaThreshold => (byte)Mathf.Clamp(alphaThreshold, 1, 255);
+        public Color32 BrowningColor => browningColor;
+        public float BrowningStrength => Mathf.Clamp01(browningStrength);
+        public float BrowningRadius => Mathf.Max(0f, browningRadius);
     }
 }

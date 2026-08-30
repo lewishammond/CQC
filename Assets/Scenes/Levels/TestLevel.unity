@@ -301,7 +301,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  - {fileID: 2100000, guid: f01287e41d4a69b4a9f6285a3982912a, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -410,6 +410,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: CQC.Game.Destruction::CQC.Game.Destruction.DestructionObject
   targetCollider: {fileID: 0}
   spriteRenderer: {fileID: 1000777277}
+  destructionMultiplier: 1
+  destructionMapTexture: {fileID: 2800000, guid: 461e4ef8cc6f2e7439420d0ece2518bf, type: 3}
 --- !u!1 &1501806737
 GameObject:
   m_ObjectHideFlags: 0
@@ -514,6 +516,10 @@ PrefabInstance:
     - target: {fileID: 924643620080209263, guid: cbd2dc7b6d8006f488dcb16a51fe8d3e, type: 3}
       propertyPath: m_Name
       value: Background
+      objectReference: {fileID: 0}
+    - target: {fileID: 924643620080209263, guid: cbd2dc7b6d8006f488dcb16a51fe8d3e, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1575794610130788518, guid: cbd2dc7b6d8006f488dcb16a51fe8d3e, type: 3}
       propertyPath: m_LocalPosition.x

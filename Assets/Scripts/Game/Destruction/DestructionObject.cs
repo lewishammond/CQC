@@ -7,10 +7,26 @@ namespace CQC.Game.Destruction
     public partial class DestructionObject : MonoBehaviour
     {
         [SerializeField] private SpriteRenderer spriteRenderer;
-        [SerializeField] private Texture2D destructionMapTexture = Texture2D.whiteTexture;
+
+        [SerializeField, Min(0f)]
+        [Tooltip(
+            "Per-object multiplier applied to the global destruction radius, " +
+            "pixel size, collision sampling radius, browning radius, and " +
+            "browning strength.")]
+        private float destructionMultiplier = 1f;
+
+        [SerializeField]
+        [Tooltip(
+            "Optional grayscale map aligned with the source sprite texture. " +
+            "Black is unbreakable, gray reduces the effective destruction radius, " +
+            "and white is fully destructible. Read/Write is not required.")]
+        private Texture2D destructionMapTexture;
         
         private DestructionObjectSettings settings;
         private DestructionMap m_DestructionMap;
+
+        public float DestructionMultiplier =>
+            Mathf.Max(0f, destructionMultiplier);
 
         
         private void Awake()
@@ -23,7 +39,7 @@ namespace CQC.Game.Destruction
 
             settings = DestructionObjectGlobalSettings.Instance.Settings;
 
-            m_DestructionMap = new DestructionMap(destructionMapTexture, spriteRenderer);
+            m_DestructionMap = new DestructionMap(destructionMapTexture);
         }
 
         private void OnDisable()
@@ -34,6 +50,8 @@ namespace CQC.Game.Destruction
         private void OnDestroy()
         {
             CompleteAndDisposeDestructionJobs();
+            m_DestructionMap?.Dispose();
+            m_DestructionMap = null;
             DestroyRuntimeAssets();
         }
 

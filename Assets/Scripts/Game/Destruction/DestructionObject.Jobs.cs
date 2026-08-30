@@ -3,6 +3,7 @@ using Unity.Collections;
 using Unity.Jobs;
 using Unity.Mathematics;
 using UnityEngine;
+using Random = Unity.Mathematics.Random;
 
 namespace CQC.Game.Destruction
 {
@@ -49,6 +50,7 @@ namespace CQC.Game.Destruction
             if (!CreateHoleJob(
                     output,
                     workingPixels,
+                    m_DestructionMap,
                     collisionFindHandle,
                     out JobHandle holeJobHandle))
             {
@@ -117,8 +119,9 @@ namespace CQC.Game.Destruction
             var holeJob = new TextureHoleFromCollisionJob
             {
                 CollisionResult = output,
-                Radius = settings.DestructionRadius,
-                WorldPixelSize = settings.DestructionPixelSize,
+                Radius = settings.DestructionRadius * DestructionMultiplier,
+                WorldPixelSize =
+                    settings.DestructionPixelSize * DestructionMultiplier,
                 WorldToLocal = spriteTransform.worldToLocalMatrix,
                 LocalToWorld = spriteTransform.localToWorldMatrix,
                 SpriteBoundsMin = new float2(bounds.min.x, bounds.min.y),
@@ -131,9 +134,17 @@ namespace CQC.Game.Destruction
                     Mathf.RoundToInt(textureRect.height)),
                 TextureWidth = sprite.texture.width,
                 TextureHeight = sprite.texture.height,
+                DestructionMap = destructionMap.Pixels,
+                DestructionMapSize = destructionMap.Size,
+                BrowningColor = settings.BrowningColor,
+                BrowningStrength =
+                    settings.BrowningStrength * DestructionMultiplier,
+                BrowningRadius =
+                    settings.BrowningRadius * DestructionMultiplier,
                 FlipX = spriteRenderer.flipX,
                 FlipY = spriteRenderer.flipY,
-                Pixels = pixels
+                Pixels = pixels,
+                random = Unity.Mathematics.Random.CreateFromIndex(Time.timeAsRational.Ticks.Numerator)
             };
 
             jobHandle = holeJob.Schedule(dependency);
