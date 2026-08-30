@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using Game.Weapons;
+using Game.Loading;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 
@@ -56,9 +56,8 @@ namespace Game.Utils.ObjectPools
                 Destroy(gameObject);
                 return;
             }
-
             s_instance = this;
-            DontDestroyOnLoad(gameObject);
+
 #if CQC_DEBUG_OBJECTPOOLS
             RegisterDebugger();
 #endif

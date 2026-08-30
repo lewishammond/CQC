@@ -12,7 +12,7 @@ namespace CQC.FairVoronoiSplitScreen
         [Min(0.001f)] public float weightStep;
         [Min(0.01f)] public float maxWeight;
 
-        public static FairVoronoiSolverSettings Default => new FairVoronoiSolverSettings
+        public static FairVoronoiSolverSettings Default => new()
         {
             iterations = 160,
             convergence = 0.0025f,
@@ -36,8 +36,8 @@ namespace CQC.FairVoronoiSplitScreen
     }
 
     /// <summary>
-    /// Builds a clipped power diagram, then adjusts the power weights until each
-    /// active cell has the same area. Coordinates are normalized to [0, 1].
+    ///     Builds a clipped power diagram, then adjusts the power weights until each
+    ///     active cell has the same area. Coordinates are normalized to [0, 1].
     /// </summary>
     public static class FairVoronoiSolver
     {
@@ -83,6 +83,7 @@ namespace CQC.FairVoronoiSplitScreen
                     weights[i] = Mathf.Clamp(weights[i], -settings.maxWeight, settings.maxWeight);
                     meanWeight += weights[i];
                 }
+
                 meanWeight /= count;
                 for (var i = 0; i < count; i++)
                     weights[i] -= meanWeight;
@@ -94,6 +95,7 @@ namespace CQC.FairVoronoiSplitScreen
                 var polygon = polygons[i] ?? BuildCell(sites, weights, i);
                 cells.Add(new FairVoronoiCell(i, polygon.ToArray(), PolygonArea(polygon)));
             }
+
             return true;
         }
 
@@ -102,12 +104,13 @@ namespace CQC.FairVoronoiSplitScreen
             return Solve(sites, cells, FairVoronoiSolverSettings.Default);
         }
 
-        private static List<Vector2> BuildCell(IReadOnlyList<Vector2> sites, IReadOnlyList<float> weights, int cellIndex)
+        private static List<Vector2> BuildCell(IReadOnlyList<Vector2> sites, IReadOnlyList<float> weights,
+            int cellIndex)
         {
             var polygon = new List<Vector2>(4)
             {
-                new Vector2(0f, 0f), new Vector2(1f, 0f),
-                new Vector2(1f, 1f), new Vector2(0f, 1f)
+                new(0f, 0f), new(1f, 0f),
+                new(1f, 1f), new(0f, 1f)
             };
             var site = sites[cellIndex];
             for (var j = 0; j < sites.Count && polygon.Count > 0; j++)
@@ -120,6 +123,7 @@ namespace CQC.FairVoronoiSplitScreen
                 var limit = other.sqrMagnitude - site.sqrMagnitude + weights[cellIndex] - weights[j];
                 polygon = Clip(polygon, normal, limit);
             }
+
             return polygon;
         }
 
@@ -143,11 +147,13 @@ namespace CQC.FairVoronoiSplitScreen
                     var t = Mathf.Abs(denominator) < Epsilon ? 0f : previousValue / denominator;
                     result.Add(Vector2.Lerp(previous, current, Mathf.Clamp01(t)));
                 }
+
                 if (currentInside)
                     result.Add(current);
                 previous = current;
                 previousInside = currentInside;
             }
+
             return result;
         }
 
@@ -162,6 +168,7 @@ namespace CQC.FairVoronoiSplitScreen
                 var b = polygon[(i + 1) % polygon.Count];
                 twiceArea += a.x * b.y - b.x * a.y;
             }
+
             return Mathf.Abs(twiceArea) * 0.5f;
         }
 

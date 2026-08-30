@@ -10,10 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
-  m_Name: Default Local Group
+  m_Name: Weapons
   m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
-  m_GroupName: Default Local Group
-  m_GUID: aab2d9ea974f70f478bba52bee233f9b
+  m_GroupName: Weapons
+  m_GUID: c37d431b8c6e4b443bef03d854a3977a
   m_SerializeEntries:
   - m_GUID: 72db8168da543ee468a74c44f2eda95d
     m_Address: Assets/Prefabs/BulletExplosion.prefab
@@ -29,5 +29,5 @@ MonoBehaviour:
   m_Settings: {fileID: 11400000, guid: 46cea95a34da0354c9b80c9cfc04692a, type: 2}
   m_SchemaSet:
     m_Schemas:
-    - {fileID: 11400000, guid: 4ae2d053ab4d24c429a0d73df7662d0d, type: 2}
-    - {fileID: 11400000, guid: 84324b937c07d774b81cbae07573d544, type: 2}
+    - {fileID: 11400000, guid: 6c5a2b6470f28474bb7874aa1c6b7463, type: 2}
+    - {fileID: 11400000, guid: 71115389cdecf9d4ba96792d6b2ffa0b, type: 2}

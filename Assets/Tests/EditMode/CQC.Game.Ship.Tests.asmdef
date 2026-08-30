@@ -1,23 +1,23 @@
 {
-    "name": "CQC.Game.Ship.Tests",
-    "rootNamespace": "Game.Ship.Tests",
-    "references": [
-        "GUID:76779f897e7048d42b69a98f75683ea5"
-    ],
-    "includePlatforms": [
-        "Editor"
-    ],
-    "excludePlatforms": [],
-    "allowUnsafeCode": false,
-    "overrideReferences": false,
-    "precompiledReferences": [],
-    "optionalUnityReferences": [
-        "TestAssemblies"
-    ],
-    "autoReferenced": false,
-    "defineConstraints": [
-        "UNITY_INCLUDE_TESTS"
-    ],
-    "versionDefines": [],
-    "noEngineReferences": false
+  "name": "CQC.Game.Ship.Tests",
+  "rootNamespace": "Game.Ship.Tests",
+  "references": [
+    "GUID:76779f897e7048d42b69a98f75683ea5"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
 }

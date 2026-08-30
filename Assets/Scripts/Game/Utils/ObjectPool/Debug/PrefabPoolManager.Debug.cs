@@ -18,6 +18,8 @@ namespace Game.Utils.ObjectPools
 
         private static void BuildPoolDebugMenu(DMBranch branch, GameObjectPool pool)
         {
+            // Dynamic branches only repaint when explicitly requested. Keep the active pool view live.
+            branch.AutoRepaint = 0.1f;
             branch.Add("Current Use", () => pool.CurrentUseCount);
             branch.Add("Maximum Use", () => pool.MaxUseCount);
             branch.Add("Capacity", () => pool.MaxCapacity);

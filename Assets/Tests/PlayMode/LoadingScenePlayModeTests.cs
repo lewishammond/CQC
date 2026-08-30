@@ -1,6 +1,5 @@
 using System.Collections;
-using Game.Utils;
-using Game.Weapons;
+using Game.Loading;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;

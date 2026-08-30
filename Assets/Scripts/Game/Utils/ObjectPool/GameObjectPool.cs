@@ -65,7 +65,8 @@ namespace Game.Utils.ObjectPools
 
         private void OnDestroyed(GameObject obj)
         {
-            Destroy(obj);
+            if(Application.isPlaying)
+                Destroy(obj);
         }
     }
 }
