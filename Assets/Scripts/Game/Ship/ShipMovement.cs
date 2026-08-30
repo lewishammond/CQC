@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.Serialization;
 
-namespace Game.Ship
+namespace CQC.Game.Ship
 {
     [RequireComponent(typeof(Rigidbody2D))]
     public partial class ShipMovement : MonoBehaviour

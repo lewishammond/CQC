@@ -1,4 +1,4 @@
-﻿namespace Game.Weapons
+﻿namespace CQC.Game.Weapons
 {
     public interface ISecondaryFire
     {

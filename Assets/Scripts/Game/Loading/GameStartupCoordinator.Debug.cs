@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using extDebug.Notifications;
 using UnityEngine;
 
-namespace Game.Loading
+namespace CQC.Game.Loading
 {
     public sealed partial class GameStartupCoordinator
     {

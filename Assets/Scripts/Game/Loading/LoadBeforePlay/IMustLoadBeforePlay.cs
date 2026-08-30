@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Game.Loading
+namespace CQC.Game.Loading
 {
     public interface IMustLoadBeforePlay
     {

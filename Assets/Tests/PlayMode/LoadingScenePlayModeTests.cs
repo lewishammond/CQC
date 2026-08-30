@@ -1,11 +1,11 @@
 using System.Collections;
-using Game.Loading;
+using CQC.Game.Loading;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
-namespace Game.Tests.PlayMode
+namespace CQC.Game.Tests.PlayMode
 {
     public sealed class FakeMustLoadBeforePlay : MonoBehaviour, IMustLoadBeforePlay
     {

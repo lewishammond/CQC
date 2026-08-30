@@ -4,7 +4,7 @@ using Rect = UnityEngine.Rect;
 using System;
 using UnityEngine;
 
-namespace Game.Weapons
+namespace CQC.Game.Weapons
 {
     public enum FirePattern
     {

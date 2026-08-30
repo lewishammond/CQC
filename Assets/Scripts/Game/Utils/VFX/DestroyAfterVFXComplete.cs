@@ -1,10 +1,10 @@
 ﻿using System;
 using System.Collections;
-using Game.Utils.ObjectPools;
+using CQC.Game.Utils.ObjectPools;
 using UnityEngine;
 using UnityEngine.VFX;
 
-namespace CQC.Utils.VFX
+namespace CQC.Game.Utils.VFX
 {
     public class DestroyAfterVFXComplete : MonoBehaviour
     {

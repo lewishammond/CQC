@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-namespace Game.Weapons
+namespace CQC.Game.Weapons
 {
     public abstract class Weapon : MonoBehaviour
     {

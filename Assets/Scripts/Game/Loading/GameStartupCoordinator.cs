@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using Eflatun.SceneReference;
-using Game.Loading;
+using CQC.Game.Loading;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.ResourceProviders;
 using UnityEngine.SceneManagement;
 
-namespace Game.Loading
+namespace CQC.Game.Loading
 {
     [DefaultExecutionOrder(-10000)]
     public sealed partial class GameStartupCoordinator : MonoBehaviour

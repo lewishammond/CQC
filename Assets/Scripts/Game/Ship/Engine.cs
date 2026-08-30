@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-namespace Game.Ship
+namespace CQC.Game.Ship
 {
     using UnityEngine;
 

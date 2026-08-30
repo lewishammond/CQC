@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-namespace Game.Ship
+namespace CQC.Game.Ship
 {
     [CreateAssetMenu(fileName = "Ship Movement", menuName = "CQC/Ship Movement Profile", order = 0)]
     public class ShipMovementProfile : ScriptableObject

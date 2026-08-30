@@ -1,9 +1,9 @@
 using System.Collections;
-using Game.Utils.ObjectPools;
+using CQC.Game.Utils.ObjectPools;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 
-namespace Game.Weapons
+namespace CQC.Game.Weapons
 {
     public class Bullet : MonoBehaviour, IBullet
     {

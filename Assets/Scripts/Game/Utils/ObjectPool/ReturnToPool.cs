@@ -1,10 +1,10 @@
 ﻿using System;
-using Game.Utils;
-using Game.Utils.ObjectPools;
+using CQC.Game.Utils;
+using CQC.Game.Utils.ObjectPools;
 using UnityEngine;
 using UnityEngine.Pool;
 
-namespace Game.Utils.ObjectPools
+namespace CQC.Game.Utils.ObjectPools
 {
     public class ReturnToPool : MonoBehaviour, IReturnToPool<GameObject>
     {

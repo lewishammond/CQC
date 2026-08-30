@@ -1,7 +1,7 @@
 #if CQC_DEBUG_OBJECTPOOLS
 using extDebug.Menu;
 
-namespace Game.Utils.ObjectPools
+namespace CQC.Game.Utils.ObjectPools
 {
     public partial class PrefabPoolManager
     {

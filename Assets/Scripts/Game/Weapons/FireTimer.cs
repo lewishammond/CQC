@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Game.Weapons
+namespace CQC.Game.Weapons
 {
     public class FireTimer : ITimer
     {

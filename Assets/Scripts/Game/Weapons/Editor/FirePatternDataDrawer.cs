@@ -2,7 +2,7 @@
 using UnityEditor;
 using UnityEngine;
 
-namespace Game.Weapons.Editor
+namespace CQC.Game.Weapons.Editor
 {
     [CustomPropertyDrawer(typeof(FirePatternData))]
     public class FirePatternDataDrawer : PropertyDrawer

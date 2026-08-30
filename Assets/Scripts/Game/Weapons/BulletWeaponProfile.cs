@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-namespace Game.Weapons
+namespace CQC.Game.Weapons
 {
     [CreateAssetMenu(fileName = "Weapon Profile", menuName = "CQC/Weapon Profile", order = 0)]
     public class BulletWeaponProfile : ScriptableObject
@@ -16,4 +16,4 @@ namespace Game.Weapons
         [SerializeField, Min(0.01f)] private float bulletLifetime;
         public float BulletLife => bulletLifetime;
     }
-}   
+}

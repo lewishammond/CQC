@@ -1,7 +1,7 @@
 using UnityEditor;
 using UnityEngine;
 
-namespace Game.Arena.Editor
+namespace CQC.Game.Arena.Editor
 {
     [CustomEditor(typeof(ArenaBounds))]
     public class ArenaBoundsEditor : UnityEditor.Editor

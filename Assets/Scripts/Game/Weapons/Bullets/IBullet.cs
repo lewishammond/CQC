@@ -1,7 +1,7 @@
 ﻿using System.Numerics;
 using UnityEngine;
 
-namespace Game.Weapons
+namespace CQC.Game.Weapons
 {
     public interface IBullet
     {

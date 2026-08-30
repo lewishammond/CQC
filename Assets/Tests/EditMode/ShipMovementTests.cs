@@ -3,7 +3,7 @@ using System.Reflection;
 using UnityEditor;
 using UnityEngine;
 
-namespace Game.Ship.Tests
+namespace CQC.Game.Ship.Tests
 {
     public class ShipMovementTests
     {

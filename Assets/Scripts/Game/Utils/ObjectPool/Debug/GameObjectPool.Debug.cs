@@ -1,7 +1,7 @@
 #if CQC_DEBUG_OBJECTPOOLS
 using UnityEngine;
 
-namespace Game.Utils.ObjectPools
+namespace CQC.Game.Utils.ObjectPools
 {
     public partial class GameObjectPool
     {

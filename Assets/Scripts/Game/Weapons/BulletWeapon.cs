@@ -1,8 +1,8 @@
-using Game.Utils.ObjectPools;
+using CQC.Game.Utils.ObjectPools;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 
-namespace Game.Weapons
+namespace CQC.Game.Weapons
 {
     public class BulletWeapon : Weapon
     {

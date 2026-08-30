@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
-using Game.Loading;
+using CQC.Game.Loading;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 
-namespace Game.Utils.ObjectPools
+namespace CQC.Game.Utils.ObjectPools
 {
     [Serializable]
     public class PoolDefinition

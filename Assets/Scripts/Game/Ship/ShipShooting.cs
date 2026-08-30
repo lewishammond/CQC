@@ -1,8 +1,8 @@
-﻿using Game.Weapons;
+﻿using CQC.Game.Weapons;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace Game.Ship
+namespace CQC.Game.Ship
 {
     public class ShipShooting : MonoBehaviour
     {

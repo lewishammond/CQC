@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-namespace Game.Arena
+namespace CQC.Game.Arena
 {
     public class ArenaBounds : MonoBehaviour
     {

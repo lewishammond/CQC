@@ -1,6 +1,6 @@
 ﻿using UnityEngine.Pool;
 
-namespace Game.Utils
+namespace CQC.Game.Utils
 {
     public static class IObjectPoolExtensions
     {

@@ -1,9 +1,9 @@
-using Game.Utils;
+using CQC.Game.Utils;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.Pool;
 
-namespace Game.Utils.ObjectPools
+namespace CQC.Game.Utils.ObjectPools
 {
     public partial class GameObjectPool : MonoBehaviour
     {

@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 using UnityEngine.Profiling;
 using UnityEngine.Serialization;
 
-namespace Game.Ship
+namespace CQC.Game.Ship
 {
     public class ShipController : MonoBehaviour
     {
