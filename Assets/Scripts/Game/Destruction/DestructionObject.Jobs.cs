@@ -1,0 +1,234 @@
+using System.Collections.Generic;
+using Unity.Collections;
+using Unity.Jobs;
+using Unity.Mathematics;
+using UnityEngine;
+
+namespace CQC.Game.Destruction
+{
+    public partial class DestructionObject
+    {
+        private readonly List<RunningCollisionJob> runningCollisionJobs = new();
+
+        private NativeArray<Color32> workingPixels;
+        private NativeArray<byte> colliderEdges;
+        private NativeList<int2> contourTraceVertices;
+        private NativeList<float2> colliderVertices;
+        private NativeList<int2> colliderPathRanges;
+        private JobHandle lastPixelMutationHandle;
+        private JobHandle colliderPathHandle;
+        private bool colliderPathScheduled;
+
+        private struct RunningCollisionJob
+        {
+            public NativeArray<TextureCollisionPoint> Output;
+        }
+
+        private void ScheduleDestruction(Vector2 worldPoint)
+        {
+            if (!workingPixels.IsCreated)
+                BeginDestructionBatch(spriteRenderer.sprite);
+
+            JobHandle dependency = colliderPathScheduled
+                ? colliderPathHandle
+                : lastPixelMutationHandle;
+
+            if (!CreateCollisionPixelJob(
+                    worldPoint,
+                    workingPixels,
+                    dependency,
+                    out NativeArray<TextureCollisionPoint> output,
+                    out JobHandle collisionFindHandle))
+            {
+                if (runningCollisionJobs.Count == 0)
+                    DisposeBatchBuffers();
+
+                return;
+            }
+
+            if (!CreateHoleJob(
+                    output,
+                    workingPixels,
+                    collisionFindHandle,
+                    out JobHandle holeJobHandle))
+            {
+                collisionFindHandle.Complete();
+                output.Dispose();
+
+                if (runningCollisionJobs.Count == 0)
+                    DisposeBatchBuffers();
+
+                return;
+            }
+
+            lastPixelMutationHandle = holeJobHandle;
+            colliderPathHandle = CreateColliderPathJob(
+                workingPixels,
+                holeJobHandle);
+            colliderPathScheduled = true;
+
+            runningCollisionJobs.Add(new RunningCollisionJob
+            {
+                Output = output
+            });
+        }
+
+        private void BeginDestructionBatch(Sprite sprite)
+        {
+            Rect textureRect = sprite.textureRect;
+            int rectWidth = Mathf.RoundToInt(textureRect.width);
+            int rectHeight = Mathf.RoundToInt(textureRect.height);
+            int cellCount = math.max(1, rectWidth * rectHeight);
+            int maximumBoundaryEdges = cellCount * 4;
+
+            workingPixels = new NativeArray<Color32>(
+                sprite.texture.GetPixels32(),
+                Allocator.Persistent);
+            colliderEdges = new NativeArray<byte>(
+                math.max(1, (rectWidth + 1) * (rectHeight + 1)),
+                Allocator.Persistent,
+                NativeArrayOptions.UninitializedMemory);
+            contourTraceVertices = new NativeList<int2>(
+                maximumBoundaryEdges,
+                Allocator.Persistent);
+            colliderVertices = new NativeList<float2>(
+                maximumBoundaryEdges,
+                Allocator.Persistent);
+            colliderPathRanges = new NativeList<int2>(
+                cellCount,
+                Allocator.Persistent);
+            lastPixelMutationHandle = default;
+            colliderPathHandle = default;
+            colliderPathScheduled = false;
+        }
+
+        private bool CreateHoleJob(
+            NativeArray<TextureCollisionPoint> output,
+            NativeArray<Color32> pixels,
+            DestructionMap destructionMap,
+            JobHandle dependency,
+            out JobHandle jobHandle)
+        {
+            Sprite sprite = spriteRenderer.sprite;
+            Rect textureRect = sprite.textureRect;
+            Bounds bounds = sprite.bounds;
+            Transform spriteTransform = spriteRenderer.transform;
+
+            var holeJob = new TextureHoleFromCollisionJob
+            {
+                CollisionResult = output,
+                Radius = settings.DestructionRadius,
+                WorldPixelSize = settings.DestructionPixelSize,
+                WorldToLocal = spriteTransform.worldToLocalMatrix,
+                LocalToWorld = spriteTransform.localToWorldMatrix,
+                SpriteBoundsMin = new float2(bounds.min.x, bounds.min.y),
+                SpriteBoundsSize = new float2(bounds.size.x, bounds.size.y),
+                TextureRectMin = new int2(
+                    Mathf.RoundToInt(textureRect.x),
+                    Mathf.RoundToInt(textureRect.y)),
+                TextureRectSize = new int2(
+                    Mathf.RoundToInt(textureRect.width),
+                    Mathf.RoundToInt(textureRect.height)),
+                TextureWidth = sprite.texture.width,
+                TextureHeight = sprite.texture.height,
+                FlipX = spriteRenderer.flipX,
+                FlipY = spriteRenderer.flipY,
+                Pixels = pixels
+            };
+
+            jobHandle = holeJob.Schedule(dependency);
+            return true;
+        }
+
+        private JobHandle CreateColliderPathJob(
+            NativeArray<Color32> pixels,
+            JobHandle dependency)
+        {
+            Sprite sprite = spriteRenderer.sprite;
+            Rect textureRect = sprite.textureRect;
+            Bounds bounds = sprite.bounds;
+
+            var colliderPathJob = new PixelColliderPathJob
+            {
+                Pixels = pixels,
+                TextureWidth = sprite.texture.width,
+                TextureHeight = sprite.texture.height,
+                TextureRectMin = new int2(
+                    Mathf.RoundToInt(textureRect.x),
+                    Mathf.RoundToInt(textureRect.y)),
+                TextureRectSize = new int2(
+                    Mathf.RoundToInt(textureRect.width),
+                    Mathf.RoundToInt(textureRect.height)),
+                SpriteBoundsMin = new float2(bounds.min.x, bounds.min.y),
+                SpriteBoundsSize = new float2(bounds.size.x, bounds.size.y),
+                FlipX = spriteRenderer.flipX,
+                FlipY = spriteRenderer.flipY,
+                Edges = colliderEdges,
+                TraceVertices = contourTraceVertices,
+                ColliderVertices = colliderVertices,
+                PathRanges = colliderPathRanges
+            };
+
+            return colliderPathJob.Schedule(dependency);
+        }
+
+        private bool CompleteScheduledDestruction()
+        {
+            if (!colliderPathScheduled)
+                return false;
+
+            colliderPathHandle.Complete();
+            return true;
+        }
+
+        private void CompleteAndDisposeDestructionJobs()
+        {
+            if (workingPixels.IsCreated)
+            {
+                if (colliderPathScheduled)
+                    colliderPathHandle.Complete();
+                else
+                    lastPixelMutationHandle.Complete();
+            }
+
+            DisposeDestructionJobs();
+        }
+
+        private void DisposeDestructionJobs()
+        {
+            for (int i = 0; i < runningCollisionJobs.Count; i++)
+            {
+                NativeArray<TextureCollisionPoint> output =
+                    runningCollisionJobs[i].Output;
+
+                if (output.IsCreated)
+                    output.Dispose();
+            }
+
+            runningCollisionJobs.Clear();
+            DisposeBatchBuffers();
+        }
+
+        private void DisposeBatchBuffers()
+        {
+            if (workingPixels.IsCreated)
+                workingPixels.Dispose();
+
+            if (colliderEdges.IsCreated)
+                colliderEdges.Dispose();
+
+            if (contourTraceVertices.IsCreated)
+                contourTraceVertices.Dispose();
+
+            if (colliderVertices.IsCreated)
+                colliderVertices.Dispose();
+
+            if (colliderPathRanges.IsCreated)
+                colliderPathRanges.Dispose();
+
+            lastPixelMutationHandle = default;
+            colliderPathHandle = default;
+            colliderPathScheduled = false;
+        }
+    }
+}

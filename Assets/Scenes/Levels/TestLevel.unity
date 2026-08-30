@@ -408,6 +408,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0ca12ccb8d91426dafe796a468a1f39e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.Destruction::CQC.Game.Destruction.DestructionObject
+  targetCollider: {fileID: 0}
   spriteRenderer: {fileID: 1000777277}
 --- !u!1 &1501806737
 GameObject:

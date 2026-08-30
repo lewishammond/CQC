@@ -7,17 +7,19 @@ namespace CQC.Game.Destruction
 {
     public partial class DestructionObject
     {
-        private bool CreateCollisionPixelJob(Collision2D collision, in NativeArray<Color32> tempPixels, out NativeArray<TextureCollisionPoint> output,
+        private bool CreateCollisionPixelJob(
+            Vector2 worldPoint,
+            in NativeArray<Color32> tempPixels,
+            JobHandle dependency,
+            out NativeArray<TextureCollisionPoint> output,
             out JobHandle handle)
         {
-            if (collision.contactCount == 0 || !tempPixels.IsCreated)
+            if (!tempPixels.IsCreated)
             {
                 output = default;
                 handle = default;
                 return false;
             }
-            
-            ContactPoint2D contact = collision.GetContact(0);
 
             Sprite sprite = spriteRenderer.sprite;
             Texture2D texture = sprite.texture;
@@ -28,13 +30,13 @@ namespace CQC.Game.Destruction
 
             output = new NativeArray<TextureCollisionPoint>(
                 1,
-                Allocator.TempJob);
+                Allocator.Persistent);
 
             var job = new TextureCollisionPointJob
             {
-                WorldPoint = contact.point,
-                Radius = 0.1f,
-                AlphaThreshold = 1,
+                WorldPoint = worldPoint,
+                Radius = settings.CollisionSearchRadius,
+                AlphaThreshold = settings.AlphaThreshold,
 
                 WorldToLocal = t.worldToLocalMatrix,
                 LocalToWorld = t.localToWorldMatrix,
@@ -64,7 +66,7 @@ namespace CQC.Game.Destruction
                 Output = output
             };
 
-            handle = job.Schedule();
+            handle = job.Schedule(dependency);
             return true;
         }
     }

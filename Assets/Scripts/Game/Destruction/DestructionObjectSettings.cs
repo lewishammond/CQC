@@ -1,0 +1,34 @@
+using UnityEngine;
+
+namespace CQC.Game.Destruction
+{
+    [CreateAssetMenu(
+        fileName = "Destruction Object Settings",
+        menuName = "CQC/Destruction Object Settings",
+        order = 0)]
+    public sealed class DestructionObjectSettings : ScriptableObject
+    {
+        [Header("Damage Shape")]
+        [SerializeField, Min(0.01f)]
+        [Tooltip("Radius of the damaged area in world units.")]
+        private float destructionRadius = 0.35f;
+
+        [SerializeField, Min(0.001f)]
+        [Tooltip("Approximate world-space size of each square destruction pixel.")]
+        private float destructionPixelSize = 0.08f;
+
+        [Header("Collision Sampling")]
+        [SerializeField, Min(0.001f)]
+        [Tooltip("World-space radius used to find the nearest opaque impact pixel.")]
+        private float collisionSearchRadius = 0.1f;
+
+        [SerializeField, Range(1, 255)]
+        [Tooltip("Minimum source alpha that counts as solid.")]
+        private int alphaThreshold = 1;
+
+        public float DestructionRadius => Mathf.Max(0.01f, destructionRadius);
+        public float DestructionPixelSize => Mathf.Max(0.001f, destructionPixelSize);
+        public float CollisionSearchRadius => Mathf.Max(0.001f, collisionSearchRadius);
+        public byte AlphaThreshold => (byte)Mathf.Clamp(alphaThreshold, 1, 255);
+    }
+}
