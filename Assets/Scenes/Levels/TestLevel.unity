@@ -405,10 +405,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 1000777276}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5f51fab5228a4b699b9a3962b5fd902c, type: 3}
+  m_Script: {fileID: 11500000, guid: 0ca12ccb8d91426dafe796a468a1f39e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.Destruction::CQC.Game.Destruction.DestructionObject
-  spriteRenderer: {fileID: 0}
+  spriteRenderer: {fileID: 1000777277}
 --- !u!1 &1501806737
 GameObject:
   m_ObjectHideFlags: 0

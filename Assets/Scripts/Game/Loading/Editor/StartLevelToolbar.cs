@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Eflatun.SceneReference;
@@ -10,7 +11,7 @@ using UnityEngine;
 namespace CQC.Game.Loading.Editor
 {
     /// <summary>
-    /// Adds a main-toolbar dropdown that starts a level through LoadingScene.
+    /// Adds a main-toolbar split button that starts a level through LoadingScene.
     /// </summary>
     [InitializeOnLoad]
     internal static class StartLevelToolbar
@@ -18,10 +19,12 @@ namespace CQC.Game.Loading.Editor
         private const string ToolbarPath = "CQC/Start Level";
         private const string LoadingScenePath = "Assets/Scenes/LoadingScene.unity";
         private const string LevelsFolder = "Assets/Scenes/Levels";
+
         private const string SelectedLevelKey = "CQC.StartLevel.SelectedLevel";
         private const string PendingLevelKey = "CQC.StartLevel.PendingLevel";
         private const string PreviousStartSceneKey = "CQC.StartLevel.PreviousStartScene";
 
+        private static MainToolbarButton s_Button;
         private static MainToolbarDropdown s_Dropdown;
 
         static StartLevelToolbar()
@@ -33,31 +36,86 @@ namespace CQC.Game.Loading.Editor
             ToolbarPath,
             defaultDockPosition = MainToolbarDockPosition.Middle,
             defaultDockIndex = 1)]
-        private static MainToolbarElement CreateDropdown()
+        private static IEnumerable<MainToolbarElement> CreateToolbar()
         {
-            s_Dropdown = new MainToolbarDropdown(CreateContent(), ShowLevelMenu)
+            s_Button = new MainToolbarButton(
+                CreateButtonContent(),
+                StartSelectedLevel)
+            {
+                enabled = CanStartLevel()
+            };
+
+            // Intentionally no text: this acts as the dropdown half
+            // of the split button.
+            s_Dropdown = new MainToolbarDropdown(
+                new MainToolbarContent(
+                    string.Empty,
+                    "Choose and start a level"),
+                ShowLevelMenu)
             {
                 enabled = !EditorApplication.isPlayingOrWillChangePlaymode
             };
 
-            return s_Dropdown;
+            yield return s_Button;
+            yield return s_Dropdown;
         }
 
-        private static MainToolbarContent CreateContent()
+        private static MainToolbarContent CreateButtonContent()
         {
-            var selectedPath = SessionState.GetString(SelectedLevelKey, string.Empty);
+            var selectedPath = GetSelectedLevelPath();
+
             var label = string.IsNullOrEmpty(selectedPath)
                 ? "Start Level"
                 : $"Start: {Path.GetFileNameWithoutExtension(selectedPath)}";
 
-            return new MainToolbarContent(label, "Start a level through LoadingScene");
+            return new MainToolbarContent(
+                label,
+                "Start the selected level through LoadingScene");
+        }
+
+        private static string GetSelectedLevelPath()
+        {
+            var selectedPath = SessionState.GetString(
+                SelectedLevelKey,
+                string.Empty);
+
+            if (!string.IsNullOrEmpty(selectedPath))
+                return selectedPath;
+
+            // Default to the first level so the button is immediately usable.
+            var levelPaths = FindLevelPaths();
+
+            if (levelPaths.Length == 0)
+                return string.Empty;
+
+            selectedPath = levelPaths[0];
+            SessionState.SetString(SelectedLevelKey, selectedPath);
+
+            return selectedPath;
+        }
+
+        private static bool CanStartLevel()
+        {
+            return
+                !EditorApplication.isPlayingOrWillChangePlaymode &&
+                !string.IsNullOrEmpty(GetSelectedLevelPath());
+        }
+
+        private static void StartSelectedLevel()
+        {
+            var selectedPath = GetSelectedLevelPath();
+
+            if (string.IsNullOrEmpty(selectedPath))
+                return;
+
+            StartLevel(selectedPath);
         }
 
         private static void ShowLevelMenu(Rect buttonRect)
         {
             var menu = new GenericMenu();
             var levelPaths = FindLevelPaths();
-            var selectedPath = SessionState.GetString(SelectedLevelKey, string.Empty);
+            var selectedPath = GetSelectedLevelPath();
 
             if (levelPaths.Length == 0)
             {
@@ -69,10 +127,24 @@ namespace CQC.Game.Loading.Editor
                 {
                     var capturedPath = levelPath;
                     var levelName = Path.GetFileNameWithoutExtension(levelPath);
+
                     menu.AddItem(
                         new GUIContent(levelName),
-                        string.Equals(levelPath, selectedPath, StringComparison.Ordinal),
-                        () => StartLevel(capturedPath));
+                        string.Equals(
+                            levelPath,
+                            selectedPath,
+                            StringComparison.Ordinal),
+                        () =>
+                        {
+                            SessionState.SetString(
+                                SelectedLevelKey,
+                                capturedPath);
+
+                            UpdateToolbar();
+
+                            // Selecting from the dropdown also starts it.
+                            StartLevel(capturedPath);
+                        });
                 }
             }
 
@@ -81,10 +153,13 @@ namespace CQC.Game.Loading.Editor
 
         private static string[] FindLevelPaths()
         {
-            return AssetDatabase.FindAssets("t:Scene", new[] { LevelsFolder })
+            return AssetDatabase
+                .FindAssets("t:Scene", new[] { LevelsFolder })
                 .Select(AssetDatabase.GUIDToAssetPath)
                 .Where(path => !string.IsNullOrEmpty(path))
-                .OrderBy(path => Path.GetFileNameWithoutExtension(path), StringComparer.OrdinalIgnoreCase)
+                .OrderBy(
+                    path => Path.GetFileNameWithoutExtension(path),
+                    StringComparer.OrdinalIgnoreCase)
                 .ToArray();
         }
 
@@ -93,12 +168,16 @@ namespace CQC.Game.Loading.Editor
             if (EditorApplication.isPlayingOrWillChangePlaymode)
                 return;
 
-            var loadingScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(LoadingScenePath);
-            var levelScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(levelPath);
+            var loadingScene =
+                AssetDatabase.LoadAssetAtPath<SceneAsset>(LoadingScenePath);
+
+            var levelScene =
+                AssetDatabase.LoadAssetAtPath<SceneAsset>(levelPath);
 
             if (loadingScene == null || levelScene == null)
             {
-                Debug.LogError($"Could not start '{levelPath}' through '{LoadingScenePath}'.");
+                Debug.LogError(
+                    $"Could not start '{levelPath}' through '{LoadingScenePath}'.");
                 return;
             }
 
@@ -107,12 +186,16 @@ namespace CQC.Game.Loading.Editor
 
             SessionState.SetString(SelectedLevelKey, levelPath);
             SessionState.SetString(PendingLevelKey, levelPath);
+
             SessionState.SetString(
                 PreviousStartSceneKey,
-                AssetDatabase.GetAssetPath(EditorSceneManager.playModeStartScene));
+                AssetDatabase.GetAssetPath(
+                    EditorSceneManager.playModeStartScene));
 
             EditorSceneManager.playModeStartScene = loadingScene;
-            UpdateDropdown();
+
+            UpdateToolbar();
+
             EditorApplication.isPlaying = true;
         }
 
@@ -124,49 +207,68 @@ namespace CQC.Game.Loading.Editor
                     RestorePreviousStartScene();
             }
 
-            UpdateDropdown();
+            UpdateToolbar();
         }
 
         private static bool StartPendingLevel()
         {
-            var levelPath = SessionState.GetString(PendingLevelKey, string.Empty);
+            var levelPath = SessionState.GetString(
+                PendingLevelKey,
+                string.Empty);
+
             SessionState.EraseString(PendingLevelKey);
 
             if (string.IsNullOrEmpty(levelPath))
                 return false;
 
-            var levelScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(levelPath);
-            var coordinator = UnityEngine.Object.FindFirstObjectByType<GameStartupCoordinator>(
-                FindObjectsInactive.Include);
+            var levelScene =
+                AssetDatabase.LoadAssetAtPath<SceneAsset>(levelPath);
+
+            var coordinator =
+                UnityEngine.Object.FindFirstObjectByType<GameStartupCoordinator>(
+                    FindObjectsInactive.Include);
 
             if (levelScene == null || coordinator == null)
             {
                 Debug.LogError(
                     $"Could not start level '{levelPath}' from {LoadingScenePath}.");
+
                 EditorApplication.isPlaying = false;
                 return true;
             }
 
             coordinator.LoadLevel(new SceneReference(levelScene));
+
             return true;
         }
 
         private static void RestorePreviousStartScene()
         {
-            var previousPath = SessionState.GetString(PreviousStartSceneKey, string.Empty);
+            var previousPath = SessionState.GetString(
+                PreviousStartSceneKey,
+                string.Empty);
+
             SessionState.EraseString(PreviousStartSceneKey);
-            EditorSceneManager.playModeStartScene = string.IsNullOrEmpty(previousPath)
-                ? null
-                : AssetDatabase.LoadAssetAtPath<SceneAsset>(previousPath);
+
+            EditorSceneManager.playModeStartScene =
+                string.IsNullOrEmpty(previousPath)
+                    ? null
+                    : AssetDatabase.LoadAssetAtPath<SceneAsset>(previousPath);
         }
 
-        private static void UpdateDropdown()
+        private static void UpdateToolbar()
         {
-            if (s_Dropdown == null)
-                return;
+            if (s_Button != null)
+            {
+                s_Button.content = CreateButtonContent();
+                s_Button.enabled = CanStartLevel();
+            }
 
-            s_Dropdown.content = CreateContent();
-            s_Dropdown.enabled = !EditorApplication.isPlayingOrWillChangePlaymode;
+            if (s_Dropdown != null)
+            {
+                s_Dropdown.enabled =
+                    !EditorApplication.isPlayingOrWillChangePlaymode;
+            }
         }
     }
 }

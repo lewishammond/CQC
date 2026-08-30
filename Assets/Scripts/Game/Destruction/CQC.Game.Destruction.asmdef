@@ -1,4 +1,16 @@
 {
-	"name": "CQC.Game.Destruction",
-	"rootNamespace": "CQC.Game.Destruction"
+    "name": "CQC.Game.Destruction",
+    "rootNamespace": "CQC.Game.Destruction",
+    "references": [
+        "GUID:2665a8d13d1b3f18800f46e256720795"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
 }
