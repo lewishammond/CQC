@@ -152,12 +152,12 @@ flowchart TD
     U[Update] --> U1[Advance configured burst and rate emission]
     U1 --> U2[Acquire and initialize newly emitted particles]
 
-    F[FixedUpdate when collisions are enabled] --> F1[Complete outstanding transform job]
-    F1 --> F2[Check collider transform and shape hash]
+    F[First collision-enabled Spawner.FixedUpdate] --> F1[Complete active particle jobs]
+    F1 --> F2[Shared world checks collider transform and shape hashes]
     F2 --> F3{Geometry changed?}
-    F3 -- Yes --> F4[Extract PhysicsShapeGroup2D geometry]
-    F4 --> F5[Rebuild native shapes, vertices, and AABBs]
-    F3 -- No --> S[Reuse collision snapshot]
+    F3 -- Yes --> F4[Extract PhysicsShapeGroup2D geometry once]
+    F4 --> F5[Rebuild shared native shapes, vertices, and AABBs]
+    F3 -- No --> S[Reuse shared collision snapshot]
     F5 --> S
 
     L[LateUpdate] --> L1[Complete outstanding transform job]
@@ -248,13 +248,15 @@ Enable **2D Collisions** (or set `EnableCollisions`) and choose a collision laye
 
 ### Snapshot on the main thread
 
-Unity physics objects cannot be safely queried from Burst jobs. The spawner therefore creates an immutable collision snapshot on the main thread:
+Unity physics objects cannot be safely queried from Burst jobs. `ParticleCollisionWorld2D` therefore creates one immutable collision snapshot on the main thread and every collision-enabled spawner reads it from its own Burst job. Collision-enabled spawners share the same collision mask; the central snapshot is pre-filtered by that mask, so the hot particle loop has no per-shape layer-mask branch.
 
 1. Collider discovery is amortized by `CollisionWorldRefreshInterval` (default 0.5 seconds). It finds enabled, non-trigger `Collider2D` components without sorting the result.
 2. Every `FixedUpdate`, any outstanding simulation job is completed and each tracked collider's transform matrix and `GetShapeHash()` are checked. Position, rotation, scale, offset, size, path, tile, composite, and custom-shape changes therefore rebuild the snapshot on the physics tick where Unity exposes them.
 3. Adding/removing/enabling colliders is picked up on the next discovery interval. Call `RefreshCollisionWorld()` after such a change when it must affect particles immediately.
 4. Each collider is extracted through `Collider2D.GetShapes(PhysicsShapeGroup2D)`. Composite source colliders are skipped and only the resulting `CompositeCollider2D` geometry is recorded, avoiding duplicate collision surfaces.
-5. Vertices, radii, shape type, and a world-space AABB are copied into persistent native arrays. Arrays grow geometrically and are reused; there is no per-particle allocation.
+5. Unity-owned shape metadata and local vertices are copied into persistent native arrays on the main thread. A shared Burst `IJobParallelFor` then transforms vertices into world space and builds each shape's AABB; particle transform jobs depend on this build. Arrays grow geometrically and are reused; there is no per-particle allocation.
+
+`Collider2D` discovery, `GetShapes`, `GetShapeVertex`, and `GetShapeHash` remain on the main thread because Unity does not expose those physics APIs to jobs. The pure vertex transform and bounds work is parallelized.
 
 `PhysicsShapeGroup2D` is the common geometry contract for all Unity 2D colliders. The implementation handles its four shape families:
 

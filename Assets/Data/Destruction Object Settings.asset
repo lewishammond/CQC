@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 409351729d206fe41b5ec51c9aea0576, type: 3}
   m_Name: Destruction Object Settings
   m_EditorClassIdentifier: CQC.Game.Destruction::CQC.Game.Destruction.DestructionObjectSettings
-  destructionRadius: 0.11666667
-  destructionPixelSize: 0.08
+  destructionRadius: 0.2333334
+  destructionPixelSize: 0.04
   collisionSearchRadius: 0.1
   alphaThreshold: 1
   browningColor: {r: 0.36, g: 0.16, b: 0.05, a: 1}

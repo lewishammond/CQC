@@ -94,17 +94,11 @@ namespace CQC.Game.ParticleSim
         [SerializeField, Min(0.05f)] private float collisionWorldRefreshInterval = 0.5f;
 
         private readonly List<SimulatedParticle> m_Particles = new(k_DefaultCapacity);
-        private readonly List<Collider2D> m_CollisionColliders = new(32);
-        private readonly List<uint> m_CollisionShapeHashes = new(32);
-        private readonly List<Matrix4x4> m_CollisionMatrices = new(32);
         private TransformAccessArray m_Transforms;
         private NativeArray<ParticleState> m_States;
         private NativeArray<float> m_SpeedSamples;
         private NativeArray<float> m_SizeSamples;
-        private NativeArray<CollisionShapeData> m_CollisionShapes;
-        private NativeArray<Vector2> m_CollisionVertices;
         private NativeArray<ParticleRenderData> m_RenderData;
-        private PhysicsShapeGroup2D m_PhysicsShapeGroup;
         private Material m_RuntimeParticleMaterial;
         private Texture2D m_ColourOverLifetimeTexture;
         private Sprite m_RenderSprite;
@@ -118,10 +112,6 @@ namespace CQC.Game.ParticleSim
         private bool m_CurvesDirty = true;
         private float m_PlaybackTime;
         private float m_EmissionAccumulator;
-        private float m_NextCollisionWorldRefresh;
-        private int m_CollisionShapeCount;
-        private bool m_CollisionWorldDirty = true;
-        private bool m_CollisionSnapshotDirty = true;
         private bool m_PoolResolutionWarningLogged;
         private Gradient m_DefaultColourOverLifetime;
         private bool m_RestoreDefaultColourOverLifetimeOnEnable;
@@ -195,7 +185,6 @@ namespace CQC.Game.ParticleSim
             set
             {
                 enableCollisions = value;
-                m_CollisionWorldDirty = true;
             }
         }
         public LayerMask CollisionMask
@@ -204,9 +193,9 @@ namespace CQC.Game.ParticleSim
             set
             {
                 collisionMask = value;
-                m_CollisionWorldDirty = true;
             }
         }
+        internal int CollisionMaskValue => collisionMask.value;
         public float ParticleRadius { get => particleRadius; set => particleRadius = Mathf.Max(0.001f, value); }
         public float Bounciness { get => bounciness; set => bounciness = Mathf.Max(0f, value); }
         public float CollisionSkin { get => collisionSkin; set => collisionSkin = Mathf.Max(0f, value); }
@@ -222,14 +211,12 @@ namespace CQC.Game.ParticleSim
             m_Transforms = new TransformAccessArray(k_DefaultCapacity);
             AllocateParticleArrays(k_DefaultCapacity);
             AllocateCurveArrays();
-            m_CollisionShapes = new NativeArray<CollisionShapeData>(32, Allocator.Persistent);
-            m_CollisionVertices = new NativeArray<Vector2>(128, Allocator.Persistent);
             m_RenderData = new NativeArray<ParticleRenderData>(k_DefaultCapacity, Allocator.Persistent);
-            m_PhysicsShapeGroup = new PhysicsShapeGroup2D(32, 128);
         }
 
         private void OnEnable()
         {
+            ParticleCollisionWorld2D.Register(this);
             if (m_RestoreDefaultColourOverLifetimeOnEnable)
             {
                 colourOverLifetime = m_DefaultColourOverLifetime ?? CreateWhiteGradient();
@@ -287,10 +274,7 @@ namespace CQC.Game.ParticleSim
             if (!enableCollisions)
                 return;
 
-            // Complete any transform job before changing the shared collision snapshot.
-            // Collider geometry and transforms are then refreshed once per 2D physics tick.
-            CompleteSimulation();
-            UpdateCollisionWorld();
+            ParticleCollisionWorld2D.Refresh();
         }
 
         private void LateUpdate()
@@ -420,7 +404,6 @@ namespace CQC.Game.ParticleSim
             collisionMask = layerMask;
             particleRadius = Mathf.Max(0.001f, radius);
             bounciness = Mathf.Max(0f, restitution);
-            m_CollisionWorldDirty = true;
         }
 
         /// <summary>
@@ -430,9 +413,7 @@ namespace CQC.Game.ParticleSim
         /// </summary>
         public void RefreshCollisionWorld()
         {
-            CompleteSimulation();
-            DiscoverCollisionWorld();
-            UpdateCollisionSnapshot();
+            ParticleCollisionWorld2D.Refresh(true);
         }
 
         public void ConfigureVisuals(AnimationCurve speedCurve, AnimationCurve sizeCurve, AnimationCurve alphaCurve, Gradient colourGradient)
@@ -555,15 +536,15 @@ namespace CQC.Game.ParticleSim
                 SpeedSamples = m_SpeedSamples,
                 SizeSamples = m_SizeSamples,
                 RenderData = m_RenderData,
-                EnableCollisions = enableCollisions && m_CollisionShapeCount > 0,
-                CollisionShapes = m_CollisionShapes,
-                CollisionVertices = m_CollisionVertices,
-                CollisionShapeCount = m_CollisionShapeCount,
+                EnableCollisions = enableCollisions && ParticleCollisionWorld2D.ShapeCount > 0,
+                CollisionShapes = ParticleCollisionWorld2D.Shapes,
+                CollisionVertices = ParticleCollisionWorld2D.Vertices,
+                CollisionShapeCount = ParticleCollisionWorld2D.ShapeCount,
                 ParticleRadius = particleRadius,
                 Bounciness = bounciness,
                 CollisionSkin = collisionSkin
             };
-            m_SimulationHandle = job.Schedule(m_Transforms);
+            m_SimulationHandle = job.Schedule(m_Transforms, ParticleCollisionWorld2D.SnapshotHandle);
             m_JobScheduled = true;
             
             
@@ -588,6 +569,9 @@ namespace CQC.Game.ParticleSim
 
             }
         }
+
+        // Called by the shared physics snapshot before it replaces native collision geometry.
+        internal void CompleteSimulationForCollisionSnapshot() => CompleteSimulation();
 
         private void RemoveParticleAtSwapBack(int index)
         {
@@ -634,136 +618,6 @@ namespace CQC.Game.ParticleSim
         private void AllocateParticleArrays(int capacity)
         {
             m_States = new NativeArray<ParticleState>(capacity, Allocator.Persistent);
-        }
-
-        private void UpdateCollisionWorld()
-        {
-            if (m_CollisionWorldDirty || Time.unscaledTime >= m_NextCollisionWorldRefresh)
-                DiscoverCollisionWorld();
-
-            UpdateCollisionSnapshot();
-        }
-
-        private void DiscoverCollisionWorld()
-        {
-            m_CollisionColliders.Clear();
-            m_CollisionShapeHashes.Clear();
-            m_CollisionMatrices.Clear();
-            var colliders = FindObjectsByType<Collider2D>();
-            for (var i = 0; i < colliders.Length; i++)
-            {
-                var collider = colliders[i];
-                if (!collider.enabled || collider.isTrigger ||
-                    collider.shapeCount == 0 ||
-                    (collider.compositeOperation != Collider2D.CompositeOperation.None &&
-                     collider is not CompositeCollider2D) ||
-                    (collisionMask.value & (1 << collider.gameObject.layer)) == 0)
-                    continue;
-
-                m_CollisionColliders.Add(collider);
-                m_CollisionShapeHashes.Add(uint.MaxValue);
-                m_CollisionMatrices.Add(default);
-            }
-
-            m_NextCollisionWorldRefresh = Time.unscaledTime + collisionWorldRefreshInterval;
-            m_CollisionWorldDirty = false;
-            m_CollisionSnapshotDirty = true;
-        }
-
-        private void UpdateCollisionSnapshot()
-        {
-            if (!m_CollisionSnapshotDirty)
-            {
-                for (var i = 0; i < m_CollisionColliders.Count; i++)
-                {
-                    var collider = m_CollisionColliders[i];
-                    if (!collider || !collider.enabled || !collider.gameObject.activeInHierarchy)
-                    {
-                        DiscoverCollisionWorld();
-                        break;
-                    }
-
-                    if (collider.GetShapeHash() != m_CollisionShapeHashes[i] ||
-                        collider.transform.localToWorldMatrix != m_CollisionMatrices[i])
-                    {
-                        m_CollisionSnapshotDirty = true;
-                        break;
-                    }
-                }
-            }
-
-            if (!m_CollisionSnapshotDirty)
-                return;
-
-            var shapeCount = 0;
-            var vertexCount = 0;
-            for (var i = 0; i < m_CollisionColliders.Count; i++)
-            {
-                var collider = m_CollisionColliders[i];
-                if (!collider || !collider.enabled || collider.shapeCount == 0 || !collider.gameObject.activeInHierarchy)
-                    continue;
-
-                m_PhysicsShapeGroup.Clear();
-                collider.GetShapes(m_PhysicsShapeGroup);
-                var localToWorld = m_PhysicsShapeGroup.localToWorldMatrix;
-                var axisX = localToWorld.MultiplyVector(Vector3.right).magnitude;
-                var axisY = localToWorld.MultiplyVector(Vector3.up).magnitude;
-                var radiusScale = Mathf.Max(axisX, axisY);
-                m_CollisionShapeHashes[i] = collider.GetShapeHash();
-                m_CollisionMatrices[i] = collider.transform.localToWorldMatrix;
-
-                EnsureCollisionCapacity(shapeCount + m_PhysicsShapeGroup.shapeCount,
-                    vertexCount + m_PhysicsShapeGroup.vertexCount);
-                for (var shapeIndex = 0; shapeIndex < m_PhysicsShapeGroup.shapeCount; shapeIndex++)
-                {
-                    var physicsShape = m_PhysicsShapeGroup.GetShape(shapeIndex);
-                    var shape = new CollisionShapeData
-                    {
-                        Type = ConvertShapeType(physicsShape.shapeType),
-                        VertexStart = vertexCount,
-                        VertexCount = physicsShape.vertexCount,
-                        Radius = physicsShape.radius * radiusScale
-                    };
-
-                    var boundsMin = new Vector2(float.MaxValue, float.MaxValue);
-                    var boundsMax = new Vector2(float.MinValue, float.MinValue);
-                    for (var vertexIndex = 0; vertexIndex < physicsShape.vertexCount; vertexIndex++)
-                    {
-                        var localVertex = m_PhysicsShapeGroup.GetShapeVertex(shapeIndex, vertexIndex);
-                        var worldVertex = (Vector2)localToWorld.MultiplyPoint3x4(localVertex);
-                        m_CollisionVertices[vertexCount++] = worldVertex;
-                        boundsMin = Vector2.Min(boundsMin, worldVertex);
-                        boundsMax = Vector2.Max(boundsMax, worldVertex);
-                    }
-                    var radiusExtents = Vector2.one * shape.Radius;
-                    shape.BoundsMin = boundsMin - radiusExtents;
-                    shape.BoundsMax = boundsMax + radiusExtents;
-                    m_CollisionShapes[shapeCount++] = shape;
-                }
-            }
-
-            m_CollisionShapeCount = shapeCount;
-            m_CollisionSnapshotDirty = false;
-        }
-
-        private static CollisionShapeType ConvertShapeType(PhysicsShapeType2D shapeType)
-        {
-            return shapeType switch
-            {
-                PhysicsShapeType2D.Circle => CollisionShapeType.Circle,
-                PhysicsShapeType2D.Capsule => CollisionShapeType.Capsule,
-                PhysicsShapeType2D.Edges => CollisionShapeType.Edges,
-                _ => CollisionShapeType.Polygon
-            };
-        }
-
-        private void EnsureCollisionCapacity(int requiredShapes, int requiredVertices)
-        {
-            if (requiredShapes > m_CollisionShapes.Length)
-                Resize(ref m_CollisionShapes, Mathf.NextPowerOfTwo(requiredShapes));
-
-            if (requiredVertices > m_CollisionVertices.Length)
-                Resize(ref m_CollisionVertices, Mathf.NextPowerOfTwo(requiredVertices));
         }
 
         private void AllocateCurveArrays()
@@ -949,26 +803,24 @@ namespace CQC.Game.ParticleSim
             size.x = Mathf.Max(0f, size.x);
             size.y = Mathf.Max(0f, size.y);
             m_CurvesDirty = true;
-            m_CollisionWorldDirty = true;
-            m_CollisionSnapshotDirty = true;
         }
 
         private void OnDisable()
         {
+            ParticleCollisionWorld2D.Unregister(this);
             if (m_States.IsCreated)
                 ClearParticles();
         }
 
         private void OnDestroy()
         {
+            ParticleCollisionWorld2D.Unregister(this);
             CompleteSimulation();
             if (m_Transforms.isCreated)
                 m_Transforms.Dispose();
             DisposeIfCreated(ref m_States);
             DisposeIfCreated(ref m_SpeedSamples);
             DisposeIfCreated(ref m_SizeSamples);
-            DisposeIfCreated(ref m_CollisionShapes);
-            DisposeIfCreated(ref m_CollisionVertices);
             DisposeIfCreated(ref m_RenderData);
             if (m_RuntimeParticleMaterial != null)
                 Destroy(m_RuntimeParticleMaterial);
@@ -994,7 +846,7 @@ namespace CQC.Game.ParticleSim
             public byte Alive;
         }
 
-        private enum CollisionShapeType : byte
+        internal enum CollisionShapeType : byte
         {
             Circle,
             Capsule,
@@ -1002,14 +854,16 @@ namespace CQC.Game.ParticleSim
             Polygon
         }
 
-        private struct CollisionShapeData
+        internal struct CollisionShapeData
         {
             public int VertexStart;
             public int VertexCount;
             public float Radius;
             public Vector2 BoundsMin;
             public Vector2 BoundsMax;
+            public Matrix4x4 LocalToWorld;
             public CollisionShapeType Type;
+            public int Layer;
         }
 
         [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
