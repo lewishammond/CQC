@@ -59,7 +59,7 @@ namespace CQC.Game.Utils.ObjectPools
             }
             s_instance = this;
 
-#if CQC_DEBUG_OBJECTPOOLS
+#if CQC_DEBUG_OBJECTPOOLS && CQC_DEBUG_DEBUGMENU
             RegisterDebugger();
 #endif
         }

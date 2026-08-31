@@ -64,6 +64,7 @@ MonoBehaviour:
   m_overridePlayerVersion: '[UnityEditor.PlayerSettings.bundleVersion]'
   m_GroupAssets:
   - {fileID: 11400000, guid: 8938f423eb63905479156187a5ac3a90, type: 2}
+  - {fileID: 11400000, guid: f56530468d9539c41a535052afd95f92, type: 2}
   - {fileID: 11400000, guid: 0ee1645bdd42c784ea94352a853bb7a9, type: 2}
   - {fileID: 11400000, guid: 17ccc97f6b372d14dac11d240f2ac4bc, type: 2}
   - {fileID: 11400000, guid: 3ae567c08e6fce04abc1d816fdb16689, type: 2}
@@ -107,6 +108,7 @@ MonoBehaviour:
   m_LabelTable:
     m_LabelNames:
     - default
+    - Level
   m_SchemaTemplates: []
   m_GroupTemplateObjects:
   - {fileID: 11400000, guid: bd480d57a901abf40a0bbef3923c9455, type: 2}

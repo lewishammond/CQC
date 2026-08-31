@@ -1,4 +1,4 @@
-#if CQC_DEBUG_OBJECTPOOLS
+#if CQC_DEBUG_OBJECTPOOLS && CQC_DEBUG_DEBUGMENU
 using extDebug.Menu;
 
 namespace CQC.Game.Utils.ObjectPools
