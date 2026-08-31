@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using CQC.Game.ExecutionOrder;
 using Unity.Collections;
 using Unity.Jobs;
 using Unity.Mathematics;
@@ -7,6 +8,7 @@ using Random = Unity.Mathematics.Random;
 
 namespace CQC.Game.Destruction
 {
+    [SchedulesJobs]
     public partial class DestructionObject
     {
         private readonly List<RunningCollisionJob> runningCollisionJobs = new();

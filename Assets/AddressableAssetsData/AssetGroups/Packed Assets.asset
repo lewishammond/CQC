@@ -14,7 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
   m_GroupName: Packed Assets
   m_GUID: 9385904acaa645d46a96a54d49621579
-  m_SerializeEntries: []
+  m_SerializeEntries:
+  - m_GUID: 3b35eadf1c8800148ad47f6a6a0961a6
+    m_Address: Assets/Prefabs/ParticleSim/SimulatedParticle.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6e532a572d48df44aaa94ef06a03e39c
+    m_Address: Assets/Prefabs/ParticleSim/ParticleSpawner.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: 46cea95a34da0354c9b80c9cfc04692a, type: 2}
   m_SchemaSet:
