@@ -84,6 +84,8 @@ namespace CQC.Game.Loading
 
             DebugLoadingComplete();
 
+            SceneManager.SetActiveScene(levelScene.LoadedScene);
+
             await SceneManager.UnloadSceneAsync(gameObject.scene);
         }
 

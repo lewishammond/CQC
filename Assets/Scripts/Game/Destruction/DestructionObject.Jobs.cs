@@ -25,9 +25,10 @@ namespace CQC.Game.Destruction
         private struct RunningCollisionJob
         {
             public NativeArray<TextureCollisionPoint> Output;
+            public Vector2 ImpactNormal;
         }
 
-        private void ScheduleDestruction(Vector2 worldPoint)
+        private void ScheduleDestruction(Vector2 worldPoint, Vector2 impactNormal)
         {
             if (!workingPixels.IsCreated)
                 BeginDestructionBatch(spriteRenderer.sprite);
@@ -73,7 +74,10 @@ namespace CQC.Game.Destruction
 
             runningCollisionJobs.Add(new RunningCollisionJob
             {
-                Output = output
+                Output = output,
+                ImpactNormal = impactNormal.sqrMagnitude > Mathf.Epsilon
+                    ? impactNormal.normalized
+                    : Vector2.up
             });
         }
 

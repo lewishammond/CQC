@@ -63,9 +63,9 @@ MonoBehaviour:
   directionShape: 1
   directionAngle: 0
   coneAngle: 45
-  speed: {x: 2, y: 6}
+  speed: {x: 5, y: 10}
   lifetime: {x: 0.8, y: 5}
-  size: {x: 0.008, y: 0.02}
+  size: {x: 0.02, y: 0.05}
   startColour: {r: 1, g: 1, b: 1, a: 1}
   rotation: {x: 0, y: 360}
   angularVelocity: {x: -180, y: 180}
@@ -176,6 +176,6 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   particleRadius: 0.035
-  bounciness: 0.155
+  bounciness: 0.807
   collisionSkin: 0.002
   collisionWorldRefreshInterval: 0.5

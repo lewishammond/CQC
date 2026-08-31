@@ -236,7 +236,7 @@ That facade should cache the spawner `AssetReferenceGameObject`, await pool read
 
 ## Over-lifetime rendering
 
-Speed and size curves are sampled into 64-entry native lookup tables and read by the simulation job. Colour and alpha are baked into a 64-pixel LUT sampled by the Shader Graph. Normalized lifetime is carried in the particle instance's world Z channel, while `_ParticleStartColour` is per-instance data. This keeps colour/alpha work off the main thread and avoids a `MaterialPropertyBlock` or material clone per particle.
+Speed and size curves are sampled into 64-entry native lookup tables and read by the simulation job. Colour and alpha are baked into a 64-pixel LUT sampled by the Shader Graph. Normalized lifetime is supplied as instanced `_ParticleAge` data, so 2D particles remain on their emitter's depth plane rather than moving along world Z. A fresh burst applies its runtime start colour to the pooled spawner's existing runtime material, keeping the draw batched without a `MaterialPropertyBlock` or per-particle material clone.
 
 All active particles owned by one spawner are submitted with `Graphics.RenderSpriteInstanced`. The individual pooled `SpriteRenderer` components remain available for prefab authoring and compatibility, but are disabled during simulation. Consequently, draw count scales primarily with active spawners/material variants, not active particles.
 

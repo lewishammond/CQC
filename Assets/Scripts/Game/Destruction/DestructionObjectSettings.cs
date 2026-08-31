@@ -1,3 +1,4 @@
+using UnityEngine.AddressableAssets;
 using UnityEngine;
 
 namespace CQC.Game.Destruction
@@ -40,6 +41,17 @@ namespace CQC.Game.Destruction
             "Browning radius in world units. Strength falls off with distance.")]
         private float browningRadius = 0.08f;
 
+        [Header("Collision Particles")]
+        [SerializeField]
+        [Tooltip(
+            "Addressable pooled CPU particle spawner emitted at each destroyed impact pixel. " +
+            "The prefab must also be configured in PrefabPoolManager.")]
+        private AssetReferenceGameObject collisionParticleSpawnerPrefab;
+
+        [SerializeField, Min(1)]
+        [Tooltip("Particles emitted by the collision particle spawner for each destroyed impact pixel.")]
+        private int collisionParticleBurstCount = 24;
+
         public float DestructionRadius => Mathf.Max(0.01f, destructionRadius);
         public float DestructionPixelSize => Mathf.Max(0.001f, destructionPixelSize);
         public float CollisionSearchRadius => Mathf.Max(0.001f, collisionSearchRadius);
@@ -47,5 +59,7 @@ namespace CQC.Game.Destruction
         public Color32 BrowningColor => browningColor;
         public float BrowningStrength => Mathf.Clamp01(browningStrength);
         public float BrowningRadius => Mathf.Max(0f, browningRadius);
+        public AssetReferenceGameObject CollisionParticleSpawnerPrefab => collisionParticleSpawnerPrefab;
+        public int CollisionParticleBurstCount => Mathf.Max(1, collisionParticleBurstCount);
     }
 }

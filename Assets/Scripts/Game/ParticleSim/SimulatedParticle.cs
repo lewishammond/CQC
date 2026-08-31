@@ -26,10 +26,16 @@ namespace CQC.Game.ParticleSim
 
         public void Return()
         {
+            // Unity keeps the managed component wrapper alive after its native
+            // object has been destroyed. Accessing gameObject in that state
+            // throws MissingReferenceException, so handle cleanup idempotently.
+            if (this == null)
+                return;
+
             if (m_Pool == null)
                 throw new InvalidOperationException("The particle was not created by an object pool.");
 
-            if(gameObject != null)
+            if (gameObject != null)
                 m_Pool.Release(gameObject);
         }
     }

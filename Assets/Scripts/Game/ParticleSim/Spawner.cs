@@ -123,6 +123,8 @@ namespace CQC.Game.ParticleSim
         private bool m_CollisionWorldDirty = true;
         private bool m_CollisionSnapshotDirty = true;
         private bool m_PoolResolutionWarningLogged;
+        private Gradient m_DefaultColourOverLifetime;
+        private bool m_RestoreDefaultColourOverLifetimeOnEnable;
 
         public int ActiveParticleCount => m_Particles.Count;
         public bool IsPlaying => m_IsPlaying;
@@ -216,6 +218,7 @@ namespace CQC.Game.ParticleSim
 
         private void Awake()
         {
+            m_DefaultColourOverLifetime = colourOverLifetime;
             m_Transforms = new TransformAccessArray(k_DefaultCapacity);
             AllocateParticleArrays(k_DefaultCapacity);
             AllocateCurveArrays();
@@ -227,6 +230,16 @@ namespace CQC.Game.ParticleSim
 
         private void OnEnable()
         {
+            if (m_RestoreDefaultColourOverLifetimeOnEnable)
+            {
+                colourOverLifetime = m_DefaultColourOverLifetime ?? CreateWhiteGradient();
+                m_CurvesDirty = true;
+                m_RestoreDefaultColourOverLifetimeOnEnable = false;
+            }
+
+            if (m_RuntimeParticleMaterial != null)
+                m_RuntimeParticleMaterial.SetColor("_ParticleStartColour", Color.white);
+
             if (playOnEnable)
                 Play();
         }
@@ -296,6 +309,9 @@ namespace CQC.Game.ParticleSim
 
         public void Play()
         {
+            if (m_Particles.Count == 0)
+                SetRenderStartColour(startColour);
+
             m_IsPlaying = true;
             m_EmittedInitialBurst = false;
             m_PlaybackTime = 0f;
@@ -330,6 +346,9 @@ namespace CQC.Game.ParticleSim
                 throw new InvalidOperationException("No particle pool is available. Assign a particle prefab or call SetParticlePool first.");
 
             var count = Mathf.Max(0, spawnParams.Count);
+            if (m_Particles.Count == 0)
+                SetRenderStartColour(particleStartColour);
+
             var spawnSize = spawnParams.MinMaxSize == Vector2.zero ? Vector2.one : spawnParams.MinMaxSize;
             Emit(count, spawnParams.CenterPos, spawnParams.Shape, Mathf.Max(0f, spawnParams.Radius),
                 spawnParams.BoxSize, spawnParams.FromEdge, spawnParams.Direction, spawnParams.DirectionAngle,
@@ -349,9 +368,30 @@ namespace CQC.Game.ParticleSim
             if (!TryResolveParticlePool())
                 throw new InvalidOperationException("No particle pool is available. Assign a particle prefab or call SetParticlePool first.");
 
+            if (m_Particles.Count == 0)
+                SetRenderStartColour(particleStartColour);
+
             Emit(Mathf.Max(0, count), transform.position, spawnShape, spawnRadius, spawnBoxSize, spawnFromEdge,
                 directionShape, directionAngle, coneAngle, default, speed, lifetime, size, rotation, angularVelocity,
                 particleStartColour);
+        }
+
+        private void SetRenderStartColour(Color particleStartColour)
+        {
+            EnsureRuntimeMaterial();
+            m_RuntimeParticleMaterial.SetColor("_ParticleStartColour", particleStartColour);
+        }
+
+        /// <summary>
+        /// Uses a neutral white RGB multiplier for this pooled use, preserving a supplied
+        /// particle start colour while retaining the configured alpha-over-lifetime curve.
+        /// The prefab's normal colour gradient is restored when the spawner is reused.
+        /// </summary>
+        public void UseUnmodulatedStartColour()
+        {
+            colourOverLifetime = CreateWhiteGradient();
+            m_CurvesDirty = true;
+            m_RestoreDefaultColourOverLifetimeOnEnable = true;
         }
 
         public void SetParticlePool(IObjectPool<GameObject> pool)
@@ -464,9 +504,13 @@ namespace CQC.Game.ParticleSim
                 particle.Renderer.enabled = false;
 
                 var randomOffset = RandomSpawnOffset(areaShape, radius, boxSize, fromEdge);
-                // World Z is the batching-safe lifetime channel consumed by the Shader Graph.
-                // Sprite sorting should use sorting layers/orders in this 2D-only system.
-                particle.transform.position = new Vector3(center.x + randomOffset.x, center.y + randomOffset.y, 0f);
+                // Keep particles on the emitter's depth plane. Lifetime is sent separately
+                // as instanced shader data; moving world Z would push particles away from
+                // a perspective 2D camera.
+                particle.transform.position = new Vector3(
+                    center.x + randomOffset.x,
+                    center.y + randomOffset.y,
+                    center.z);
 
                 var angle = RandomDirectionAngle(emissionDirection, heading, spread, circleAngleRange);
                 var radians = angle * Mathf.Deg2Rad;
@@ -489,7 +533,8 @@ namespace CQC.Game.ParticleSim
                     objectToWorld = Matrix4x4.TRS(particle.transform.position,
                         Quaternion.Euler(0f, 0f, m_States[index].StartRotation),
                         new Vector3(startSize, startSize, 1f)),
-                    _ParticleStartColour = particleStartColour
+                    _ParticleStartColour = particleStartColour,
+                    _ParticleAge = 0f
                 };
 
                 m_Particles.Add(particle);
@@ -558,7 +603,8 @@ namespace CQC.Game.ParticleSim
 
             m_Particles.RemoveAt(last);
             m_Transforms.RemoveAtSwapBack(index);
-            expired.Return();
+            if (expired != null)
+                expired.Return();
         }
 
         private void ClearParticles()
@@ -569,7 +615,8 @@ namespace CQC.Game.ParticleSim
                 var particle = m_Particles[i];
                 m_Transforms.RemoveAtSwapBack(i);
                 m_Particles.RemoveAt(i);
-                particle.Return();
+                if (particle != null)
+                    particle.Return();
             }
         }
 
@@ -971,6 +1018,7 @@ namespace CQC.Game.ParticleSim
             // Names are consumed by Graphics.RenderSpriteInstanced and the Shader Graph.
             public Matrix4x4 objectToWorld;
             public Vector4 _ParticleStartColour;
+            public float _ParticleAge;
         }
 
         [BurstCompile(OptimizeFor = OptimizeFor.Performance, FloatMode = FloatMode.Fast, FloatPrecision = FloatPrecision.Low)]
@@ -1021,9 +1069,6 @@ namespace CQC.Game.ParticleSim
                     position.y = resolved.y;
                 }
 
-                // World Z carries normalized age. Unlike object scale/matrix data, world position
-                // remains compatible with Unity's SpriteRenderer batching path.
-                position.z = normalizedAge;
                 transform.position = position;
                 transform.rotation = Quaternion.Euler(0f, 0f, state.StartRotation + state.AngularVelocity * state.Age);
 
@@ -1031,6 +1076,7 @@ namespace CQC.Game.ParticleSim
                 var renderData = RenderData[index];
                 renderData.objectToWorld = Matrix4x4.TRS(position, transform.rotation,
                     new Vector3(currentSize, currentSize, 1f));
+                renderData._ParticleAge = normalizedAge;
                 RenderData[index] = renderData;
                 States[index] = state;
             }

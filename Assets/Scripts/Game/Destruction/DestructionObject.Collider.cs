@@ -54,7 +54,16 @@ namespace CQC.Game.Destruction
             runtimePolygonCollider.sharedMaterial = targetCollider.sharedMaterial;
             runtimePolygonCollider.isTrigger = targetCollider.isTrigger;
             runtimePolygonCollider.usedByEffector = targetCollider.usedByEffector;
-            runtimePolygonCollider.density = targetCollider.density;
+            // Collider2D.density is only writable for a dynamic Rigidbody2D using
+            // auto mass. Destructible scenery commonly has no Rigidbody2D (or a
+            // static/kinematic one), where assigning density logs a native error.
+            var rigidbody = targetCollider.attachedRigidbody;
+            if (rigidbody != null &&
+                rigidbody.bodyType == RigidbodyType2D.Dynamic &&
+                rigidbody.useAutoMass)
+            {
+                runtimePolygonCollider.density = targetCollider.density;
+            }
             runtimePolygonCollider.offset = targetCollider.offset;
             return runtimePolygonCollider;
         }

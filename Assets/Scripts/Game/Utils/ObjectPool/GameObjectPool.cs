@@ -41,8 +41,11 @@ namespace CQC.Game.Utils.ObjectPools
 
         private void OnTake(GameObject obj)
         {
-            obj.SetActive(true);
+            // Transform jobs require an activated transform to be parentless.  Objects in this
+            // pool are kept under the inactive container while returned, so detach before
+            // enabling rather than briefly activating them in that hierarchy.
             obj.transform.SetParent(null);
+            obj.SetActive(true);
 #if CQC_DEBUG_OBJECTPOOLS
             if (!m_IsPrewarming)
                 RecordUsage();

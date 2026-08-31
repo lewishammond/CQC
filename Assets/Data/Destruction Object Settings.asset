@@ -19,3 +19,10 @@ MonoBehaviour:
   browningColor: {r: 0.36, g: 0.16, b: 0.05, a: 1}
   browningStrength: 0.184
   browningRadius: 0
+  collisionParticleSpawnerPrefab:
+    m_AssetGUID: 6e532a572d48df44aaa94ef06a03e39c
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  collisionParticleBurstCount: 24

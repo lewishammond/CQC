@@ -82,7 +82,7 @@ namespace CQC.Game.ParticleSim.Tests
             var parameters = Params(lifetime: 0.5f, speed: 2f, size: 1f);
             parameters.Direction = Spawner.DirectionShape.Line;
             parameters.DirectionAngle = 0f;
-            m_Spawner.Spawn(parameters);
+            m_Spawner.Spawn(parameters, Color.red);
 
             yield return new WaitForSeconds(0.2f);
 
@@ -90,12 +90,15 @@ namespace CQC.Game.ParticleSim.Tests
             Assert.That(particle.transform.position.x, Is.GreaterThan(0.1f));
             Assert.That(Mathf.Abs(particle.transform.position.y), Is.LessThan(0.05f));
             Assert.That(particle.transform.localScale.x, Is.InRange(0.25f, 0.95f));
-            Assert.That(particle.transform.position.z, Is.InRange(0.1f, 0.9f),
-                "Normalized lifetime should be carried in world Z for the batched Shader Graph.");
+            Assert.That(particle.transform.position.z, Is.EqualTo(parameters.CenterPos.z).Within(0.001f),
+                "Lifetime must not move a 2D particle along the camera axis.");
             Assert.That(particle.Renderer.color, Is.EqualTo(Color.white),
                 "Colour over life must be evaluated by the Shader Graph, not written per renderer each frame.");
             Assert.That(particle.Renderer.sharedMaterial.shader.name,
                 Is.EqualTo("Shader Graphs/CPU Particle SRP Batcher"));
+            Assert.That(particle.Renderer.sharedMaterial.GetColor("_ParticleStartColour"),
+                Is.EqualTo(Color.red),
+                "A fresh burst's runtime start colour must reach the instanced render material.");
             var colourLut = particle.Renderer.sharedMaterial.GetTexture("_ColourOverLifetime") as Texture2D;
             Assert.That(colourLut, Is.Not.Null);
             var midpoint = colourLut.GetPixelBilinear(0.5f, 0.5f);
