@@ -225,7 +225,7 @@ namespace CQC.Game.Loading.Editor
                 AssetDatabase.LoadAssetAtPath<SceneAsset>(levelPath);
 
             var coordinator =
-                UnityEngine.Object.FindFirstObjectByType<GameStartupCoordinator>(
+                UnityEngine.Object.FindAnyObjectByType<GameStartupCoordinator>(
                     FindObjectsInactive.Include);
 
             if (levelScene == null || coordinator == null)

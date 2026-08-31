@@ -1,4 +1,5 @@
 using CQC.Game.Utils.ObjectPools;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 
@@ -15,13 +16,15 @@ namespace CQC.Game.Weapons
         private bool m_IsFiring;
         private bool m_IsPoolReady;
         private Collider2D[] ownerColliders;
+        private readonly List<Collider2D> ownerColliderBuffer = new();
 
         private void Awake()
         {
             var ownerBody = GetComponentInParent<Rigidbody2D>();
-            ownerColliders = ownerBody != null
-                ? ownerBody.GetComponentsInChildren<Collider2D>(true)
-                : transform.root.GetComponentsInChildren<Collider2D>(true);
+            var ownerRoot = ownerBody != null ? ownerBody.transform : transform.root;
+            ownerColliderBuffer.Clear();
+            ownerRoot.GetComponentsInChildren(true, ownerColliderBuffer);
+            ownerColliders = ownerColliderBuffer.ToArray();
         }
 
         private void Start()

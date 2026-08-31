@@ -24,7 +24,7 @@ namespace CQC.Game.Destruction
                 wrapMode = TextureWrapMode.Clamp
             };
 
-            texture.SetPixels32(pixels.ToArray());
+            texture.SetPixelData(pixels, 0);
             texture.Apply(false);
 
             Sprite sprite = Sprite.Create(

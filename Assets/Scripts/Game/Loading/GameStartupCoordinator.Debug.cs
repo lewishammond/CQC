@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using extDebug.Notifications;
 using UnityEngine;
 using Eflatun.SceneReference;
-using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.ResourceManagement.ResourceProviders;

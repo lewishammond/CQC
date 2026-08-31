@@ -512,7 +512,13 @@ namespace CQC.Game.ParticleSim
             {
                 var particleObject = m_ParticlePool.Get();
                 if (!particleObject.TryGetComponent(out SimulatedParticle particle))
-                    particle = particleObject.AddComponent<SimulatedParticle>();
+                {
+                    Debug.LogError(
+                        $"Particle pool object '{particleObject.name}' is missing {nameof(SimulatedParticle)}.",
+                        particleObject);
+                    m_ParticlePool.Release(particleObject);
+                    continue;
+                }
 
                 particle.SetPool(m_ParticlePool);
 
@@ -709,7 +715,7 @@ namespace CQC.Game.ParticleSim
 
             colourOverLifetime ??= CreateWhiteGradient();
             EnsureRuntimeMaterial();
-            var colourPixels = new Color[k_CurveSamples];
+            var colourPixels = new Color32[k_CurveSamples];
             for (var i = 0; i < k_CurveSamples; i++)
             {
                 var time = (float)i / (k_CurveSamples - 1);
@@ -719,7 +725,7 @@ namespace CQC.Game.ParticleSim
                 colour.a *= alphaOverLifetime?.Evaluate(time) ?? 1f;
                 colourPixels[i] = colour;
             }
-            m_ColourOverLifetimeTexture.SetPixels(colourPixels);
+            m_ColourOverLifetimeTexture.SetPixels32(colourPixels);
             m_ColourOverLifetimeTexture.Apply(false, false);
             m_CurvesDirty = false;
         }

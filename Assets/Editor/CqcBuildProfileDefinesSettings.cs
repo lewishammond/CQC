@@ -15,11 +15,6 @@ using UnityEngine.UIElements;
 /// </summary>
 internal class CqcBuildProfileDefinesSettings : ScriptableObject
 {
-    // Build Profile settings are stored as a serialized sub-asset. Keeping a version field makes
-    // this component explicitly persistable while the actual defines remain on BuildProfile.
-    [SerializeField, HideInInspector]
-    private int m_Version = 1;
-
     [BuildProfileSettingsProvider(typeof(CqcBuildProfileDefinesSettings))]
     static BuildProfileSettingsProvider createProvider() => new BuildProfileSettingsProvider("CQC Defines")
     {
