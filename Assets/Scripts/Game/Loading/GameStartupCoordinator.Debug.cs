@@ -1,4 +1,4 @@
-#if CQC_DEBUG_LOADING
+#if CQC_DEBUG_LOADING && EXT_DEBUG_ENABLE
 using System.Collections.Generic;
 using extDebug.Notifications;
 using UnityEngine;

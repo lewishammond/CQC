@@ -104,34 +104,49 @@ internal sealed class CqcBuildProfileDefinesSettingsEditor : Editor
         }
 
         EditorGUILayout.HelpBox(
-            "Symbols are found by scanning project source files for names starting with CQC_. Changes are saved to this Build Profile.",
+            "CQC_ symbols are discovered automatically from project source files. Changes are saved to this Build Profile.",
             MessageType.None);
 
         var availableDefines = GetProjectDefines(profile);
         if (availableDefines.Count == 0)
-        {
             EditorGUILayout.HelpBox("No CQC_ symbols were found in the project.", MessageType.Info);
-            return;
-        }
 
         var enabledDefines = new HashSet<string>(profile.scriptingDefines ?? Array.Empty<string>(), StringComparer.Ordinal);
         foreach (var define in availableDefines)
-        {
-            var enabled = enabledDefines.Contains(define);
-            var newEnabled = EditorGUILayout.ToggleLeft(define, enabled);
-            if (newEnabled == enabled)
-                continue;
+            DrawDefineToggle(profile, enabledDefines, define);
 
-            Undo.RecordObject(profile, "Toggle CQC Build Profile Define");
-            if (newEnabled)
-                enabledDefines.Add(define);
-            else
-                enabledDefines.Remove(define);
+        EditorGUILayout.Space(10);
+        EditorGUILayout.LabelField("External Debug", EditorStyles.boldLabel);
+        DrawDefineToggle(profile, enabledDefines, CqcProjectSettings.ExternalDebugSymbol,
+            CqcProjectSettings.instance.CustomSymbols.Contains(CqcProjectSettings.ExternalDebugSymbol));
 
-            profile.scriptingDefines = enabledDefines.OrderBy(value => value, StringComparer.Ordinal).ToArray();
-            EditorUtility.SetDirty(profile);
-            AssetDatabase.SaveAssetIfDirty(profile);
-        }
+        EditorGUILayout.Space(10);
+        EditorGUILayout.LabelField("Custom Symbols", EditorStyles.boldLabel);
+        foreach (var define in CqcProjectSettings.instance.CustomSymbols
+                     .Where(define => !string.Equals(define, CqcProjectSettings.ExternalDebugSymbol, StringComparison.Ordinal)))
+            DrawDefineToggle(profile, enabledDefines, define);
+    }
+
+    private static void DrawDefineToggle(BuildProfile profile, HashSet<string> enabledDefines, string define,
+        bool visible = true)
+    {
+        if (!visible)
+            return;
+
+        var enabled = enabledDefines.Contains(define);
+        var newEnabled = EditorGUILayout.ToggleLeft(define, enabled);
+        if (newEnabled == enabled)
+            return;
+
+        Undo.RecordObject(profile, "Toggle Build Profile Define");
+        if (newEnabled)
+            enabledDefines.Add(define);
+        else
+            enabledDefines.Remove(define);
+
+        profile.scriptingDefines = enabledDefines.OrderBy(value => value, StringComparer.Ordinal).ToArray();
+        EditorUtility.SetDirty(profile);
+        AssetDatabase.SaveAssetIfDirty(profile);
     }
 
     private static BuildProfile GetContainingBuildProfile(UnityEngine.Object settings)

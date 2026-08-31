@@ -26,7 +26,7 @@ MonoBehaviour:
   m_ScriptingDefines:
   - CQC_DEBUG_LOADING
   - CQC_DEBUG_OBJECTPOOLS
-  - CQC_DEBUG_DEBUGMENU
+  - EXT_DEBUG_ENABLE
   - MOREMOUNTAINS_NICEVIBRATIONS_INSTALLED
   m_PlayerSettingsYaml:
     m_Settings: []
