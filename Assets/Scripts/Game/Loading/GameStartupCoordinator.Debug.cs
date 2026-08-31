@@ -2,6 +2,12 @@
 using System.Collections.Generic;
 using extDebug.Notifications;
 using UnityEngine;
+using Eflatun.SceneReference;
+using UnityEngine;
+using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
+using UnityEngine.ResourceManagement.ResourceProviders;
+
 
 namespace CQC.Game.Loading
 {
@@ -106,6 +112,53 @@ namespace CQC.Game.Loading
             return loader is Component component
                 ? component.name
                 : loader.GetType().Name;
+        }
+    }
+}
+#endif
+
+#if CQC_DEBUG_LOADING_ADDRESSABLES
+
+namespace CQC.Game.Loading
+{
+    public sealed partial class GameStartupCoordinator
+    {
+        partial void DebugAddressablesLoadStarted(SceneReference sceneReference)
+        {
+            Debug.Log($"[Loading/Addressables] Load requested: " +
+                      $"name='{sceneReference?.Name}', address='{sceneReference?.Address}', " +
+                      $"path='{sceneReference?.Path}', guid='{sceneReference?.Guid}', " +
+                      $"isEditor={Application.isEditor}, playMode={Application.isPlaying}", this);
+        }
+
+        partial void DebugAddressablesOperationCreated(
+            SceneReference sceneReference,
+            AsyncOperationHandle<SceneInstance> operation)
+        {
+            Debug.Log($"[Loading/Addressables] Operation created: " +
+                      $"name='{sceneReference?.Name}', valid={operation.IsValid()}, " +
+                      $"status={operation.Status}, done={operation.IsDone}, " +
+                      $"debugName='{operation.DebugName}'", this);
+        }
+
+        partial void DebugAddressablesOperationCompleted(
+            SceneReference sceneReference,
+            AsyncOperationHandle<SceneInstance> operation)
+        {
+            var exception = operation.OperationException;
+            var result = operation.Result;
+            var scene = result.Scene;
+
+            Debug.Log($"[Loading/Addressables] Operation completed: " +
+                      $"name='{sceneReference?.Name}', address='{sceneReference?.Address}', " +
+                      $"status={operation.Status}, valid={operation.IsValid()}, done={operation.IsDone}, " +
+                      $"sceneHandleValid={result.Scene.IsValid()}, sceneName='{scene.name}', " +
+                      $"scenePath='{scene.path}', loaded={scene.isLoaded}, " +
+                      $"exception='{exception?.GetType().Name}: {exception?.Message}'", this);
+
+            if (operation.Status != AsyncOperationStatus.Succeeded || exception != null)
+                Debug.LogError($"[Loading/Addressables] Scene load failed for address '{sceneReference?.Address}'. " +
+                               $"Full operation exception: {exception}", this);
         }
     }
 }

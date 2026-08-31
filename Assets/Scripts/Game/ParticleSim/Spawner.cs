@@ -53,6 +53,16 @@ namespace CQC.Game.ParticleSim
             public Vector2 MinMaxAngularVelocity;
         }
 
+        /// <summary>A point burst with its own position, colour, and world-space heading.</summary>
+        [Serializable]
+        public struct PointBurst
+        {
+            public int Count;
+            public Vector3 Position;
+            public Color StartColour;
+            public float WorldDirectionAngle;
+        }
+
         [Header("Particle Pool")]
         [SerializeField] private AssetReferenceGameObject particlePrefab;
         [SerializeField] private Material particleMaterial;
@@ -360,6 +370,38 @@ namespace CQC.Game.ParticleSim
                 particleStartColour);
         }
 
+        /// <summary>
+        /// Emits multiple point bursts in one pool acquisition and one simulation completion.
+        /// Each burst retains an independent world-space direction and start colour.
+        /// </summary>
+        public void SpawnPointBursts(IReadOnlyList<PointBurst> bursts)
+        {
+            if (bursts == null || bursts.Count == 0)
+                return;
+            if (!TryResolveParticlePool())
+                throw new InvalidOperationException("No particle pool is available. Assign a particle prefab or call SetParticlePool first.");
+
+            var totalCount = 0;
+            for (var i = 0; i < bursts.Count; i++)
+                totalCount += Mathf.Max(0, bursts[i].Count);
+            if (totalCount == 0)
+                return;
+
+            if (m_Particles.Count == 0)
+                SetRenderStartColour(bursts[0].StartColour);
+
+            CompleteSimulation();
+            EnsureParticleCapacity(m_Particles.Count + totalCount);
+            var emitterRotation = transform.eulerAngles.z;
+            for (var i = 0; i < bursts.Count; i++)
+            {
+                var burst = bursts[i];
+                Emit(Mathf.Max(0, burst.Count), burst.Position, SpawnShape.Point, 0f, Vector2.zero, false,
+                    directionShape, burst.WorldDirectionAngle + directionAngle - emitterRotation, coneAngle, default, speed, lifetime,
+                    size, rotation, angularVelocity, burst.StartColour, completeSimulation: false);
+            }
+        }
+
         private void SetRenderStartColour(Color particleStartColour)
         {
             EnsureRuntimeMaterial();
@@ -456,13 +498,15 @@ namespace CQC.Game.ParticleSim
         private void Emit(int count, Vector3 center, SpawnShape areaShape, float radius, Vector2 boxSize, bool fromEdge,
             DirectionShape emissionDirection, float heading, float spread, Vector2 circleAngleRange, Vector2 speedRange,
             Vector2 lifetimeRange, Vector2 sizeRange, Vector2 rotationRange, Vector2 angularVelocityRange,
-            Color particleStartColour)
+            Color particleStartColour, bool completeSimulation = true)
         {
             if (count <= 0)
                 return;
 
-            CompleteSimulation();
+            if (completeSimulation)
+                CompleteSimulation();
             EnsureParticleCapacity(m_Particles.Count + count);
+            EnsureRuntimeMaterial();
 
             for (var i = 0; i < count; i++)
             {
@@ -472,17 +516,20 @@ namespace CQC.Game.ParticleSim
 
                 particle.SetPool(m_ParticlePool);
 
-                if (!particleObject.TryGetComponent<SpriteRenderer>(out _))
-                    particleObject.AddComponent<SpriteRenderer>();
-
-                EnsureRuntimeMaterial();
-                EnsureRenderResources(particle.Renderer);
-                particle.Renderer.sharedMaterial = m_RuntimeParticleMaterial;
-                particle.Renderer.color = Color.white;
+                var renderer = particle.Renderer;
+                // All instances from this particle pool share the same authored sprite.
+                // Resolve its render resources once per spawner instead of once per particle.
+                if (m_RenderSprite == null)
+                    EnsureRenderResources(renderer);
+                if (renderer.sharedMaterial != m_RuntimeParticleMaterial)
+                    renderer.sharedMaterial = m_RuntimeParticleMaterial;
+                if (renderer.color != Color.white)
+                    renderer.color = Color.white;
                 // Individual SpriteRenderers cannot merge independently transformed draws in URP 2D.
                 // Keep the component as the prefab's sprite/material authoring source, but submit all
                 // live particle sprite quads through one instanced render batch instead.
-                particle.Renderer.enabled = false;
+                if (renderer.enabled)
+                    renderer.enabled = false;
 
                 var randomOffset = RandomSpawnOffset(areaShape, radius, boxSize, fromEdge);
                 // Keep particles on the emitter's depth plane. Lifetime is sent separately

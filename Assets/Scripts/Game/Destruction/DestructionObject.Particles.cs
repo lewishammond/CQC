@@ -6,8 +6,11 @@ namespace CQC.Game.Destruction
 {
     public partial class DestructionObject
     {
+        private readonly System.Collections.Generic.List<Spawner.PointBurst> m_CollisionParticleBursts = new(8);
+
         private void EmitCollisionParticles()
         {
+            m_CollisionParticleBursts.Clear();
             for (int i = 0; i < runningCollisionJobs.Count; i++)
             {
                 TextureCollisionPoint hit = runningCollisionJobs[i].Output[0];
@@ -15,17 +18,27 @@ namespace CQC.Game.Destruction
                     continue;
 
                 Color color = (Color)hit.Color * spriteRenderer.color;
-                EmitParticles(
-                    new Vector3(
+                // Collision2D reports the contact normal with the opposite winding for this
+                // receiver, so reverse it to aim the burst back out from the impact.
+                var heading = Mathf.Atan2(-runningCollisionJobs[i].ImpactNormal.y,
+                    -runningCollisionJobs[i].ImpactNormal.x) * Mathf.Rad2Deg;
+                m_CollisionParticleBursts.Add(new Spawner.PointBurst
+                {
+                    Count = settings.CollisionParticleBurstCount,
+                    Position = new Vector3(
                         hit.WorldPosition.x,
                         hit.WorldPosition.y,
                         spriteRenderer.transform.position.z),
-                    color,
-                    runningCollisionJobs[i].ImpactNormal);
+                    StartColour = color,
+                    WorldDirectionAngle = heading
+                });
             }
+
+            if (m_CollisionParticleBursts.Count > 0)
+                EmitParticles(m_CollisionParticleBursts);
         }
 
-        private void EmitParticles(Vector3 position, Color color, Vector2 impactNormal)
+        private void EmitParticles(System.Collections.Generic.IReadOnlyList<Spawner.PointBurst> bursts)
         {
             var spawnerPrefab = settings.CollisionParticleSpawnerPrefab;
             if (spawnerPrefab == null || !spawnerPrefab.RuntimeKeyIsValid())
@@ -63,34 +76,15 @@ namespace CQC.Game.Destruction
                 return;
             }
 
-            // Collision2D reports the contact normal with the opposite winding for this
-            // receiver, so reverse it to aim the burst back out from the impact.
-            float heading = Mathf.Atan2(-impactNormal.y, -impactNormal.x) * Mathf.Rad2Deg;
             spawnerObject.transform.SetPositionAndRotation(
-                position,
-                Quaternion.Euler(0f, 0f, heading));
+                bursts[0].Position,
+                Quaternion.Euler(0f, 0f, bursts[0].WorldDirectionAngle));
             try
             {
                 // The sampled texture colour is the particle colour. Do not multiply it
                 // by this shared prefab's artistic yellow/red colour gradient.
                 spawner.UseUnmodulatedStartColour();
-                // An explosion must begin exactly at the impact point. The shared spawner
-                // prefab may use a circular/box spawn region for other effects, which
-                // would make particles appear to originate outside this impact cone.
-                spawner.Spawn(new Spawner.SpawnParams
-                {
-                    Count = settings.CollisionParticleBurstCount,
-                    CenterPos = position,
-                    Shape = Spawner.SpawnShape.Point,
-                    Direction = spawner.EmissionDirection,
-                    DirectionAngle = spawner.DirectionAngle,
-                    ConeAngle = spawner.ConeAngle,
-                    MinMaxSpeed = spawner.SpeedRange,
-                    MinMaxLifetime = spawner.LifetimeRange,
-                    MinMaxSize = spawner.SizeRange,
-                    MinMaxRotation = spawner.RotationRange,
-                    MinMaxAngularVelocity = spawner.AngularVelocityRange
-                }, color);
+                spawner.SpawnPointBursts(bursts);
             }
             catch (System.Exception exception)
             {

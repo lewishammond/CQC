@@ -39,6 +39,7 @@ namespace CQC.Game.Utils.ObjectPools
 
         [SerializeField] private List<PoolDefinition> pools = new();
         private readonly Dictionary<string, GameObjectPool> m_Pools = new();
+        private readonly HashSet<AssetReferenceGameObject> m_RequestedReferences = new();
         private bool m_IsLoaded;
         private bool m_IsLoading;
         private bool m_HasLoadFailed;
@@ -95,13 +96,19 @@ namespace CQC.Game.Utils.ObjectPools
                 }
 
                 m_LoadingStatus = $"Loading pool {i + 1} of {pools.Count}";
+                m_RequestedReferences.Add(definition.Prefab);
                 var loadOperation = definition.Prefab.LoadAssetAsync<GameObject>();
                 while (!loadOperation.IsDone)
                     await Awaitable.NextFrameAsync();
 
-                if (loadOperation.Result == null)
+                if (loadOperation.Status != UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationStatus.Succeeded ||
+                    loadOperation.Result == null)
                 {
-                    FailLoad($"Failed to load Addressable prefab for pool {i + 1}.");
+                    var exception = loadOperation.OperationException;
+                    definition.Prefab.ReleaseAsset();
+                    m_RequestedReferences.Remove(definition.Prefab);
+                    FailLoad($"Failed to load Addressable prefab for pool {i + 1} " +
+                             $"(GUID '{definition.Prefab.AssetGUID}', status {loadOperation.Status}): {exception}");
                     return;
                 }
 
@@ -155,10 +162,13 @@ namespace CQC.Game.Utils.ObjectPools
 
         private void OnDestroy()
         {
-            foreach (var definition in pools)
+            foreach (var prefab in m_RequestedReferences)
             {
-                definition.Prefab?.ReleaseAsset();
+                if (prefab.OperationHandle.IsValid())
+                    prefab.ReleaseAsset();
             }
+
+            m_RequestedReferences.Clear();
 
             if (s_instance == this)
                 s_instance = null;

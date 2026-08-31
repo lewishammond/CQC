@@ -12,6 +12,8 @@ namespace CQC.Game.Loading
     [DefaultExecutionOrder(-10000)]
     public sealed partial class GameStartupCoordinator : MonoBehaviour
     {
+        private const float k_SceneLoadTimeoutSeconds = 30f;
+
         [SerializeField] private SceneReference GameScene;
 
         private readonly List<IMustLoadBeforePlay> m_Loaders = new();
@@ -38,28 +40,16 @@ namespace CQC.Game.Loading
 
             DebugLoadingStarted();
 
-            SceneReference[] scenesToLoad = new[] { GameScene, levelScene };
+            // Unity blocks subsequent async scene loads while a previous scene is waiting for
+            // activation. Activate the support scene before beginning the deferred level load.
+            DebugLoadingScene(GameScene.Name);
+            var gameLoadAttempt = await LoadSceneAsync(GameScene, activateOnLoad: true);
+            if (!gameLoadAttempt.loaded)
+                return;
 
-            SceneInstance[] scenes = new SceneInstance[scenesToLoad.Length];
-            for (var index = 0; index < scenesToLoad.Length; index++)
-            {
-                var sceneReference = scenesToLoad[index];
-                DebugLoadingScene(sceneReference.Name);
+            DebugLoadingSceneLoaded(GameScene.Name);
+            DebugLoadingSceneActivated(GameScene.Name);
 
-                var loadAttempt = await LoadSceneAsync(sceneReference);
-                if (!loadAttempt.loaded)
-                    return;
-
-                scenes[index] = loadAttempt.scene;
-                DebugLoadingSceneLoaded(sceneReference.Name);
-            }
-
-            for (var index = 0; index < scenes.Length; index++)
-            {
-                await scenes[index].ActivateAsync();
-                DebugLoadingSceneActivated(scenesToLoad[index].Name);
-            }
-            
             // Give newly loaded scene objects one frame to initialise.
             await Awaitable.NextFrameAsync();
             
@@ -82,6 +72,18 @@ namespace CQC.Game.Loading
                 }
             }
 
+            // A scene held at 90% by activateOnLoad: false blocks Unity's async queue,
+            // including Addressables asset loads performed by the preload requirements.
+            // Finish those requirements before starting the deferred level load.
+            DebugLoadingScene(levelScene.Name);
+            var levelLoadAttempt = await LoadSceneAsync(levelScene, activateOnLoad: false);
+            if (!levelLoadAttempt.loaded)
+                return;
+
+            DebugLoadingSceneLoaded(levelScene.Name);
+            await levelLoadAttempt.scene.ActivateAsync();
+            DebugLoadingSceneActivated(levelScene.Name);
+
             DebugLoadingComplete();
 
             SceneManager.SetActiveScene(levelScene.LoadedScene);
@@ -89,11 +91,13 @@ namespace CQC.Game.Loading
             await SceneManager.UnloadSceneAsync(gameObject.scene);
         }
 
-        private async Awaitable<(bool loaded, SceneInstance scene)> LoadSceneAsync(SceneReference sceneReference)
+        private async Awaitable<(bool loaded, SceneInstance scene)> LoadSceneAsync(
+            SceneReference sceneReference,
+            bool activateOnLoad)
         {
             if (sceneReference.TryGetAddress(out _) || Application.isEditor)
             {
-                return await LoadAddressablesSceneAsync(sceneReference);
+                return await LoadAddressablesSceneAsync(sceneReference, activateOnLoad);
             }
 
             return (false, default);
@@ -116,17 +120,45 @@ namespace CQC.Game.Loading
             return true;
         }
 
-        private async Awaitable<(bool loaded, SceneInstance Scene)> LoadAddressablesSceneAsync(SceneReference sceneReference)
+        private async Awaitable<(bool loaded, SceneInstance Scene)> LoadAddressablesSceneAsync(
+            SceneReference sceneReference,
+            bool activateOnLoad)
         {
-            var operation = Addressables.LoadSceneAsync(sceneReference.Address, LoadSceneMode.Additive, false);
+#if CQC_DEBUG_LOADING_ADDRESSABLES
+            DebugAddressablesLoadStarted(sceneReference);
+#endif
+            var operation = Addressables.LoadSceneAsync(
+                sceneReference.Address,
+                LoadSceneMode.Additive,
+                activateOnLoad);
+#if CQC_DEBUG_LOADING_ADDRESSABLES
+            DebugAddressablesOperationCreated(sceneReference, operation);
+#endif
             if (!operation.IsValid())
             {
                 Fail($"Could not begin loading scene '{sceneReference.Name}'.");
                 return (false, default);
             }
 
-            while (!operation.IsDone)
+            var timeoutAt = Time.realtimeSinceStartup + k_SceneLoadTimeoutSeconds;
+            while (!operation.IsDone && Time.realtimeSinceStartup < timeoutAt)
                 await Awaitable.NextFrameAsync();
+
+            if (!operation.IsDone)
+            {
+                Fail($"Timed out loading scene '{sceneReference.Name}'.");
+                return (false, default);
+            }
+
+#if CQC_DEBUG_LOADING_ADDRESSABLES
+            DebugAddressablesOperationCompleted(sceneReference, operation);
+#endif
+
+            if (operation.Status != UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationStatus.Succeeded)
+            {
+                Fail($"Failed to load scene '{sceneReference.Name}': {operation.OperationException}");
+                return (false, default);
+            }
             
             return (true, operation.Result);
         }
@@ -169,5 +201,14 @@ namespace CQC.Game.Loading
         partial void DebugLoadingLoaderFinished(IMustLoadBeforePlay loader);
         partial void DebugLoadingComplete();
         partial void DebugLoadingFailed(string error);
+#if CQC_DEBUG_LOADING_ADDRESSABLES
+        partial void DebugAddressablesLoadStarted(SceneReference sceneReference);
+        partial void DebugAddressablesOperationCreated(
+            SceneReference sceneReference,
+            UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle<SceneInstance> operation);
+        partial void DebugAddressablesOperationCompleted(
+            SceneReference sceneReference,
+            UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationHandle<SceneInstance> operation);
+#endif
     }
 }
