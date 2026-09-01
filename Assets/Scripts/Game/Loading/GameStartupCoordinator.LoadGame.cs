@@ -11,7 +11,9 @@ namespace CQC.Game.Loading
             await Awaitable.MainThreadAsync();
 
             DebugLoadingStarted();
+            SetLoadingState(0f, "Preparing game");
 
+            SetLoadingState(0.05f, $"Loading scene: {GameScene.Name}");
             if (!await LoadGameSceneAsync())
                 return;
 
@@ -24,6 +26,7 @@ namespace CQC.Game.Loading
                 return;
             }
 
+            SetLoadingState(0.7f, $"Loading scene: {loadingParams.Map.Scene.Name}");
             if (!await LoadLevelSceneAsync(loadingParams.Map.Scene))
                 return;
 
@@ -33,12 +36,13 @@ namespace CQC.Game.Loading
         private async Awaitable<bool> LoadGameSceneAsync()
         {
             DebugLoadingScene(GameScene.Name);
-            var loadAttempt = await LoadSceneAsync(GameScene, activateOnLoad: true);
+            var loadAttempt = await LoadSceneAsync(GameScene, activateOnLoad: true, 0.05f, 0.3f);
             if (!loadAttempt.loaded)
                 return false;
 
             DebugLoadingSceneLoaded(GameScene.Name);
             DebugLoadingSceneActivated(GameScene.Name);
+            SetLoadingState(0.3f, "Preparing loading requirements");
 
             // Give newly loaded scene objects one frame to initialise.
             await Awaitable.NextFrameAsync();
@@ -53,11 +57,14 @@ namespace CQC.Game.Loading
             foreach (var loader in m_Loaders)
                 DebugLoadingLoaderDiscovered(loader);
 
-            foreach (var loader in m_Loaders)
+            for (var i = 0; i < m_Loaders.Count; i++)
             {
+                var loader = m_Loaders[i];
                 DebugLoadingLoaderStarted(loader);
+                SetLoadingState(0.3f + 0.4f * (i / (float)m_Loaders.Count), loader.LoadingStatus);
                 await loader.LoadBeforePlayAsync();
                 DebugLoadingLoaderFinished(loader);
+                SetLoadingState(0.3f + 0.4f * ((i + 1) / (float)m_Loaders.Count), loader.LoadingStatus);
 
                 if (loader.HasLoadFailed)
                 {
@@ -66,17 +73,19 @@ namespace CQC.Game.Loading
                 }
             }
 
+            SetLoadingState(0.7f, "Loading level");
             return true;
         }
 
         private async Awaitable<bool> LoadLevelSceneAsync(SceneReference levelScene)
         {
             DebugLoadingScene(levelScene.Name);
-            var loadAttempt = await LoadSceneAsync(levelScene, activateOnLoad: false);
+            var loadAttempt = await LoadSceneAsync(levelScene, activateOnLoad: false, 0.7f, 0.9f);
             if (!loadAttempt.loaded)
                 return false;
 
             DebugLoadingSceneLoaded(levelScene.Name);
+            SetLoadingState(0.9f, $"Activating scene: {levelScene.Name}");
             await loadAttempt.scene.ActivateAsync();
             DebugLoadingSceneActivated(levelScene.Name);
             return true;
@@ -84,7 +93,14 @@ namespace CQC.Game.Loading
 
         private async Awaitable CompleteLoadingAsync(SceneReference levelScene)
         {
+            SetLoadingState(1f, "Loading complete");
             DebugLoadingComplete();
+            IsLoading = false;
+
+            // Give the loading scene's CanvasGroup time to fade away before unloading it.
+            var fadeOutUntil = Time.unscaledTime + 0.35f;
+            while (Time.unscaledTime < fadeOutUntil)
+                await Awaitable.NextFrameAsync();
 
             SceneManager.SetActiveScene(levelScene.LoadedScene);
             await SceneManager.UnloadSceneAsync(gameObject.scene);
