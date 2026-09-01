@@ -300,7 +300,7 @@ namespace CQC.Game.Loading.Editor
 
         private static string FindGameModePath(IGameModeDescription description)
         {
-            return FindGameModes().FirstOrDefault(mode => mode.Description == description)?.AssetPath ?? string.Empty;
+            return FindGameModes().FirstOrDefault(mode => mode.Description == (GameModeDescription)description)?.AssetPath ?? string.Empty;
         }
 
         private static void OnPlayModeStateChanged(PlayModeStateChange state)

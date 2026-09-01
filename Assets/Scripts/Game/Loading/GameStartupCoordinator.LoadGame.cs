@@ -1,3 +1,5 @@
+using CQC.Game.GameModes;
+using CQC.Game.GameModes.Game.GameModes.Implementations;
 using Eflatun.SceneReference;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -31,7 +33,15 @@ namespace CQC.Game.Loading
                 return;
             
             SetLoadingState(LoadingState.PreparingGameMode, loadingParams.GameModeDescription.Name);
-            if(loadingParams.GameModeImplementationPrefab is Imust)
+
+            var gameMode = loadingParams.GameModeImplementationPrefab;
+            if (loadingParams.GameModeImplementationPrefab is IMustCreateRuntimeInstance mustCreate)
+            {
+                gameMode =
+                    mustCreate.CreateRuntimeInstance(loadingParams.GameModeImplementationPrefab);
+            }
+
+            await gameMode.PrepareGameMode();
 
             await CompleteLoadingAsync(loadingParams.Map.Scene);
         }

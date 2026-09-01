@@ -6,7 +6,7 @@ namespace CQC.Game.GameModes.Implementations
     [CreateAssetMenu(fileName = "New Deathmatch", menuName = EditorMenuLocation + "Deathmatch", order = 2001)]
     public class Deathmatch : AbstractGameModeImplementation
     {
-        protected override IEnumerator PrepareGameMode_Internal()
+        protected override Awaitable PrepareGameMode_Internal()
         {
             throw new System.NotImplementedException();
         }

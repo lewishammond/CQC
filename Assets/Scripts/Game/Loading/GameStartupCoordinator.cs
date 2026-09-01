@@ -51,7 +51,7 @@ namespace CQC.Game.Loading
         {
             IsLoading = false;
             HasLoadingFailed = true;
-            LoadingStatus = string.IsNullOrWhiteSpace(error) ? "Loading failed" : error;
+            LoadingStatus = "Failed to Load Game";
             DebugLoadingFailed(error);
             Debug.LogError(error, this);
         }

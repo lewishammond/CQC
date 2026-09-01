@@ -11,7 +11,7 @@ namespace CQC.Game.GameModes
         private bool m_IsRuntimeInstance;
 
         public T CreateRuntimeInstance<T>(T asset)
-            where T : IMustCreateRuntimeInstance
+            where T : AbstractGameModeImplementation
         {
             if (asset == null)
                 throw new ArgumentNullException(nameof(asset));
@@ -25,6 +25,16 @@ namespace CQC.Game.GameModes
             return instance;
         }
 
+        T IMustCreateRuntimeInstance.CreateRuntimeInstance<T>(T asset)
+        {
+            if (asset is not AbstractGameModeImplementation gameModeImplementation)
+                throw new ArgumentException(
+                    $"{typeof(T).Name} must derive from {nameof(AbstractGameModeImplementation)}.",
+                    nameof(asset));
+
+            return (T)(object)CreateRuntimeInstance(gameModeImplementation);
+        }
+
         protected void EnsureRuntimeInstance()
         {
             if (Application.isPlaying && !m_IsRuntimeInstance)
@@ -34,10 +44,13 @@ namespace CQC.Game.GameModes
             }
         }
         
-        public IEnumerator PrepareGameMode()
+        public async Awaitable PrepareGameMode()
         {
             EnsureRuntimeInstance();
-            yield return PrepareGameMode_Internal();
+
+            await Awaitable.MainThreadAsync();
+            
+            await PrepareGameMode_Internal();
         }
 
         public bool ShouldEndMatch()
@@ -52,7 +65,7 @@ namespace CQC.Game.GameModes
             TickGameMode_Internal();
         }
         
-        protected abstract IEnumerator PrepareGameMode_Internal();
+        protected abstract Awaitable PrepareGameMode_Internal();
         protected abstract bool ShouldEndMatch_Internal();
         protected abstract void TickGameMode_Internal();
     }

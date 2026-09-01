@@ -1,10 +1,11 @@
 ﻿using System.Collections;
+using UnityEngine;
 
 namespace CQC.Game.GameModes
 {
     public interface IGameModeImplementation
     {
-        public IEnumerator PrepareGameMode(); 
+        public Awaitable PrepareGameMode(); 
         public bool ShouldEndMatch();
         public void TickGameMode();
     }
