@@ -12,8 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cbf677b226dd4c80b6663bed44336c46, type: 3}
   m_Name: Deathmatch
   m_EditorClassIdentifier: CQC.Game.GameModes::CQC.Game.GameModes.GameModeDescription
-  <Name>k__BackingField: 
-  <Description>k__BackingField: 
-  <IsTeamBased>k__BackingField: 0
+  implementation: {fileID: 0}
+  <Name>k__BackingField: Deathmatch
+  <Description>k__BackingField: Solo Deathmatch
+  <ShortName>k__BackingField: DM
+  <ModeFlags>k__BackingField: 0
   <MinPlayers>k__BackingField: 1
   <MaxPlayers>k__BackingField: 4
+  <InRelease>k__BackingField: 5

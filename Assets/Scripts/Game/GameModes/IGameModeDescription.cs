@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using CQC.Game.Maps.Game.Maps;
+using CQC.Game.Maps;
 
 namespace CQC.Game.GameModes
 {
@@ -27,6 +27,7 @@ namespace CQC.Game.GameModes
         public int MaxPlayers { get; }
         
         public string Name { get; }
+        public string ShortName { get; }
         public string Description { get; }
 
         public IGameModeImplementation Implementation { get; }

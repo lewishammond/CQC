@@ -2,7 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Eflatun.SceneReference;
+using CQC.Game.GameModes;
+using CQC.Game.Maps;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEditor.Toolbars;
@@ -10,250 +11,322 @@ using UnityEngine;
 
 namespace CQC.Game.Loading.Editor
 {
-    /// <summary>
-    /// Adds a main-toolbar split button that starts a level through LoadingScene.
-    /// </summary>
     [InitializeOnLoad]
     internal static class StartLevelToolbar
     {
         private const string ToolbarPath = "CQC/Start Level";
         private const string LoadingScenePath = "Assets/Scenes/LoadingScene.unity";
-        private const string LevelsFolder = "Assets/Scenes/Levels";
-
-        private const string SelectedLevelKey = "CQC.StartLevel.SelectedLevel";
-        private const string PendingLevelKey = "CQC.StartLevel.PendingLevel";
+        private const string GameModesFolder = "Assets/Data/GameModes";
+        private const string SelectedGameModeKey = "CQC.StartLevel.SelectedGameMode";
+        private const string SelectedMapKey = "CQC.StartLevel.SelectedMap";
+        private const string SelectedPlayerCountKey = "CQC.StartLevel.SelectedPlayerCount";
         private const string PreviousStartSceneKey = "CQC.StartLevel.PreviousStartScene";
 
         private static MainToolbarButton s_Button;
         private static MainToolbarDropdown s_Dropdown;
+
+        private sealed class GameModeOption
+        {
+            public string AssetPath;
+            public GameModeDescription Description;
+        }
 
         static StartLevelToolbar()
         {
             EditorApplication.playModeStateChanged += OnPlayModeStateChanged;
         }
 
-        [MainToolbarElement(
-            ToolbarPath,
-            defaultDockPosition = MainToolbarDockPosition.Middle,
-            defaultDockIndex = 1)]
+        [MainToolbarElement(ToolbarPath, defaultDockPosition = MainToolbarDockPosition.Middle, defaultDockIndex = 1)]
         private static IEnumerable<MainToolbarElement> CreateToolbar()
         {
-            s_Button = new MainToolbarButton(
-                CreateButtonContent(),
-                StartSelectedLevel)
+            s_Button = new MainToolbarButton(CreateButtonContent(), PlaySelectedConfiguration)
             {
-                enabled = CanStartLevel()
+                enabled = CanPlaySelectedConfiguration()
             };
-
-            // Intentionally no text: this acts as the dropdown half
-            // of the split button.
             s_Dropdown = new MainToolbarDropdown(
-                new MainToolbarContent(
-                    string.Empty,
-                    "Choose and start a level"),
-                ShowLevelMenu)
+                new MainToolbarContent(string.Empty, "Choose a game mode, map variant, and player count"),
+                ShowConfigurationMenu)
             {
                 enabled = !EditorApplication.isPlayingOrWillChangePlaymode
             };
-
             yield return s_Button;
             yield return s_Dropdown;
         }
 
         private static MainToolbarContent CreateButtonContent()
         {
-            var selectedPath = GetSelectedLevelPath();
+            var mode = FindGameModes().FirstOrDefault(candidate => candidate.AssetPath ==
+                SessionState.GetString(SelectedGameModeKey, string.Empty));
+            if (mode == null)
+                return new MainToolbarContent("Play", "Select a game configuration");
 
-            var label = string.IsNullOrEmpty(selectedPath)
-                ? "Start Level"
-                : $"Start: {Path.GetFileNameWithoutExtension(selectedPath)}";
+            var maps = FindSupportedMaps(mode.Description);
+            var selectedMapPath = SessionState.GetString(SelectedMapKey, string.Empty);
+            var map = maps.FirstOrDefault(candidate => candidate.Scene.Path == selectedMapPath);
+            var mapName = map == null ? "—" : map.Scene.Name;
+            var playerCount = Mathf.Clamp(
+                SessionState.GetInt(SelectedPlayerCountKey, mode.Description.MinPlayers),
+                mode.Description.MinPlayers,
+                mode.Description.MaxPlayers);
 
-            return new MainToolbarContent(
-                label,
-                "Start the selected level through LoadingScene");
+            var hasImplementation = mode.Description.Implementation != null;
+            var modeName = GetModeShortName(mode);
+            var label = $"{modeName} | {mapName} | {playerCount}";
+            var tooltip = "Play the selected game configuration through LoadingScene";
+            if (!hasImplementation)
+            {
+                label = $"⚠ {modeName}";
+                tooltip = $"Warning: no implementation assigned. Current configuration: {modeName} | {mapName} | {playerCount}";
+            }
+
+            return new MainToolbarContent(label, tooltip);
         }
 
-        private static string GetSelectedLevelPath()
+        private static GameLoadingParams GetSelectedConfiguration()
         {
-            var selectedPath = SessionState.GetString(
-                SelectedLevelKey,
-                string.Empty);
+            var modes = FindGameModes();
+            if (modes.Length == 0)
+                return null;
 
-            if (!string.IsNullOrEmpty(selectedPath))
-                return selectedPath;
+            var selectedMode = modes.FirstOrDefault(mode => mode.AssetPath ==
+                SessionState.GetString(SelectedGameModeKey, string.Empty));
+            if (selectedMode == null)
+            {
+                selectedMode = modes[0];
+                SessionState.SetString(SelectedGameModeKey, selectedMode.AssetPath);
+            }
 
-            // Default to the first level so the button is immediately usable.
-            var levelPaths = FindLevelPaths();
+            if (selectedMode.Description.Implementation == null)
+                return null;
 
-            if (levelPaths.Length == 0)
-                return string.Empty;
+            var maps = FindSupportedMaps(selectedMode.Description);
+            if (maps.Length == 0)
+                return null;
 
-            selectedPath = levelPaths[0];
-            SessionState.SetString(SelectedLevelKey, selectedPath);
+            var selectedMap = maps.FirstOrDefault(map => map.Scene.Path ==
+                SessionState.GetString(SelectedMapKey, string.Empty));
+            if (selectedMap == null)
+            {
+                selectedMap = maps[0];
+                SessionState.SetString(SelectedMapKey, selectedMap.Scene.Path);
+            }
 
-            return selectedPath;
+            var playerCount = Mathf.Clamp(
+                SessionState.GetInt(SelectedPlayerCountKey, selectedMode.Description.MinPlayers),
+                selectedMode.Description.MinPlayers,
+                selectedMode.Description.MaxPlayers);
+            SessionState.SetInt(SelectedPlayerCountKey, playerCount);
+
+            return new GameLoadingParams
+            {
+                GameModeDescription = selectedMode.Description,
+                GameModeImplementationPrefab = selectedMode.Description.Implementation,
+                Map = selectedMap,
+                PlayerCount = playerCount
+            };
         }
 
-        private static bool CanStartLevel()
+        private static bool CanPlaySelectedConfiguration()
         {
-            return
-                !EditorApplication.isPlayingOrWillChangePlaymode &&
-                !string.IsNullOrEmpty(GetSelectedLevelPath());
+            return !EditorApplication.isPlayingOrWillChangePlaymode && GetSelectedConfiguration() != null;
         }
 
-        private static void StartSelectedLevel()
+        private static void PlaySelectedConfiguration()
         {
-            var selectedPath = GetSelectedLevelPath();
-
-            if (string.IsNullOrEmpty(selectedPath))
-                return;
-
-            StartLevel(selectedPath);
+            var configuration = GetSelectedConfiguration();
+            if (configuration != null)
+                StartConfiguration(configuration);
         }
 
-        private static void ShowLevelMenu(Rect buttonRect)
+        private static void ShowConfigurationMenu(Rect buttonRect)
         {
             var menu = new GenericMenu();
-            var levelPaths = FindLevelPaths();
-            var selectedPath = GetSelectedLevelPath();
+            var modes = FindGameModes();
+            var configuration = GetSelectedConfiguration();
+            var selectedModePath = SessionState.GetString(SelectedGameModeKey, string.Empty);
 
-            if (levelPaths.Length == 0)
-            {
-                menu.AddDisabledItem(new GUIContent("No levels found"));
-            }
+            if (modes.Length == 0)
+                menu.AddDisabledItem(new GUIContent("Game Mode/No game modes found"));
             else
-            {
-                foreach (var levelPath in levelPaths)
+                foreach (var mode in modes)
                 {
-                    var capturedPath = levelPath;
-                    var levelName = Path.GetFileNameWithoutExtension(levelPath);
-
+                    var capturedMode = mode;
                     menu.AddItem(
-                        new GUIContent(levelName),
-                        string.Equals(
-                            levelPath,
-                            selectedPath,
-                            StringComparison.Ordinal),
-                        () =>
-                        {
-                            SessionState.SetString(
-                                SelectedLevelKey,
-                                capturedPath);
-
-                            UpdateToolbar();
-
-                            // Selecting from the dropdown also starts it.
-                            StartLevel(capturedPath);
-                        });
+                        new GUIContent($"Game Mode/{GetModeName(mode)}"),
+                        mode.AssetPath == selectedModePath,
+                        () => SelectGameMode(capturedMode));
                 }
-            }
 
+            var selectedMode = modes.FirstOrDefault(mode => mode.AssetPath == selectedModePath);
+            if (selectedMode != null && selectedMode.Description.Implementation == null)
+                menu.AddDisabledItem(new GUIContent("⚠ Warning: no implementation assigned"));
+
+            menu.AddSeparator(string.Empty);
+            AddMapItems(menu, configuration);
+            AddPlayerCountItems(menu, configuration);
             menu.DropDown(buttonRect);
         }
 
-        private static string[] FindLevelPaths()
+        private static void AddMapItems(GenericMenu menu, GameLoadingParams configuration)
         {
-            return AssetDatabase
-                .FindAssets("t:Scene", new[] { LevelsFolder })
+            var mode = configuration?.GameModeDescription as GameModeDescription ??
+                       FindGameModes().FirstOrDefault(candidate => candidate.AssetPath ==
+                           SessionState.GetString(SelectedGameModeKey, string.Empty))?.Description;
+            if (mode == null)
+            {
+                menu.AddDisabledItem(new GUIContent("Map Variant/Select a game mode first"));
+                return;
+            }
+
+            var maps = FindSupportedMaps(mode);
+            if (maps.Length == 0)
+            {
+                menu.AddDisabledItem(new GUIContent("Map Variant/No supported maps found"));
+                return;
+            }
+
+            foreach (var map in maps)
+            {
+                var capturedMap = map;
+                menu.AddItem(
+                    new GUIContent($"Map Variant/{map.Scene.Name}"),
+                    SessionState.GetString(SelectedMapKey, string.Empty) == map.Scene.Path,
+                    () =>
+                    {
+                        SessionState.SetString(SelectedMapKey, capturedMap.Scene.Path);
+                        UpdateToolbar();
+                    });
+            }
+        }
+
+        private static void AddPlayerCountItems(GenericMenu menu, GameLoadingParams configuration)
+        {
+            var mode = configuration?.GameModeDescription ??
+                       FindGameModes().FirstOrDefault(candidate => candidate.AssetPath ==
+                           SessionState.GetString(SelectedGameModeKey, string.Empty))?.Description;
+            if (mode == null)
+            {
+                menu.AddDisabledItem(new GUIContent("Player Count/Select a game mode first"));
+                return;
+            }
+
+            var selectedCount = SessionState.GetInt(SelectedPlayerCountKey, mode.MinPlayers);
+            for (var count = mode.MinPlayers;
+                 count <= mode.MaxPlayers;
+                 count++)
+            {
+                var capturedCount = count;
+                menu.AddItem(
+                    new GUIContent($"Player Count/{count}"),
+                    selectedCount == count,
+                    () =>
+                    {
+                        SessionState.SetInt(SelectedPlayerCountKey, capturedCount);
+                        UpdateToolbar();
+                    });
+            }
+        }
+
+        private static void SelectGameMode(GameModeOption mode)
+        {
+            SessionState.SetString(SelectedGameModeKey, mode.AssetPath);
+            SessionState.EraseString(SelectedMapKey);
+            SessionState.SetInt(SelectedPlayerCountKey, mode.Description.MinPlayers);
+            UpdateToolbar();
+        }
+
+        private static GameModeOption[] FindGameModes()
+        {
+            return AssetDatabase.FindAssets("t:GameModeDescription", new[] { GameModesFolder })
                 .Select(AssetDatabase.GUIDToAssetPath)
-                .Where(path => !string.IsNullOrEmpty(path))
-                .OrderBy(
-                    path => Path.GetFileNameWithoutExtension(path),
-                    StringComparer.OrdinalIgnoreCase)
+                .Select(path => new GameModeOption
+                {
+                    AssetPath = path,
+                    Description = AssetDatabase.LoadAssetAtPath<GameModeDescription>(path)
+                })
+                .Where(mode => mode.Description != null)
+                .OrderBy(GetModeName, StringComparer.OrdinalIgnoreCase)
                 .ToArray();
         }
 
-        private static void StartLevel(string levelPath)
+        private static IMapVariant[] FindSupportedMaps(GameModeDescription mode)
+        {
+            return mode.GetSupportedMapVariants()
+                ?.Where(map => map != null && map.Scene != null)
+                .OrderBy(map => map.Scene.Name, StringComparer.OrdinalIgnoreCase)
+                .ToArray() ?? Array.Empty<IMapVariant>();
+        }
+
+        private static string GetModeName(GameModeOption mode)
+        {
+            return string.IsNullOrWhiteSpace(mode.Description.Name)
+                ? Path.GetFileNameWithoutExtension(mode.AssetPath)
+                : mode.Description.Name;
+        }
+
+        private static string GetModeShortName(GameModeOption mode)
+        {
+            return string.IsNullOrWhiteSpace(mode.Description.ShortName)
+                ? GetModeName(mode)
+                : mode.Description.ShortName;
+        }
+
+        private static void StartConfiguration(GameLoadingParams configuration)
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
                 return;
 
-            var loadingScene =
-                AssetDatabase.LoadAssetAtPath<SceneAsset>(LoadingScenePath);
-
-            var levelScene =
-                AssetDatabase.LoadAssetAtPath<SceneAsset>(levelPath);
-
-            if (loadingScene == null || levelScene == null)
+            var loadingScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(LoadingScenePath);
+            var mapScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(configuration.Map.Scene.Path);
+            if (loadingScene == null || mapScene == null)
             {
-                Debug.LogError(
-                    $"Could not start '{levelPath}' through '{LoadingScenePath}'.");
+                Debug.LogError($"Could not start the selected configuration through '{LoadingScenePath}'.");
                 return;
             }
 
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
                 return;
 
-            SessionState.SetString(SelectedLevelKey, levelPath);
-            SessionState.SetString(PendingLevelKey, levelPath);
-
+            SessionState.SetString(SelectedGameModeKey, FindGameModePath(configuration.GameModeDescription));
+            SessionState.SetString(SelectedMapKey, configuration.Map.Scene.Path);
+            SessionState.SetInt(SelectedPlayerCountKey, configuration.PlayerCount);
             SessionState.SetString(
                 PreviousStartSceneKey,
-                AssetDatabase.GetAssetPath(
-                    EditorSceneManager.playModeStartScene));
-
+                AssetDatabase.GetAssetPath(EditorSceneManager.playModeStartScene));
             EditorSceneManager.playModeStartScene = loadingScene;
-
             UpdateToolbar();
-
             EditorApplication.isPlaying = true;
+        }
+
+        private static string FindGameModePath(IGameModeDescription description)
+        {
+            return FindGameModes().FirstOrDefault(mode => mode.Description == description)?.AssetPath ?? string.Empty;
         }
 
         private static void OnPlayModeStateChanged(PlayModeStateChange state)
         {
             if (state == PlayModeStateChange.EnteredPlayMode)
             {
-                if (StartPendingLevel())
-                    RestorePreviousStartScene();
+                var configuration = GetSelectedConfiguration();
+                var coordinator = UnityEngine.Object.FindAnyObjectByType<GameStartupCoordinator>(FindObjectsInactive.Include);
+                if (configuration != null && coordinator != null)
+                    coordinator.LoadLevel(configuration);
+                else if (configuration != null)
+                    EditorApplication.isPlaying = false;
+
+                RestorePreviousStartScene();
             }
 
             UpdateToolbar();
         }
 
-        private static bool StartPendingLevel()
-        {
-            var levelPath = SessionState.GetString(
-                PendingLevelKey,
-                string.Empty);
-
-            SessionState.EraseString(PendingLevelKey);
-
-            if (string.IsNullOrEmpty(levelPath))
-                return false;
-
-            var levelScene =
-                AssetDatabase.LoadAssetAtPath<SceneAsset>(levelPath);
-
-            var coordinator =
-                UnityEngine.Object.FindAnyObjectByType<GameStartupCoordinator>(
-                    FindObjectsInactive.Include);
-
-            if (levelScene == null || coordinator == null)
-            {
-                Debug.LogError(
-                    $"Could not start level '{levelPath}' from {LoadingScenePath}.");
-
-                EditorApplication.isPlaying = false;
-                return true;
-            }
-
-            coordinator.LoadLevel(new SceneReference(levelScene));
-
-            return true;
-        }
-
         private static void RestorePreviousStartScene()
         {
-            var previousPath = SessionState.GetString(
-                PreviousStartSceneKey,
-                string.Empty);
-
+            var previousPath = SessionState.GetString(PreviousStartSceneKey, string.Empty);
             SessionState.EraseString(PreviousStartSceneKey);
-
-            EditorSceneManager.playModeStartScene =
-                string.IsNullOrEmpty(previousPath)
-                    ? null
-                    : AssetDatabase.LoadAssetAtPath<SceneAsset>(previousPath);
+            EditorSceneManager.playModeStartScene = string.IsNullOrEmpty(previousPath)
+                ? null
+                : AssetDatabase.LoadAssetAtPath<SceneAsset>(previousPath);
         }
 
         private static void UpdateToolbar()
@@ -261,14 +334,11 @@ namespace CQC.Game.Loading.Editor
             if (s_Button != null)
             {
                 s_Button.content = CreateButtonContent();
-                s_Button.enabled = CanStartLevel();
+                s_Button.enabled = CanPlaySelectedConfiguration();
             }
 
             if (s_Dropdown != null)
-            {
-                s_Dropdown.enabled =
-                    !EditorApplication.isPlayingOrWillChangePlaymode;
-            }
+                s_Dropdown.enabled = !EditorApplication.isPlayingOrWillChangePlaymode;
         }
     }
 }

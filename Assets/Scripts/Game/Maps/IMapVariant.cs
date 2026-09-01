@@ -1,7 +1,9 @@
-﻿namespace CQC.Game.Maps.Game.Maps
+﻿using Eflatun.SceneReference;
+
+namespace CQC.Game.Maps
 {
     public interface IMapVariant
     {
-        
+        public SceneReference Scene { get; }
     }
 }

@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using CQC.Game.Maps.Game.Maps;
+using CQC.Game.Maps;
 using UnityEngine;
 
 namespace CQC.Game.GameModes
@@ -15,6 +15,7 @@ namespace CQC.Game.GameModes
         [field: Header("Description")]
         [field: SerializeField] public string Name { get; private set; } = "Placeholder Name";
         [field: SerializeField, TextArea] public string Description { get; private set; } = "Placeholder Description";
+        [field: SerializeField] public string ShortName { get; private set; } = "PD";
 
         [field: Header("Attributes")]
         [field: SerializeField] public IGameModeDescription.GameModeFlags ModeFlags { get; private set; }
