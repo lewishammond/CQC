@@ -20,3 +20,6 @@ MonoBehaviour:
   <MinPlayers>k__BackingField: 1
   <MaxPlayers>k__BackingField: 4
   <InRelease>k__BackingField: 5
+  allowedMaps:
+  - map: {fileID: 11400000, guid: f3c56f0694aca3b4caa38d0decfe6d1b, type: 2}
+    selectedVariantIndices: 0000000001000000

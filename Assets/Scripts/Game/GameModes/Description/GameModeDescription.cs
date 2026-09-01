@@ -26,10 +26,39 @@ namespace CQC.Game.GameModes
         [field: SerializeField]
         public IGameModeDescription.AllowInReleaseFlags InRelease { get; private set; } =
             IGameModeDescription.AllowInReleaseFlags.FullGame | IGameModeDescription.AllowInReleaseFlags.Development;
+
+        [Header("Maps")]
+        [SerializeField] private MapSelection[] allowedMaps = Array.Empty<MapSelection>();
         
         public HashSet<IMapVariant> GetSupportedMapVariants()
         {
-            return new HashSet<IMapVariant>();
+            HashSet<IMapVariant> variants = new HashSet<IMapVariant>();
+            foreach (var mapSelection in allowedMaps)
+            {
+                if (mapSelection.Map == null)
+                    continue;
+
+                foreach (var variantIndex in mapSelection.SelectedVariantIndices)
+                {
+                    if (variantIndex < 0 || variantIndex >= mapSelection.Map.Variants.Count)
+                        continue;
+
+                    var variant = mapSelection.Map.Variants[variantIndex];
+                    if (variant != null)
+                        variants.Add(variant);
+                }
+            }
+            return variants;
+        }
+
+        [Serializable]
+        private sealed class MapSelection
+        {
+            [SerializeField] private Map map;
+            [SerializeField] private int[] selectedVariantIndices = Array.Empty<int>();
+
+            public Map Map => map;
+            public int[] SelectedVariantIndices => selectedVariantIndices;
         }
 
         private void OnValidate()

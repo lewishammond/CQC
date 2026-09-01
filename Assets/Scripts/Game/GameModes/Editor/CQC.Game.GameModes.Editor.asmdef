@@ -1,0 +1,19 @@
+{
+  "name": "CQC.Game.GameModes.Editor",
+  "rootNamespace": "CQC.Game.GameModes.Editor",
+  "references": [
+    "CQC.Game.GameModes",
+    "CQC.Game.Maps"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
