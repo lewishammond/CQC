@@ -29,7 +29,7 @@ namespace CQC.Game.GameModes
         public string Name { get; }
         public string Description { get; }
 
-        public IGameModeImplementation ImplementationObject { get; }
+        public IGameModeImplementation Implementation { get; }
 
         public HashSet<IMapVariant> GetSupportedMapVariants();
     }

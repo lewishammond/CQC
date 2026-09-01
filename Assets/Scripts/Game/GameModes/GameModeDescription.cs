@@ -8,6 +8,10 @@ namespace CQC.Game.GameModes
     [CreateAssetMenu(fileName = "New Game Mode Description", menuName = "CQC/Game Mode Description", order = 3)]
     public class GameModeDescription : ScriptableObject, IGameModeDescription
     {
+        [field: Header("Game Mode")] 
+        [SerializeField] private AbstractGameModeImplementation implementation;
+        public IGameModeImplementation Implementation => implementation;
+        
         [field: Header("Description")]
         [field: SerializeField] public string Name { get; private set; } = "Placeholder Name";
         [field: SerializeField, TextArea] public string Description { get; private set; } = "Placeholder Description";
