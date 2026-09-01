@@ -17,12 +17,13 @@
       "hash": "6821c571090fc0828accced5dbd7635152c23887"
     },
     "com.iam1337.extdebug": {
-      "version": "file:G:/Tools/extDebug",
+      "version": "https://github.com/lewishammond/extDebug.git#upm",
       "depth": 0,
-      "source": "local",
+      "source": "git",
       "dependencies": {
         "com.unity.inputsystem": "1.0.0"
-      }
+      },
+      "hash": "b815c74b0ea314db0f5fd5c33786951d38e3665a"
     },
     "com.unity.2d.animation": {
       "version": "15.1.0",
