@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace CQC.Game.GameModes
 {
-    [CreateAssetMenu(fileName = "New Game Mode Description", menuName = "CQC/Game Mode Description", order = 3)]
+    [CreateAssetMenu(fileName = "New Game Mode Description", menuName = "CQC/Game Mode/Description", order = 2000)]
     public class GameModeDescription : ScriptableObject, IGameModeDescription
     {
         [field: Header("Game Mode")] 

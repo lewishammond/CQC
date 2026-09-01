@@ -1,15 +1,17 @@
 ﻿using System;
 using System.Collections;
+using CQC.Game.GameModes.Game.GameModes.Implementations;
 using UnityEngine;
 
 namespace CQC.Game.GameModes
 {
-    public abstract class AbstractGameModeImplementation : ScriptableObject, IGameModeImplementation
+    public abstract class AbstractGameModeImplementation : ScriptableObject, IGameModeImplementation, IMustCreateRuntimeInstance
     {
+        internal const string EditorMenuLocation = "CQC/Game Mode/Impl/";
         private bool m_IsRuntimeInstance;
 
         public T CreateRuntimeInstance<T>(T asset)
-            where T : AbstractGameModeImplementation
+            where T : IMustCreateRuntimeInstance
         {
             if (asset == null)
                 throw new ArgumentNullException(nameof(asset));

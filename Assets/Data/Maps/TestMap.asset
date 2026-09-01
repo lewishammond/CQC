@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6e42699ebfa64d748137d8368d030899, type: 3}
   m_Name: TestMap
   m_EditorClassIdentifier: CQC.Game.Maps::CQC.Game.Maps.Map
+  displayName: Test Map
   variants:
   - {fileID: 11400000, guid: 3296c840470525d46955d0daaf1d18ae, type: 2}
   - {fileID: 11400000, guid: 98eaeac97c575194a9a8783f76fdbf25, type: 2}

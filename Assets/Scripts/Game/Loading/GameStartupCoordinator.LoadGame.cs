@@ -11,9 +11,9 @@ namespace CQC.Game.Loading
             await Awaitable.MainThreadAsync();
 
             DebugLoadingStarted();
-            SetLoadingState(0f, "Preparing game");
+            SetLoadingState(LoadingState.PreparingGame);
 
-            SetLoadingState(0.05f, $"Loading scene: {GameScene.Name}");
+            SetLoadingState(LoadingState.LoadingGameScene);
             if (!await LoadGameSceneAsync())
                 return;
 
@@ -26,9 +26,12 @@ namespace CQC.Game.Loading
                 return;
             }
 
-            SetLoadingState(0.7f, $"Loading scene: {loadingParams.Map.Scene.Name}");
+            SetLoadingState(LoadingState.LoadingLevelScene, loadingParams.Map.DisplayName);
             if (!await LoadLevelSceneAsync(loadingParams.Map.Scene))
                 return;
+            
+            SetLoadingState(LoadingState.PreparingGameMode, loadingParams.GameModeDescription.Name);
+            if(loadingParams.GameModeImplementationPrefab is Imust)
 
             await CompleteLoadingAsync(loadingParams.Map.Scene);
         }
@@ -36,13 +39,13 @@ namespace CQC.Game.Loading
         private async Awaitable<bool> LoadGameSceneAsync()
         {
             DebugLoadingScene(GameScene.Name);
-            var loadAttempt = await LoadSceneAsync(GameScene, activateOnLoad: true, 0.05f, 0.3f);
+            var loadAttempt = await LoadSceneAsync(GameScene, activateOnLoad: true, LoadingState.LoadingGameScene, GameScene.Name);
             if (!loadAttempt.loaded)
                 return false;
 
             DebugLoadingSceneLoaded(GameScene.Name);
             DebugLoadingSceneActivated(GameScene.Name);
-            SetLoadingState(0.3f, "Preparing loading requirements");
+            SetLoadingState(LoadingState.PreparingLoadRequirements);
 
             // Give newly loaded scene objects one frame to initialise.
             await Awaitable.NextFrameAsync();
@@ -51,6 +54,7 @@ namespace CQC.Game.Loading
 
         private async Awaitable<bool> LoadBeforePlayRequirementsAsync()
         {
+            SetLoadingState(LoadingState.PreparingLoadRequirements);
             CollectLoadRequirements();
             DebugLoadingRequirementsCollected(m_Loaders.Count);
 
@@ -61,10 +65,10 @@ namespace CQC.Game.Loading
             {
                 var loader = m_Loaders[i];
                 DebugLoadingLoaderStarted(loader);
-                SetLoadingState(0.3f + 0.4f * (i / (float)m_Loaders.Count), loader.LoadingStatus);
+                SetLoadingState(LoadingState.PreparingLoadRequirements, i / (float)m_Loaders.Count, loader.LoadingStatus);
                 await loader.LoadBeforePlayAsync();
                 DebugLoadingLoaderFinished(loader);
-                SetLoadingState(0.3f + 0.4f * ((i + 1) / (float)m_Loaders.Count), loader.LoadingStatus);
+                SetLoadingState(LoadingState.PreparingLoadRequirements, (i + 1) / (float)m_Loaders.Count, loader.LoadingStatus);
 
                 if (loader.HasLoadFailed)
                 {
@@ -73,19 +77,18 @@ namespace CQC.Game.Loading
                 }
             }
 
-            SetLoadingState(0.7f, "Loading level");
             return true;
         }
 
         private async Awaitable<bool> LoadLevelSceneAsync(SceneReference levelScene)
         {
             DebugLoadingScene(levelScene.Name);
-            var loadAttempt = await LoadSceneAsync(levelScene, activateOnLoad: false, 0.7f, 0.9f);
+            var loadAttempt = await LoadSceneAsync(levelScene, activateOnLoad: false, LoadingState.LoadingLevelScene, levelScene.Name);
             if (!loadAttempt.loaded)
                 return false;
 
             DebugLoadingSceneLoaded(levelScene.Name);
-            SetLoadingState(0.9f, $"Activating scene: {levelScene.Name}");
+            SetLoadingState(LoadingState.ActivatingLevelScene, levelScene.Name);
             await loadAttempt.scene.ActivateAsync();
             DebugLoadingSceneActivated(levelScene.Name);
             return true;
@@ -93,7 +96,7 @@ namespace CQC.Game.Loading
 
         private async Awaitable CompleteLoadingAsync(SceneReference levelScene)
         {
-            SetLoadingState(1f, "Loading complete");
+            SetLoadingState(LoadingState.Complete);
             DebugLoadingComplete();
             IsLoading = false;
 

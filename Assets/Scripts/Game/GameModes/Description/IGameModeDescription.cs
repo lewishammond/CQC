@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections;
 using System.Collections.Generic;
 using CQC.Game.Maps;
 
@@ -33,12 +32,5 @@ namespace CQC.Game.GameModes
         public IGameModeImplementation Implementation { get; }
 
         public HashSet<IMapVariant> GetSupportedMapVariants();
-    }
-
-    public interface IGameModeImplementation
-    {
-        public IEnumerator PrepareGameMode(); 
-        public bool ShouldEndMatch();
-        public void TickGameMode();
     }
 }

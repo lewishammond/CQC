@@ -11,6 +11,7 @@ namespace CQC.Game.Loading
         private const float k_SceneLoadTimeoutSeconds = 30f;
 
         [SerializeField] private SceneReference GameScene;
+        [SerializeField] private LoadingStateConfiguration LoadingStates;
 
         private readonly List<IMustLoadBeforePlay> m_Loaders = new();
 
@@ -21,20 +22,27 @@ namespace CQC.Game.Loading
 
         public async void LoadLevel(GameLoadingParams loadingParams)
         {
-            IsLoading = true;
-            HasLoadingFailed = false;
-            SetLoadingState(0f, "Preparing game");
-
             try
             {
-                if (loadingParams == null)
-                    throw new ArgumentNullException(nameof(loadingParams));
+                IsLoading = true;
+                HasLoadingFailed = false;
+                SetLoadingState(LoadingState.PreparingGame);
 
-                await LoadGameAsync(loadingParams);
+                try
+                {
+                    if (loadingParams == null)
+                        throw new ArgumentNullException(nameof(loadingParams));
+
+                    await LoadGameAsync(loadingParams);
+                }
+                catch (Exception e)
+                {
+                    Fail(e.Message);
+                    Debug.LogException(e);
+                }
             }
             catch (Exception e)
             {
-                Fail(e.Message);
                 Debug.LogException(e);
             }
         }
@@ -43,15 +51,29 @@ namespace CQC.Game.Loading
         {
             IsLoading = false;
             HasLoadingFailed = true;
-            SetLoadingState(LoadingProgress, error);
+            LoadingStatus = string.IsNullOrWhiteSpace(error) ? "Loading failed" : error;
             DebugLoadingFailed(error);
             Debug.LogError(error, this);
         }
 
-        private void SetLoadingState(float progress, string status)
+        private void SetLoadingState(LoadingState state, string detail = null)
         {
-            LoadingProgress = Mathf.Clamp01(progress);
-            LoadingStatus = string.IsNullOrWhiteSpace(status) ? "Loading" : status;
+            SetLoadingState(state, 0f, detail);
+        }
+
+        private void SetLoadingState(LoadingState state, float progressWithinState, string detail = null)
+        {
+            if (LoadingStates != null && LoadingStates.TryGetState(state, out var definition, out var index))
+            {
+                LoadingProgress = LoadingStates.GetProgress(index, progressWithinState);
+                var description = definition.GetDescription(detail);
+                LoadingStatus = string.IsNullOrWhiteSpace(description) ? "Loading" : description;
+                return;
+            }
+
+            LoadingProgress = Mathf.Clamp01(progressWithinState);
+            LoadingStatus = string.IsNullOrWhiteSpace(detail) ? "Loading" : detail;
+            Debug.LogWarning($"No loading state definition was found for '{state}'.", this);
         }
     }
 }

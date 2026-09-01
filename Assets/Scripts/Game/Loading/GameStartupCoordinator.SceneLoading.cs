@@ -11,19 +11,19 @@ namespace CQC.Game.Loading
         private async Awaitable<(bool loaded, SceneInstance scene)> LoadSceneAsync(
             SceneReference sceneReference,
             bool activateOnLoad,
-            float progressStart,
-            float progressEnd)
+            LoadingState loadingState,
+            string loadingDetail)
         {
             if (sceneReference.TryGetAddress(out _) || Application.isEditor)
-                return await LoadAddressablesSceneAsync(sceneReference, activateOnLoad, progressStart, progressEnd);
+                return await LoadAddressablesSceneAsync(sceneReference, activateOnLoad, loadingState, loadingDetail);
 
-            return await LoadBuiltInSceneAsync(sceneReference, progressStart, progressEnd);
+            return await LoadBuiltInSceneAsync(sceneReference, loadingState, loadingDetail);
         }
 
         private async Awaitable<(bool loaded, SceneInstance scene)> LoadBuiltInSceneAsync(
             SceneReference sceneReference,
-            float progressStart,
-            float progressEnd)
+            LoadingState loadingState,
+            string loadingDetail)
         {
             var operation = SceneManager.LoadSceneAsync(sceneReference.Path, LoadSceneMode.Additive);
             if (operation == null)
@@ -36,8 +36,7 @@ namespace CQC.Game.Loading
 
             while (!operation.isDone)
             {
-                SetLoadingState(Mathf.Lerp(progressStart, progressEnd, operation.progress / 0.9f),
-                    $"Loading scene: {sceneReference.Name}");
+                SetLoadingState(loadingState, operation.progress / 0.9f, loadingDetail);
                 await Awaitable.NextFrameAsync();
             }
 
@@ -47,8 +46,8 @@ namespace CQC.Game.Loading
         private async Awaitable<(bool loaded, SceneInstance Scene)> LoadAddressablesSceneAsync(
             SceneReference sceneReference,
             bool activateOnLoad,
-            float progressStart,
-            float progressEnd)
+            LoadingState loadingState,
+            string loadingDetail)
         {
 #if CQC_DEBUG_LOADING_ADDRESSABLES
             DebugAddressablesLoadStarted(sceneReference);
@@ -69,8 +68,7 @@ namespace CQC.Game.Loading
             var timeoutAt = Time.realtimeSinceStartup + k_SceneLoadTimeoutSeconds;
             while (!operation.IsDone && Time.realtimeSinceStartup < timeoutAt)
             {
-                SetLoadingState(Mathf.Lerp(progressStart, progressEnd, operation.PercentComplete),
-                    $"Loading scene: {sceneReference.Name}");
+                SetLoadingState(loadingState, operation.PercentComplete, loadingDetail);
                 await Awaitable.NextFrameAsync();
             }
 

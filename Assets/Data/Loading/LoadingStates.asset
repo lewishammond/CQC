@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 091130d1c5fc8f14eb79deba2c681e6b, type: 3}
+  m_Name: LoadingStates
+  m_EditorClassIdentifier: CQC.Game.Loading::CQC.Game.Loading.LoadingStateConfiguration
+  states:
+  - state: 0
+    description: Preparing game
+  - state: 10
+    description: Loading game
+  - state: 20
+    description: Preparing loading requirements
+  - state: 30
+    description: Loading {0}
+  - state: 40
+    description: Starting {0}
+  - state: 50
+    description: Preparing {0}
+  - state: 100
+    description: Loading complete
