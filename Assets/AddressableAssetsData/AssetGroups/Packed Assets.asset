@@ -20,4 +20,11 @@ MonoBehaviour:
   m_SchemaSet:
     m_Schemas:
     - {fileID: 11400000, guid: 7b3ac0135d731704fb6ee096bca7d6c4, type: 2}
+    - {fileID: 11400000, guid: 119ad680d31201c428cdcd3cbe327ee4, type: 2}
     - {fileID: 11400000, guid: ba7ac3b157145f449894bee4a667ae6f, type: 2}
+    m_SchemaDisplayOrder:
+    - Packed Assets_BundledAssetGroupSchema
+    - Packed Assets_ContentUpdateGroupSchema
+    - Packed Assets_ContentDirectoryGroupSchema
+  m_IncludeInBuild: 1
+  m_IncludeInBuildMigrated: 1

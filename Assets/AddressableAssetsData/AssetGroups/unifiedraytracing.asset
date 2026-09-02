@@ -64,5 +64,9 @@ MonoBehaviour:
   m_Settings: {fileID: 11400000, guid: 46cea95a34da0354c9b80c9cfc04692a, type: 2}
   m_SchemaSet:
     m_Schemas:
-    - {fileID: 11400000, guid: 8583d8b7db645534cb38399592709a71, type: 2}
+    - {fileID: 11400000, guid: ef934495c672eb8499754b7ff21861f5, type: 2}
     - {fileID: 11400000, guid: d3860ca85ceaa2246a64c19b13df24f2, type: 2}
+    m_SchemaDisplayOrder:
+    - unifiedraytracing_ContentDirectoryGroupSchema
+  m_IncludeInBuild: 0
+  m_IncludeInBuildMigrated: 1

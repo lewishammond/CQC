@@ -1,0 +1,88 @@
+ScriptsOnlyBuild:
+  usedScripts:
+    CQC.Game.Arena.dll:
+    - CQC.Game.Arena.ArenaBounds
+    CQC.Game.Destruction.dll:
+    - CQC.Game.Destruction.DestructionObject
+    - CQC.Game.Destruction.DestructionObjectGlobalSettings
+    - CQC.Game.Destruction.DestructionObjectSettings
+    CQC.Game.ParticleSim.dll:
+    - CQC.Game.ParticleSim.SimulatedParticle
+    - CQC.Game.ParticleSim.Spawner
+    CQC.Game.Ship.dll:
+    - CQC.Game.Ship.Engine
+    - CQC.Game.Ship.ShipController
+    - CQC.Game.Ship.ShipMovement
+    - CQC.Game.Ship.ShipMovementProfile
+    - CQC.Game.Ship.ShipShooting
+    CQC.Game.Utils.ObjectPool.dll:
+    - CQC.Game.Utils.ObjectPools.PrefabPoolManager
+    - CQC.Game.Utils.ObjectPools.ReturnToPool
+    CQC.Game.Utils.VFX.dll:
+    - CQC.Game.Utils.VFX.DestroyAfterVFXComplete
+    CQC.Game.Weapons.dll:
+    - CQC.Game.Weapons.Bullet
+    - CQC.Game.Weapons.BulletWeapon
+    - CQC.Game.Weapons.BulletWeaponProfile
+    Unity.Addressables.dll:
+    - UnityEngine.AddressableAssets.ResourceProviders.AddressableRootAsset
+    Unity.InputSystem.dll:
+    - UnityEngine.InputSystem.InputActionAsset
+    - UnityEngine.InputSystem.PlayerInput
+    Unity.RenderPipelines.Core.Runtime.dll:
+    - UnityEngine.Rendering.Volume
+    - UnityEngine.Rendering.VolumeProfile
+    Unity.RenderPipelines.Universal.Runtime.dll:
+    - UnityEngine.Rendering.Universal.Bloom
+    - UnityEngine.Rendering.Universal.ColorAdjustments
+    - UnityEngine.Rendering.Universal.LensDistortion
+    - UnityEngine.Rendering.Universal.Tonemapping
+    - UnityEngine.Rendering.Universal.UniversalAdditionalCameraData
+    - UnityEngine.Rendering.Universal.WhiteBalance
+  serializedClasses:
+    CQC.Game.Utils.ObjectPool:
+    - CQC.Game.Utils.ObjectPools.PoolDefinition
+    CQC.Game.Weapons:
+    - CQC.Game.Weapons.FirePatternData
+    Unity.Addressables:
+    - UnityEngine.AddressableAssets.AssetReferenceGameObject
+    Unity.InputSystem:
+    - UnityEngine.InputSystem.InputAction
+    - UnityEngine.InputSystem.InputActionMap
+    - UnityEngine.InputSystem.InputBinding
+    - UnityEngine.InputSystem.InputControlScheme
+    - UnityEngine.InputSystem.InputControlScheme/DeviceRequirement
+    - UnityEngine.InputSystem.PlayerInput/ControlsChangedEvent
+    - UnityEngine.InputSystem.PlayerInput/DeviceLostEvent
+    - UnityEngine.InputSystem.PlayerInput/DeviceRegainedEvent
+    Unity.RenderPipelines.Core.Runtime:
+    - UnityEngine.Rendering.BoolParameter
+    - UnityEngine.Rendering.ClampedFloatParameter
+    - UnityEngine.Rendering.ClampedIntParameter
+    - UnityEngine.Rendering.ColorParameter
+    - UnityEngine.Rendering.FloatParameter
+    - UnityEngine.Rendering.MinFloatParameter
+    - UnityEngine.Rendering.TextureParameter
+    - UnityEngine.Rendering.Vector2Parameter
+    Unity.RenderPipelines.Universal.Runtime:
+    - UnityEngine.Rendering.Universal.BloomFilterModeParameter
+    - UnityEngine.Rendering.Universal.DownscaleParameter
+    - UnityEngine.Rendering.Universal.HDRACESPresetParameter
+    - UnityEngine.Rendering.Universal.NeutralRangeReductionModeParameter
+    - UnityEngine.Rendering.Universal.TemporalAA/Settings
+    - UnityEngine.Rendering.Universal.TonemappingModeParameter
+    UnityEngine.CoreModule:
+    - Unity.Loading.LoadableObjectId
+    - Unity.Loading.LoadableSceneId
+    - UnityEngine.Color
+    - UnityEngine.Events.PersistentCallGroup
+    - UnityEngine.LayerMask
+    - UnityEngine.Vector2
+    - UnityEngine.Vector4
+  methodsToPreserve: []
+  sceneClasses: {}
+  scriptHashData: []
+  platform: 19
+  scenePathNames: []
+  nativeClasses: 0000000012000000820000001c0000001b0000005900000015000000040000000200000019000000d40000007200000008000000010000003000000032000000350000003c00000031000000730000008531b47a8531c47ad50000001400000040000000380000000900000003000000680000009d000000210000003d00000017000000c400000051000000b400000048000000a7dd287c89fa5f04i
+  playerPath: 

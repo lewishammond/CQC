@@ -25,5 +25,9 @@ MonoBehaviour:
   m_Settings: {fileID: 11400000, guid: 46cea95a34da0354c9b80c9cfc04692a, type: 2}
   m_SchemaSet:
     m_Schemas:
-    - {fileID: 11400000, guid: 4ae2d053ab4d24c429a0d73df7662d0d, type: 2}
+    - {fileID: 11400000, guid: 9fc2f65a989f0fd4dacd04bcec45e35f, type: 2}
     - {fileID: 11400000, guid: 84324b937c07d774b81cbae07573d544, type: 2}
+    m_SchemaDisplayOrder:
+    - Levels_ContentDirectoryGroupSchema
+  m_IncludeInBuild: 1
+  m_IncludeInBuildMigrated: 1

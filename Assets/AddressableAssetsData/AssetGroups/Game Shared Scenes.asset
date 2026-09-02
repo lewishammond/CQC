@@ -24,5 +24,10 @@ MonoBehaviour:
   m_Settings: {fileID: 11400000, guid: 46cea95a34da0354c9b80c9cfc04692a, type: 2}
   m_SchemaSet:
     m_Schemas:
-    - {fileID: 11400000, guid: 9e3f72600fc31614f84ae5f6b9ad15ef, type: 2}
+    - {fileID: 11400000, guid: 605b06786e42de34981cf24f3e1a72d4, type: 2}
     - {fileID: 11400000, guid: 8887b4873017cde4aa86ca2e87c98776, type: 2}
+    m_SchemaDisplayOrder:
+    - Game Shared Scenes_ContentUpdateGroupSchema
+    - Game Shared Scenes_ContentDirectoryGroupSchema
+  m_IncludeInBuild: 1
+  m_IncludeInBuildMigrated: 1

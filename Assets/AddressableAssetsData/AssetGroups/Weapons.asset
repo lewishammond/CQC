@@ -29,5 +29,9 @@ MonoBehaviour:
   m_Settings: {fileID: 11400000, guid: 46cea95a34da0354c9b80c9cfc04692a, type: 2}
   m_SchemaSet:
     m_Schemas:
-    - {fileID: 11400000, guid: 6c5a2b6470f28474bb7874aa1c6b7463, type: 2}
+    - {fileID: 11400000, guid: 9ef6bdf0d7a04d444aab949a021e83d3, type: 2}
     - {fileID: 11400000, guid: 71115389cdecf9d4ba96792d6b2ffa0b, type: 2}
+    m_SchemaDisplayOrder:
+    - Weapons_ContentDirectoryGroupSchema
+  m_IncludeInBuild: 1
+  m_IncludeInBuildMigrated: 1

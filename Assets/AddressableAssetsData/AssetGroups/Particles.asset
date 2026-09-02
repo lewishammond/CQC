@@ -29,5 +29,10 @@ MonoBehaviour:
   m_Settings: {fileID: 11400000, guid: 46cea95a34da0354c9b80c9cfc04692a, type: 2}
   m_SchemaSet:
     m_Schemas:
-    - {fileID: 11400000, guid: b8ad87c9e5cd7984d99fae7bb64feb1e, type: 2}
+    - {fileID: 11400000, guid: d1548b84ad6588842a6dd434a6a12be1, type: 2}
     - {fileID: 11400000, guid: 1ebbbe3bb66a9804b9b22f1382561dba, type: 2}
+    m_SchemaDisplayOrder:
+    - Particles_ContentDirectoryGroupSchema
+    - Particles_ContentUpdateGroupSchema
+  m_IncludeInBuild: 1
+  m_IncludeInBuildMigrated: 1
