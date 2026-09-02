@@ -14,7 +14,8 @@ namespace CQC.Game.Destruction
             for (int i = 0; i < runningCollisionJobs.Count; i++)
             {
                 TextureCollisionPoint hit = runningCollisionJobs[i].Output[0];
-                if (!hit.IsInsideSprite)
+                if (!hit.IsInsideSprite ||
+                    runningCollisionJobs[i].DestroyedPixelCount[0] == 0)
                     continue;
 
                 Color color = (Color)hit.Color * spriteRenderer.color;

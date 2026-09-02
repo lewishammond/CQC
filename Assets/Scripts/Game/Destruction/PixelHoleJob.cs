@@ -36,9 +36,11 @@ namespace CQC.Game.Destruction
         [ReadOnly] public Unity.Mathematics.Random random;
 
         public NativeArray<Color32> Pixels;
+        public NativeArray<int> DestroyedPixelCount;
 
         public void Execute()
         {
+            DestroyedPixelCount[0] = 0;
             TextureCollisionPoint hit = CollisionResult[0];
 
             if (!hit.IsInsideSprite ||
@@ -199,8 +201,12 @@ namespace CQC.Game.Destruction
                         continue;
 
                     Color32 color = Pixels[pixelIndex];
+                    if (color.a == 0)
+                        continue;
+
                     color.a = 0;
                     Pixels[pixelIndex] = color;
+                    DestroyedPixelCount[0]++;
 
                     BrownPixelsAround(
                         texturePixel,

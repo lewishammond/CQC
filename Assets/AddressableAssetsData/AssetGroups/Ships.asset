@@ -12,15 +12,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
   m_Name: Ships
   m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
-  m_GroupName: Ship
+  m_GroupName: Ships
   m_GUID: 7e1af5699109a4249b448af88a36912f
-  m_SerializeEntries: []
+  m_SerializeEntries:
+  - m_GUID: 8503a3a1488150242a769ea59ab9208c
+    m_Address: Assets/Prefabs/Ship.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: 46cea95a34da0354c9b80c9cfc04692a, type: 2}
   m_SchemaSet:
     m_Schemas:
     - {fileID: 11400000, guid: 0ac524acd55cf114fb2761e18b8e7a26, type: 2}
     m_SchemaDisplayOrder:
-    - Ship_ContentDirectoryGroupSchema
+    - Ships_ContentDirectoryGroupSchema
   m_IncludeInBuild: 1
   m_IncludeInBuildMigrated: 1

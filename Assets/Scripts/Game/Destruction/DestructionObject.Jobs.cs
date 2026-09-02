@@ -31,6 +31,7 @@ namespace CQC.Game.Destruction
         private struct RunningCollisionJob
         {
             public NativeArray<TextureCollisionPoint> Output;
+            public NativeArray<int> DestroyedPixelCount;
             public Vector2 ImpactNormal;
         }
 
@@ -61,10 +62,12 @@ namespace CQC.Game.Destruction
                     workingPixels,
                     m_DestructionMap,
                     collisionFindHandle,
+                    out NativeArray<int> destroyedPixelCount,
                     out JobHandle holeJobHandle))
             {
                 collisionFindHandle.Complete();
                 output.Dispose();
+                destroyedPixelCount.Dispose();
 
                 if (runningCollisionJobs.Count == 0)
                     DisposeBatchBuffers();
@@ -87,6 +90,7 @@ namespace CQC.Game.Destruction
             runningCollisionJobs.Add(new RunningCollisionJob
             {
                 Output = output,
+                DestroyedPixelCount = destroyedPixelCount,
                 ImpactNormal = impactNormal.sqrMagnitude > Mathf.Epsilon
                     ? impactNormal.normalized
                     : Vector2.up
@@ -156,12 +160,17 @@ namespace CQC.Game.Destruction
             NativeArray<Color32> pixels,
             DestructionMap destructionMap,
             JobHandle dependency,
+            out NativeArray<int> destroyedPixelCount,
             out JobHandle jobHandle)
         {
             Sprite sprite = spriteRenderer.sprite;
             Rect textureRect = sprite.textureRect;
             Bounds bounds = sprite.bounds;
             Transform spriteTransform = spriteRenderer.transform;
+            destroyedPixelCount = new NativeArray<int>(
+                1,
+                Allocator.Persistent,
+                NativeArrayOptions.UninitializedMemory);
 
             var holeJob = new TextureHoleFromCollisionJob
             {
@@ -191,6 +200,7 @@ namespace CQC.Game.Destruction
                 FlipX = spriteRenderer.flipX,
                 FlipY = spriteRenderer.flipY,
                 Pixels = pixels,
+                DestroyedPixelCount = destroyedPixelCount,
                 random = Unity.Mathematics.Random.CreateFromIndex(Time.timeAsRational.Ticks.Numerator)
             };
 
@@ -306,6 +316,11 @@ namespace CQC.Game.Destruction
 
                 if (output.IsCreated)
                     output.Dispose();
+
+                NativeArray<int> destroyedPixelCount =
+                    runningCollisionJobs[i].DestroyedPixelCount;
+                if (destroyedPixelCount.IsCreated)
+                    destroyedPixelCount.Dispose();
             }
 
             runningCollisionJobs.Clear();

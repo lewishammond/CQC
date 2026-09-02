@@ -20,6 +20,7 @@ namespace CQC.Game.Destruction.Tests
                 1,
                 Allocator.TempJob);
             var destructionMap = new NativeArray<byte>(0, Allocator.TempJob);
+            var destroyedPixelCount = new NativeArray<int>(1, Allocator.TempJob);
             var edges = new NativeArray<byte>(
                 (size + 1) * (size + 1),
                 Allocator.TempJob);
@@ -61,6 +62,7 @@ namespace CQC.Game.Destruction.Tests
                     TextureWidth = size,
                     TextureHeight = size,
                     DestructionMap = destructionMap,
+                    DestroyedPixelCount = destroyedPixelCount,
                     random = new Unity.Mathematics.Random(1),
                     Pixels = pixels
                 };
@@ -84,6 +86,7 @@ namespace CQC.Game.Destruction.Tests
                 pathHandle.Complete();
 
                 Assert.That(pathRanges.Length, Is.EqualTo(2));
+                Assert.That(destroyedPixelCount[0], Is.GreaterThan(0));
                 Assert.That(pathRanges[0].y, Is.EqualTo(4));
                 Assert.That(pathRanges[1].y, Is.EqualTo(4));
 
@@ -125,6 +128,7 @@ namespace CQC.Game.Destruction.Tests
                 traceVertices.Dispose();
                 edges.Dispose();
                 collisionResult.Dispose();
+                destroyedPixelCount.Dispose();
                 destructionMap.Dispose();
                 pixels.Dispose();
             }
@@ -160,6 +164,7 @@ namespace CQC.Game.Destruction.Tests
                 1,
                 Allocator.Temp);
             var destructionMap = new NativeArray<byte>(0, Allocator.Temp);
+            var destroyedPixelCount = new NativeArray<int>(1, Allocator.Temp);
 
             try
             {
@@ -189,11 +194,16 @@ namespace CQC.Game.Destruction.Tests
                     TextureWidth = TextureSize,
                     TextureHeight = TextureSize,
                     DestructionMap = destructionMap,
+                    DestroyedPixelCount = destroyedPixelCount,
                     random = new Unity.Mathematics.Random(1),
                     Pixels = pixels
                 };
 
                 job.Execute();
+
+                Assert.That(destroyedPixelCount[0], Is.GreaterThan(0));
+                job.Execute();
+                Assert.That(destroyedPixelCount[0], Is.Zero);
 
                 int erasedPixelCount = 0;
                 for (int i = 0; i < pixels.Length; i++)
@@ -211,6 +221,7 @@ namespace CQC.Game.Destruction.Tests
             finally
             {
                 collisionResult.Dispose();
+                destroyedPixelCount.Dispose();
                 destructionMap.Dispose();
                 pixels.Dispose();
             }
