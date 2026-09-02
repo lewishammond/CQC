@@ -64,8 +64,8 @@ MonoBehaviour:
   directionAngle: 0
   coneAngle: 45
   speed: {x: 5, y: 10}
-  lifetime: {x: 0.8, y: 5}
-  size: {x: 0.02, y: 0.05}
+  lifetime: {x: 0.8, y: 3}
+  size: {x: 0.03, y: 0.075}
   startColour: {r: 1, g: 1, b: 1, a: 1}
   rotation: {x: 0, y: 360}
   angularVelocity: {x: -180, y: 180}
