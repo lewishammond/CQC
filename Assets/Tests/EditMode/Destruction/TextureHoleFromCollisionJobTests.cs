@@ -19,6 +19,7 @@ namespace CQC.Game.Destruction.Tests
             var collisionResult = new NativeArray<TextureCollisionPoint>(
                 1,
                 Allocator.TempJob);
+            var destructionMap = new NativeArray<byte>(0, Allocator.TempJob);
             var edges = new NativeArray<byte>(
                 (size + 1) * (size + 1),
                 Allocator.TempJob);
@@ -49,7 +50,7 @@ namespace CQC.Game.Destruction.Tests
                 var holeJob = new TextureHoleFromCollisionJob
                 {
                     CollisionResult = collisionResult,
-                    Radius = 0.2f,
+                    Radius = 0.3f,
                     WorldPixelSize = 0.25f,
                     WorldToLocal = float4x4.identity,
                     LocalToWorld = float4x4.identity,
@@ -59,6 +60,8 @@ namespace CQC.Game.Destruction.Tests
                     TextureRectSize = new int2(size),
                     TextureWidth = size,
                     TextureHeight = size,
+                    DestructionMap = destructionMap,
+                    random = new Unity.Mathematics.Random(1),
                     Pixels = pixels
                 };
                 JobHandle holeHandle = holeJob.Schedule();
@@ -122,6 +125,7 @@ namespace CQC.Game.Destruction.Tests
                 traceVertices.Dispose();
                 edges.Dispose();
                 collisionResult.Dispose();
+                destructionMap.Dispose();
                 pixels.Dispose();
             }
         }
@@ -155,6 +159,7 @@ namespace CQC.Game.Destruction.Tests
             var collisionResult = new NativeArray<TextureCollisionPoint>(
                 1,
                 Allocator.Temp);
+            var destructionMap = new NativeArray<byte>(0, Allocator.Temp);
 
             try
             {
@@ -183,6 +188,8 @@ namespace CQC.Game.Destruction.Tests
                     TextureRectSize = new int2(TextureSize),
                     TextureWidth = TextureSize,
                     TextureHeight = TextureSize,
+                    DestructionMap = destructionMap,
+                    random = new Unity.Mathematics.Random(1),
                     Pixels = pixels
                 };
 
@@ -204,6 +211,7 @@ namespace CQC.Game.Destruction.Tests
             finally
             {
                 collisionResult.Dispose();
+                destructionMap.Dispose();
                 pixels.Dispose();
             }
         }

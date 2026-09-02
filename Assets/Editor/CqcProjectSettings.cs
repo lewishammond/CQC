@@ -7,9 +7,10 @@ using UnityEngine;
 internal sealed class CqcProjectSettings : ScriptableSingleton<CqcProjectSettings>
 {
     internal const string ExternalDebugSymbol = "EXT_DEBUG_ENABLE";
+    internal const string LevelMenuDebugSymbol = "CQC_DEBUG_ALLOW_LVL_MENU";
 
     [SerializeField]
-    private List<string> customSymbols = new() { ExternalDebugSymbol };
+    private List<string> customSymbols = new() { ExternalDebugSymbol, LevelMenuDebugSymbol };
 
     internal IEnumerable<string> CustomSymbols => customSymbols.Where(IsValidSymbol);
 

@@ -6,6 +6,14 @@ ScriptsOnlyBuild:
     - CQC.Game.Destruction.DestructionObject
     - CQC.Game.Destruction.DestructionObjectGlobalSettings
     - CQC.Game.Destruction.DestructionObjectSettings
+    CQC.Game.Fracture.dll:
+    - CQC.Game.Fracture.BreakableObject
+    CQC.Game.GameModes.dll:
+    - CQC.Game.GameModes.GameModeDescription
+    - CQC.Game.GameModes.Implementations.Deathmatch
+    CQC.Game.Maps.dll:
+    - CQC.Game.Maps.Map
+    - CQC.Game.Maps.MapVariant
     CQC.Game.ParticleSim.dll:
     - CQC.Game.ParticleSim.SimulatedParticle
     - CQC.Game.ParticleSim.Spawner
@@ -40,10 +48,16 @@ ScriptsOnlyBuild:
     - UnityEngine.Rendering.Universal.UniversalAdditionalCameraData
     - UnityEngine.Rendering.Universal.WhiteBalance
   serializedClasses:
+    CQC.Game.Fracture:
+    - CQC.Game.Fracture.FractureBrokenUnityEvent
+    CQC.Game.GameModes:
+    - CQC.Game.GameModes.GameModeDescription/MapSelection
     CQC.Game.Utils.ObjectPool:
     - CQC.Game.Utils.ObjectPools.PoolDefinition
     CQC.Game.Weapons:
     - CQC.Game.Weapons.FirePatternData
+    Eflatun.SceneReference:
+    - Eflatun.SceneReference.SceneReference
     Unity.Addressables:
     - UnityEngine.AddressableAssets.AssetReferenceGameObject
     Unity.InputSystem:
@@ -76,6 +90,7 @@ ScriptsOnlyBuild:
     - Unity.Loading.LoadableSceneId
     - UnityEngine.Color
     - UnityEngine.Events.PersistentCallGroup
+    - UnityEngine.Events.UnityEvent
     - UnityEngine.LayerMask
     - UnityEngine.Vector2
     - UnityEngine.Vector4

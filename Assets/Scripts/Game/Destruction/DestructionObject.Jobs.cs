@@ -18,9 +18,15 @@ namespace CQC.Game.Destruction
         private NativeList<int2> contourTraceVertices;
         private NativeList<float2> colliderVertices;
         private NativeList<int2> colliderPathRanges;
+        private NativeArray<byte> opaqueRegionVisited;
+        private NativeArray<int> opaqueRegionQueue;
+        private NativeArray<int> opaqueRegionCount;
         private JobHandle lastPixelMutationHandle;
         private JobHandle colliderPathHandle;
+        private JobHandle opaqueRegionHandle;
         private bool colliderPathScheduled;
+        private bool opaqueRegionScheduled;
+        private int previousOpaqueRegionCount;
 
         private struct RunningCollisionJob
         {
@@ -34,7 +40,7 @@ namespace CQC.Game.Destruction
                 BeginDestructionBatch(spriteRenderer.sprite);
 
             JobHandle dependency = colliderPathScheduled
-                ? colliderPathHandle
+                ? CompleteOutputDependency()
                 : lastPixelMutationHandle;
 
             if (!CreateCollisionPixelJob(
@@ -71,6 +77,12 @@ namespace CQC.Game.Destruction
                 workingPixels,
                 holeJobHandle);
             colliderPathScheduled = true;
+            if (detectSevering && opaqueRegionCount.IsCreated)
+            {
+                opaqueRegionHandle =
+                    CreateOpaqueRegionCountJob().Schedule(holeJobHandle);
+                opaqueRegionScheduled = true;
+            }
 
             runningCollisionJobs.Add(new RunningCollisionJob
             {
@@ -107,7 +119,29 @@ namespace CQC.Game.Destruction
                 Allocator.Persistent);
             lastPixelMutationHandle = default;
             colliderPathHandle = default;
+            opaqueRegionHandle = default;
             colliderPathScheduled = false;
+            opaqueRegionScheduled = false;
+
+            if (detectSevering)
+            {
+                opaqueRegionVisited = new NativeArray<byte>(
+                    cellCount,
+                    Allocator.Persistent,
+                    NativeArrayOptions.UninitializedMemory);
+                opaqueRegionQueue = new NativeArray<int>(
+                    cellCount,
+                    Allocator.Persistent,
+                    NativeArrayOptions.UninitializedMemory);
+                opaqueRegionCount = new NativeArray<int>(
+                    1,
+                    Allocator.Persistent);
+
+                OpaquePixelRegionCountJob initialRegionJob =
+                    CreateOpaqueRegionCountJob();
+                initialRegionJob.Execute();
+                previousOpaqueRegionCount = opaqueRegionCount[0];
+            }
         }
 
         private bool CreateHoleJob(
@@ -189,13 +223,55 @@ namespace CQC.Game.Destruction
             return colliderPathJob.Schedule(dependency);
         }
 
+        private OpaquePixelRegionCountJob CreateOpaqueRegionCountJob()
+        {
+            Sprite sprite = spriteRenderer.sprite;
+            Rect textureRect = sprite.textureRect;
+
+            return new OpaquePixelRegionCountJob
+            {
+                Pixels = workingPixels,
+                TextureWidth = sprite.texture.width,
+                TextureHeight = sprite.texture.height,
+                TextureRectMin = new int2(
+                    Mathf.RoundToInt(textureRect.x),
+                    Mathf.RoundToInt(textureRect.y)),
+                TextureRectSize = new int2(
+                    Mathf.RoundToInt(textureRect.width),
+                    Mathf.RoundToInt(textureRect.height)),
+                Visited = opaqueRegionVisited,
+                Queue = opaqueRegionQueue,
+                RegionCount = opaqueRegionCount
+            };
+        }
+
         private bool CompleteScheduledDestruction()
         {
             if (!colliderPathScheduled)
                 return false;
 
-            colliderPathHandle.Complete();
+            CompleteOutputDependency().Complete();
             return true;
+        }
+
+        private JobHandle CompleteOutputDependency()
+        {
+            return opaqueRegionScheduled
+                ? JobHandle.CombineDependencies(
+                    colliderPathHandle,
+                    opaqueRegionHandle)
+                : colliderPathHandle;
+        }
+
+        private bool UpdateOpaqueRegionCount()
+        {
+            if (!opaqueRegionScheduled || !opaqueRegionCount.IsCreated)
+                return false;
+
+            int currentRegionCount = opaqueRegionCount[0];
+            bool wasSevered = currentRegionCount > previousOpaqueRegionCount;
+            previousOpaqueRegionCount = currentRegionCount;
+            return wasSevered;
         }
 
         private void CompleteAndDisposeDestructionJobs()
@@ -203,7 +279,10 @@ namespace CQC.Game.Destruction
             if (workingPixels.IsCreated)
             {
                 if (colliderPathScheduled)
-                    colliderPathHandle.Complete();
+                {
+                    CompleteOutputDependency().Complete();
+                    UpdateOpaqueRegionCount();
+                }
                 else
                     lastPixelMutationHandle.Complete();
             }
@@ -243,9 +322,20 @@ namespace CQC.Game.Destruction
             if (colliderPathRanges.IsCreated)
                 colliderPathRanges.Dispose();
 
+            if (opaqueRegionVisited.IsCreated)
+                opaqueRegionVisited.Dispose();
+
+            if (opaqueRegionQueue.IsCreated)
+                opaqueRegionQueue.Dispose();
+
+            if (opaqueRegionCount.IsCreated)
+                opaqueRegionCount.Dispose();
+
             lastPixelMutationHandle = default;
             colliderPathHandle = default;
+            opaqueRegionHandle = default;
             colliderPathScheduled = false;
+            opaqueRegionScheduled = false;
         }
     }
 }

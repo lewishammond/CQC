@@ -268,6 +268,7 @@ GameObject:
   - component: {fileID: 1000777277}
   - component: {fileID: 1000777279}
   - component: {fileID: 1000777280}
+  - component: {fileID: 1000777281}
   m_Layer: 0
   m_Name: Square
   m_TagString: Untagged
@@ -412,6 +413,37 @@ MonoBehaviour:
   spriteRenderer: {fileID: 1000777277}
   destructionMultiplier: 1
   destructionMapTexture: {fileID: 2800000, guid: 461e4ef8cc6f2e7439420d0ece2518bf, type: 3}
+  detectSevering: 0
+  onSevered:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &1000777281
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000777276}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de3a39e8908f1994d9a422f165bb214c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Fracture::CQC.Game.Fracture.BreakableObject
+  spriteRenderer: {fileID: 1000777277}
+  minimumPieceCount: 2
+  maximumPieceCount: 4
+  crackJaggedness: 0.223
+  fragmentBehaviours: 4
+  fragmentLifetime: 8
+  createRigidbodies: 1
+  fragmentsCollideWithEachOther: 0
+  colliderSimplificationPixels: 1
+  separationImpulse: 0.35
+  breakEffectPositionSpacing: 0.25
+  onBroken:
+    m_PersistentCalls:
+      m_Calls: []
+  destroyOriginalObject: 1
 --- !u!1 &1501806737
 GameObject:
   m_ObjectHideFlags: 0

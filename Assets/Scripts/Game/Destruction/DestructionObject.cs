@@ -1,5 +1,7 @@
+using System;
 using Unity.Collections;
 using UnityEngine;
+using UnityEngine.Events;
 
 namespace CQC.Game.Destruction
 {
@@ -21,6 +23,18 @@ namespace CQC.Game.Destruction
             "Black is unbreakable, gray reduces the effective destruction radius, " +
             "and white is fully destructible. Read/Write is not required.")]
         private Texture2D destructionMapTexture;
+
+        [SerializeField]
+        [Tooltip(
+            "When enabled, schedules an additional connectivity job after " +
+            "destruction so this object can report severed sections.")]
+        private bool detectSevering;
+
+        [SerializeField]
+        [Tooltip(
+            "Optional callback invoked after pixel destruction disconnects the " +
+            "remaining opaque sprite into additional separate regions.")]
+        private UnityEvent onSevered = new();
         
         private DestructionObjectSettings settings;
         private DestructionMap m_DestructionMap;
@@ -28,6 +42,21 @@ namespace CQC.Game.Destruction
 
         public float DestructionMultiplier =>
             Mathf.Max(0f, destructionMultiplier);
+
+        public bool DetectSevering
+        {
+            get => detectSevering;
+            set => detectSevering = value;
+        }
+
+        /// <summary>
+        /// Runtime callback invoked with this object after a sever has been
+        /// applied to both the sprite and its collider.
+        /// </summary>
+        public event Action<DestructionObject> Severed;
+
+        /// <summary>Inspector-configurable sever callback.</summary>
+        public UnityEvent OnSevered => onSevered;
 
         
         private void Awake()
@@ -76,14 +105,24 @@ namespace CQC.Game.Destruction
 
             try
             {
+                bool wasSevered = UpdateOpaqueRegionCount();
                 EmitCollisionParticles();
                 ReplaceSprite(spriteRenderer.sprite, workingPixels);
                 ApplyColliderPaths();
+
+                if (wasSevered)
+                    NotifySevered();
             }
             finally
             {
                 DisposeDestructionJobs();
             }
+        }
+
+        private void NotifySevered()
+        {
+            onSevered?.Invoke();
+            Severed?.Invoke(this);
         }
     }
 }
