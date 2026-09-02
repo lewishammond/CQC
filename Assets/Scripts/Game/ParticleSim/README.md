@@ -21,6 +21,42 @@ Both the spawner and its particles are pooled through the existing `PrefabPoolMa
 
 The pool manager must finish `LoadBeforePlayAsync()` before synchronous pool access. A pooled spawner automatically resolves its particle pool from its configured Addressable reference.
 
+## Shared global emitters (gameplay effects)
+
+Use `GlobalParticleEmitter` for gameplay effects that can occur frequently or concurrently, such as impact sparks, shield hits, engine trails, or destruction debris. It checks out and keeps **one `Spawner` per spawner prefab/type** for the lifetime of the scene. Every event of that type contributes particles to the same simulation and render batch; it does not create or move a spawner object per event.
+
+`GlobalParticleEmitter` creates its small manager GameObject automatically on first use. Do not add it to a scene or manually return the spawners it owns.
+
+### Adding a particle type
+
+1. Create a dedicated `Spawner` prefab for the visual type and configure its particle prefab, material, movement, lifetime, curves, and collision settings.
+2. Mark both the new spawner prefab and its particle prefab as Addressable.
+3. Add both Addressable prefabs to `PrefabPoolManager` definitions. Size the particle pool for the **total simultaneous particles of that type**, not for a single event.
+4. Store the spawner Addressable reference in the settings/data object for the game system that emits it. Reusing the same spawner prefab reference means reusing its one global emitter; a different reference creates a separate global emitter.
+5. Submit point bursts from gameplay code:
+
+```csharp
+var bursts = new List<Spawner.PointBurst>
+{
+    new()
+    {
+        Count = 20,
+        Position = hitPosition,
+        StartColour = hitColour,
+        WorldDirectionAngle = hitNormalAngle
+    }
+};
+
+GlobalParticleEmitter.Instance.EmitPointBursts(
+    impactSpawnerPrefab,
+    bursts,
+    useUnmodulatedStartColour: true);
+```
+
+`PointBurst.Position`, `StartColour`, and `WorldDirectionAngle` are per burst, so callers can batch unrelated hits in one call. Set `useUnmodulatedStartColour` to `true` when sampled/gameplay colour should replace the prefab's authored RGB gradient (destruction does this); otherwise the prefab's normal colour treatment is retained.
+
+The global emitter releases its checked-out spawners when its scene unloads. It reports one warning per emitter prefab if its pool is missing, not loaded, or contains no `Spawner` component.
+
 ## Whole-system internal diagrams
 
 ### Whole-system architecture

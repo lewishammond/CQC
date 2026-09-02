@@ -38,7 +38,6 @@ namespace CQC.Game.Destruction
         
         private DestructionObjectSettings settings;
         private DestructionMap m_DestructionMap;
-        private bool m_CollisionParticleWarningLogged;
 
         public float DestructionMultiplier =>
             Mathf.Max(0f, destructionMultiplier);

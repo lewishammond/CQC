@@ -1,5 +1,4 @@
 using CQC.Game.ParticleSim;
-using CQC.Game.Utils.ObjectPools;
 using UnityEngine;
 
 namespace CQC.Game.Destruction
@@ -36,73 +35,10 @@ namespace CQC.Game.Destruction
             }
 
             if (m_CollisionParticleBursts.Count > 0)
-                EmitParticles(m_CollisionParticleBursts);
-        }
-
-        private void EmitParticles(System.Collections.Generic.IReadOnlyList<Spawner.PointBurst> bursts)
-        {
-            var spawnerPrefab = settings.CollisionParticleSpawnerPrefab;
-            if (spawnerPrefab == null || !spawnerPrefab.RuntimeKeyIsValid())
-                return;
-
-            GameObjectPool spawnerPool;
-            GameObject spawnerObject;
-            try
-            {
-                var poolManager = PrefabPoolManager.Instance;
-                if (!poolManager.IsLoaded || poolManager.HasLoadFailed)
-                {
-                    LogCollisionParticleWarning(
-                        $"{nameof(DestructionObject)} collision particles were skipped because " +
-                        $"{nameof(PrefabPoolManager)} is not ready.");
-                    return;
-                }
-
-                spawnerPool = poolManager.GetPool(spawnerPrefab);
-                spawnerObject = spawnerPool.Pool.Get();
-            }
-            catch (System.Exception exception)
-            {
-                LogCollisionParticleWarning(
-                    $"{nameof(DestructionObject)} collision particles were skipped: " +
-                    exception.Message);
-                return;
-            }
-
-            if (!spawnerObject.TryGetComponent(out Spawner spawner))
-            {
-                spawnerPool.Pool.Release(spawnerObject);
-                LogCollisionParticleWarning(
-                    "The configured collision particle spawner prefab has no Spawner component.");
-                return;
-            }
-
-            spawnerObject.transform.SetPositionAndRotation(
-                bursts[0].Position,
-                Quaternion.Euler(0f, 0f, bursts[0].WorldDirectionAngle));
-            try
-            {
-                // The sampled texture colour is the particle colour. Do not multiply it
-                // by this shared prefab's artistic yellow/red colour gradient.
-                spawner.UseUnmodulatedStartColour();
-                spawner.SpawnPointBursts(bursts);
-            }
-            catch (System.Exception exception)
-            {
-                spawnerPool.Pool.Release(spawnerObject);
-                LogCollisionParticleWarning(
-                    $"{nameof(DestructionObject)} collision particles were skipped: " +
-                    exception.Message);
-            }
-        }
-
-        private void LogCollisionParticleWarning(string message)
-        {
-            if (m_CollisionParticleWarningLogged)
-                return;
-
-            m_CollisionParticleWarningLogged = true;
-            Debug.LogWarning(message, this);
+                GlobalParticleEmitter.Instance.EmitPointBursts(
+                    settings.CollisionParticleSpawnerPrefab,
+                    m_CollisionParticleBursts,
+                    useUnmodulatedStartColour: true);
         }
     }
 }

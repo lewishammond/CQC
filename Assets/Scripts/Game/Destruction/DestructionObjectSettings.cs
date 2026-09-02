@@ -44,7 +44,7 @@ namespace CQC.Game.Destruction
         [Header("Collision Particles")]
         [SerializeField]
         [Tooltip(
-            "Addressable pooled CPU particle spawner emitted at each destroyed impact pixel. " +
+            "Addressable CPU particle spawner used by the shared collision emitter. " +
             "The prefab must also be configured in PrefabPoolManager.")]
         private AssetReferenceGameObject collisionParticleSpawnerPrefab;
 

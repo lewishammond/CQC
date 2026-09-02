@@ -125,6 +125,7 @@ namespace CQC.Game.ParticleSim
         private bool m_PoolResolutionWarningLogged;
         private Gradient m_DefaultColourOverLifetime;
         private bool m_RestoreDefaultColourOverLifetimeOnEnable;
+        private bool m_KeepAlive;
 
         public int ActiveParticleCount => m_Particles.Count;
         public bool IsPlaying => m_IsPlaying;
@@ -297,7 +298,10 @@ namespace CQC.Game.ParticleSim
                 ScheduleSimulation(Time.deltaTime);
             }
 
-            if (!m_IsPlaying && m_Particles.Count == 0 && m_SpawnerPool != null)
+            if (!m_KeepAlive &&
+                !m_IsPlaying &&
+                m_Particles.Count == 0 &&
+                m_SpawnerPool != null)
                 Return();
         }
 
@@ -420,6 +424,14 @@ namespace CQC.Game.ParticleSim
             m_RestoreDefaultColourOverLifetimeOnEnable = true;
         }
 
+        /// <summary>Restores the prefab's authored colour-over-lifetime gradient.</summary>
+        public void UseAuthoredColourOverLifetime()
+        {
+            colourOverLifetime = m_DefaultColourOverLifetime ?? CreateWhiteGradient();
+            m_CurvesDirty = true;
+            m_RestoreDefaultColourOverLifetimeOnEnable = false;
+        }
+
         public void SetParticlePool(IObjectPool<GameObject> pool)
         {
             m_ParticlePool = pool ?? throw new ArgumentNullException(nameof(pool));
@@ -429,6 +441,15 @@ namespace CQC.Game.ParticleSim
         public void SetPool(IObjectPool<GameObject> pool)
         {
             m_SpawnerPool = pool ?? throw new ArgumentNullException(nameof(pool));
+        }
+
+        /// <summary>
+        /// Prevents a pooled spawner from returning automatically after its particles finish.
+        /// Use this for a long-lived shared emitter and release it explicitly when no longer needed.
+        /// </summary>
+        public void SetKeepAlive(bool keepAlive)
+        {
+            m_KeepAlive = keepAlive;
         }
 
         public void Return()
