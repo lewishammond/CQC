@@ -21,6 +21,7 @@ namespace CQC.Game.Loading.Editor
         private const string SelectedMapKey = "CQC.StartLevel.SelectedMap";
         private const string SelectedPlayerCountKey = "CQC.StartLevel.SelectedPlayerCount";
         private const string PreviousStartSceneKey = "CQC.StartLevel.PreviousStartScene";
+        private const string StartRequestedKey = "CQC.StartLevel.StartRequested";
 
         private static MainToolbarButton s_Button;
         private static MainToolbarDropdown s_Dropdown;
@@ -294,6 +295,7 @@ namespace CQC.Game.Loading.Editor
                 PreviousStartSceneKey,
                 AssetDatabase.GetAssetPath(EditorSceneManager.playModeStartScene));
             EditorSceneManager.playModeStartScene = loadingScene;
+            SessionState.SetBool(StartRequestedKey, true);
             UpdateToolbar();
             EditorApplication.isPlaying = true;
         }
@@ -307,6 +309,14 @@ namespace CQC.Game.Loading.Editor
         {
             if (state == PlayModeStateChange.EnteredPlayMode)
             {
+                var startRequested = SessionState.GetBool(StartRequestedKey, false);
+                SessionState.EraseBool(StartRequestedKey);
+                if (!startRequested)
+                {
+                    UpdateToolbar();
+                    return;
+                }
+
                 var configuration = GetSelectedConfiguration();
                 var coordinator = UnityEngine.Object.FindAnyObjectByType<GameStartupCoordinator>(FindObjectsInactive.Include);
                 if (configuration != null && coordinator != null)
@@ -315,6 +325,10 @@ namespace CQC.Game.Loading.Editor
                     EditorApplication.isPlaying = false;
 
                 RestorePreviousStartScene();
+            }
+            else if (state == PlayModeStateChange.EnteredEditMode)
+            {
+                SessionState.EraseBool(StartRequestedKey);
             }
 
             UpdateToolbar();
