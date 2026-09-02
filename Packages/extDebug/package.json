@@ -1,0 +1,34 @@
+{
+  "name": "com.iam1337.extdebug",
+  "displayName": "extDebug",
+  "version": "2.0.0",
+  "unity": "6000.5",
+  "description": "extDebug is a debug tools for Unity.",
+  "license": "MIT",
+  "author": "dr. ext <ext@iron-wall.org> (https://github.com/iam1337)",
+  "keywords": [
+    "debug",
+    "menu"
+  ],
+  "category": "Debug",
+  "samples": [
+    {
+      "displayName": "Menu Example",
+      "description": "",
+      "path": "Examples~/extDebug.Menu"
+    },
+    {
+      "displayName": "Notifications Example",
+      "description": "",
+      "path": "Examples~/extDebug.Notifications"
+    }
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/iam1337/extDebug.git#upm"
+  },
+  "dependencies":
+  {
+    "com.unity.inputsystem": "1.0.0"
+  }
+}

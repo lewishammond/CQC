@@ -1,0 +1,20 @@
+{
+    "name": "extDebug",
+    "rootNamespace": "extDebug",
+    "references": [
+        "UnityEditor.UI",
+        "Unity.TextMeshPro",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "EXT_DEBUG_ENABLE"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
