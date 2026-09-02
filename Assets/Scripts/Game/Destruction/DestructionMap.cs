@@ -26,15 +26,28 @@ namespace CQC.Game.Destruction
                 Allocator.Persistent,
                 NativeArrayOptions.UninitializedMemory);
 
-            Color32[] sourcePixels = ReadPixels(texture);
-            for (int i = 0; i < sourcePixels.Length; i++)
+            var sourcePixels = new NativeArray<Color32>(
+                texture.width * texture.height,
+                Allocator.Temp,
+                NativeArrayOptions.UninitializedMemory);
+            try
             {
-                Color32 color = sourcePixels[i];
+                if (!TexturePixelReader.CopyTo(texture, sourcePixels))
+                    return;
 
-                // Convert RGB maps to luminance and use alpha as an additional mask.
-                int luminance =
-                    (color.r * 54 + color.g * 183 + color.b * 19) >> 8;
-                pixels[i] = (byte)(luminance * color.a / 255);
+                for (int i = 0; i < sourcePixels.Length; i++)
+                {
+                    Color32 color = sourcePixels[i];
+
+                    // Convert RGB maps to luminance and use alpha as an additional mask.
+                    int luminance =
+                        (color.r * 54 + color.g * 183 + color.b * 19) >> 8;
+                    pixels[i] = (byte)(luminance * color.a / 255);
+                }
+            }
+            finally
+            {
+                sourcePixels.Dispose();
             }
         }
 
@@ -54,43 +67,5 @@ namespace CQC.Game.Destruction
             Size = new int2(1, 1);
         }
 
-        private static Color32[] ReadPixels(Texture2D texture)
-        {
-            if (texture.isReadable)
-                return texture.GetPixels32();
-
-            RenderTexture previous = RenderTexture.active;
-            RenderTexture temporary = RenderTexture.GetTemporary(
-                texture.width,
-                texture.height,
-                0,
-                RenderTextureFormat.ARGB32,
-                RenderTextureReadWrite.Linear);
-            var readableCopy = new Texture2D(
-                texture.width,
-                texture.height,
-                TextureFormat.RGBA32,
-                false,
-                true);
-
-            try
-            {
-                Graphics.Blit(texture, temporary);
-                RenderTexture.active = temporary;
-                readableCopy.ReadPixels(
-                    new Rect(0f, 0f, texture.width, texture.height),
-                    0,
-                    0,
-                    false);
-                readableCopy.Apply(false, false);
-                return readableCopy.GetPixels32();
-            }
-            finally
-            {
-                RenderTexture.active = previous;
-                RenderTexture.ReleaseTemporary(temporary);
-                UnityEngine.Object.Destroy(readableCopy);
-            }
-        }
     }
 }

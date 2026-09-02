@@ -45,7 +45,7 @@ namespace CQC.Game.Fracture
     [DisallowMultipleComponent]
     [RequireComponent(typeof(SpriteRenderer))]
     [AddComponentMenu("CQC/Destruction/Breakable Object")]
-    public sealed class BreakableObject : MonoBehaviour
+    public sealed partial class BreakableObject : MonoBehaviour
     {
         private const int MinimumPieceCount = 2;
         private const int MaximumPieceCount = 32;
@@ -857,60 +857,31 @@ namespace CQC.Game.Fracture
             if (width <= 0 || height <= 0)
                 return false;
 
-            Color32[] fullTexturePixels = ReadTexturePixels(sprite.texture);
-            if (fullTexturePixels == null)
-                return false;
-
-            pixels = new Color32[width * height];
-            for (int y = 0; y < height; y++)
+            var fullTexturePixels = new NativeArray<Color32>(
+                sprite.texture.width * sprite.texture.height,
+                Allocator.Temp,
+                NativeArrayOptions.UninitializedMemory);
+            if (!TexturePixelReader.CopyTo(sprite.texture, fullTexturePixels))
             {
-                int sourceStart = (rectY + y) * sprite.texture.width + rectX;
-                Array.Copy(
-                    fullTexturePixels,
-                    sourceStart,
-                    pixels,
-                    y * width,
-                    width);
+                fullTexturePixels.Dispose();
+                return false;
             }
-
-            return true;
-        }
-
-        private static Color32[] ReadTexturePixels(Texture2D texture)
-        {
-            if (texture.isReadable)
-                return texture.GetPixels32();
-
-            RenderTexture previous = RenderTexture.active;
-            RenderTexture temporary = RenderTexture.GetTemporary(
-                texture.width,
-                texture.height,
-                0,
-                RenderTextureFormat.ARGB32,
-                RenderTextureReadWrite.Default);
-            var readable = new Texture2D(
-                texture.width,
-                texture.height,
-                TextureFormat.RGBA32,
-                false);
 
             try
             {
-                Graphics.Blit(texture, temporary);
-                RenderTexture.active = temporary;
-                readable.ReadPixels(
-                    new Rect(0f, 0f, texture.width, texture.height),
-                    0,
-                    0,
-                    false);
-                readable.Apply(false, false);
-                return readable.GetPixels32();
+                pixels = new Color32[width * height];
+                for (int y = 0; y < height; y++)
+                {
+                    int sourceStart = (rectY + y) * sprite.texture.width + rectX;
+                    for (int x = 0; x < width; x++)
+                        pixels[y * width + x] = fullTexturePixels[sourceStart + x];
+                }
+
+                return true;
             }
             finally
             {
-                RenderTexture.active = previous;
-                RenderTexture.ReleaseTemporary(temporary);
-                Destroy(readable);
+                fullTexturePixels.Dispose();
             }
         }
     }

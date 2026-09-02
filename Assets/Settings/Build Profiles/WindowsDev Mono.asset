@@ -24,9 +24,10 @@ MonoBehaviour:
   m_Scenes: []
   m_HasScriptingDefines: 1
   m_ScriptingDefines:
+  - CQC_DEBUG_ALLOW_BREAKABLE_DEBUG
+  - CQC_DEBUG_ALLOW_LVL_MENU
   - CQC_DEBUG_LOADING
   - CQC_DEBUG_OBJECTPOOLS
-  - CQC_DEBUG_ALLOW_LVL_MENU
   - EXT_DEBUG_ENABLE
   - MOREMOUNTAINS_NICEVIBRATIONS_INSTALLED
   m_PlayerSettingsYaml:
@@ -40,7 +41,7 @@ MonoBehaviour:
       data:
         m_Development: 1
         m_ConnectProfiler: 1
-        m_BuildWithDeepProfilingSupport: 0
+        m_BuildWithDeepProfilingSupport: 1
         m_BuildWithCodeCoverage: 0
         m_AllowDebugging: 1
         m_WaitForManagedDebugger: 0

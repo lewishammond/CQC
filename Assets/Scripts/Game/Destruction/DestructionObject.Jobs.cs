@@ -102,8 +102,15 @@ namespace CQC.Game.Destruction
             int maximumBoundaryEdges = cellCount * 4;
 
             workingPixels = new NativeArray<Color32>(
-                sprite.texture.GetPixels32(),
-                Allocator.Persistent);
+                sprite.texture.width * sprite.texture.height,
+                Allocator.Persistent,
+                NativeArrayOptions.UninitializedMemory);
+            if (!TexturePixelReader.CopyTo(sprite.texture, workingPixels))
+            {
+                workingPixels.Dispose();
+                workingPixels = default;
+                return;
+            }
             colliderEdges = new NativeArray<byte>(
                 math.max(1, (rectWidth + 1) * (rectHeight + 1)),
                 Allocator.Persistent,

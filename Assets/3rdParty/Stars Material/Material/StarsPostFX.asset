@@ -32,10 +32,10 @@ MonoBehaviour:
     m_OverrideState: 1
     m_Value: {r: 0.49167854, g: 0.75904065, b: 0.8207547, a: 1}
   highQualityFiltering:
-    m_OverrideState: 1
-    m_Value: 1
+    m_OverrideState: 0
+    m_Value: 0
   filter:
-    m_OverrideState: 1
+    m_OverrideState: 0
     m_Value: 0
   downscale:
     m_OverrideState: 0
