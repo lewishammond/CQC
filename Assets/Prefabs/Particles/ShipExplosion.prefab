@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 4039665874341435085}
   - component: {fileID: 6104115239086518269}
   m_Layer: 0
-  m_Name: BulletExplosion
+  m_Name: ShipExplosion
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -30,7 +30,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 2.357, z: 0}
-  m_LocalScale: {x: 10, y: 10, z: 10}
+  m_LocalScale: {x: 25, y: 25, z: 25}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -50,7 +50,6 @@ VisualEffect:
   m_ResetSeedOnPlay: 1
   m_AllowInstancing: 1
   m_ReleaseInstanceOnDisable: 1
-  m_ResourceVersion: 1
   m_PropertySheet:
     m_Float:
       m_Array: []
@@ -63,7 +62,13 @@ VisualEffect:
     m_Uint:
       m_Array: []
     m_Int:
-      m_Array: []
+      m_Array:
+      - m_Value: 8
+        m_Name: FlipbookSize_x
+        m_Overridden: 1
+      - m_Value: 8
+        m_Name: FlipbookSize_y
+        m_Overridden: 1
     m_Matrix4x4f:
       m_Array: []
     m_AnimationCurve:
@@ -71,7 +76,10 @@ VisualEffect:
     m_Gradient:
       m_Array: []
     m_NamedObject:
-      m_Array: []
+      m_Array:
+      - m_Value: {fileID: 2800000, guid: 31058bbe55f1ea1459b8d3210f5ffc4d, type: 3}
+        m_Name: Texture
+        m_Overridden: 1
     m_Bool:
       m_Array: []
 --- !u!73398921 &6378475706798584425

@@ -15,6 +15,11 @@ MonoBehaviour:
   m_GroupName: Particles
   m_GUID: 3fbe2eeb22e4aaf4791ed9aa3e572025
   m_SerializeEntries:
+  - m_GUID: 1e83b312e78cdd14393ff0c3e56d0bc2
+    m_Address: Assets/Prefabs/ShipExplosion.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 3b35eadf1c8800148ad47f6a6a0961a6
     m_Address: Assets/Prefabs/ParticleSim/SimulatedParticle.prefab
     m_ReadOnly: 0

@@ -348,7 +348,8 @@ Transform:
   m_LocalPosition: {x: 0, y: 9.49, z: 0}
   m_LocalScale: {x: 13.48, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 2137977511}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!61 &1000777279
@@ -430,16 +431,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.Fracture::CQC.Game.Fracture.BreakableObject
   spriteRenderer: {fileID: 1000777277}
-  minimumPieceCount: 2
-  maximumPieceCount: 4
-  crackJaggedness: 0.223
+  minimumPieceCount: 4
+  maximumPieceCount: 5
+  crackJaggedness: 1
   fragmentBehaviours: 4
   fragmentLifetime: 8
   createRigidbodies: 1
   fragmentsCollideWithEachOther: 0
   colliderSimplificationPixels: 1
-  separationImpulse: 0.35
-  breakEffectPositionSpacing: 0.25
+  separationImpulse: 0.5
+  breakEffectPositionSpacing: 1
   onBroken:
     m_PersistentCalls:
       m_Calls: []
@@ -618,6 +619,58 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1e24df763ff74fcea155a69d3f146f8a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.Weapons::Game.Weapons.PulseWeapon
+--- !u!1 &2137977510
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2137977511}
+  - component: {fileID: 2137977512}
+  m_Layer: 0
+  m_Name: Explosion
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2137977511
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2137977510}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1000777278}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2137977512
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2137977510}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d1ca4648b7ab4c589c2bc9ac15cfe347, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Fracture::CQC.Game.Fracture.FractureExplosionCreator
+  minMaxExplosionDelayTime: {x: 0.01, y: 0.05}
+  explosionPrefab:
+    m_AssetGUID: 1e83b312e78cdd14393ff0c3e56d0bc2
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  breakableObject: {fileID: 1000777281}
 --- !u!1001 &5045884122292547695
 PrefabInstance:
   m_ObjectHideFlags: 0
