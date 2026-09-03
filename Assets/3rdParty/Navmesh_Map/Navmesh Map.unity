@@ -3339,7 +3339,6 @@ GameObject:
   - component: {fileID: 1346272998}
   - component: {fileID: 1346272997}
   - component: {fileID: 1346272996}
-  - component: {fileID: 1346272999}
   - component: {fileID: 1346273000}
   m_Layer: 0
   m_Name: MapCamera
@@ -3422,18 +3421,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
---- !u!114 &1346272999
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1346272995}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5d3b5256f3cb4fb4882baffa6fea74de, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!114 &1346273000
 MonoBehaviour:
   m_ObjectHideFlags: 0

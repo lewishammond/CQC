@@ -6,6 +6,8 @@ namespace CQC.Game.Splitscreen
     {
         private Camera m_WorldCamera;
 
+        internal Camera WorldCamera => m_WorldCamera;
+
         private void Awake()
         {
             m_WorldCamera = GetComponent<Camera>();

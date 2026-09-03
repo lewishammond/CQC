@@ -9,7 +9,6 @@ namespace CQC.Game.Splitscreen
         TopBottom, //2 Players will have a top/bottom
         LeftRight, //2 Players will have a left/right
     }
-
     
     public partial class SplitscreenController : MonoBehaviour
     {
@@ -17,6 +16,7 @@ namespace CQC.Game.Splitscreen
         [SerializeField] private SplitscreenCameraManager cameraManager;
         [SerializeField] private SplitscreenDivider divider;
         [SerializeField] private SplitScreenCameraRects cameraRects;
+        [SerializeField] private SplitScreenPlayerUiManager playerUiManager;
         [SerializeField, Range(1,8)] private int playerCount;
 
         private SplitscreenCamera[] cams;
@@ -56,6 +56,9 @@ namespace CQC.Game.Splitscreen
             
             divider.SetupScreenDividers(playerCount, splitMode);
             cameraRects.SetupCameraRects(playerCount, cams, splitMode);
+            playerUiManager ??= GetComponent<SplitScreenPlayerUiManager>();
+            playerUiManager ??= gameObject.AddComponent<SplitScreenPlayerUiManager>();
+            playerUiManager?.SetupPlayerUis(cams);
         }
 
         partial void RegisterSplitScreenDebugMenu();
