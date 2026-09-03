@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Announcements
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: Announcements
+  m_GUID: a6642dbea708fa943a2a0a41a39caa78
+  m_SerializeEntries: []
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: 46cea95a34da0354c9b80c9cfc04692a, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 6a52860835bd1a0429f74f5f71003fcc, type: 2}
+    - {fileID: 11400000, guid: 6a205b7130e6e4d449c0e67d0749c72d, type: 2}
+    - {fileID: 11400000, guid: 051d68c9481a1b64e94e7851f4efddc4, type: 2}
+    m_SchemaDisplayOrder:
+    - Announcements_BundledAssetGroupSchema
+    - Announcements_ContentDirectoryGroupSchema
+    - Announcements_ContentUpdateGroupSchema
+  m_IncludeInBuild: 1
+  m_IncludeInBuildMigrated: 1

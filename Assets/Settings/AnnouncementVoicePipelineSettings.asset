@@ -12,27 +12,40 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 42df84d2debe4af1844a54ac8f95c2c4, type: 3}
   m_Name: AnnouncementVoicePipelineSettings
   m_EditorClassIdentifier: Assembly-CSharp-Editor::AnnouncementVoicePipelineSettings
-  ffmpegPath: ffmpeg
-  whisperPath: '%CQC_WHISPER_CLI%'
-  whisperModelPath: '%CQC_WHISPER_MODEL%'
+  ffmpegPath: E:/Programs/AutoSubs/ffmpeg.exe
+  whisperPath: D:/Whisper/Release/whisper-cli.exe
+  whisperModelPath: Library/AnnouncementVoiceTools/ggml-base.en.bin
   outputFolder: Assets/Audio/AnnouncementPipeline/Staging
-  pitchSemitones: 3.5
-  highPassHz: 130
-  lowPassHz: 6500
-  compressorThresholdDb: -18
-  compressorRatio: 3
-  tremoloHz: 30
-  tremoloDepth: 0.15
-  paReflectionMs: 65
-  paReflectionGain: 0.12
-  outputGainDb: -1
+  pitchSemitones: 6.64
+  highPassHz: 160.2
+  lowPassHz: 3093
+  compressorThresholdDb: -26
+  compressorRatio: 1.692
+  tremoloHz: 60
+  tremoloDepth: 0.7358
+  paReflectionMs: 90.2
+  paReflectionGain: 0.25
+  outputGainDb: 12
   noiseSuppressionEnabled: 1
-  noiseReductionDb: 12
-  trimSilenceEnabled: 1
-  silenceThresholdDb: -45
-  silencePaddingMs: 60
-  recordingDevice: Microphone (SteelSeries Arctis 9 Chat)
-  recordingIdentifier: Announcement
+  noiseReductionDb: 6
+  deEssAmount: 0.35
+  deEssFocus: 0.5
+  trimSilenceEnabled: 0
+  silenceThresholdDb: -68.68
+  silencePaddingMs: 12
+  silenceEndDurationMs: 1500
+  lowMidBodyGainDb: 4.34
+  silenceTrimSafetyVersion: 1
+  voiceTimbreVersion: 1
+  syntheticCarrierHz: 154.4
+  syntheticCarrierDepth: 0.0529
+  bitCrusherMix: 0.3698
+  bitCrusherBits: 1
+  bitCrusherSamples: 10
+  spectralShiftHz: -321.5
+  syntheticCharacterVersion: 3
+  recordingDevice: Microphone (Arctis Nova 7 Gen 2)
+  recordingIdentifier: TheBlueTeamhavetakenthelead
   recordingTake: 1
   recordingMaxSeconds: 8
   addConvertedToAddressables: 1
