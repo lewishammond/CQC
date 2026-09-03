@@ -1,13 +1,32 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
 
+[DefaultExecutionOrder(-1000)]
 public class PlayerMovement : MonoBehaviour
 {
 
     private Rigidbody rb;
     private Vector3 moveDirection;
     private float moveSpeed = 4f;
+
+    void Awake()
+    {
+        StandaloneInputModule[] legacyModules = FindObjectsByType<StandaloneInputModule>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        foreach (StandaloneInputModule legacyModule in legacyModules)
+        {
+            EventSystem eventSystem = legacyModule.GetComponent<EventSystem>();
+            Destroy(legacyModule);
+            if (eventSystem != null && eventSystem.GetComponent<InputSystemUIInputModule>() == null)
+            {
+                eventSystem.gameObject.AddComponent<InputSystemUIInputModule>();
+            }
+        }
+    }
+
     // Use this for initialization
     void Start()
     {
@@ -16,25 +35,27 @@ public class PlayerMovement : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (Input.GetAxis("Horizontal") != 0 || Input.GetAxis("Vertical") != 0)
+        Vector2 keyboardInput = Vector2.zero;
+        if (Keyboard.current != null)
         {
-            moveDirection = new Vector3(Input.GetAxis("Horizontal"), 0, Input.GetAxis("Vertical"));
-        }
-        else
-        {
-            moveDirection = Vector3.zero;
+            keyboardInput = new Vector2(
+                (Keyboard.current.dKey.isPressed ? 1f : 0f) - (Keyboard.current.aKey.isPressed ? 1f : 0f),
+                (Keyboard.current.wKey.isPressed ? 1f : 0f) - (Keyboard.current.sKey.isPressed ? 1f : 0f));
         }
 
-        if (moveDirection != Vector3.zero)
+        Vector2 gamepadInput = Gamepad.current != null ? Gamepad.current.leftStick.ReadValue() : Vector2.zero;
+        Vector2 input = gamepadInput.sqrMagnitude > keyboardInput.sqrMagnitude ? gamepadInput : keyboardInput;
+        moveDirection = new Vector3(input.x, 0, input.y);
+
+        if (moveDirection == Vector3.zero)
         {
-            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(moveDirection), 0.15F);
-            moveDirection = new Vector3(moveDirection.x * moveSpeed, Mathf.Clamp(rb.linearVelocity.y, -5, 5), moveDirection.z * moveSpeed);
-            rb.linearVelocity = moveDirection;
+            rb.linearVelocity = new Vector3(0, Mathf.Clamp(rb.linearVelocity.y, -5, 5), 0);
+            return;
         }
-        else
-        {
-            rb.linearVelocity = new Vector3(moveDirection.x, Mathf.Clamp(rb.linearVelocity.y, -5, 5), moveDirection.z);
-        }
+
+        transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(moveDirection), 0.15F);
+        moveDirection = new Vector3(moveDirection.x * moveSpeed, Mathf.Clamp(rb.linearVelocity.y, -5, 5), moveDirection.z * moveSpeed);
+        rb.linearVelocity = moveDirection;
 
     }
 }
