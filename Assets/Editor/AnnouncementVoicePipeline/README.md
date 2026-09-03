@@ -2,6 +2,8 @@
 
 Open **Tools > Audio > Announcement Voice Pipeline** in Unity.
 
+Use **Create preset asset** to save a reusable ScriptableObject preset. The window can apply a selected preset or save its current state back to one. Presets hold the local tool paths, raw/staging/published folders, Addressables group, recording defaults, and every cleanup and DSP control, so different announcement styles can use separate library layouts without changing code.
+
 1. Select a microphone, give the line an ID, and press **Record from selected microphone**. The live timer stops the capture at the selected maximum length.
 2. Press **Stop, save & transcribe**. The raw 48 kHz WAV is saved under `Assets/Audio/AnnouncementPipeline/Raw`, then local whisper.cpp can fill in the transcript and suggest a line ID. Raw, staged, and published files determine the next take automatically.
 3. Set the take's **Keep range** to choose its exact start and end. Pauses inside that range are always preserved; no silence is trimmed automatically.

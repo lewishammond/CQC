@@ -22,8 +22,7 @@ public sealed class AnnouncementVoicePipelineWindow : EditorWindow
     private const string DefaultRawFolder = "Assets/Audio/AnnouncementPipeline/Raw";
     private const string DefaultOutputFolder = "Assets/Audio/AnnouncementPipeline/Staging";
     private const string LegacyOutputFolder = "Assets/Audio/Announcements/Processed";
-    private const string AnnouncementLibraryFolder = "Assets/Audio/Announcements";
-    private const string RandomContainersFolder = AnnouncementLibraryFolder + "/Random Audio Containers";
+    private const string DefaultAnnouncementLibraryFolder = "Assets/Audio/Announcements";
     private const string RandomRecordingsFolderName = "Random Recordings";
     private const string SettingsAssetPath = "Assets/Settings/AnnouncementVoicePipelineSettings.asset";
     private const string ProjectWhisperExecutablePath = "Library/AnnouncementVoiceTools/whisper-cli.exe";
@@ -57,6 +56,8 @@ public sealed class AnnouncementVoicePipelineWindow : EditorWindow
     private string whisperPath;
     private string whisperModelPath;
     private string outputFolder;
+    private string rawFolder;
+    private string announcementLibraryFolder;
     private float pitchSemitones;
     private float highPassHz;
     private float lowPassHz;
@@ -98,6 +99,9 @@ public sealed class AnnouncementVoicePipelineWindow : EditorWindow
     private float lowMidBodyGainDb;
     private bool addConvertedToAddressables;
     private string addressablesGroupName;
+    private AnnouncementVoicePipelinePreset selectedPreset;
+
+    private string RandomContainersFolder => announcementLibraryFolder + "/Random Audio Containers";
 
     private static readonly Type AudioUtilType = typeof(AudioImporter).Assembly.GetType("UnityEditor.AudioUtil");
     private static readonly MethodInfo PlayPreviewClipMethod = AudioUtilType?.GetMethod(
@@ -144,6 +148,7 @@ public sealed class AnnouncementVoicePipelineWindow : EditorWindow
             "or send audio to a service. Workflow: 1. Record a take, 2. Preview the processed result, 3. Done moves it into the announcement library. " +
             "Random Audio Containers are only made when you explicitly press Create containers.", MessageType.Info);
 
+        DrawPresetControls();
         DrawToolPaths();
         DrawRecordingFlow();
         DrawFilterSettings();
@@ -175,6 +180,11 @@ public sealed class AnnouncementVoicePipelineWindow : EditorWindow
 
             using (new EditorGUILayout.HorizontalScope())
             {
+                rawFolder = EditorGUILayout.TextField("Raw recordings folder", rawFolder);
+            }
+
+            using (new EditorGUILayout.HorizontalScope())
+            {
                 outputFolder = EditorGUILayout.TextField("Output folder", outputFolder);
                 if (GUILayout.Button("Choose", GUILayout.Width(62)))
                 {
@@ -194,6 +204,8 @@ public sealed class AnnouncementVoicePipelineWindow : EditorWindow
                 }
             }
 
+            announcementLibraryFolder = EditorGUILayout.TextField("Published clips folder", announcementLibraryFolder);
+
             EditorGUILayout.LabelField("Transcription is optional. Set both whisper.cpp paths to turn it on; it is used only to prefill text and an export ID.", EditorStyles.wordWrappedMiniLabel);
             addConvertedToAddressables = EditorGUILayout.Toggle("Add converted clips to Addressables", addConvertedToAddressables);
             using (new EditorGUI.DisabledScope(!addConvertedToAddressables))
@@ -203,6 +215,155 @@ public sealed class AnnouncementVoicePipelineWindow : EditorWindow
 
             EditorGUILayout.LabelField("Converted clips are imported as mono Vorbis, decompressed on load, and preloaded for immediate in-game announcements.", EditorStyles.wordWrappedMiniLabel);
         }
+    }
+
+    private void DrawPresetControls()
+    {
+        using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
+        {
+            EditorGUILayout.LabelField("Pipeline preset", EditorStyles.boldLabel);
+            selectedPreset = (AnnouncementVoicePipelinePreset)EditorGUILayout.ObjectField("Preset asset", selectedPreset, typeof(AnnouncementVoicePipelinePreset), false);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                if (GUILayout.Button("Create preset asset"))
+                {
+                    CreatePresetAsset();
+                }
+
+                using (new EditorGUI.DisabledScope(selectedPreset == null))
+                {
+                    if (GUILayout.Button("Apply preset"))
+                    {
+                        CopyPresetToWindow(selectedPreset);
+                    }
+
+                    if (GUILayout.Button("Save window to preset"))
+                    {
+                        CopyWindowToPreset(selectedPreset);
+                    }
+                }
+            }
+
+            EditorGUILayout.LabelField("Preset assets include tool paths, all folders, the Addressables group, recording defaults, and every cleanup/effect setting.", EditorStyles.wordWrappedMiniLabel);
+        }
+    }
+
+    private void CreatePresetAsset()
+    {
+        var assetPath = EditorUtility.SaveFilePanelInProject("Create announcement voice preset", "Announcement Voice Preset", "asset", "Choose where to save the reusable pipeline preset.", "Assets/Settings");
+        if (string.IsNullOrWhiteSpace(assetPath))
+        {
+            return;
+        }
+
+        var preset = CreateInstance<AnnouncementVoicePipelinePreset>();
+        CopyWindowToPreset(preset);
+        AssetDatabase.CreateAsset(preset, assetPath);
+        AssetDatabase.SaveAssets();
+        selectedPreset = preset;
+        Selection.activeObject = preset;
+        ShowNotification(new GUIContent("Created announcement voice preset."));
+    }
+
+    private void CopyPresetToWindow(AnnouncementVoicePipelinePreset preset)
+    {
+        if (preset == null)
+        {
+            return;
+        }
+
+        ffmpegPath = preset.ffmpegPath;
+        whisperPath = preset.whisperPath;
+        whisperModelPath = preset.whisperModelPath;
+        rawFolder = preset.rawFolder;
+        outputFolder = preset.outputFolder;
+        announcementLibraryFolder = preset.announcementLibraryFolder;
+        addConvertedToAddressables = preset.addConvertedToAddressables;
+        addressablesGroupName = preset.addressablesGroupName;
+        recordingDevice = preset.recordingDevice;
+        recordingIdentifier = preset.recordingIdentifier;
+        recordingTake = preset.recordingTake;
+        recordingMaxSeconds = preset.recordingMaxSeconds;
+        noiseSuppressionEnabled = preset.noiseSuppressionEnabled;
+        noiseReductionDb = preset.noiseReductionDb;
+        deEssAmount = preset.deEssAmount;
+        deEssFocus = preset.deEssFocus;
+        trimSilenceEnabled = preset.trimSilenceEnabled;
+        silenceThresholdDb = preset.silenceThresholdDb;
+        silencePaddingMs = preset.silencePaddingMs;
+        silenceEndDurationMs = preset.silenceEndDurationMs;
+        pitchSemitones = preset.pitchSemitones;
+        highPassHz = preset.highPassHz;
+        lowPassHz = preset.lowPassHz;
+        lowMidBodyGainDb = preset.lowMidBodyGainDb;
+        compressorThresholdDb = preset.compressorThresholdDb;
+        compressorRatio = preset.compressorRatio;
+        tremoloHz = preset.tremoloHz;
+        tremoloDepth = preset.tremoloDepth;
+        syntheticCarrierHz = preset.syntheticCarrierHz;
+        syntheticCarrierDepth = preset.syntheticCarrierDepth;
+        bitCrusherMix = preset.bitCrusherMix;
+        bitCrusherBits = preset.bitCrusherBits;
+        bitCrusherSamples = preset.bitCrusherSamples;
+        spectralShiftHz = preset.spectralShiftHz;
+        paReflectionMs = preset.paReflectionMs;
+        paReflectionGain = preset.paReflectionGain;
+        outputGainDb = preset.outputGainDb;
+        SaveSettings();
+        ShowNotification(new GUIContent("Applied announcement voice preset."));
+    }
+
+    private void CopyWindowToPreset(AnnouncementVoicePipelinePreset preset)
+    {
+        if (preset == null)
+        {
+            return;
+        }
+
+        preset.ffmpegPath = ffmpegPath;
+        preset.whisperPath = whisperPath;
+        preset.whisperModelPath = whisperModelPath;
+        preset.rawFolder = rawFolder;
+        preset.outputFolder = outputFolder;
+        preset.announcementLibraryFolder = announcementLibraryFolder;
+        preset.addConvertedToAddressables = addConvertedToAddressables;
+        preset.addressablesGroupName = addressablesGroupName;
+        preset.recordingDevice = recordingDevice;
+        preset.recordingIdentifier = recordingIdentifier;
+        preset.recordingTake = recordingTake;
+        preset.recordingMaxSeconds = recordingMaxSeconds;
+        preset.noiseSuppressionEnabled = noiseSuppressionEnabled;
+        preset.noiseReductionDb = noiseReductionDb;
+        preset.deEssAmount = deEssAmount;
+        preset.deEssFocus = deEssFocus;
+        preset.trimSilenceEnabled = trimSilenceEnabled;
+        preset.silenceThresholdDb = silenceThresholdDb;
+        preset.silencePaddingMs = silencePaddingMs;
+        preset.silenceEndDurationMs = silenceEndDurationMs;
+        preset.pitchSemitones = pitchSemitones;
+        preset.highPassHz = highPassHz;
+        preset.lowPassHz = lowPassHz;
+        preset.lowMidBodyGainDb = lowMidBodyGainDb;
+        preset.compressorThresholdDb = compressorThresholdDb;
+        preset.compressorRatio = compressorRatio;
+        preset.tremoloHz = tremoloHz;
+        preset.tremoloDepth = tremoloDepth;
+        preset.syntheticCarrierHz = syntheticCarrierHz;
+        preset.syntheticCarrierDepth = syntheticCarrierDepth;
+        preset.bitCrusherMix = bitCrusherMix;
+        preset.bitCrusherBits = bitCrusherBits;
+        preset.bitCrusherSamples = bitCrusherSamples;
+        preset.spectralShiftHz = spectralShiftHz;
+        preset.paReflectionMs = paReflectionMs;
+        preset.paReflectionGain = paReflectionGain;
+        preset.outputGainDb = outputGainDb;
+        EditorUtility.SetDirty(preset);
+        if (AssetDatabase.Contains(preset))
+        {
+            AssetDatabase.SaveAssetIfDirty(preset);
+        }
+        SaveSettings();
+        ShowNotification(new GUIContent("Saved window settings to preset."));
     }
 
     private void DrawRecordingFlow()
@@ -325,16 +486,6 @@ public sealed class AnnouncementVoicePipelineWindow : EditorWindow
 
             using (new EditorGUILayout.HorizontalScope())
             {
-                if (GUILayout.Button("Reset radio preset"))
-                {
-                    SetRadioPreset();
-                }
-
-                if (GUILayout.Button("Use extreme synthetic preset"))
-                {
-                    SetExtremeSyntheticPreset();
-                }
-
                 if (GUILayout.Button("Copy FFmpeg filter"))
                 {
                     EditorGUIUtility.systemCopyBuffer = BuildFilterChain();
@@ -584,8 +735,8 @@ public sealed class AnnouncementVoicePipelineWindow : EditorWindow
         var sourceAssetPath = ToAssetPath(absoluteSourcePath);
         if (sourceAssetPath == null)
         {
-            EnsureAssetFolder(DefaultRawFolder);
-            var targetAssetPath = AssetDatabase.GenerateUniqueAssetPath(DefaultRawFolder + "/" + Path.GetFileName(absoluteSourcePath));
+            EnsureAssetFolder(rawFolder);
+            var targetAssetPath = AssetDatabase.GenerateUniqueAssetPath(rawFolder + "/" + Path.GetFileName(absoluteSourcePath));
             File.Copy(absoluteSourcePath, ToAbsolutePath(targetAssetPath));
             AssetDatabase.Refresh();
             sourceAssetPath = targetAssetPath;
@@ -635,13 +786,13 @@ public sealed class AnnouncementVoicePipelineWindow : EditorWindow
                 throw new InvalidOperationException("FFmpeg is required to capture from the selected microphone. Set its executable in Local tools and output.");
             }
 
-            EnsureAssetFolder(DefaultRawFolder);
+            EnsureAssetFolder(rawFolder);
             ffmpegRecordingIdentifier = MakeIdentifier(recordingIdentifier);
             ffmpegRecordingTake = FindNextTake(ffmpegRecordingIdentifier);
-            ffmpegRecordingAssetPath = AssetDatabase.GenerateUniqueAssetPath($"{DefaultRawFolder}/{ffmpegRecordingIdentifier}_raw_{ffmpegRecordingTake}.wav");
+            ffmpegRecordingAssetPath = AssetDatabase.GenerateUniqueAssetPath($"{rawFolder}/{ffmpegRecordingIdentifier}_raw_{ffmpegRecordingTake}.wav");
             if (string.IsNullOrWhiteSpace(ffmpegRecordingAssetPath))
             {
-                throw new InvalidOperationException("Unity could not create a raw-recording path under " + DefaultRawFolder + ".");
+                throw new InvalidOperationException("Unity could not create a raw-recording path under " + rawFolder + ".");
             }
 
             var arguments = $"-y -hide_banner -loglevel error -f dshow -thread_queue_size 512 -i {Quote("audio=" + recordingDevice)} -t {FormatFloat(recordingMaxSeconds)} -ar {RecordingSampleRate} -ac 1 -c:a pcm_s16le {Quote(ToAbsolutePath(ffmpegRecordingAssetPath))}";
@@ -840,13 +991,13 @@ public sealed class AnnouncementVoicePipelineWindow : EditorWindow
         {
             var identifier = MakeIdentifier(recordingIdentifier);
             var take = FindNextTake(identifier);
-            EnsureAssetFolder(DefaultRawFolder);
+            EnsureAssetFolder(rawFolder);
             // GenerateUniqueAssetPath returns an empty path when its parent folder does not exist.
             // Create the folder first so a save can never resolve to the project directory itself.
-            var rawAssetPath = AssetDatabase.GenerateUniqueAssetPath($"{DefaultRawFolder}/{identifier}_raw_{take}.wav");
+            var rawAssetPath = AssetDatabase.GenerateUniqueAssetPath($"{rawFolder}/{identifier}_raw_{take}.wav");
             if (string.IsNullOrWhiteSpace(rawAssetPath))
             {
-                throw new InvalidOperationException("Unity could not create a raw-recording path under " + DefaultRawFolder + ".");
+                throw new InvalidOperationException("Unity could not create a raw-recording path under " + rawFolder + ".");
             }
 
             var recordingPeak = WriteRecordingWav(recordedSamples, clip.channels, clip.frequency, ToAbsolutePath(rawAssetPath));
@@ -1122,15 +1273,15 @@ public sealed class AnnouncementVoicePipelineWindow : EditorWindow
         RenameRawSourceToMatchLine(line);
     }
 
-    private static void RenameRawSourceToMatchLine(VoiceLine line)
+    private void RenameRawSourceToMatchLine(VoiceLine line)
     {
         if (string.IsNullOrWhiteSpace(line.sourceAssetPath) ||
-            !line.sourceAssetPath.StartsWith(DefaultRawFolder + "/", StringComparison.OrdinalIgnoreCase))
+            !line.sourceAssetPath.StartsWith(rawFolder + "/", StringComparison.OrdinalIgnoreCase))
         {
             return;
         }
 
-        var destinationPath = $"{DefaultRawFolder}/{MakeIdentifier(line.identifier)}_raw_{Mathf.Max(0, line.takeNumber)}.wav";
+        var destinationPath = $"{rawFolder}/{MakeIdentifier(line.identifier)}_raw_{Mathf.Max(0, line.takeNumber)}.wav";
         if (string.Equals(line.sourceAssetPath, destinationPath, StringComparison.OrdinalIgnoreCase) || AssetExists(destinationPath))
         {
             return;
@@ -1282,11 +1433,11 @@ public sealed class AnnouncementVoicePipelineWindow : EditorWindow
 
         try
         {
-            EnsureAssetFolder(AnnouncementLibraryFolder);
+            EnsureAssetFolder(announcementLibraryFolder);
             foreach (var line in selectedLines)
             {
                 var identifier = MakeIdentifier(line.identifier);
-                var destinationPath = $"{AnnouncementLibraryFolder}/{identifier}_{Mathf.Max(0, line.takeNumber)}.wav";
+                var destinationPath = $"{announcementLibraryFolder}/{identifier}_{Mathf.Max(0, line.takeNumber)}.wav";
                 var finalPath = MoveOrReplaceAsset(line.lastOutputAssetPath, destinationPath);
                 ConfigureForUnityPlayback(finalPath);
                 if (addConvertedToAddressables)
@@ -1322,7 +1473,7 @@ public sealed class AnnouncementVoicePipelineWindow : EditorWindow
             return;
         }
 
-        var rawFolderPath = ToAbsolutePath(DefaultRawFolder);
+        var rawFolderPath = ToAbsolutePath(rawFolder);
         if (!Directory.Exists(rawFolderPath))
         {
             EditorUtility.DisplayDialog("No raw recordings", "The raw-recordings folder does not exist yet.", "OK");
@@ -1518,7 +1669,7 @@ public sealed class AnnouncementVoicePipelineWindow : EditorWindow
     private HashSet<string> GetPublishedAnnouncementTitlesOnDisk()
     {
         var titles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var libraryPath = ToAbsolutePath(AnnouncementLibraryFolder);
+        var libraryPath = ToAbsolutePath(announcementLibraryFolder);
         AddTitlesFromWavFolder(libraryPath, titles);
         if (Directory.Exists(libraryPath))
         {
@@ -1629,7 +1780,7 @@ public sealed class AnnouncementVoicePipelineWindow : EditorWindow
     private Dictionary<string, string> OrganizeAnnouncementTitle(string identifier, IEnumerable<string> stagedPaths)
     {
         identifier = MakeIdentifier(identifier);
-        EnsureAssetFolder(AnnouncementLibraryFolder);
+        EnsureAssetFolder(announcementLibraryFolder);
 
         var originalStagedPaths = stagedPaths.Where(AssetExists).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
         var currentPaths = GetAnnouncementClipPaths(identifier)
@@ -1649,7 +1800,7 @@ public sealed class AnnouncementVoicePipelineWindow : EditorWindow
         if (currentPaths.Length == 1)
         {
             var sourcePath = currentPaths[0];
-            var destinationPath = $"{AnnouncementLibraryFolder}/{Path.GetFileName(sourcePath)}";
+            var destinationPath = $"{announcementLibraryFolder}/{Path.GetFileName(sourcePath)}";
             var finalPath = MoveOrReplaceAsset(sourcePath, destinationPath);
             relocationMap[sourcePath] = finalPath;
             ConfigureForUnityPlayback(finalPath);
@@ -1697,16 +1848,16 @@ public sealed class AnnouncementVoicePipelineWindow : EditorWindow
         return relocationMap;
     }
 
-    private static IEnumerable<string> GetAnnouncementClipPaths(string identifier)
+    private IEnumerable<string> GetAnnouncementClipPaths(string identifier)
     {
-        var directFolder = ToAbsolutePath(AnnouncementLibraryFolder);
+        var directFolder = ToAbsolutePath(announcementLibraryFolder);
         var directPaths = Directory.Exists(directFolder)
             ? Directory.EnumerateFiles(directFolder, identifier + "_*.wav", SearchOption.TopDirectoryOnly).Select(ToAssetPath).Where(path => path != null)
             : Enumerable.Empty<string>();
         return directPaths.Concat(GetRandomRecordingPaths(identifier));
     }
 
-    private static string[] GetRandomRecordingPaths(string identifier)
+    private string[] GetRandomRecordingPaths(string identifier)
     {
         var recordingsFolder = ToAbsolutePath(GetRandomRecordingsFolder(identifier));
         return Directory.Exists(recordingsFolder)
@@ -1715,15 +1866,15 @@ public sealed class AnnouncementVoicePipelineWindow : EditorWindow
             : Array.Empty<string>();
     }
 
-    private static string GetRandomRecordingsFolder(string identifier)
+    private string GetRandomRecordingsFolder(string identifier)
     {
-        return $"{AnnouncementLibraryFolder}/{identifier}/{RandomRecordingsFolderName}";
+        return $"{announcementLibraryFolder}/{identifier}/{RandomRecordingsFolderName}";
     }
 
-    private static string GetFinalClipAssetPath(string identifier, int takeNumber)
+    private string GetFinalClipAssetPath(string identifier, int takeNumber)
     {
         var fileName = $"{identifier}_{Mathf.Max(0, takeNumber)}.wav";
-        var directPath = $"{AnnouncementLibraryFolder}/{fileName}";
+        var directPath = $"{announcementLibraryFolder}/{fileName}";
         if (AssetExists(directPath))
         {
             return directPath;
@@ -1733,14 +1884,14 @@ public sealed class AnnouncementVoicePipelineWindow : EditorWindow
         return AssetExists(randomPath) ? randomPath : string.Empty;
     }
 
-    private static string MoveOrReplaceAsset(string sourcePath, string destinationPath)
+    private string MoveOrReplaceAsset(string sourcePath, string destinationPath)
     {
         if (string.Equals(sourcePath, destinationPath, StringComparison.OrdinalIgnoreCase))
         {
             return destinationPath;
         }
 
-        EnsureAssetFolder(Path.GetDirectoryName(destinationPath)?.Replace('\\', '/') ?? AnnouncementLibraryFolder);
+        EnsureAssetFolder(Path.GetDirectoryName(destinationPath)?.Replace('\\', '/') ?? announcementLibraryFolder);
         if (AssetExists(destinationPath))
         {
             File.Copy(ToAbsolutePath(sourcePath), ToAbsolutePath(destinationPath), true);
@@ -1837,7 +1988,7 @@ public sealed class AnnouncementVoicePipelineWindow : EditorWindow
         }
     }
 
-    private static void TrashRandomContainer(string identifier)
+    private void TrashRandomContainer(string identifier)
     {
         var containerPath = $"{RandomContainersFolder}/{identifier}.asset";
         if (AssetExists(containerPath))
@@ -1997,7 +2148,7 @@ public sealed class AnnouncementVoicePipelineWindow : EditorWindow
         var foldersToScan = new[]
         {
             ToAbsolutePath(outputFolder),
-            ToAbsolutePath(AnnouncementLibraryFolder),
+            ToAbsolutePath(announcementLibraryFolder),
             ToAbsolutePath(GetRandomRecordingsFolder(identifier))
         };
         foreach (var folderPath in foldersToScan.Where(Directory.Exists).Distinct(StringComparer.OrdinalIgnoreCase))
@@ -2018,12 +2169,12 @@ public sealed class AnnouncementVoicePipelineWindow : EditorWindow
             }
         }
 
-        var rawFolder = ToAbsolutePath(DefaultRawFolder);
-        if (Directory.Exists(rawFolder))
+        var rawFolderPath = ToAbsolutePath(rawFolder);
+        if (Directory.Exists(rawFolderPath))
         {
             var rawPrefix = identifier + "_raw_";
             var ignoredRawPath = lineToIgnore == null ? null : ToAbsolutePath(lineToIgnore.sourceAssetPath);
-            foreach (var filePath in Directory.EnumerateFiles(rawFolder, "*.wav", SearchOption.TopDirectoryOnly))
+            foreach (var filePath in Directory.EnumerateFiles(rawFolderPath, "*.wav", SearchOption.TopDirectoryOnly))
             {
                 if (!string.IsNullOrEmpty(ignoredRawPath) && string.Equals(filePath, ignoredRawPath, StringComparison.OrdinalIgnoreCase))
                 {
@@ -2172,6 +2323,16 @@ public sealed class AnnouncementVoicePipelineWindow : EditorWindow
             AssetDatabase.SaveAssetIfDirty(settings);
         }
 
+        if (string.IsNullOrWhiteSpace(settings.rawFolder))
+        {
+            settings.rawFolder = DefaultRawFolder;
+        }
+
+        if (string.IsNullOrWhiteSpace(settings.announcementLibraryFolder))
+        {
+            settings.announcementLibraryFolder = DefaultAnnouncementLibraryFolder;
+        }
+
         if (string.IsNullOrWhiteSpace(settings.addressablesGroupName))
         {
             // This is a one-time migration from settings assets created before Addressables support was added.
@@ -2292,6 +2453,9 @@ public sealed class AnnouncementVoicePipelineWindow : EditorWindow
         whisperPath = settings.whisperPath;
         whisperModelPath = settings.whisperModelPath;
         outputFolder = settings.outputFolder;
+        rawFolder = settings.rawFolder;
+        announcementLibraryFolder = settings.announcementLibraryFolder;
+        selectedPreset = settings.selectedPreset;
         pitchSemitones = settings.pitchSemitones;
         highPassHz = settings.highPassHz;
         lowPassHz = settings.lowPassHz;
@@ -2336,6 +2500,9 @@ public sealed class AnnouncementVoicePipelineWindow : EditorWindow
         settings.whisperPath = whisperPath;
         settings.whisperModelPath = whisperModelPath;
         settings.outputFolder = outputFolder;
+        settings.rawFolder = rawFolder;
+        settings.announcementLibraryFolder = announcementLibraryFolder;
+        settings.selectedPreset = selectedPreset;
         settings.pitchSemitones = pitchSemitones;
         settings.highPassHz = highPassHz;
         settings.lowPassHz = lowPassHz;

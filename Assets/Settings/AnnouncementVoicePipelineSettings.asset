@@ -15,7 +15,10 @@ MonoBehaviour:
   ffmpegPath: E:/Programs/AutoSubs/ffmpeg.exe
   whisperPath: D:/Whisper/Release/whisper-cli.exe
   whisperModelPath: Library/AnnouncementVoiceTools/ggml-base.en.bin
+  rawFolder: Assets/Audio/AnnouncementPipeline/Raw
   outputFolder: Assets/Audio/AnnouncementPipeline/Staging
+  announcementLibraryFolder: Assets/Audio/Announcements
+  selectedPreset: {fileID: 0}
   pitchSemitones: 6.64
   highPassHz: 160.2
   lowPassHz: 3093

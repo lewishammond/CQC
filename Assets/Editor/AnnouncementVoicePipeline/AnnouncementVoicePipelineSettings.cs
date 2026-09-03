@@ -6,7 +6,10 @@ public sealed class AnnouncementVoicePipelineSettings : ScriptableObject
     public string ffmpegPath = "ffmpeg";
     public string whisperPath = "%CQC_WHISPER_CLI%";
     public string whisperModelPath = "%CQC_WHISPER_MODEL%";
+    public string rawFolder = "Assets/Audio/AnnouncementPipeline/Raw";
     public string outputFolder = "Assets/Audio/AnnouncementPipeline/Staging";
+    public string announcementLibraryFolder = "Assets/Audio/Announcements";
+    public AnnouncementVoicePipelinePreset selectedPreset;
     public float pitchSemitones = 3.5f;
     public float highPassHz = 130f;
     public float lowPassHz = 6500f;
