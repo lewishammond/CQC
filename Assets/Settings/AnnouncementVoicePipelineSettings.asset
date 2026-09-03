@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42df84d2debe4af1844a54ac8f95c2c4, type: 3}
+  m_Name: AnnouncementVoicePipelineSettings
+  m_EditorClassIdentifier: Assembly-CSharp-Editor::AnnouncementVoicePipelineSettings
+  ffmpegPath: ffmpeg
+  whisperPath: '%CQC_WHISPER_CLI%'
+  whisperModelPath: '%CQC_WHISPER_MODEL%'
+  outputFolder: Assets/Audio/AnnouncementPipeline/Staging
+  pitchSemitones: 3.5
+  highPassHz: 130
+  lowPassHz: 6500
+  compressorThresholdDb: -18
+  compressorRatio: 3
+  tremoloHz: 30
+  tremoloDepth: 0.15
+  paReflectionMs: 65
+  paReflectionGain: 0.12
+  outputGainDb: -1
+  noiseSuppressionEnabled: 1
+  noiseReductionDb: 12
+  trimSilenceEnabled: 1
+  silenceThresholdDb: -45
+  silencePaddingMs: 60
+  recordingDevice: Microphone (SteelSeries Arctis 9 Chat)
+  recordingIdentifier: Announcement
+  recordingTake: 1
+  recordingMaxSeconds: 8
+  addConvertedToAddressables: 1
+  addressablesGroupName: Announcements

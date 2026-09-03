@@ -1,11 +1,5 @@
 {
   "dependencies": {
-    "com.cqc.fair-voronoi-split-screen": {
-      "version": "file:com.cqc.fair-voronoi-split-screen",
-      "depth": 0,
-      "source": "embedded",
-      "dependencies": {}
-    },
     "com.eflatun.scenereference": {
       "version": "git+https://github.com/starikcetin/Eflatun.SceneReference.git#5.0.0",
       "depth": 0,
@@ -17,9 +11,9 @@
       "hash": "6821c571090fc0828accced5dbd7635152c23887"
     },
     "com.iam1337.extdebug": {
-      "version": "file:G:/Tools/extDebug",
+      "version": "file:extDebug",
       "depth": 0,
-      "source": "local",
+      "source": "embedded",
       "dependencies": {
         "com.unity.inputsystem": "1.0.0"
       }
