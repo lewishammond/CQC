@@ -10,6 +10,38 @@ namespace CQC.Game.Splitscreen.Game.Splitscreen
     /// </summary>
     public class SplitScreenPlayerUiManager : MonoBehaviour
     {
+        [System.Serializable]
+        public struct HudPadding
+        {
+            [Min(0f)] public float left;
+            [Min(0f)] public float right;
+            [Min(0f)] public float up;
+            [Min(0f)] public float down;
+
+            public HudPadding(float left, float right, float up, float down)
+            {
+                this.left = left;
+                this.right = right;
+                this.up = up;
+                this.down = down;
+            }
+        }
+
+        [System.Serializable]
+        public class PlayerHudPaddingOverride
+        {
+            [Range(1, 8)] public int playerCount = 1;
+            [Min(1)] public int playerId = 1;
+            public HudPadding padding;
+        }
+
+        [System.Serializable]
+        public class PlayerCountHudPaddingOverride
+        {
+            [Range(1, 8)] public int playerCount = 1;
+            public HudPadding padding;
+        }
+
         private static readonly Vector2 UiReferenceResolution = new(1920f, 1080f);
 
         [SerializeField] private RectTransform playerUiTemplate;
@@ -18,6 +50,14 @@ namespace CQC.Game.Splitscreen.Game.Splitscreen
         [Tooltip("A player-count-to-scale dictionary. Change its values in Play Mode to update existing HUDs immediately.")]
         [DictionaryDisplay(keyLabel = "Player count", valueLabel = "HUD scale", keyColumnFraction = 0.5f)]
         [SerializeField] private Dictionary<int, float> hudScaleByPlayerCount = CreateDefaultHudScaleDictionary();
+
+        [Header("Player-count HUD Padding Overrides")]
+        [Tooltip("Overrides the prefab's authored SafeArea layout for a specific player count. With no matching entry, the layout is unchanged.")]
+        [SerializeField] private List<PlayerCountHudPaddingOverride> hudPaddingByPlayerCount = new();
+
+        [Header("Player-specific HUD Padding Overrides")]
+        [Tooltip("Overrides the player-count padding for a specific player count and one-based player ID. Use the custom inspector to manage these entries.")]
+        [SerializeField] private List<PlayerHudPaddingOverride> hudPaddingByPlayerId = new();
 
         private readonly List<RectTransform> m_PlayerUiRoots = new();
 
@@ -48,7 +88,7 @@ namespace CQC.Game.Splitscreen.Game.Splitscreen
                 playerCanvas.renderMode = RenderMode.ScreenSpaceCamera;
                 playerCanvas.worldCamera = cameras[playerIndex].WorldCamera;
                 playerCanvas.planeDistance = 1f;
-                ConfigureElementScale(playerUi.GetComponent<CanvasScaler>(), cameras.Length);
+                ConfigureHudLayout(playerUi, cameras.Length, playerIndex + 1);
                 m_PlayerUiRoots.Add(playerUi);
             }
         }
@@ -56,9 +96,11 @@ namespace CQC.Game.Splitscreen.Game.Splitscreen
         private void OnValidate()
         {
             hudScaleByPlayerCount ??= CreateDefaultHudScaleDictionary();
+            hudPaddingByPlayerCount ??= new List<PlayerCountHudPaddingOverride>();
+            hudPaddingByPlayerId ??= new List<PlayerHudPaddingOverride>();
 
             if (Application.isPlaying)
-                ApplyLiveScaleSettings();
+                ApplyLiveHudSettings();
         }
 
         private void OnDestroy()
@@ -94,17 +136,28 @@ namespace CQC.Game.Splitscreen.Game.Splitscreen
         {
             // Disable before destruction so a repeated setup cannot show stale HUDs for one frame.
             playerUi.SetActive(false);
-            Destroy(playerUi);
+
+            if (Application.isPlaying)
+                Destroy(playerUi);
+            else
+                DestroyImmediate(playerUi);
         }
 
-        private void ApplyLiveScaleSettings()
+        private void ApplyLiveHudSettings()
         {
             var playerCount = m_PlayerUiRoots.Count;
-            foreach (var playerUiRoot in m_PlayerUiRoots)
+            for (var playerIndex = 0; playerIndex < m_PlayerUiRoots.Count; playerIndex++)
             {
+                var playerUiRoot = m_PlayerUiRoots[playerIndex];
                 if (playerUiRoot != null)
-                    ConfigureElementScale(playerUiRoot.GetComponent<CanvasScaler>(), playerCount);
+                    ConfigureHudLayout(playerUiRoot, playerCount, playerIndex + 1);
             }
+        }
+
+        private void ConfigureHudLayout(RectTransform playerUiRoot, int playerCount, int playerId)
+        {
+            ConfigureElementScale(playerUiRoot.GetComponent<CanvasScaler>(), playerCount);
+            ConfigureHudPadding(playerUiRoot, playerCount, playerId);
         }
 
         private void ConfigureElementScale(CanvasScaler canvasScaler, int playerCount)
@@ -129,11 +182,57 @@ namespace CQC.Game.Splitscreen.Game.Splitscreen
             canvasScaler.matchWidthOrHeight = 1f;
         }
 
+        private void ConfigureHudPadding(RectTransform playerUiRoot, int playerCount, int playerId)
+        {
+            var templateSafeArea = playerUiTemplate.Find("SafeArea") as RectTransform;
+            var playerSafeArea = playerUiRoot.Find("SafeArea") as RectTransform;
+
+            if (templateSafeArea == null || playerSafeArea == null)
+                return;
+
+            var padding = GetHudPaddingForPlayer(playerCount, playerId);
+            playerSafeArea.offsetMin = templateSafeArea.offsetMin + new Vector2(padding.left, padding.down);
+            playerSafeArea.offsetMax = templateSafeArea.offsetMax - new Vector2(padding.right, padding.up);
+        }
+
         private float GetHudScaleForPlayerCount(int playerCount)
         {
             return hudScaleByPlayerCount.TryGetValue(playerCount, out var scale)
                 ? Mathf.Clamp(scale, 0.5f, 2f)
                 : 1f;
+        }
+
+        private HudPadding GetHudPaddingForPlayerCount(int playerCount)
+        {
+            foreach (var overrideEntry in hudPaddingByPlayerCount)
+            {
+                if (overrideEntry != null && overrideEntry.playerCount == playerCount)
+                    return SanitizePadding(overrideEntry.padding);
+            }
+
+            return default;
+        }
+
+        private HudPadding GetHudPaddingForPlayer(int playerCount, int playerId)
+        {
+            foreach (var overrideEntry in hudPaddingByPlayerId)
+            {
+                if (overrideEntry != null &&
+                    overrideEntry.playerCount == playerCount &&
+                    overrideEntry.playerId == playerId)
+                    return SanitizePadding(overrideEntry.padding);
+            }
+
+            return GetHudPaddingForPlayerCount(playerCount);
+        }
+
+        private static HudPadding SanitizePadding(HudPadding padding)
+        {
+            return new HudPadding(
+                Mathf.Max(0f, padding.left),
+                Mathf.Max(0f, padding.right),
+                Mathf.Max(0f, padding.up),
+                Mathf.Max(0f, padding.down));
         }
 
         private static Dictionary<int, float> CreateDefaultHudScaleDictionary()

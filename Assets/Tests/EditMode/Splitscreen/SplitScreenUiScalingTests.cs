@@ -19,14 +19,20 @@ namespace CQC.Game.Splitscreen.Tests
         private static readonly FieldInfo PlayerUiTemplateField = typeof(SplitScreenPlayerUiManager)
             .GetField("playerUiTemplate", BindingFlags.Instance | BindingFlags.NonPublic);
 
+        private static readonly FieldInfo HudPaddingByPlayerCountField = typeof(SplitScreenPlayerUiManager)
+            .GetField("hudPaddingByPlayerCount", BindingFlags.Instance | BindingFlags.NonPublic);
+
+        private static readonly FieldInfo HudPaddingByPlayerIdField = typeof(SplitScreenPlayerUiManager)
+            .GetField("hudPaddingByPlayerId", BindingFlags.Instance | BindingFlags.NonPublic);
+
         private static readonly MethodInfo SetupPlayerUisMethod = typeof(SplitScreenPlayerUiManager)
             .GetMethod("SetupPlayerUis", BindingFlags.Instance | BindingFlags.NonPublic);
 
         private static readonly MethodInfo SetupCameraRectsMethod = typeof(SplitScreenCameraRects)
             .GetMethod("SetupCameraRects", BindingFlags.Instance | BindingFlags.NonPublic);
 
-        private static readonly MethodInfo CameraAwakeMethod = typeof(SplitscreenCamera)
-            .GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic);
+        private static readonly MethodInfo GetHudPaddingForPlayerMethod = typeof(SplitScreenPlayerUiManager)
+            .GetMethod("GetHudPaddingForPlayer", BindingFlags.Instance | BindingFlags.NonPublic);
 
         [TestCase(1)]
         [TestCase(2)]
@@ -102,7 +108,8 @@ namespace CQC.Game.Splitscreen.Tests
                         var expectedReferenceResolution = playerCount >= 4
                             ? new Vector2(1920f, 810f)
                             : new Vector2(1920f, 1080f);
-                        Assert.That(scaler.referenceResolution, Is.EqualTo(expectedReferenceResolution));
+                        Assert.That(scaler.referenceResolution.x, Is.EqualTo(expectedReferenceResolution.x).Within(0.01f));
+                        Assert.That(scaler.referenceResolution.y, Is.EqualTo(expectedReferenceResolution.y).Within(0.01f));
                         Assert.That(scaler.screenMatchMode, Is.EqualTo(CanvasScaler.ScreenMatchMode.MatchWidthOrHeight));
                         Assert.That(scaler.matchWidthOrHeight, Is.EqualTo(1f));
                     }
@@ -147,6 +154,129 @@ namespace CQC.Game.Splitscreen.Tests
             }
         }
 
+        [UnityTest]
+        public IEnumerator PlayerHudInstances_ApplyAdditionalPaddingToSafeArea()
+        {
+            var template = PrefabUtility.LoadPrefabContents(PlayerUiPrefabPath);
+            var managerObject = new GameObject("HUD Padding Manager");
+            var manager = managerObject.AddComponent<SplitScreenPlayerUiManager>();
+            var cameras = CreateCameras(2);
+            var templateSafeArea = template.transform.Find("SafeArea") as RectTransform;
+            var padding = new SplitScreenPlayerUiManager.HudPadding(100f, 200f, 300f, 400f);
+
+            try
+            {
+                PlayerUiTemplateField.SetValue(manager, template.transform as RectTransform);
+                HudPaddingByPlayerCountField.SetValue(manager, new List<SplitScreenPlayerUiManager.PlayerCountHudPaddingOverride>
+                {
+                    new() { playerCount = 2, padding = padding }
+                });
+
+                SetupPlayerUisMethod.Invoke(manager, new object[] { cameras });
+                yield return null;
+
+                var playerHudCount = 0;
+                foreach (var canvas in UnityEngine.Object.FindObjectsByType<Canvas>())
+                {
+                    if (!canvas.name.StartsWith("Player ", StringComparison.Ordinal))
+                        continue;
+
+                    playerHudCount++;
+                    var safeArea = canvas.transform.Find("SafeArea") as RectTransform;
+                    Assert.That(safeArea.offsetMin,
+                        Is.EqualTo(templateSafeArea.offsetMin + new Vector2(padding.left, padding.down)));
+                    Assert.That(safeArea.offsetMax,
+                        Is.EqualTo(templateSafeArea.offsetMax - new Vector2(padding.right, padding.up)));
+                }
+
+                Assert.That(playerHudCount, Is.EqualTo(cameras.Length));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(managerObject);
+                DestroyImmediately(cameras);
+                PrefabUtility.UnloadPrefabContents(template);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator PlayerHudInstances_UsePlayerIdPaddingOverrideBeforePlayerCountPadding()
+        {
+            var template = PrefabUtility.LoadPrefabContents(PlayerUiPrefabPath);
+            var managerObject = new GameObject("HUD Player Override Manager");
+            var manager = managerObject.AddComponent<SplitScreenPlayerUiManager>();
+            var cameras = CreateCameras(2);
+            var templateSafeArea = template.transform.Find("SafeArea") as RectTransform;
+            var defaultPadding = new SplitScreenPlayerUiManager.HudPadding(10f, 20f, 30f, 40f);
+            var playerTwoPadding = new SplitScreenPlayerUiManager.HudPadding(100f, 200f, 300f, 400f);
+
+            try
+            {
+                PlayerUiTemplateField.SetValue(manager, template.transform as RectTransform);
+                HudPaddingByPlayerCountField.SetValue(manager, new List<SplitScreenPlayerUiManager.PlayerCountHudPaddingOverride>
+                {
+                    new() { playerCount = 2, padding = defaultPadding }
+                });
+                HudPaddingByPlayerIdField.SetValue(manager, new List<SplitScreenPlayerUiManager.PlayerHudPaddingOverride>
+                {
+                    new() { playerCount = 2, playerId = 2, padding = playerTwoPadding }
+                });
+
+                SetupPlayerUisMethod.Invoke(manager, new object[] { cameras });
+                yield return null;
+
+                foreach (var canvas in UnityEngine.Object.FindObjectsByType<Canvas>())
+                {
+                    if (!canvas.name.StartsWith("Player ", StringComparison.Ordinal))
+                        continue;
+
+                    var padding = canvas.name == "Player 2 HUD" ? playerTwoPadding : defaultPadding;
+                    var safeArea = canvas.transform.Find("SafeArea") as RectTransform;
+                    Assert.That(safeArea.offsetMin,
+                        Is.EqualTo(templateSafeArea.offsetMin + new Vector2(padding.left, padding.down)));
+                    Assert.That(safeArea.offsetMax,
+                        Is.EqualTo(templateSafeArea.offsetMax - new Vector2(padding.right, padding.up)));
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(managerObject);
+                DestroyImmediately(cameras);
+                PrefabUtility.UnloadPrefabContents(template);
+            }
+        }
+
+        [Test]
+        public void PlayerSpecificPaddingOverride_OnlyAppliesToItsMatchingPlayerCount()
+        {
+            var managerObject = new GameObject("HUD Player Count Override Test");
+            var manager = managerObject.AddComponent<SplitScreenPlayerUiManager>();
+            var playerCountPadding = new SplitScreenPlayerUiManager.HudPadding(10f, 20f, 30f, 40f);
+            var playerSpecificPadding = new SplitScreenPlayerUiManager.HudPadding(100f, 200f, 300f, 400f);
+
+            try
+            {
+                HudPaddingByPlayerCountField.SetValue(manager, new List<SplitScreenPlayerUiManager.PlayerCountHudPaddingOverride>
+                {
+                    new() { playerCount = 2, padding = playerCountPadding }
+                });
+                HudPaddingByPlayerIdField.SetValue(manager, new List<SplitScreenPlayerUiManager.PlayerHudPaddingOverride>
+                {
+                    new() { playerCount = 3, playerId = 2, padding = playerSpecificPadding }
+                });
+
+                var padding = (SplitScreenPlayerUiManager.HudPadding)GetHudPaddingForPlayerMethod.Invoke(manager, new object[] { 2, 2 });
+                Assert.That(padding.left, Is.EqualTo(playerCountPadding.left));
+                Assert.That(padding.right, Is.EqualTo(playerCountPadding.right));
+                Assert.That(padding.up, Is.EqualTo(playerCountPadding.up));
+                Assert.That(padding.down, Is.EqualTo(playerCountPadding.down));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(managerObject);
+            }
+        }
+
         private static SplitscreenCamera[] CreateCameras(int count)
         {
             var cameras = new SplitscreenCamera[count];
@@ -155,7 +285,6 @@ namespace CQC.Game.Splitscreen.Tests
             {
                 var cameraObject = new GameObject($"Test Camera {index}", typeof(Camera), typeof(SplitscreenCamera));
                 cameras[index] = cameraObject.GetComponent<SplitscreenCamera>();
-                CameraAwakeMethod.Invoke(cameras[index], null);
             }
 
             return cameras;

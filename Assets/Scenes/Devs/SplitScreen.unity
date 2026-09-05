@@ -247,6 +247,36 @@ MonoBehaviour:
     value: 1.6
   - key: 8
     value: 1.6
+  hudPaddingByPlayerCount: []
+  hudPaddingByPlayerId:
+  - playerCount: 8
+    playerId: 3
+    padding:
+      left: 93.7
+      right: 0
+      up: 0
+      down: 0
+  - playerCount: 7
+    playerId: 3
+    padding:
+      left: 93.7
+      right: 0
+      up: 0
+      down: 0
+  - playerCount: 4
+    playerId: 2
+    padding:
+      left: 93.7
+      right: 0
+      up: 0
+      down: 0
+  - playerCount: 3
+    playerId: 2
+    padding:
+      left: 93.7
+      right: 0
+      up: 0
+      down: 0
 --- !u!1 &823518746
 GameObject:
   m_ObjectHideFlags: 0

@@ -20,6 +20,7 @@ namespace CQC.Game.Splitscreen.Game.Splitscreen
             for (int i = 0; i < count; i++)
             {
                 var cameraObject = Instantiate(cameraPrefab);
+                cameraObject.name = $"SplitScreen Camera {i}";
                 m_Cameras[i] = cameraObject.GetComponent<SplitscreenCamera>();
             }
         }

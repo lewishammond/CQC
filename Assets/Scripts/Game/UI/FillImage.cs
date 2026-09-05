@@ -18,7 +18,7 @@ namespace CQC.Game.UI {
             get => fillAmount;
             set {
                 fillAmount = float.IsNaN(value) ? 0f : Mathf.Clamp01(value);
-                ApplyFill();
+                ApplyFill(); 
             }
         }
 
