@@ -25,8 +25,7 @@ namespace CQC.Settings.Editor
         private void OnEnable()
         {
             settingTypes.Clear();
-            settingTypes.AddRange(AppDomain.CurrentDomain.GetAssemblies()
-                .SelectMany(GetLoadableTypes)
+            settingTypes.AddRange(TypeCache.GetTypesWithAttribute<SettingsDefinitionAttribute>()
                 .Where(type => type.IsClass && !type.IsAbstract && type.GetCustomAttribute<SettingsDefinitionAttribute>() != null)
                 .OrderBy(type => type.FullName));
             LoadSelected();
@@ -152,10 +151,5 @@ namespace CQC.Settings.Editor
             return value;
         }
 
-        private static IEnumerable<Type> GetLoadableTypes(Assembly assembly)
-        {
-            try { return assembly.GetTypes(); }
-            catch (ReflectionTypeLoadException exception) { return exception.Types.Where(type => type != null); }
-        }
     }
 }

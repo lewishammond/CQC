@@ -3,7 +3,7 @@ using CQC.Game.UI.Palette;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace CQC.Game.UI.Health
+namespace CQC.Game.UI.Player.Health
 {
     public class HealthUI : MonoBehaviour
     {
