@@ -210,6 +210,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 03910fe641aa4145b3391a5daaf06f05, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.Splitscreen::CQC.Game.Splitscreen.Game.Splitscreen.SplitscreenCameraManager
+  cameraPrefab: {fileID: 3032502559778383146, guid: 1699c2b84283416489d67b9cfafeca45, type: 3}
 --- !u!114 &714924611
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -223,6 +224,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.Splitscreen::CQC.Game.Splitscreen.Game.Splitscreen.SplitScreenPlayerUiManager
   playerUiTemplate: {fileID: 6387585055024385491, guid: 1f267153e3fb6784f8422b16fdb2a25e, type: 3}
+  hudScaleByPlayerCount:
+  - key: 1
+    value: 1
+  - key: 2
+    value: 1
+  - key: 3
+    value: 1
+  - key: 4
+    value: 1.6
+  - key: 5
+    value: 1.6
+  - key: 6
+    value: 1.6
+  - key: 7
+    value: 1.6
+  - key: 8
+    value: 1.6
 --- !u!114 &870648601 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 2716548220431815955, guid: c1e4a4e0237c48e4aa32d0bd1693804f, type: 3}
@@ -234,6 +252,63 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 35ff6e8800018654d9558db07c4cd080, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityUIExtensions::UnityEngine.UI.Extensions.UIGridRenderer
+--- !u!1001 &1360414738
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 924643620080209263, guid: cbd2dc7b6d8006f488dcb16a51fe8d3e, type: 3}
+      propertyPath: m_Name
+      value: Background
+      objectReference: {fileID: 0}
+    - target: {fileID: 1575794610130788518, guid: cbd2dc7b6d8006f488dcb16a51fe8d3e, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 9.4331
+      objectReference: {fileID: 0}
+    - target: {fileID: 1575794610130788518, guid: cbd2dc7b6d8006f488dcb16a51fe8d3e, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1575794610130788518, guid: cbd2dc7b6d8006f488dcb16a51fe8d3e, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 96.9999
+      objectReference: {fileID: 0}
+    - target: {fileID: 1575794610130788518, guid: cbd2dc7b6d8006f488dcb16a51fe8d3e, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1575794610130788518, guid: cbd2dc7b6d8006f488dcb16a51fe8d3e, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1575794610130788518, guid: cbd2dc7b6d8006f488dcb16a51fe8d3e, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1575794610130788518, guid: cbd2dc7b6d8006f488dcb16a51fe8d3e, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1575794610130788518, guid: cbd2dc7b6d8006f488dcb16a51fe8d3e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1575794610130788518, guid: cbd2dc7b6d8006f488dcb16a51fe8d3e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1575794610130788518, guid: cbd2dc7b6d8006f488dcb16a51fe8d3e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: cbd2dc7b6d8006f488dcb16a51fe8d3e, type: 3}
 --- !u!1001 &2019445308130951054
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -337,3 +412,4 @@ SceneRoots:
   m_Roots:
   - {fileID: 2019445308130951054}
   - {fileID: 714924606}
+  - {fileID: 1360414738}

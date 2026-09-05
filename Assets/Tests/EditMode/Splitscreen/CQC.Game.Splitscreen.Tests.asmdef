@@ -1,0 +1,23 @@
+{
+    "name": "CQC.Game.Splitscreen.Tests",
+    "rootNamespace": "CQC.Game.Splitscreen.Tests",
+    "references": [
+        "CQC.Game.Splitscreen"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

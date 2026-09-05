@@ -4,6 +4,8 @@ namespace CQC.Game.Splitscreen.Game.Splitscreen
 {
     public class SplitscreenCameraManager : MonoBehaviour
     {
+        [SerializeField] private GameObject cameraPrefab;
+        
         private SplitscreenCamera[] m_Cameras;
         private SplitscreenCamera m_EmptyCamera;
         
@@ -17,7 +19,7 @@ namespace CQC.Game.Splitscreen.Game.Splitscreen
 
             for (int i = 0; i < count; i++)
             {
-                var cameraObject = new GameObject($"Camera {i}", typeof(Camera), typeof(SplitscreenCamera));
+                var cameraObject = Instantiate(cameraPrefab);
                 m_Cameras[i] = cameraObject.GetComponent<SplitscreenCamera>();
             }
         }

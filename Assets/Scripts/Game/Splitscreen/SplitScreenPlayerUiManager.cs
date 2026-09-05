@@ -10,7 +10,14 @@ namespace CQC.Game.Splitscreen.Game.Splitscreen
     /// </summary>
     public class SplitScreenPlayerUiManager : MonoBehaviour
     {
+        private static readonly Vector2 UiReferenceResolution = new(1920f, 1080f);
+
         [SerializeField] private RectTransform playerUiTemplate;
+
+        [Header("Live HUD Scale by Player Count")]
+        [Tooltip("A player-count-to-scale dictionary. Change its values in Play Mode to update existing HUDs immediately.")]
+        [DictionaryDisplay(keyLabel = "Player count", valueLabel = "HUD scale", keyColumnFraction = 0.5f)]
+        [SerializeField] private Dictionary<int, float> hudScaleByPlayerCount = CreateDefaultHudScaleDictionary();
 
         private readonly List<RectTransform> m_PlayerUiRoots = new();
 
@@ -23,6 +30,7 @@ namespace CQC.Game.Splitscreen.Game.Splitscreen
             }
 
             ClearPlayerUis();
+            ClearStalePlayerUis();
 
             for (var playerIndex = 0; playerIndex < cameras.Length; playerIndex++)
             {
@@ -40,9 +48,17 @@ namespace CQC.Game.Splitscreen.Game.Splitscreen
                 playerCanvas.renderMode = RenderMode.ScreenSpaceCamera;
                 playerCanvas.worldCamera = cameras[playerIndex].WorldCamera;
                 playerCanvas.planeDistance = 1f;
-                ConfigureElementScale(playerUi.GetComponent<CanvasScaler>(), cameras[playerIndex].WorldCamera);
+                ConfigureElementScale(playerUi.GetComponent<CanvasScaler>(), cameras.Length);
                 m_PlayerUiRoots.Add(playerUi);
             }
+        }
+
+        private void OnValidate()
+        {
+            hudScaleByPlayerCount ??= CreateDefaultHudScaleDictionary();
+
+            if (Application.isPlaying)
+                ApplyLiveScaleSettings();
         }
 
         private void OnDestroy()
@@ -55,21 +71,84 @@ namespace CQC.Game.Splitscreen.Game.Splitscreen
             foreach (var playerUiRoot in m_PlayerUiRoots)
             {
                 if (playerUiRoot != null)
-                    Destroy(playerUiRoot.gameObject);
+                    DestroyPlayerUi(playerUiRoot.gameObject);
             }
 
             m_PlayerUiRoots.Clear();
         }
 
-        private static void ConfigureElementScale(CanvasScaler canvasScaler, Camera camera)
+        private static void ClearStalePlayerUis()
+        {
+            foreach (var canvas in FindObjectsByType<Canvas>(FindObjectsInactive.Include))
+            {
+                if (canvas.transform.parent == null &&
+                    canvas.name.StartsWith("Player ") &&
+                    canvas.name.EndsWith(" HUD"))
+                {
+                    DestroyPlayerUi(canvas.gameObject);
+                }
+            }
+        }
+
+        private static void DestroyPlayerUi(GameObject playerUi)
+        {
+            // Disable before destruction so a repeated setup cannot show stale HUDs for one frame.
+            playerUi.SetActive(false);
+            Destroy(playerUi);
+        }
+
+        private void ApplyLiveScaleSettings()
+        {
+            var playerCount = m_PlayerUiRoots.Count;
+            foreach (var playerUiRoot in m_PlayerUiRoots)
+            {
+                if (playerUiRoot != null)
+                    ConfigureElementScale(playerUiRoot.GetComponent<CanvasScaler>(), playerCount);
+            }
+        }
+
+        private void ConfigureElementScale(CanvasScaler canvasScaler, int playerCount)
         {
             if (canvasScaler == null)
                 return;
 
-            canvasScaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
-            var widthScale = Screen.width * camera.rect.width / 1920f;
-            var heightScale = Screen.height * camera.rect.height / 1080f;
-            canvasScaler.scaleFactor = Mathf.Min(widthScale, heightScale);
+            // A screen-space camera Canvas already renders inside camera.rect. Scaling it by the
+            // same viewport a second time made HUDs progressively smaller for each split column.
+            // Keep the authored Canvas at a stable reference resolution so every child uses the
+            // same responsive anchors, no matter how many player viewports are active.
+            canvasScaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            // The reference height is adjusted instead of scaling the Canvas transform, which
+            // preserves every child RectTransform's anchors and avoids reintroducing offsets.
+            canvasScaler.referenceResolution = new Vector2(
+                UiReferenceResolution.x,
+                UiReferenceResolution.y / GetHudScaleForPlayerCount(playerCount));
+            canvasScaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            // Splits beyond two players are always two rows high. Match the viewport height so
+            // narrow columns do not reduce the HUD a second time; the authored HUD still fits in
+            // the smallest supported (four-column) viewport.
+            canvasScaler.matchWidthOrHeight = 1f;
+        }
+
+        private float GetHudScaleForPlayerCount(int playerCount)
+        {
+            return hudScaleByPlayerCount.TryGetValue(playerCount, out var scale)
+                ? Mathf.Clamp(scale, 0.5f, 2f)
+                : 1f;
+        }
+
+        private static Dictionary<int, float> CreateDefaultHudScaleDictionary()
+        {
+            return new Dictionary<int, float>
+            {
+                { 1, 1f },
+                { 2, 1f },
+                { 3, 1f },
+                { 4, 1.3333333f },
+                { 5, 1.3333333f },
+                { 6, 1.3333333f },
+                { 7, 1.3333333f },
+                { 8, 1.3333333f }
+            };
         }
 
     }

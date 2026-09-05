@@ -8,8 +8,8 @@ namespace CQC.Game.Splitscreen
     {
         internal void SetDebugColor(Color color)
         {
-            m_WorldCamera.clearFlags = CameraClearFlags.SolidColor;
-            m_WorldCamera.backgroundColor = color;
+            worldCamera.clearFlags = CameraClearFlags.SolidColor;
+            worldCamera.backgroundColor = color;
         }
     }
 }
