@@ -1,0 +1,24 @@
+{
+    "name": "CQC.Game.Audio.Tests",
+    "rootNamespace": "CQC.Game.Audio.Tests",
+    "references": [
+        "CQC.Game.Audio",
+        "CQC.Game.Audio.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

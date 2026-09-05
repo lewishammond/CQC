@@ -56,8 +56,8 @@ GameObject:
   m_Component:
   - component: {fileID: 2628369618308170878}
   - component: {fileID: 8729547306773009720}
-  - component: {fileID: 6124573268286420965}
   - component: {fileID: 8955577616007533888}
+  - component: {fileID: 4440517972628962388}
   m_Layer: 0
   m_Name: Camera
   m_TagString: Untagged
@@ -131,14 +131,6 @@ Camera:
   m_OcclusionCulling: 0
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!81 &6124573268286420965
-AudioListener:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8660307536479930635}
-  m_Enabled: 1
 --- !u!114 &8955577616007533888
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -183,3 +175,16 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!114 &4440517972628962388
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8660307536479930635}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33381f848bd713544abc7f85d00ad84f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Audio::CQC.Game.Audio.SplitScreenAudioListener2D
+  listenerCamera: {fileID: 0}

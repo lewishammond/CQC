@@ -22,8 +22,8 @@ ScriptsOnlyBuild:
     - CQC.Game.Ship.ShipMovement
     - CQC.Game.Ship.ShipMovementProfile
     - CQC.Game.Ship.ShipShooting
-    CQC.Game.UI.Health.dll:
-    - CQC.Game.UI.Health.HealthUI
+    CQC.Game.UI.Player.Health.dll:
+    - CQC.Game.UI.Player.Health.HealthUI
     CQC.Game.UI.dll:
     - CQC.Game.UI.FillImage
     CQC.Game.Utils.ObjectPool.dll:
@@ -55,10 +55,8 @@ ScriptsOnlyBuild:
     - TMPro.TextMeshProUGUI
     UnityEngine.UI.dll:
     - UnityEngine.UI.CanvasScaler
-    - UnityEngine.UI.GraphicRaycaster
     - UnityEngine.UI.HorizontalLayoutGroup
     - UnityEngine.UI.Image
-    - UnityEngine.UI.RawImage
     - UnityEngine.UI.VerticalLayoutGroup
     UnityUIExtensions.dll:
     - UnityEngine.UI.Extensions.UIGridRenderer
@@ -116,7 +114,6 @@ ScriptsOnlyBuild:
     - UnityEngine.Events.PersistentCallGroup
     - UnityEngine.Events.UnityEvent
     - UnityEngine.LayerMask
-    - UnityEngine.Rect
     - UnityEngine.RectOffset
     - UnityEngine.Vector2
     - UnityEngine.Vector4
@@ -125,9 +122,6 @@ ScriptsOnlyBuild:
     - UnityEngine.TextCore.Glyph
     - UnityEngine.TextCore.GlyphMetrics
     - UnityEngine.TextCore.GlyphRect
-    - UnityEngine.TextCore.LowLevel.GlyphAdjustmentRecord
-    - UnityEngine.TextCore.LowLevel.GlyphPairAdjustmentRecord
-    - UnityEngine.TextCore.LowLevel.GlyphValueRecord
     UnityEngine.UI:
     - UnityEngine.UI.MaskableGraphic/CullStateChangedEvent
   methodsToPreserve: []
@@ -135,5 +129,5 @@ ScriptsOnlyBuild:
   scriptHashData: []
   platform: 19
   scenePathNames: []
-  nativeClasses: 0000000012000000820000001c0000001b00000059000000150000000200000072000000080000000400000019000000d400000001000000a7dd287c89fa5f0430000000350000003c000000320000003100000073000000800000008531b47a8531c47ad5000000de000000e0000000df0000001400000040000000380000000900000003000000680000003d0000009d0000002100000017000000c400000051000000b40000004800000002010000i
+  nativeClasses: 0000000012000000820000001c0000001b0000005900000015000000040000000200000019000000d4000000720000000800000001000000a7dd287c89fa5f0430000000350000003c00000032000000de000000e0000000df00000031000000730000008531b47a8531c47ad50000001400000040000000380000000900000003000000680000003d0000009d0000002100000017000000c400000051000000b40000004800000002010000i
   playerPath: 

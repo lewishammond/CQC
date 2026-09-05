@@ -133,6 +133,8 @@ GameObject:
   - component: {fileID: 714924609}
   - component: {fileID: 714924610}
   - component: {fileID: 714924611}
+  - component: {fileID: 714924612}
+  - component: {fileID: 714924613}
   m_Layer: 0
   m_Name: Split Screen Camera Controller
   m_TagString: Untagged
@@ -272,6 +274,28 @@ MonoBehaviour:
       right: 0
       up: 0
       down: 0
+--- !u!81 &714924612
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 714924602}
+  m_Enabled: 1
+--- !u!114 &714924613
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 714924602}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db542bb6eb6e95441b554d9056e1f8a2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Audio::CQC.Game.Audio.SplitScreenAudioSystem
+  outputListener: {fileID: 0}
+  jobBatchSize: 32
 --- !u!114 &870648601 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 2716548220431815955, guid: c1e4a4e0237c48e4aa32d0bd1693804f, type: 3}

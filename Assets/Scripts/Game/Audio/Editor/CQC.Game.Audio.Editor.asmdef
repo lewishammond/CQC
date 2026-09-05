@@ -1,0 +1,18 @@
+{
+    "name": "CQC.Game.Audio.Editor",
+    "rootNamespace": "CQC.Game.Audio.Editor",
+    "references": [
+        "CQC.Game.Audio"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
