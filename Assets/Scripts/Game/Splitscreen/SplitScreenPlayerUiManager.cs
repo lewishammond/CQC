@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace CQC.Game.Splitscreen.Game.Splitscreen
+namespace CQC.Game.Splitscreen
 {
     /// <summary>
     /// Creates one HUD instance for each split-screen viewport.  The HUDs remain on an overlay canvas,
