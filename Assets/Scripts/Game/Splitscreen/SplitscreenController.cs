@@ -17,13 +17,18 @@ namespace CQC.Game.Splitscreen
         [SerializeField] private SplitscreenDivider divider;
         [SerializeField] private SplitScreenCameraRects cameraRects;
         [SerializeField] private SplitScreenPlayerUiManager playerUiManager;
+        [SerializeField] private RectTransform miniMapRt;
         [SerializeField, Range(1,8)] private int playerCount;
 
         private SplitscreenCamera[] cams;
         private SplitscreenCamera emptySlotCamera;
+        private Vector2 miniMapRtSize;
 
         private void Awake()
         {
+            if (miniMapRt != null)
+                miniMapRtSize = miniMapRt.sizeDelta;
+
             UpdateCams();
             RegisterSplitScreenDebugMenu();
         }
@@ -45,20 +50,55 @@ namespace CQC.Game.Splitscreen
                 ApplySplitScreenDebugCameraAppearance(cams[i], i);
             }
 
-            if (playerCount > 2 && playerCount % 2 != 0)
+            if (TryGetEmptySlotRect(out var emptySlotRect))
             {
-                int columns = Mathf.CeilToInt(playerCount / 2f);
-                float width = 1f / columns;
                 cameraManager.GetCameraForEmptySlot(out emptySlotCamera);
                 emptySlotCamera.ConfigureEmptySlot();
-                emptySlotCamera.SetViewPort(new Rect((playerCount % columns) * width, 0f, width, 0.5f));
+                emptySlotCamera.SetViewPort(emptySlotRect);
             }
+
+            ConfigureMiniMapRt(emptySlotRect);
             
             divider.SetupScreenDividers(playerCount, splitMode);
             cameraRects.SetupCameraRects(playerCount, cams, splitMode);
             playerUiManager ??= GetComponent<SplitScreenPlayerUiManager>();
             playerUiManager ??= gameObject.AddComponent<SplitScreenPlayerUiManager>();
             playerUiManager?.SetupPlayerUis(cams);
+        }
+
+        private bool TryGetEmptySlotRect(out Rect emptySlotRect)
+        {
+            if (playerCount <= 2 || playerCount % 2 == 0)
+            {
+                emptySlotRect = default;
+                return false;
+            }
+
+            int columns = Mathf.CeilToInt(playerCount / 2f);
+            float width = 1f / columns;
+            emptySlotRect = new Rect((playerCount % columns) * width, 0f, width, 0.5f);
+            return true;
+        }
+
+        private void ConfigureMiniMapRt(Rect emptySlotRect)
+        {
+            if (miniMapRt == null)
+                return;
+
+            if (emptySlotRect.size != Vector2.zero)
+            {
+                miniMapRt.anchorMin = emptySlotRect.position;
+                miniMapRt.anchorMax = emptySlotRect.position + emptySlotRect.size;
+                miniMapRt.sizeDelta = Vector2.zero;
+            }
+            else
+            {
+                miniMapRt.anchorMin = Vector2.one * 0.5f;
+                miniMapRt.anchorMax = Vector2.one * 0.5f;
+                miniMapRt.sizeDelta = miniMapRtSize;
+            }
+
+            miniMapRt.anchoredPosition = Vector2.zero;
         }
 
         partial void RegisterSplitScreenDebugMenu();
