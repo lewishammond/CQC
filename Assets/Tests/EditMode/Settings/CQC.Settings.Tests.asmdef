@@ -1,0 +1,23 @@
+{
+  "name": "CQC.Settings.Tests",
+  "rootNamespace": "CQC.Settings.Tests",
+  "references": [
+    "GUID:6c2add22353e6c14788ec84a48ad912c"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
