@@ -8,6 +8,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEditor.Toolbars;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace CQC.Game.Loading.Editor
 {
@@ -22,9 +23,13 @@ namespace CQC.Game.Loading.Editor
         private const string SelectedPlayerCountKey = "CQC.StartLevel.SelectedPlayerCount";
         private const string PreviousStartSceneKey = "CQC.StartLevel.PreviousStartScene";
         private const string StartRequestedKey = "CQC.StartLevel.StartRequested";
+        private const string RecentScenesKey = "CQC.Toolbar.RecentScenes";
+        private const int RecentSceneLimit = 5;
+        private const string RecentScenesToolbarPath = "CQC/Recent Scenes";
 
         private static MainToolbarButton s_Button;
         private static MainToolbarDropdown s_Dropdown;
+        private static MainToolbarDropdown s_RecentScenesDropdown;
 
         private sealed class GameModeOption
         {
@@ -35,12 +40,13 @@ namespace CQC.Game.Loading.Editor
         static StartLevelToolbar()
         {
             EditorApplication.playModeStateChanged += OnPlayModeStateChanged;
+            EditorSceneManager.sceneOpened += OnSceneOpened;
         }
 
         [MainToolbarElement(ToolbarPath, defaultDockPosition = MainToolbarDockPosition.Middle, defaultDockIndex = 1)]
         private static IEnumerable<MainToolbarElement> CreateToolbar()
         {
-            s_Button = new MainToolbarButton(CreateButtonContent(), PlaySelectedConfiguration)
+            s_Button = new MainToolbarButton(CreatePlayButtonContent(), PlaySelectedConfiguration)
             {
                 enabled = CanPlaySelectedConfiguration()
             };
@@ -52,6 +58,93 @@ namespace CQC.Game.Loading.Editor
             };
             yield return s_Button;
             yield return s_Dropdown;
+        }
+
+        [MainToolbarElement(RecentScenesToolbarPath, defaultDockPosition = MainToolbarDockPosition.Middle, defaultDockIndex = 2)]
+        private static IEnumerable<MainToolbarElement> CreateRecentScenesToolbar()
+        {
+            if (s_RecentScenesDropdown == null)
+                s_RecentScenesDropdown = new MainToolbarDropdown(
+                    CreateRecentScenesContent(),
+                    ShowRecentScenesMenu);
+
+            s_RecentScenesDropdown.enabled = !EditorApplication.isPlayingOrWillChangePlaymode;
+            yield return s_RecentScenesDropdown;
+        }
+
+        private static MainToolbarContent CreateRecentScenesContent()
+        {
+            var icon = EditorGUIUtility.IconContent("d_SceneList Icon");
+            return new MainToolbarContent(
+                string.Empty,
+                icon?.image as Texture2D,
+                "Open one of the five most recently opened scenes");
+        }
+
+        private static MainToolbarContent CreatePlayButtonContent()
+        {
+            var icon = EditorGUIUtility.IconContent("PlayButton");
+            var textContent = CreateButtonContent();
+            return new MainToolbarContent(
+                textContent.text,
+                icon?.image as Texture2D,
+                textContent.tooltip);
+        }
+
+        private static void OnSceneOpened(Scene scene, OpenSceneMode mode)
+        {
+            if (!scene.IsValid() || string.IsNullOrEmpty(scene.path))
+                return;
+
+            var recentScenes = GetRecentScenes()
+                .Where(path => path != scene.path)
+                .ToList();
+            recentScenes.Insert(0, scene.path);
+            SetRecentScenes(recentScenes.Take(RecentSceneLimit));
+            MainToolbar.Refresh(RecentScenesToolbarPath);
+        }
+
+        private static string[] GetRecentScenes()
+        {
+            return SessionState.GetString(RecentScenesKey, string.Empty)
+                .Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries)
+                .Where(path => AssetDatabase.LoadAssetAtPath<SceneAsset>(path) != null)
+                .Take(RecentSceneLimit)
+                .ToArray();
+        }
+
+        private static void SetRecentScenes(IEnumerable<string> paths)
+        {
+            SessionState.SetString(RecentScenesKey, string.Join("\n", paths));
+        }
+
+        private static void ShowRecentScenesMenu(Rect buttonRect)
+        {
+            var menu = new GenericMenu();
+            var recentScenes = GetRecentScenes();
+            var activeScenePath = EditorSceneManager.GetActiveScene().path;
+
+            if (recentScenes.Length == 0)
+                menu.AddDisabledItem(new GUIContent("No recently opened scenes"));
+            else
+                foreach (var scenePath in recentScenes)
+                {
+                    var capturedPath = scenePath;
+                    menu.AddItem(
+                        new GUIContent(Path.GetFileNameWithoutExtension(scenePath)),
+                        scenePath == activeScenePath,
+                        () => OpenRecentScene(capturedPath));
+                }
+
+            menu.DropDown(buttonRect);
+        }
+
+        private static void OpenRecentScene(string scenePath)
+        {
+            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                return;
+
+            EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
         }
 
         private static MainToolbarContent CreateButtonContent()
@@ -347,12 +440,15 @@ namespace CQC.Game.Loading.Editor
         {
             if (s_Button != null)
             {
-                s_Button.content = CreateButtonContent();
+            s_Button.content = CreatePlayButtonContent();
                 s_Button.enabled = CanPlaySelectedConfiguration();
             }
 
             if (s_Dropdown != null)
                 s_Dropdown.enabled = !EditorApplication.isPlayingOrWillChangePlaymode;
+
+            if (s_RecentScenesDropdown != null)
+                s_RecentScenesDropdown.enabled = !EditorApplication.isPlayingOrWillChangePlaymode;
         }
     }
 }
