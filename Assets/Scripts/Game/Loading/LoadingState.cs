@@ -5,9 +5,10 @@ namespace CQC.Game.Loading
         PreparingGame = 0,
         LoadingGameScene = 10,
         PreparingLoadRequirements = 20,
-        LoadingLevelScene = 30,
-        ActivatingLevelScene= 40,
-        PreparingGameMode= 50,
+        LoadingUIScene = 30,
+        LoadingLevelScene = 40,
+        ActivatingLevelScene = 50,
+        PreparingGameMode = 60,
         Complete = 100
     }
 }

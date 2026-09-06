@@ -20,10 +20,12 @@ MonoBehaviour:
   - state: 20
     description: Preparing loading requirements
   - state: 30
-    description: Loading {0}
+    description: Loading UI
   - state: 40
-    description: Starting {0}
+    description: Loading {0}
   - state: 50
+    description: Starting {0}
+  - state: 60
     description: Preparing {0}
   - state: 100
     description: Loading complete

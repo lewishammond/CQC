@@ -19,6 +19,7 @@ namespace CQC.Game.GameModes
 
         [field: Header("Attributes")]
         [field: SerializeField] public IGameModeDescription.GameModeFlags ModeFlags { get; private set; }
+        [field: SerializeField] public IGameModeDescription.UIFlags UIMode { get; private set; }
         [field: SerializeField, Range(1, 4)] public int MinPlayers { get; private set; } = 1;
         [field: SerializeField, Range(1, 4)] public int MaxPlayers { get; private set; } = 4;
 

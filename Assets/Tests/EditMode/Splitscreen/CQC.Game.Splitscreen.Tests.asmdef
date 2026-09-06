@@ -2,7 +2,8 @@
     "name": "CQC.Game.Splitscreen.Tests",
     "rootNamespace": "CQC.Game.Splitscreen.Tests",
     "references": [
-        "CQC.Game.Splitscreen"
+        "CQC.Game.Splitscreen",
+        "CQC.Game.Loading.PlayerCount"
     ],
     "includePlatforms": [
         "Editor"

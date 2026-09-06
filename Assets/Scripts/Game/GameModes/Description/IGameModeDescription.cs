@@ -20,8 +20,17 @@ namespace CQC.Game.GameModes
             FullGame = 1 << 2
         }
 
+        [Flags]
+        public enum UIFlags
+        {
+            MatchUI = 1 << 0,
+            TimerUI = 1 << 1,
+            PlayerPosUI = 1 << 2
+        }
+
         public AllowInReleaseFlags InRelease { get; }
         public GameModeFlags ModeFlags { get; }
+        public UIFlags UIMode { get; }
         public int MinPlayers { get; }
         public int MaxPlayers { get; }
         

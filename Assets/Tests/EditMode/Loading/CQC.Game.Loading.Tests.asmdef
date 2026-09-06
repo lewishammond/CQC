@@ -1,0 +1,25 @@
+{
+    "name": "CQC.Game.Loading.Tests",
+    "rootNamespace": "CQC.Game.Loading.Tests",
+    "references": [
+        "CQC.Game.Loading",
+        "CQC.Game.Loading.PlayerCount",
+        "CQC.Game.GameModes"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

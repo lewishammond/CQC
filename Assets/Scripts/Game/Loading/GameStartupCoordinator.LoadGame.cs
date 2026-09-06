@@ -8,6 +8,8 @@ namespace CQC.Game.Loading
 {
     public sealed partial class GameStartupCoordinator
     {
+        [SerializeField] private SceneReference splitScreenScene;
+
         private async Awaitable LoadGameAsync(GameLoadingParams loadingParams)
         {
             await Awaitable.MainThreadAsync();
@@ -27,6 +29,11 @@ namespace CQC.Game.Loading
                 Fail("No map variant was selected.");
                 return;
             }
+
+            if (!await LoadUI(loadingParams.GameModeDescription.UIMode))
+                return;
+
+            await LoadSceneAsync(splitScreenScene, true, LoadingState.LoadingGameScene, splitScreenScene.Name);
 
             SetLoadingState(LoadingState.LoadingLevelScene, loadingParams.Map.DisplayName);
             if (!await LoadLevelSceneAsync(loadingParams.Map.Scene))
@@ -103,6 +110,8 @@ namespace CQC.Game.Loading
             DebugLoadingSceneActivated(levelScene.Name);
             return true;
         }
+
+
 
         private async Awaitable CompleteLoadingAsync(SceneReference levelScene)
         {

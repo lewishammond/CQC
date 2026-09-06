@@ -1,4 +1,5 @@
 ﻿using System;
+using CQC.Game.Loading;
 using CQC.Game.Splitscreen.Game.Splitscreen;
 using UnityEngine;
 
@@ -10,7 +11,7 @@ namespace CQC.Game.Splitscreen
         LeftRight, //2 Players will have a left/right
     }
     
-    public partial class SplitscreenController : MonoBehaviour
+    public partial class SplitscreenController : MonoBehaviour, IRequiresPlayerCountSetup
     {
         [SerializeField] private SplitScreenMode splitMode;
         [SerializeField] private SplitscreenCameraManager cameraManager;
@@ -23,14 +24,29 @@ namespace CQC.Game.Splitscreen
         private SplitscreenCamera[] cams;
         private SplitscreenCamera emptySlotCamera;
         private Vector2 miniMapRtSize;
+        private bool m_HasAwoken;
 
         private void Awake()
         {
+            m_HasAwoken = true;
+
             if (miniMapRt != null)
                 miniMapRtSize = miniMapRt.sizeDelta;
 
             UpdateCams();
             RegisterSplitScreenDebugMenu();
+        }
+
+        public void SetupForPlayers(int count)
+        {
+            if (count is < 1 or > 8)
+                throw new ArgumentOutOfRangeException(nameof(count), count, "Player count must be between 1 and 8.");
+
+            var requiresRefresh = playerCount != count || cams == null || cams.Length != count;
+            playerCount = count;
+
+            if (m_HasAwoken && requiresRefresh)
+                UpdateCams();
         }
 
         private void UpdateCams()

@@ -33,6 +33,7 @@ namespace CQC.Game.Loading
                     if (loadingParams == null)
                         throw new ArgumentNullException(nameof(loadingParams));
 
+                    InitializeSceneSetup(loadingParams.PlayerCount, loadingParams.GameModeDescription.UIMode);
                     await LoadGameAsync(loadingParams);
                 }
                 catch (Exception e)

@@ -1,0 +1,56 @@
+using System.Reflection;
+using CQC.Game.GameModes;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace CQC.Game.Loading.Tests
+{
+    public sealed class SceneSetupReceiver : MonoBehaviour, IRequiresPlayerCountSetup, IRequiresUIFlagsSetup
+    {
+        public int PlayerCount { get; private set; }
+        public IGameModeDescription.UIFlags UIFlags { get; private set; }
+
+        public void SetupForPlayers(int count)
+        {
+            PlayerCount = count;
+        }
+
+        public void SetupForUIFlags(IGameModeDescription.UIFlags flags)
+        {
+            UIFlags = flags;
+        }
+    }
+
+    public sealed class SceneSetupTests
+    {
+        private static readonly MethodInfo SetupRootMethod = typeof(GameStartupCoordinator)
+            .GetMethod("SetupRoot", BindingFlags.Instance | BindingFlags.NonPublic);
+
+        [Test]
+        public void SetupRoot_ConfiguresReceiversOnInactiveObjects()
+        {
+            var coordinatorObject = new GameObject("Scene Setup Test Coordinator");
+            var receiverObject = new GameObject("Inactive Scene Setup Receiver");
+
+            try
+            {
+                receiverObject.SetActive(false);
+
+                var coordinator = coordinatorObject.AddComponent<GameStartupCoordinator>();
+                var receiver = receiverObject.AddComponent<SceneSetupReceiver>();
+                var uiFlags = IGameModeDescription.UIFlags.MatchUI | IGameModeDescription.UIFlags.TimerUI;
+
+                Assert.That(SetupRootMethod, Is.Not.Null);
+                SetupRootMethod.Invoke(coordinator, new object[] { receiverObject, 4, uiFlags });
+
+                Assert.That(receiver.PlayerCount, Is.EqualTo(4));
+                Assert.That(receiver.UIFlags, Is.EqualTo(uiFlags));
+            }
+            finally
+            {
+                Object.DestroyImmediate(receiverObject);
+                Object.DestroyImmediate(coordinatorObject);
+            }
+        }
+    }
+}

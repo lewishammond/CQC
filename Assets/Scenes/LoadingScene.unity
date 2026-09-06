@@ -830,6 +830,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 161434f9d04f38e4ab18d0a50bd71e82, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.Utils.ObjectPool::Game.Weapons.GameStartupCoordinator
+  splitScreenScene:
+    asset: {fileID: 102900000, guid: a14476fca20701e48b59303f790ecdd7, type: 3}
+    guid: a14476fca20701e48b59303f790ecdd7
+  uiScenes: {fileID: 11400000, guid: 5cece4986f82d9a4ebfedee7b457ac8b, type: 2}
   GameScene:
     asset: {fileID: 102900000, guid: d2d7c4665c1e3ae44afd022ff8036242, type: 3}
     guid: d2d7c4665c1e3ae44afd022ff8036242

@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b1c4c512789e4e62b7b8a28697130412, type: 3}
+  m_Name: UISceneReferences
+  m_EditorClassIdentifier: CQC.Game.Loading.UIReferenceScenes::CQC.Game.Loading.UI.SceneReference.UIFlagSceneReference
+  <AlwaysLoadScenes>k__BackingField:
+  - asset: {fileID: 102900000, guid: 4746f77b07135c64a8854888bd4812c1, type: 3}
+    guid: 4746f77b07135c64a8854888bd4812c1
+  <FlagToScene>k__BackingField:
+  - key: 1
+    value:
+    - asset: {fileID: 102900000, guid: 7f3108d0003845f4f9a14362f8dffca6, type: 3}
+      guid: 7f3108d0003845f4f9a14362f8dffca6
+  - key: 2
+    value:
+    - asset: {fileID: 102900000, guid: 48e036eceb9782840a1d4657d641b4bd, type: 3}
+      guid: 48e036eceb9782840a1d4657d641b4bd

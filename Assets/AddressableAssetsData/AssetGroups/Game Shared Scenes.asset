@@ -15,6 +15,11 @@ MonoBehaviour:
   m_GroupName: Game Shared Scenes
   m_GUID: 2d236e1018d977c44a425d50ff65a3a5
   m_SerializeEntries:
+  - m_GUID: a14476fca20701e48b59303f790ecdd7
+    m_Address: Assets/Scenes/SplitScreen.unity
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: d2d7c4665c1e3ae44afd022ff8036242
     m_Address: Assets/Scenes/Game.unity
     m_ReadOnly: 0
