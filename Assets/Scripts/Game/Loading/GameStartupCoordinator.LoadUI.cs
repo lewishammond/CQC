@@ -12,13 +12,19 @@ namespace CQC.Game.Loading
 
         private async Awaitable<bool> LoadUI(IGameModeDescription.UIFlags uiFlags)
         {
+            if (uiScenes == null)
+                return true;
+
             HashSet<SceneReference> scenesToLoad = new();
 
             if (uiScenes.AlwaysLoadScenes != null)
             {
                 foreach (var uiScene in uiScenes.AlwaysLoadScenes)
                 {
-                    await LoadSceneAsync(uiScene, true, LoadingState.LoadingUIScene, null);
+                    var loadAttempt = await LoadSceneAsync(
+                        uiScene, true, LoadingState.LoadingUIScene, uiScene.Name);
+                    if (!loadAttempt.loaded)
+                        return false;
                 }
             }
 

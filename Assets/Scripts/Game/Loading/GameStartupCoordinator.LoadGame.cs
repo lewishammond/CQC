@@ -33,7 +33,10 @@ namespace CQC.Game.Loading
             if (!await LoadUI(loadingParams.GameModeDescription.UIMode))
                 return;
 
-            await LoadSceneAsync(splitScreenScene, true, LoadingState.LoadingGameScene, splitScreenScene.Name);
+            var splitScreenLoad = await LoadSceneAsync(
+                splitScreenScene, true, LoadingState.LoadingGameScene, splitScreenScene.Name);
+            if (!splitScreenLoad.loaded)
+                return;
 
             SetLoadingState(LoadingState.LoadingLevelScene, loadingParams.Map.DisplayName);
             if (!await LoadLevelSceneAsync(loadingParams.Map.Scene))
@@ -106,7 +109,8 @@ namespace CQC.Game.Loading
 
             DebugLoadingSceneLoaded(levelScene.Name);
             SetLoadingState(LoadingState.ActivatingLevelScene, levelScene.Name);
-            await loadAttempt.scene.ActivateAsync();
+            if (loadAttempt.scene.Scene.IsValid())
+                await loadAttempt.scene.ActivateAsync();
             DebugLoadingSceneActivated(levelScene.Name);
             return true;
         }

@@ -28,24 +28,25 @@ namespace CQC.Game.Loading
                 HasLoadingFailed = false;
                 SetLoadingState(LoadingState.PreparingGame);
 
-                try
-                {
-                    if (loadingParams == null)
-                        throw new ArgumentNullException(nameof(loadingParams));
-
-                    InitializeSceneSetup(loadingParams.PlayerCount, loadingParams.GameModeDescription.UIMode);
-                    await LoadGameAsync(loadingParams);
-                }
-                catch (Exception e)
-                {
-                    Fail(e.Message);
-                    Debug.LogException(e);
-                }
+                ValidateLoadingParams(loadingParams);
+                InitializeSceneSetup(loadingParams.PlayerCount, loadingParams.GameModeDescription.UIMode);
+                await LoadGameAsync(loadingParams);
             }
             catch (Exception e)
             {
+                Fail(e.Message);
                 Debug.LogException(e);
             }
+        }
+
+        private static void ValidateLoadingParams(GameLoadingParams loadingParams)
+        {
+            if (loadingParams == null)
+                throw new ArgumentNullException(nameof(loadingParams));
+            if (loadingParams.GameModeDescription == null)
+                throw new ArgumentException("A game mode description is required.", nameof(loadingParams));
+            if (loadingParams.GameModeImplementationPrefab == null)
+                throw new ArgumentException("A game mode implementation is required.", nameof(loadingParams));
         }
 
         private void Fail(string error)

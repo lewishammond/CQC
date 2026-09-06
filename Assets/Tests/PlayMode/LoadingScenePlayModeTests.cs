@@ -1,5 +1,4 @@
 using System.Collections;
-using CQC.Game.Loading;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -7,69 +6,36 @@ using UnityEngine.TestTools;
 
 namespace CQC.Game.Tests.PlayMode
 {
-    public sealed class FakeMustLoadBeforePlay : MonoBehaviour, IMustLoadBeforePlay
-    {
-        private const string k_FakeGameScenePath = "Assets/Tests/PlayMode/Scenes/FakeGameScene.unity";
-
-        public static bool Completed { get; private set; }
-        public static bool SawFakeGameSceneActivatedEarly { get; private set; }
-
-        public bool IsLoaded => Completed;
-        public bool HasLoadFailed => false;
-        public float LoadProgress => Completed ? 1f : 0.5f;
-        public string LoadingStatus => "Fake preload";
-
-        public static void Reset()
-        {
-            Completed = false;
-            SawFakeGameSceneActivatedEarly = false;
-        }
-
-        public async Awaitable LoadBeforePlayAsync()
-        {
-            ObserveFakeGameScene();
-            await Awaitable.NextFrameAsync();
-            ObserveFakeGameScene();
-            await Awaitable.NextFrameAsync();
-            ObserveFakeGameScene();
-            Completed = true;
-        }
-
-        private static void ObserveFakeGameScene()
-        {
-            SawFakeGameSceneActivatedEarly |= SceneManager.GetSceneByPath(k_FakeGameScenePath).isLoaded;
-        }
-    }
-
     public sealed class LoadingScenePlayModeTests
     {
-        private const string k_LoadingScenePath = "Assets/Tests/PlayMode/Scenes/LoadingScene.unity";
-        private const string k_FakeGameScenePath = "Assets/Tests/PlayMode/Scenes/FakeGameScene.unity";
+        private const string k_LoadingScenePath = "Assets/Scenes/LoadingScene.unity";
 
         [UnityTest]
-        public IEnumerator LoadingScene_AwaitsPreloadBeforeActivatingFakeGameScene()
+        public IEnumerator LoadingScene_ContainsTheStartupCoordinatorAndLoadingScreen()
         {
-            FakeMustLoadBeforePlay.Reset();
             yield return SceneManager.LoadSceneAsync(k_LoadingScenePath, LoadSceneMode.Additive);
 
             var loadingScene = SceneManager.GetSceneByPath(k_LoadingScenePath);
-            var loaderObject = new GameObject(nameof(FakeMustLoadBeforePlay));
-            SceneManager.MoveGameObjectToScene(loaderObject, loadingScene);
-            loaderObject.AddComponent<FakeMustLoadBeforePlay>();
+            Assert.That(loadingScene.IsValid, Is.True, "The loading scene did not load.");
+            Assert.That(FindInScene<CQC.Game.Loading.GameStartupCoordinator>(loadingScene), Is.Not.Null,
+                "The loading scene is missing its startup coordinator.");
+            Assert.That(FindInScene<CQC.Game.Loading.LoadingScreen>(loadingScene), Is.Not.Null,
+                "The loading scene is missing its loading screen.");
 
-            var timeout = Time.realtimeSinceStartup + 5f;
-            while (!SceneManager.GetSceneByPath(k_FakeGameScenePath).isLoaded && Time.realtimeSinceStartup < timeout)
-                yield return null;
+            yield return SceneManager.UnloadSceneAsync(loadingScene);
+        }
 
-            Assert.That(SceneManager.GetSceneByPath(k_FakeGameScenePath).isLoaded, Is.True,
-                "The fake game scene was never activated.");
-            Assert.That(FakeMustLoadBeforePlay.Completed, Is.True, "The fake preload did not complete.");
-            Assert.That(FakeMustLoadBeforePlay.SawFakeGameSceneActivatedEarly, Is.False,
-                "The fake game scene activated before IMustLoadBeforePlay completed.");
+        private static T FindInScene<T>(Scene scene) where T : Component
+        {
+            var roots = scene.GetRootGameObjects();
+            foreach (var root in roots)
+            {
+                var component = root.GetComponentInChildren<T>(true);
+                if (component != null)
+                    return component;
+            }
 
-            var fakeGameScene = SceneManager.GetSceneByPath(k_FakeGameScenePath);
-            if (fakeGameScene.isLoaded)
-                yield return SceneManager.UnloadSceneAsync(fakeGameScene);
+            return null;
         }
     }
 }

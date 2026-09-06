@@ -34,9 +34,19 @@ namespace CQC.Game.Loading
 
             operation.allowSceneActivation = false;
 
-            while (!operation.isDone)
+            while (!operation.isDone && operation.progress < 0.9f)
             {
                 SetLoadingState(loadingState, operation.progress / 0.9f, loadingDetail);
+                await Awaitable.NextFrameAsync();
+            }
+
+            // Built-in scene loading stalls at 90% while activation is disabled. The
+            // addressables path returns a SceneInstance that can be activated by its caller;
+            // built-in scenes must be activated here before returning.
+            operation.allowSceneActivation = true;
+            while (!operation.isDone)
+            {
+                SetLoadingState(loadingState, 1f, loadingDetail);
                 await Awaitable.NextFrameAsync();
             }
 
