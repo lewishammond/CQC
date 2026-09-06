@@ -41,6 +41,20 @@ namespace CQC.Game.Loading.Editor
         {
             EditorApplication.playModeStateChanged += OnPlayModeStateChanged;
             EditorSceneManager.sceneOpened += OnSceneOpened;
+            ClearStaleLoadingSceneStart();
+        }
+
+        private static void ClearStaleLoadingSceneStart()
+        {
+            if (SessionState.GetBool(StartRequestedKey, false))
+                return;
+
+            var startScene = EditorSceneManager.playModeStartScene;
+            if (startScene == null || AssetDatabase.GetAssetPath(startScene) != LoadingScenePath)
+                return;
+
+            EditorSceneManager.playModeStartScene = null;
+            SessionState.EraseString(PreviousStartSceneKey);
         }
 
         [MainToolbarElement(ToolbarPath, defaultDockPosition = MainToolbarDockPosition.Middle, defaultDockIndex = 1)]
