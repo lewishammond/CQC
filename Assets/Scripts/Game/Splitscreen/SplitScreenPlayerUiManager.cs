@@ -1,6 +1,9 @@
 using System.Collections.Generic;
+using CQC.Game.GameModes;
+using CQC.Game.Loading;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 
 namespace CQC.Game.Splitscreen
 {
@@ -8,7 +11,7 @@ namespace CQC.Game.Splitscreen
     /// Creates one HUD instance for each split-screen viewport.  The HUDs remain on an overlay canvas,
     /// but their roots are anchored to the same normalized rectangles as the world cameras.
     /// </summary>
-    public class SplitScreenPlayerUiManager : MonoBehaviour
+    public class SplitScreenPlayerUiManager : MonoBehaviour, IRequiresUIFlagsSetup
     {
         [System.Serializable]
         public struct HudPadding
@@ -60,6 +63,15 @@ namespace CQC.Game.Splitscreen
         [SerializeField] private List<PlayerHudPaddingOverride> hudPaddingByPlayerId = new();
 
         private readonly List<RectTransform> m_PlayerUiRoots = new();
+        private IGameModeDescription.UIFlags m_UIFlags;
+        private bool m_HasUIFlags;
+
+        public void SetupForUIFlags(IGameModeDescription.UIFlags flags)
+        {
+            m_UIFlags = flags;
+            m_HasUIFlags = true;
+            ApplyUIFlags();
+        }
 
         internal void SetupPlayerUis(SplitscreenCamera[] cameras)
         {
@@ -75,6 +87,7 @@ namespace CQC.Game.Splitscreen
             for (var playerIndex = 0; playerIndex < cameras.Length; playerIndex++)
             {
                 var playerUi = Instantiate(playerUiTemplate);
+                SceneManager.MoveGameObjectToScene(playerUi.gameObject, gameObject.scene);
                 playerUi.name = $"Player {playerIndex + 1} HUD";
                 var playerCanvas = playerUi.GetComponent<Canvas>();
 
@@ -90,6 +103,30 @@ namespace CQC.Game.Splitscreen
                 playerCanvas.planeDistance = 1f;
                 ConfigureHudLayout(playerUi, cameras.Length, playerIndex + 1);
                 m_PlayerUiRoots.Add(playerUi);
+
+                if (m_HasUIFlags)
+                    SetupUIFlags(playerUi.gameObject);
+            }
+        }
+
+        private void ApplyUIFlags()
+        {
+            foreach (var playerUiRoot in m_PlayerUiRoots)
+            {
+                if (playerUiRoot != null)
+                    SetupUIFlags(playerUiRoot.gameObject);
+            }
+        }
+
+        private void SetupUIFlags(GameObject playerUiRoot)
+        {
+            var behaviours = new List<MonoBehaviour>();
+            playerUiRoot.GetComponentsInChildren(includeInactive: true, behaviours);
+
+            foreach (var behaviour in behaviours)
+            {
+                if (behaviour is IRequiresUIFlagsSetup uiFlagsSetup)
+                    uiFlagsSetup.SetupForUIFlags(m_UIFlags);
             }
         }
 

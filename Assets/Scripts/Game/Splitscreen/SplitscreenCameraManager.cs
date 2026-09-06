@@ -1,18 +1,18 @@
-﻿using UnityEngine;
+using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace CQC.Game.Splitscreen.Game.Splitscreen
 {
     public class SplitscreenCameraManager : MonoBehaviour
     {
         [SerializeField] private GameObject cameraPrefab;
-        
+
         private SplitscreenCamera[] m_Cameras;
         private SplitscreenCamera m_EmptyCamera;
-        
 
         public void CreateCameras(int count)
         {
-            if(m_Cameras != null)
+            if (m_Cameras != null)
                 ClearCameras();
 
             m_Cameras = new SplitscreenCamera[count];
@@ -20,6 +20,7 @@ namespace CQC.Game.Splitscreen.Game.Splitscreen
             for (int i = 0; i < count; i++)
             {
                 var cameraObject = Instantiate(cameraPrefab);
+                SceneManager.MoveGameObjectToScene(cameraObject, gameObject.scene);
                 cameraObject.name = $"SplitScreen Camera {i}";
                 m_Cameras[i] = cameraObject.GetComponent<SplitscreenCamera>();
             }
@@ -42,6 +43,7 @@ namespace CQC.Game.Splitscreen.Game.Splitscreen
             if (m_EmptyCamera == null)
             {
                 var cameraObject = new GameObject("Camera (Empty)", typeof(Camera), typeof(SplitscreenCamera));
+                SceneManager.MoveGameObjectToScene(cameraObject, gameObject.scene);
                 m_EmptyCamera = cameraObject.GetComponent<SplitscreenCamera>();
             }
 

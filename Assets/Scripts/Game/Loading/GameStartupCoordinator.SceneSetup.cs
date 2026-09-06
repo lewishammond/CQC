@@ -23,14 +23,19 @@ namespace CQC.Game.Loading
             SceneManager.sceneLoaded -= OnSceneLoaded;
             SceneManager.sceneLoaded += OnSceneLoaded;
 
-            for (var sceneIndex = 0; sceneIndex < SceneManager.sceneCount; sceneIndex++)
-                SetupScene(SceneManager.GetSceneAt(sceneIndex), playerCount, uiFlags);
+            SetupLoadedScenes(playerCount, uiFlags);
         }
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode _)
         {
             if (m_HasSceneSetup)
                 SetupScene(scene, m_PlayerCount, m_UIFlags);
+        }
+
+        private void SetupLoadedScenes(int playerCount, IGameModeDescription.UIFlags uiFlags)
+        {
+            for (var sceneIndex = 0; sceneIndex < SceneManager.sceneCount; sceneIndex++)
+                SetupScene(SceneManager.GetSceneAt(sceneIndex), playerCount, uiFlags);
         }
 
         private void SetupScene(Scene scene, int playerCount, IGameModeDescription.UIFlags uiFlags)
@@ -42,10 +47,31 @@ namespace CQC.Game.Loading
             scene.GetRootGameObjects(m_SceneRoots);
 
             foreach (var root in m_SceneRoots)
-                SetupRoot(root, playerCount, uiFlags);
+            {
+                if (root != null)
+                    SetupRootForPlayerCount(root, playerCount);
+            }
+
+            // Player-count setup can create or replace scene roots (the split-screen HUD does
+            // this). Refresh the roots before applying UI flags so the generated components are
+            // configured as well.
+            m_SceneRoots.Clear();
+            scene.GetRootGameObjects(m_SceneRoots);
+
+            foreach (var root in m_SceneRoots)
+            {
+                if (root != null)
+                    SetupRootForUIFlags(root, uiFlags);
+            }
         }
 
         private void SetupRoot(GameObject root, int playerCount, IGameModeDescription.UIFlags uiFlags)
+        {
+            SetupRootForPlayerCount(root, playerCount);
+            SetupRootForUIFlags(root, uiFlags);
+        }
+
+        private void SetupRootForPlayerCount(GameObject root, int playerCount)
         {
             m_SceneSetupBehaviours.Clear();
             root.GetComponentsInChildren(includeInactive: true, m_SceneSetupBehaviours);
@@ -54,7 +80,16 @@ namespace CQC.Game.Loading
             {
                 if (behaviour is IRequiresPlayerCountSetup playerCountSetup)
                     playerCountSetup.SetupForPlayers(playerCount);
+            }
+        }
 
+        private void SetupRootForUIFlags(GameObject root, IGameModeDescription.UIFlags uiFlags)
+        {
+            m_SceneSetupBehaviours.Clear();
+            root.GetComponentsInChildren(includeInactive: true, m_SceneSetupBehaviours);
+
+            foreach (var behaviour in m_SceneSetupBehaviours)
+            {
                 if (behaviour is IRequiresUIFlagsSetup uiFlagsSetup)
                     uiFlagsSetup.SetupForUIFlags(uiFlags);
             }
