@@ -9,6 +9,7 @@ namespace CQC.Game.Ship
         [SerializeField] private Rigidbody2D rb;
 
         [SerializeField] private ShipMovementProfile movementProfile;
+        internal ShipMovementProfile MovementProfile => movementProfile;
 
         private bool m_FlightAssist;
         public bool FlightAssistOn => m_FlightAssist;
