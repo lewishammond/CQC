@@ -1,0 +1,17 @@
+{
+  "name": "com.cqc.steam-remote-play-together",
+  "displayName": "CQC Steam Remote Play Together",
+  "version": "0.1.0",
+  "unity": "6000.0",
+  "description": "An idiomatic C# facade for Steam Remote Play Together, built on Unity's Steamworks API wrapper.",
+  "keywords": [
+    "steam",
+    "remote-play",
+    "multiplayer",
+    "cqc"
+  ],
+  "dependencies": {
+    "com.unity.steamworks-api": "1.0.0-pre.1"
+  },
+  "documentationUrl": "https://partner.steamgames.com/doc/features/remoteplay"
+}
