@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CQC.Steam.Accounts;
 using Unity.Steam.Interop;
 
 namespace CQC.Steam.RemotePlayTogether
@@ -40,10 +41,10 @@ namespace CQC.Steam.RemotePlayTogether
         }
 
         /// <summary>Sends a Remote Play Together invitation to a Steam user.</summary>
-        public bool Invite(ulong steamId)
+        public bool Invite(SteamAccountId account)
         {
             ThrowIfDisposed();
-            return SteamRemotePlay.BSendRemotePlayTogetherInvite(new CSteamID(steamId));
+            return SteamRemotePlay.BSendRemotePlayTogetherInvite(new CSteamID(account.Value));
         }
 
         /// <summary>Creates a shareable guest invitation through Steam.</summary>

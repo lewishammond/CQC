@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "com.cqc.steam-accounts": "file:com.cqc.steam-accounts",
     "com.cqc.steam-remote-play-together": "file:com.cqc.steam-remote-play-together",
     "com.eflatun.scenereference": "git+https://github.com/starikcetin/Eflatun.SceneReference.git#5.0.0",
     "com.iam1337.extdebug": "file:G:/Tools/extDebug",

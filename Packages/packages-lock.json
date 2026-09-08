@@ -1,10 +1,19 @@
 {
   "dependencies": {
+    "com.cqc.steam-accounts": {
+      "version": "file:com.cqc.steam-accounts",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.unity.steamworks-api": "1.0.0-pre.1"
+      }
+    },
     "com.cqc.steam-remote-play-together": {
       "version": "file:com.cqc.steam-remote-play-together",
       "depth": 0,
       "source": "embedded",
       "dependencies": {
+        "com.cqc.steam-accounts": "file:../com.cqc.steam-accounts",
         "com.unity.steamworks-api": "1.0.0-pre.1"
       }
     },

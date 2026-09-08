@@ -1,0 +1,17 @@
+{
+  "name": "com.cqc.steam-accounts",
+  "displayName": "CQC Steam Accounts",
+  "version": "0.1.0",
+  "unity": "6000.0",
+  "description": "An idiomatic C# API for Steam account identities, friends, and profile pictures.",
+  "keywords": [
+    "steam",
+    "friends",
+    "accounts",
+    "avatars",
+    "cqc"
+  ],
+  "dependencies": {
+    "com.unity.steamworks-api": "1.0.0-pre.1"
+  }
+}

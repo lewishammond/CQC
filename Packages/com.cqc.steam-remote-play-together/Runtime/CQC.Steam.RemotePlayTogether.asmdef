@@ -2,6 +2,7 @@
   "name": "CQC.Steam.RemotePlayTogether",
   "rootNamespace": "CQC.Steam.RemotePlayTogether",
   "references": [
+    "CQC.Steam.Accounts",
     "Unity.Steam.Interop"
   ],
   "includePlatforms": [],

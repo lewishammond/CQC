@@ -16,7 +16,7 @@ remotePlay.SessionConnected += player => Debug.Log($"{player.ClientName} joined"
 remotePlay.SessionDisconnected += player => Debug.Log($"{player.ClientName} left");
 
 remotePlay.ShowInviteOverlay();
-// Or: remotePlay.Invite(friendSteamId);
+// Or: remotePlay.Invite(CurrentUser.GetFriends()[0]);
 // Or: remotePlay.CreateGuestInvite();
 ```
 

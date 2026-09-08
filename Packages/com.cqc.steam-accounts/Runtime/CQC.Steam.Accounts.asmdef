@@ -1,0 +1,16 @@
+{
+  "name": "CQC.Steam.Accounts",
+  "rootNamespace": "CQC.Steam.Accounts",
+  "references": [
+    "Unity.Steam.Interop"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
