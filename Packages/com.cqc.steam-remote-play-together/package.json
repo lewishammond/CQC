@@ -14,5 +14,12 @@
     "com.cqc.steam-accounts": "file:../com.cqc.steam-accounts",
     "com.unity.steamworks-api": "1.0.0-pre.1"
   },
-  "documentationUrl": "https://partner.steamgames.com/doc/features/remoteplay"
+  "documentationUrl": "https://partner.steamgames.com/doc/features/remoteplay",
+  "samples": [
+    {
+      "displayName": "Remote Play Together Lobby",
+      "description": "A self-contained uGUI lobby for a host and up to seven Remote Play Together guests.",
+      "path": "Samples~/GameLobby"
+    }
+  ]
 }
