@@ -41,6 +41,12 @@ namespace CQC.Game.Loading
             SetLoadingState(LoadingState.LoadingLevelScene, loadingParams.Map.DisplayName);
             if (!await LoadLevelSceneAsync(loadingParams.Map.Scene))
                 return;
+
+            if (!await SpawnPlayerShipsAsync(loadingParams, loadingParams.Map.Scene.LoadedScene))
+                return;
+            
+            
+            
             
             SetLoadingState(LoadingState.PreparingGameMode, loadingParams.GameModeDescription.Name);
 

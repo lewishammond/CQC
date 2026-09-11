@@ -14,16 +14,21 @@ namespace CQC.Game.Loading
         [SerializeField] private LoadingStateConfiguration LoadingStates;
 
         private readonly List<IMustLoadBeforePlay> m_Loaders = new();
+        private readonly LoadingTimeProfiler m_LoadingTimeProfiler = new();
 
         public float LoadingProgress { get; private set; }
         public string LoadingStatus { get; private set; } = "Preparing game";
         public bool IsLoading { get; private set; }
         public bool HasLoadingFailed { get; private set; }
+        public double LastLoadingDurationMilliseconds => m_LoadingTimeProfiler.LastDurationMilliseconds;
 
         public async void LoadLevel(GameLoadingParams loadingParams)
         {
+            m_LoadingTimeProfiler.Start();
             try
             {
+                loadingParams.ThrowIfInvalid();
+                
                 IsLoading = true;
                 HasLoadingFailed = false;
                 SetLoadingState(LoadingState.PreparingGame);
@@ -36,6 +41,10 @@ namespace CQC.Game.Loading
             {
                 Fail(e.Message);
                 Debug.LogException(e);
+            }
+            finally
+            {
+                m_LoadingTimeProfiler.Stop(HasLoadingFailed, this);
             }
         }
 

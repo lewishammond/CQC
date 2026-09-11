@@ -58,6 +58,7 @@ namespace CQC.Steam.Accounts
             if (!SteamUtils.GetImageRGBA(imageHandle, pixels, pixels.Length))
                 return false;
 
+            FlipVertically(pixels, (int)width, (int)height);
             texture = new Texture2D((int)width, (int)height, TextureFormat.RGBA32, false);
             texture.LoadRawTextureData(pixels);
             texture.Apply(updateMipmaps: false, makeNoLongerReadable: false);
@@ -78,6 +79,23 @@ namespace CQC.Steam.Accounts
                 case SteamProfilePictureSize.Small: return SteamFriends.GetSmallFriendAvatar(nativeAccount);
                 case SteamProfilePictureSize.Medium: return SteamFriends.GetMediumFriendAvatar(nativeAccount);
                 default: return SteamFriends.GetLargeFriendAvatar(nativeAccount);
+            }
+        }
+
+        // Steam's RGBA rows begin at the top; Texture2D.LoadRawTextureData expects the bottom row first.
+        static void FlipVertically(byte[] pixels, int width, int height)
+        {
+            int rowBytes = width * 4;
+            for (int topRow = 0, bottomRow = height - 1; topRow < bottomRow; topRow++, bottomRow--)
+            {
+                int topOffset = topRow * rowBytes;
+                int bottomOffset = bottomRow * rowBytes;
+                for (int column = 0; column < rowBytes; column++)
+                {
+                    byte pixel = pixels[topOffset + column];
+                    pixels[topOffset + column] = pixels[bottomOffset + column];
+                    pixels[bottomOffset + column] = pixel;
+                }
             }
         }
     }

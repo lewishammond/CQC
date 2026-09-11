@@ -3,6 +3,8 @@ using CQC.Game.Loading;
 using CQC.Game.Splitscreen.Game.Splitscreen;
 using UnityEngine;
 
+using Game.Player;
+
 namespace CQC.Game.Splitscreen
 {
     internal enum SplitScreenMode
@@ -25,6 +27,7 @@ namespace CQC.Game.Splitscreen
         private SplitscreenCamera emptySlotCamera;
         private Vector2 miniMapRtSize;
         private bool m_HasAwoken;
+        private IPlayer[] m_Players;
 
         private void Awake()
         {
@@ -47,6 +50,43 @@ namespace CQC.Game.Splitscreen
 
             if (m_HasAwoken && requiresRefresh)
                 UpdateCams();
+        }
+
+        public void SetupForPlayers(System.Collections.Generic.IReadOnlyCollection<IPlayer> players)
+        {
+            if (players == null)
+                throw new ArgumentNullException(nameof(players));
+
+            m_Players = new IPlayer[players.Count];
+            var playerIndex = 0;
+            foreach (var player in players)
+                m_Players[playerIndex++] = player;
+
+            DebugSplitScreenViewsConfigured(m_Players.Length);
+            SetupForPlayers(m_Players.Length);
+
+            if (m_HasAwoken && cams != null && cams.Length == m_Players.Length)
+                SetPlayersForViews();
+        }
+
+        public bool GetCameraForPlayer(IPlayer player, out SplitscreenCamera camera)
+        {
+            if (player != null && cams != null)
+            {
+                foreach (var splitScreenCamera in cams)
+                {
+                    if (splitScreenCamera != null && Equals(splitScreenCamera.Player, player))
+                    {
+                        camera = splitScreenCamera;
+                        DebugSplitScreenCameraFound(camera, player);
+                        return true;
+                    }
+                }
+            }
+
+            camera = null;
+            DebugSplitScreenCameraMissing(player);
+            return false;
         }
 
         private void UpdateCams()
@@ -79,7 +119,22 @@ namespace CQC.Game.Splitscreen
             cameraRects.SetupCameraRects(playerCount, cams, splitMode);
             playerUiManager ??= GetComponent<SplitScreenPlayerUiManager>();
             playerUiManager ??= gameObject.AddComponent<SplitScreenPlayerUiManager>();
-            playerUiManager?.SetupPlayerUis(cams);
+            playerUiManager?.SetupPlayerUis(cams, m_Players);
+            SetPlayersForViews();
+        }
+
+        private void SetPlayersForViews()
+        {
+            if (m_Players == null || m_Players.Length != cams.Length)
+                return;
+
+            for (var playerIndex = 0; playerIndex < m_Players.Length; playerIndex++)
+            {
+                DebugSplitScreenCameraAssociating(cams[playerIndex], m_Players[playerIndex]);
+                cams[playerIndex].SetPlayer(m_Players[playerIndex]);
+            }
+
+            playerUiManager?.SetPlayers(m_Players);
         }
 
         private bool TryGetEmptySlotRect(out Rect emptySlotRect)
@@ -119,6 +174,10 @@ namespace CQC.Game.Splitscreen
 
         partial void RegisterSplitScreenDebugMenu();
         partial void ApplySplitScreenDebugCameraAppearance(SplitscreenCamera camera, int playerIndex);
+        partial void DebugSplitScreenViewsConfigured(int playerCount);
+        partial void DebugSplitScreenCameraAssociating(SplitscreenCamera camera, IPlayer player);
+        partial void DebugSplitScreenCameraFound(SplitscreenCamera camera, IPlayer player);
+        partial void DebugSplitScreenCameraMissing(IPlayer player);
 
         private void OnValidate()
         {

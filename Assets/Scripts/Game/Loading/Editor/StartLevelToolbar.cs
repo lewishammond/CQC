@@ -4,6 +4,9 @@ using System.IO;
 using System.Linq;
 using CQC.Game.GameModes;
 using CQC.Game.Maps;
+using Game.Player;
+using ShipDatabaseAsset = CQC.Game.ShipDefinition.ShipDatabase;
+using ShipDefinitionAsset = CQC.Game.ShipDefinition.ShipDefinition;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEditor.Toolbars;
@@ -18,9 +21,11 @@ namespace CQC.Game.Loading.Editor
         private const string ToolbarPath = "CQC/Start Level";
         private const string LoadingScenePath = "Assets/Scenes/LoadingScene.unity";
         private const string GameModesFolder = "Assets/Data/GameModes";
+        private const string ShipDatabaseFolder = "Assets/Data/Ships";
         private const string SelectedGameModeKey = "CQC.StartLevel.SelectedGameMode";
         private const string SelectedMapKey = "CQC.StartLevel.SelectedMap";
         private const string SelectedPlayerCountKey = "CQC.StartLevel.SelectedPlayerCount";
+        private const string SelectedShipKeyPrefix = "CQC.StartLevel.SelectedShip.";
         private const string PreviousStartSceneKey = "CQC.StartLevel.PreviousStartScene";
         private const string StartRequestedKey = "CQC.StartLevel.StartRequested";
         private const string RecentScenesKey = "CQC.Toolbar.RecentScenes";
@@ -30,6 +35,8 @@ namespace CQC.Game.Loading.Editor
         private static MainToolbarButton s_Button;
         private static MainToolbarDropdown s_Dropdown;
         private static MainToolbarDropdown s_RecentScenesDropdown;
+        private static ShipDatabaseAsset s_ShipDatabase;
+        private static bool s_HasLoadedShipDatabase;
 
         private sealed class GameModeOption
         {
@@ -37,11 +44,33 @@ namespace CQC.Game.Loading.Editor
             public GameModeDescription Description;
         }
 
+        private sealed class EditorPlayBarPlayer : IPlayer
+        {
+            public EditorPlayBarPlayer(int playerID)
+            {
+                PlayerID = playerID;
+            }
+
+            public int PlayerID { get; }
+            public GameObject SpawnedShip { get; set; }
+        }
+
         static StartLevelToolbar()
         {
             EditorApplication.playModeStateChanged += OnPlayModeStateChanged;
             EditorSceneManager.sceneOpened += OnSceneOpened;
+            EditorApplication.delayCall += RefreshShipDatabase;
             ClearStaleLoadingSceneStart();
+        }
+
+        private static void RefreshShipDatabase()
+        {
+            s_ShipDatabase = AssetDatabase.FindAssets("t:ShipDatabase", new[] { ShipDatabaseFolder })
+                .Select(AssetDatabase.GUIDToAssetPath)
+                .Select(AssetDatabase.LoadAssetAtPath<ShipDatabaseAsset>)
+                .FirstOrDefault(database => database != null);
+            s_HasLoadedShipDatabase = true;
+            MainToolbar.Refresh(ToolbarPath);
         }
 
         private static void ClearStaleLoadingSceneStart()
@@ -225,13 +254,28 @@ namespace CQC.Game.Loading.Editor
                 selectedMode.Description.MaxPlayers);
             SessionState.SetInt(SelectedPlayerCountKey, playerCount);
 
-            return new GameLoadingParams
+            var ships = FindShips();
+            if (ships.Length == 0)
+                return null;
+
+            var configuration = new GameLoadingParams
             {
                 GameModeDescription = selectedMode.Description,
                 GameModeImplementationPrefab = selectedMode.Description.Implementation,
                 Map = selectedMap,
                 PlayerCount = playerCount
             };
+
+            for (var playerIndex = 0; playerIndex < playerCount; playerIndex++)
+            {
+                var ship = GetSelectedShip(ships, playerIndex);
+                if (ship == null)
+                    return null;
+
+                configuration.SetShipForPlayer(new EditorPlayBarPlayer(playerIndex), ship);
+            }
+
+            return configuration;
         }
 
         private static bool CanPlaySelectedConfiguration()
@@ -272,6 +316,7 @@ namespace CQC.Game.Loading.Editor
             menu.AddSeparator(string.Empty);
             AddMapItems(menu, configuration);
             AddPlayerCountItems(menu, configuration);
+            AddShipItems(menu, configuration);
             menu.DropDown(buttonRect);
         }
 
@@ -335,6 +380,36 @@ namespace CQC.Game.Loading.Editor
             }
         }
 
+        private static void AddShipItems(GenericMenu menu, GameLoadingParams configuration)
+        {
+            var ships = FindShips();
+            if (configuration == null || ships.Length == 0)
+            {
+                menu.AddDisabledItem(new GUIContent("Ship/No ships configured in ShipDB"));
+                return;
+            }
+
+            menu.AddSeparator(string.Empty);
+            for (var playerIndex = 0; playerIndex < configuration.PlayerCount; playerIndex++)
+            {
+                var capturedPlayerIndex = playerIndex;
+                var selectedShipPath = SessionState.GetString(GetSelectedShipKey(playerIndex), string.Empty);
+                foreach (var ship in ships)
+                {
+                    var capturedShip = ship;
+                    menu.AddItem(
+                        new GUIContent($"Ship/Player {playerIndex + 1}/{ship.name}"),
+                        selectedShipPath == AssetDatabase.GetAssetPath(ship),
+                        () =>
+                        {
+                            SessionState.SetString(GetSelectedShipKey(capturedPlayerIndex),
+                                AssetDatabase.GetAssetPath(capturedShip));
+                            UpdateToolbar();
+                        });
+                }
+            }
+        }
+
         private static void SelectGameMode(GameModeOption mode)
         {
             SessionState.SetString(SelectedGameModeKey, mode.AssetPath);
@@ -363,6 +438,34 @@ namespace CQC.Game.Loading.Editor
                 ?.Where(map => map != null && map.Scene != null)
                 .OrderBy(map => map.Scene.Name, StringComparer.OrdinalIgnoreCase)
                 .ToArray() ?? Array.Empty<IMapVariant>();
+        }
+
+        private static ShipDefinitionAsset[] FindShips()
+        {
+            if (!s_HasLoadedShipDatabase)
+                EditorApplication.delayCall += RefreshShipDatabase;
+
+            return s_ShipDatabase?.Ships
+                .Where(ship => ship != null)
+                .OrderBy(ship => ship.name, StringComparer.OrdinalIgnoreCase)
+                .ToArray() ?? Array.Empty<ShipDefinitionAsset>();
+        }
+
+        private static ShipDefinitionAsset GetSelectedShip(ShipDefinitionAsset[] ships, int playerIndex)
+        {
+            var selectedPath = SessionState.GetString(GetSelectedShipKey(playerIndex), string.Empty);
+            var ship = ships.FirstOrDefault(candidate => AssetDatabase.GetAssetPath(candidate) == selectedPath);
+            if (ship != null)
+                return ship;
+
+            ship = ships[0];
+            SessionState.SetString(GetSelectedShipKey(playerIndex), AssetDatabase.GetAssetPath(ship));
+            return ship;
+        }
+
+        private static string GetSelectedShipKey(int playerIndex)
+        {
+            return $"{SelectedShipKeyPrefix}{playerIndex}";
         }
 
         private static string GetModeName(GameModeOption mode)

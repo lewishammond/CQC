@@ -8,6 +8,7 @@ namespace CQC.Game.Loading
         LoadingUIScene = 30,
         LoadingLevelScene = 40,
         ActivatingLevelScene = 50,
+        SpawningPlayerShips = 55,
         PreparingGameMode = 60,
         Complete = 100
     }

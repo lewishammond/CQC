@@ -5,6 +5,8 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 
+using Game.Player;
+
 namespace CQC.Game.Splitscreen
 {
     /// <summary>
@@ -73,8 +75,11 @@ namespace CQC.Game.Splitscreen
             ApplyUIFlags();
         }
 
-        internal void SetupPlayerUis(SplitscreenCamera[] cameras)
+        internal void SetupPlayerUis(SplitscreenCamera[] cameras, IReadOnlyList<IPlayer> players)
         {
+            if (players != null && players.Count != cameras.Length)
+                throw new System.ArgumentException("Each split-screen camera must have a player.", nameof(players));
+
             if (playerUiTemplate == null)
             {
                 Debug.LogWarning("Split-screen UI needs a dedicated player UI prefab assigned.", this);
@@ -102,10 +107,47 @@ namespace CQC.Game.Splitscreen
                 playerCanvas.worldCamera = cameras[playerIndex].WorldCamera;
                 playerCanvas.planeDistance = 1f;
                 ConfigureHudLayout(playerUi, cameras.Length, playerIndex + 1);
+                var playerUiRect = playerUi.GetComponent<SplitScreenPlayerUiRect>();
+                playerUiRect ??= playerUi.gameObject.AddComponent<SplitScreenPlayerUiRect>();
+
+                if (players != null)
+                {
+#if CQC_DEBUG_ALLOW_SPLITCAM_DEBUG && EXT_DEBUG_ENABLE
+                    extDebug.Notifications.DN.Notify($"Split-screen: associating HUD '{playerUi.name}' with player {players[playerIndex].PlayerID}.", 3f);
+#endif
+                    playerUiRect.SetPlayer(players[playerIndex]);
+                }
+
                 m_PlayerUiRoots.Add(playerUi);
 
                 if (m_HasUIFlags)
                     SetupUIFlags(playerUi.gameObject);
+            }
+        }
+
+        internal void SetPlayers(IReadOnlyList<IPlayer> players)
+        {
+            if (players == null)
+                throw new System.ArgumentException("Each split-screen HUD must have a player.", nameof(players));
+
+            if (m_PlayerUiRoots.Count == 0)
+                return;
+
+            if (players.Count != m_PlayerUiRoots.Count)
+                throw new System.ArgumentException("Each split-screen HUD must have a player.", nameof(players));
+
+            for (var playerIndex = 0; playerIndex < m_PlayerUiRoots.Count; playerIndex++)
+            {
+                var playerUiRoot = m_PlayerUiRoots[playerIndex];
+                if (playerUiRoot == null)
+                    continue;
+
+                var playerUiRect = playerUiRoot.GetComponent<SplitScreenPlayerUiRect>();
+                playerUiRect ??= playerUiRoot.gameObject.AddComponent<SplitScreenPlayerUiRect>();
+#if CQC_DEBUG_ALLOW_SPLITCAM_DEBUG && EXT_DEBUG_ENABLE
+                extDebug.Notifications.DN.Notify($"Split-screen: updating HUD '{playerUiRoot.name}' for player {players[playerIndex].PlayerID}.", 3f);
+#endif
+                playerUiRect.SetPlayer(players[playerIndex]);
             }
         }
 

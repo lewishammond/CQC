@@ -1,103 +1,89 @@
+using System;
 using System.Collections.Generic;
 using CQC.Game.GameModes;
+using CQC.Game.Splitscreen;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace CQC.Game.Loading
 {
-    public sealed partial class GameStartupCoordinator
+    internal sealed class SceneSetupService : IDisposable
     {
         private readonly List<GameObject> m_SceneRoots = new();
         private readonly List<MonoBehaviour> m_SceneSetupBehaviours = new();
-
         private int m_PlayerCount;
         private IGameModeDescription.UIFlags m_UIFlags;
-        private bool m_HasSceneSetup;
+        private bool m_IsInitialized;
 
-        private void InitializeSceneSetup(int playerCount, IGameModeDescription.UIFlags uiFlags)
+        public void Initialize(int playerCount, IGameModeDescription.UIFlags uiFlags)
         {
             m_PlayerCount = playerCount;
             m_UIFlags = uiFlags;
-            m_HasSceneSetup = true;
-
+            m_IsInitialized = true;
             SceneManager.sceneLoaded -= OnSceneLoaded;
             SceneManager.sceneLoaded += OnSceneLoaded;
+            SetupLoadedScenes();
+        }
 
-            SetupLoadedScenes(playerCount, uiFlags);
+        public void Dispose()
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
         }
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode _)
         {
-            if (m_HasSceneSetup)
-                SetupScene(scene, m_PlayerCount, m_UIFlags);
+            if (m_IsInitialized)
+                SetupScene(scene);
         }
 
-        private void SetupLoadedScenes(int playerCount, IGameModeDescription.UIFlags uiFlags)
+        private void SetupLoadedScenes()
         {
             for (var sceneIndex = 0; sceneIndex < SceneManager.sceneCount; sceneIndex++)
-                SetupScene(SceneManager.GetSceneAt(sceneIndex), playerCount, uiFlags);
+                SetupScene(SceneManager.GetSceneAt(sceneIndex));
         }
 
-        private void SetupScene(Scene scene, int playerCount, IGameModeDescription.UIFlags uiFlags)
+        private void SetupScene(Scene scene)
         {
             if (!scene.isLoaded)
                 return;
 
             m_SceneRoots.Clear();
             scene.GetRootGameObjects(m_SceneRoots);
-
             foreach (var root in m_SceneRoots)
             {
                 if (root != null)
-                    SetupRootForPlayerCount(root, playerCount);
+                    SetupRootForPlayerCount(root);
             }
 
-            // Player-count setup can create or replace scene roots (the split-screen HUD does
-            // this). Refresh the roots before applying UI flags so the generated components are
-            // configured as well.
             m_SceneRoots.Clear();
             scene.GetRootGameObjects(m_SceneRoots);
-
             foreach (var root in m_SceneRoots)
             {
                 if (root != null)
-                    SetupRootForUIFlags(root, uiFlags);
+                    SetupRootForUIFlags(root);
             }
         }
 
-        private void SetupRoot(GameObject root, int playerCount, IGameModeDescription.UIFlags uiFlags)
-        {
-            SetupRootForPlayerCount(root, playerCount);
-            SetupRootForUIFlags(root, uiFlags);
-        }
-
-        private void SetupRootForPlayerCount(GameObject root, int playerCount)
+        private void SetupRootForPlayerCount(GameObject root)
         {
             m_SceneSetupBehaviours.Clear();
             root.GetComponentsInChildren(includeInactive: true, m_SceneSetupBehaviours);
-
             foreach (var behaviour in m_SceneSetupBehaviours)
             {
                 if (behaviour is IRequiresPlayerCountSetup playerCountSetup)
-                    playerCountSetup.SetupForPlayers(playerCount);
+                    playerCountSetup.SetupForPlayers(m_PlayerCount);
             }
         }
 
-        private void SetupRootForUIFlags(GameObject root, IGameModeDescription.UIFlags uiFlags)
+        private void SetupRootForUIFlags(GameObject root)
         {
             m_SceneSetupBehaviours.Clear();
             root.GetComponentsInChildren(includeInactive: true, m_SceneSetupBehaviours);
-
             foreach (var behaviour in m_SceneSetupBehaviours)
             {
                 if (behaviour is IRequiresUIFlagsSetup uiFlagsSetup)
-                    uiFlagsSetup.SetupForUIFlags(uiFlags);
+                    uiFlagsSetup.SetupForUIFlags(m_UIFlags);
             }
-        }
-
-        private void OnDestroy()
-        {
-            SceneManager.sceneLoaded -= OnSceneLoaded;
         }
     }
 }

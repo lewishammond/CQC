@@ -54,7 +54,7 @@ namespace CQC.Steam.RemotePlayTogether.Samples.GameLobby
 
             if (initialized)
             {
-                SteamAPI.Shutdown();
+                CQC.Steam.Accounts.SteamClient.Shutdown();
                 initialized = false;
             }
         }
@@ -82,19 +82,28 @@ namespace CQC.Steam.RemotePlayTogether.Samples.GameLobby
             if (initialized)
                 return;
 
-            ESteamAPIInitResult result = SteamAPI.InitEx(out string error);
+            ESteamAPIInitResult result = CQC.Steam.Accounts.SteamClient.Initialize(out string error);
             if (result != ESteamAPIInitResult.k_ESteamAPIInitResult_OK)
             {
                 statusLabel.text = "Steam is unavailable: " + error;
                 return;
             }
 
-            initialized = true;
-            remotePlay = new SteamRemotePlayTogether();
-            remotePlay.SessionConnected += OnSessionChanged;
-            remotePlay.SessionDisconnected += OnSessionChanged;
-            statusLabel.text = "Invite friends or share a guest invitation.";
-            UpdateRoster();
+            try
+            {
+                remotePlay = new SteamRemotePlayTogether();
+                remotePlay.SessionConnected += OnSessionChanged;
+                remotePlay.SessionDisconnected += OnSessionChanged;
+                initialized = true;
+                statusLabel.text = "Invite friends or share a guest invitation.";
+                UpdateRoster();
+            }
+            catch (InvalidOperationException exception)
+            {
+                CQC.Steam.Accounts.SteamClient.Shutdown();
+                remotePlay = null;
+                statusLabel.text = "Steam client interfaces are unavailable: " + exception.Message;
+            }
         }
 
         void OnSessionChanged(RemotePlayTogetherSession _)
@@ -152,14 +161,33 @@ namespace CQC.Steam.RemotePlayTogether.Samples.GameLobby
 
         void ShowInviteOverlay()
         {
-            if (remotePlay != null)
-                remotePlay.ShowInviteOverlay();
+            if (remotePlay == null)
+                return;
+
+            if (!SteamUtils.IsOverlayEnabled())
+            {
+                statusLabel.text = "Steam overlay is disabled. Enable it in Steam Settings > In Game.";
+                return;
+            }
+
+            if (!remotePlay.ShowInviteOverlay())
+                statusLabel.text = "Steam could not open the Remote Play Together invite overlay.";
         }
 
         void CreateGuestInvite()
         {
-            if (remotePlay != null && remotePlay.CreateGuestInvite())
-                statusLabel.text = "Guest invite created in the Steam overlay.";
+            if (remotePlay == null)
+                return;
+
+            if (!SteamUtils.IsOverlayEnabled())
+            {
+                statusLabel.text = "Steam overlay is disabled. Enable it in Steam Settings > In Game.";
+                return;
+            }
+
+            statusLabel.text = remotePlay.CreateGuestInvite()
+                ? "Guest invite created in the Steam overlay."
+                : "Steam could not create a Remote Play Together guest invite.";
         }
 
         void StartGame()

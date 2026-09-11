@@ -22,9 +22,12 @@ MonoBehaviour:
   m_AdditionalPlatformBuildSettings: []
   m_OverrideGlobalSceneList: 1
   m_Scenes:
-  - m_enabled: 1
-    m_path: Assets/Scenes/Devs/SplitScreen.unity
+  - m_enabled: 0
+    m_path: Assets/Scenes/SplitScreen.unity
     m_guid: a14476fca20701e48b59303f790ecdd7
+  - m_enabled: 1
+    m_path: Assets/Scenes/Devs/RemotePlayTest.unity
+    m_guid: e9fd1f69ce8926b489eadc28be970697
   m_HasScriptingDefines: 1
   m_ScriptingDefines:
   - MOREMOUNTAINS_NICEVIBRATIONS_INSTALLED

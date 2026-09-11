@@ -1,4 +1,6 @@
 using Eflatun.SceneReference;
+using CQC.Game.ShipDefinition;
+using Game.Player;
 using UnityEngine;
 using UnityEngine.ResourceManagement.ResourceProviders;
 #if CQC_DEBUG_LOADING && EXT_DEBUG_ENABLE
@@ -19,6 +21,11 @@ namespace CQC.Game.Loading
         partial void DebugLoadingLoaderDiscovered(IMustLoadBeforePlay loader);
         partial void DebugLoadingLoaderStarted(IMustLoadBeforePlay loader);
         partial void DebugLoadingLoaderFinished(IMustLoadBeforePlay loader);
+        partial void DebugPlayerShipSpawnStarted(int playerIndex, IPlayer player, IShipDefinition shipDefinition);
+        partial void DebugPlayerShipSpawned(int playerIndex, IPlayer player, GameObject ship);
+        partial void DebugPlayerCameraLookup(IPlayer player, CQC.Game.Splitscreen.SplitscreenCamera camera, bool foundCamera);
+        partial void DebugPlayerCameraSetupStarted(int playerCount);
+        partial void DebugPlayerCameraSetupCompleted(int cameraCount);
         partial void DebugLoadingComplete();
         partial void DebugLoadingFailed(string error);
 #if CQC_DEBUG_LOADING_ADDRESSABLES
@@ -75,6 +82,33 @@ namespace CQC.Game.Loading
         partial void DebugLoadingLoaderStarted(IMustLoadBeforePlay loader)
         {
             NotifyLoading($"Loading {GetLoaderName(loader)}");
+        }
+
+        partial void DebugPlayerShipSpawnStarted(int playerIndex, IPlayer player, IShipDefinition shipDefinition)
+        {
+            NotifyLoading($"Spawning player {playerIndex}'s ship");
+        }
+
+        partial void DebugPlayerShipSpawned(int playerIndex, IPlayer player, GameObject ship)
+        {
+            NotifyLoading($"Player {playerIndex}'s ship ready: {ship.name}");
+        }
+
+        partial void DebugPlayerCameraLookup(IPlayer player, CQC.Game.Splitscreen.SplitscreenCamera camera, bool foundCamera)
+        {
+            DN.Notify(foundCamera
+                ? $"Loading: found camera '{camera.name}' for player {player.PlayerID}."
+                : $"Loading: no camera found for player {player?.PlayerID}.", 3f);
+        }
+
+        partial void DebugPlayerCameraSetupStarted(int playerCount)
+        {
+            DN.Notify($"Loading: setting up split-screen cameras for {playerCount} player(s).", 3f);
+        }
+
+        partial void DebugPlayerCameraSetupCompleted(int cameraCount)
+        {
+            DN.Notify($"Loading: registered {cameraCount} player-to-camera association(s).", 3f);
         }
 
         partial void DebugLoadingComplete()

@@ -57,7 +57,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1e24df763ff74fcea155a69d3f146f8a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.Weapons::Game.Weapons.PulseWeapon
-  bulletPrefab: {fileID: 0}
+  launchTransform: {fileID: 0}
+  profile: {fileID: 0}
+  bulletPrefab:
+    m_AssetGUID: e53cb2dec13ec4243a3c83b2c62d05b6
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
 --- !u!1 &4711039200781080188
 GameObject:
   m_ObjectHideFlags: 0
@@ -543,7 +550,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1e24df763ff74fcea155a69d3f146f8a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.Weapons::Game.Weapons.PulseWeapon
-  bulletPrefab: {fileID: 0}
+  launchTransform: {fileID: 0}
+  profile: {fileID: 0}
+  bulletPrefab:
+    m_AssetGUID: e53cb2dec13ec4243a3c83b2c62d05b6
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
 --- !u!1 &8810542678088090448
 GameObject:
   m_ObjectHideFlags: 0

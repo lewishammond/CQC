@@ -8,8 +8,23 @@ namespace CQC.Game.ShipDefinition
 #if UNITY_EDITOR
     public partial class ShipDefinition
     {
+        private bool m_SyncQueued;
+
         private void OnValidate()
         {
+            if (m_SyncQueued)
+                return;
+
+            m_SyncQueued = true;
+            EditorApplication.delayCall += SyncMovementProfileAfterValidation;
+        }
+
+        private void SyncMovementProfileAfterValidation()
+        {
+            m_SyncQueued = false;
+            if (this == null)
+                return;
+
             SyncMovementProfile();
         }
 

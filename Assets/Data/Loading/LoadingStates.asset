@@ -25,6 +25,8 @@ MonoBehaviour:
     description: Loading {0}
   - state: 50
     description: Starting {0}
+  - state: 55
+    description: 'Spawning player ship: {0}'
   - state: 60
     description: Preparing {0}
   - state: 100

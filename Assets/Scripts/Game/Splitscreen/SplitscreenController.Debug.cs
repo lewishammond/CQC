@@ -1,7 +1,10 @@
 #if CQC_DEBUG_ALLOW_SPLITCAM_DEBUG && EXT_DEBUG_ENABLE
 
 using extDebug.Menu;
+using extDebug.Notifications;
 using UnityEngine;
+
+using Game.Player;
 
 namespace CQC.Game.Splitscreen
 {
@@ -32,6 +35,26 @@ namespace CQC.Game.Splitscreen
                 camera.SetDebugColor(s_PlayerColors[playerIndex]);
             else
                 camera.UseSkybox();
+        }
+
+        partial void DebugSplitScreenViewsConfigured(int playerCount)
+        {
+            DN.Notify($"Split-screen: configuring {playerCount} player view(s).", 3f);
+        }
+
+        partial void DebugSplitScreenCameraAssociating(SplitscreenCamera camera, IPlayer player)
+        {
+            DN.Notify($"Split-screen: associating camera '{camera.name}' with player {player.PlayerID}.", 3f);
+        }
+
+        partial void DebugSplitScreenCameraFound(SplitscreenCamera camera, IPlayer player)
+        {
+            DN.Notify($"Split-screen: found camera '{camera.name}' for player {player.PlayerID}.", 3f);
+        }
+
+        partial void DebugSplitScreenCameraMissing(IPlayer player)
+        {
+            DN.Notify($"Split-screen: no camera found for player {player?.PlayerID}.", 3f);
         }
 
         private void SetShowPlayerColors(bool showPlayerColors)

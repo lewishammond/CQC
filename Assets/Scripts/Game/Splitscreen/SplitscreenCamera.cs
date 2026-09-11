@@ -1,12 +1,23 @@
 ﻿using UnityEngine;
 
+using Game.Player;
+
 namespace CQC.Game.Splitscreen
 {
     public partial class SplitscreenCamera : MonoBehaviour
     {
         [SerializeField] private Camera worldCamera;
+        //[SerializeField] private 
+            
+        public IPlayer Player { get; private set; }
 
         internal Camera WorldCamera => GetWorldCamera();
+
+        public void SetPlayer(IPlayer player)
+        {
+            Player = player ?? throw new System.ArgumentNullException(nameof(player));
+            
+        }
 
         private Camera GetWorldCamera()
         {
