@@ -214,6 +214,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.Splitscreen::CQC.Game.Splitscreen.Game.Splitscreen.SplitscreenCameraManager
   cameraPrefab: {fileID: 3032502559778383146, guid: 1699c2b84283416489d67b9cfafeca45, type: 3}
+  cinemachineCameraPrefab: {fileID: 3840183065503462791, guid: 5519f219f77aece409a21463db412803, type: 3}
 --- !u!114 &714924611
 MonoBehaviour:
   m_ObjectHideFlags: 0

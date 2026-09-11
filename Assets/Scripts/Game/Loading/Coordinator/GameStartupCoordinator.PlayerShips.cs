@@ -76,6 +76,9 @@ namespace CQC.Game.Loading
 
                 SetupPlayerCameras(loadingParams.Players);
 
+                foreach (var (player, ship) in m_PlayerShipsByPlayer)
+                    m_PlayerCamerasByPlayer[player].SetShipTarget(ship.transform);
+
                 return true;
             }
             catch (Exception exception)

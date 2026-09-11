@@ -1,11 +1,13 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using Unity.Cinemachine;
 
 namespace CQC.Game.Splitscreen.Game.Splitscreen
 {
     public class SplitscreenCameraManager : MonoBehaviour
     {
         [SerializeField] private GameObject cameraPrefab;
+        [SerializeField] private GameObject cinemachineCameraPrefab;
 
         private SplitscreenCamera[] m_Cameras;
         private SplitscreenCamera m_EmptyCamera;
@@ -23,6 +25,18 @@ namespace CQC.Game.Splitscreen.Game.Splitscreen
                 SceneManager.MoveGameObjectToScene(cameraObject, gameObject.scene);
                 cameraObject.name = $"SplitScreen Camera {i}";
                 m_Cameras[i] = cameraObject.GetComponent<SplitscreenCamera>();
+
+                if (cinemachineCameraPrefab == null)
+                    throw new System.InvalidOperationException("A Player Cinemachine Camera prefab is required.");
+
+                var cinemachineObject = Instantiate(cinemachineCameraPrefab);
+                SceneManager.MoveGameObjectToScene(cinemachineObject, gameObject.scene);
+                cinemachineObject.name = $"Player {i} Cinemachine Camera";
+                var cinemachineCamera = cinemachineObject.GetComponent<CinemachineCamera>();
+                if (cinemachineCamera == null)
+                    throw new System.InvalidOperationException("The Cinemachine camera prefab has no CinemachineCamera component.");
+
+                m_Cameras[i].SetCinemachineCamera(cinemachineCamera);
             }
         }
 
@@ -56,7 +70,11 @@ namespace CQC.Game.Splitscreen.Game.Splitscreen
             {
                 var cam = m_Cameras[index];
                 if (cam != null)
+                {
+                    if (cam.CinemachineCamera != null)
+                        Destroy(cam.CinemachineCamera.gameObject);
                     Destroy(cam.gameObject);
+                }
                 m_Cameras[index] = null;
             }
 
