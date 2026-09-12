@@ -22,7 +22,7 @@ namespace CQC.Game.Ship
             public Vector2 move;
         }
 
-        private void Start()
+        private void OnEnable()
         {
             input.actions["FlightAssistToggle"].started += OnToggleFlightAssist;
             input.actions["PrimaryFire"].started += OnPrimaryFire;

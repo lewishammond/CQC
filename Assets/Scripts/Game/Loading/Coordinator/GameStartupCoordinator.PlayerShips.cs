@@ -169,7 +169,7 @@ namespace CQC.Game.Loading
 
                 foreach (var startingSpawner in spawners)
                 {
-                    if (startingSpawner.IsStartingSpawnerForPlayer(player))
+                    if (startingSpawner.IsStartingSpawnerForPlayer(player) && startingSpawner.CanSpawnNow())
                     {
                         startingSpawner.SpawnShipStarting(player.SpawnedShip);
                         return;

@@ -11,6 +11,10 @@ namespace CQC.Game.Weapons
         [SerializeField] private BulletWeaponProfile profile;
         [SerializeField] private AssetReferenceGameObject bulletPrefab;
 
+        private const float GizmoDirectionLength = 1f;
+        private const float GizmoArrowHeadLength = 0.2f;
+        private const float GizmoArrowHeadAngle = 25f;
+
         private GameObjectPool m_GamePool;
         private ITimer bulletTimer;
         private bool m_IsFiring;
@@ -81,6 +85,26 @@ namespace CQC.Game.Weapons
             }
 
             bullet.StartFire(launchTransform, profile.BulletSpeed, profile.BulletLife, ownerColliders);
+        }
+
+        private void OnDrawGizmosSelected()
+        {
+            if (launchTransform == null)
+                return;
+
+            var shootPoint = launchTransform.position;
+            var direction = launchTransform.right;
+            var directionEnd = shootPoint + direction * GizmoDirectionLength;
+
+            Gizmos.color = Color.yellow;
+            Gizmos.DrawWireSphere(shootPoint, 0.08f);
+            Gizmos.DrawLine(shootPoint, directionEnd);
+
+            var arrowHeadDirection = Quaternion.AngleAxis(GizmoArrowHeadAngle, Vector3.forward) * -direction;
+            Gizmos.DrawLine(directionEnd, directionEnd + arrowHeadDirection * GizmoArrowHeadLength);
+
+            arrowHeadDirection = Quaternion.AngleAxis(-GizmoArrowHeadAngle, Vector3.forward) * -direction;
+            Gizmos.DrawLine(directionEnd, directionEnd + arrowHeadDirection * GizmoArrowHeadLength);
         }
     }
 }

@@ -6,29 +6,18 @@ using UnityEngine;
 
 namespace CQC.Game.ShipSpawner
 {
-    public class ShipSpawner : MonoBehaviour, IStartingSpawner
+    public interface ISpawner
     {
-        [SerializeField] private bool isStartingSpawner;
-        [SerializeField, Range(1, 8)] private int startingSpawnerForPlayerId = 1;
+        public bool CanSpawnNow();
+    }
+    
+    public class ShipSpawner : MonoBehaviour, ISpawner
+    {
+        private const float k_Radius = 0.1f;
+        [SerializeField] private LayerMask occupiedLayers = Physics.AllLayers;
+        private Collider[] sphereResults = new Collider[1];
 
-        //NOTE SHIPS ARE DISABLED RATHER THAN DESTROYED SO TELEPORT IT HERE
-        //STARTING SPAWN DOES NOT ACTIVATE THE SHIP
-        public void SpawnShipStarting(GameObject ship)
-        {
-            TeleportShipHere(ship);
-        }
-
-        public bool IsStartingSpawnerForPlayer(IPlayer player)
-        {
-            return player != null && startingSpawnerForPlayerId == player.PlayerID;
-        }
-
-        private void OnValidate()
-        {
-            startingSpawnerForPlayerId = Mathf.Clamp(startingSpawnerForPlayerId, 1, 8);
-        }
-
-        private void TeleportShipHere(GameObject ship)
+        protected void TeleportShipHere(GameObject ship)
         {
             Quaternion rotation = Quaternion.FromToRotation(
                 Vector3.up,
@@ -42,18 +31,25 @@ namespace CQC.Game.ShipSpawner
         private void OnDrawGizmosSelected()
         {
             Handles.color = Color.red;
-            Handles.DrawWireDisc(transform.position, Vector3.forward, 0.1f);
+            Handles.DrawWireDisc(transform.position, Vector3.forward, k_Radius);
 
             Gizmos.color = Color.red;
             GizmosExtensions.DrawArrow2D(
                 transform.position,
                 transform.position + transform.right * 0.3f, 0.05f);
         }
+
+        public bool CanSpawnNow()
+        {
+            return !IsOccupied();
+        }
+
+        private bool IsOccupied()
+        {
+            int collisions = Physics.OverlapSphereNonAlloc(transform.position, k_Radius, sphereResults, (int)occupiedLayers);
+            return collisions > 0;
+        }
     }
 
-    public interface IStartingSpawner
-    {
-        public void SpawnShipStarting(GameObject ship);
-        public bool IsStartingSpawnerForPlayer(IPlayer player);
-    }
+
 }

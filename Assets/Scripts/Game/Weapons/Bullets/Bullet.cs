@@ -15,6 +15,7 @@ namespace CQC.Game.Weapons
 
         private GameObjectPool pool;
         private Collider2D[] ignoredOwnerColliders;
+        private bool isReturnedToPool;
 
         private void Awake()
         {
@@ -23,6 +24,8 @@ namespace CQC.Game.Weapons
 
         public void StartFire(Transform launchTransform, float speed, float lifeTime, Collider2D[] ownerColliders)
         {
+            StopAllCoroutines();
+            isReturnedToPool = false;
             RestoreOwnerCollisions();
 
             transform.SetPositionAndRotation(launchTransform.position, launchTransform.rotation);
@@ -87,7 +90,7 @@ namespace CQC.Game.Weapons
         private IEnumerator DestroyAfterLifeTime(float time)
         {
             yield return new WaitForSeconds(time);
-            returnToPool.Return();
+            ReturnToPoolOnce();
         }
 
         private void OnCollisionEnter2D(Collision2D other)
@@ -96,6 +99,15 @@ namespace CQC.Game.Weapons
             pool.Pool.Get(out GameObject explosionVFX);
             var pt = other.GetContact(0).point;
             explosionVFX.transform.SetPositionAndRotation(pt, other.transform.rotation);
+            ReturnToPoolOnce();
+        }
+
+        private void ReturnToPoolOnce()
+        {
+            if (isReturnedToPool)
+                return;
+
+            isReturnedToPool = true;
             returnToPool.Return();
         }
 

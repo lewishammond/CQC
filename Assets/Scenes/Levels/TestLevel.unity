@@ -265,28 +265,14 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 540914160}
-  - component: {fileID: 540914159}
+  - component: {fileID: 540914161}
   m_Layer: 0
-  m_Name: TestSpawner
+  m_Name: Spawner
   m_TagString: Untagged
-  m_Icon: {fileID: 0}
+  m_Icon: {fileID: 2800000, guid: cc267d752e191430787c406c9d82b239, type: 3}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &540914159
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 540914158}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4529d3695a1747978d87ef97b1333083, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: CQC.Game.ShipSpawner::CQC.Game.ShipSpawner.ShipSpawner
-  isStartingSpawner: 0
-  startingSpawnerForPlayerId: 1
 --- !u!4 &540914160
 Transform:
   m_ObjectHideFlags: 0
@@ -302,6 +288,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: -37.983}
+--- !u!114 &540914161
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 540914158}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 19455463d6f34a84bcc0f939c1f848dc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.ShipSpawner::CQC.Game.ShipSpawner.StartingSpawner
+  isStartingSpawner: 0
+  startingSpawnerForPlayerId: 1
 --- !u!1001 &1645056995
 PrefabInstance:
   m_ObjectHideFlags: 0
