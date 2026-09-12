@@ -1,14 +1,229 @@
 using System;
 using System.Collections.Generic;
 using CQC.Game.ShipDefinition;
+using CQC.Game.ShipSpawner;
+using CQC.Game.Utils;
+using CQC.Game.Utils.AssetUtils;
 using Game.Player;
+using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+#if CQC_DEBUG_LOADING && EXT_DEBUG_ENABLE
+using extDebug.Notifications;
+#endif
 
 namespace CQC.Game.Loading
 {
     public sealed partial class GameStartupCoordinator
     {
+        private sealed class ShipSpawnerService
+        {
+            private readonly GameStartupCoordinator m_Coordinator;
+            private readonly Action<float, string> m_OnProgress;
+
+            public ShipSpawnerService(GameStartupCoordinator coordinator)
+            {
+                m_Coordinator = coordinator;
+                m_OnProgress = OnPlayerShipSpawnProgress;
+            }
+
+            private void OnPlayerShipSpawnProgress(float progress, string shipName) =>
+                m_Coordinator.SetLoadingState(LoadingState.SpawningPlayerShips, progress, shipName);
+
+            internal async Awaitable<bool> SpawnPlayerShipsAsync(GameLoadingParams loadingParams, Scene levelScene)
+            {
+                await Awaitable.MainThreadAsync();
+                ClearSpawnedPlayerShips();
+                m_Coordinator.SetLoadingState(LoadingState.SpawningPlayerShips);
+
+                try
+                {
+                    var spawnedShips = await SpawnAsync(loadingParams, levelScene);
+
+                    m_Coordinator.m_PlayerShips.AddRange(spawnedShips.Ships);
+                    foreach (var (player, ship) in spawnedShips.ShipsByPlayer)
+                        m_Coordinator.m_PlayerShipsByPlayer.Add(player, ship);
+
+                    SetupPlayerCameras(loadingParams.Players);
+
+                    foreach (var (player, ship) in m_Coordinator.m_PlayerShipsByPlayer)
+                        m_Coordinator.m_PlayerCamerasByPlayer[player].SetShipTarget(ship.transform);
+
+                    return true;
+                }
+                catch (Exception exception)
+                {
+                    m_Coordinator.Fail(exception.Message);
+                    return false;
+                }
+            }
+
+            private void SetupPlayerCameras(IReadOnlyCollection<IPlayer> players)
+            {
+                m_Coordinator.m_PlayerCamerasByPlayer.Clear();
+                m_Coordinator.DebugPlayerCameraSetupStarted(players.Count);
+
+                var controllers = FindObjectsByType<CQC.Game.Splitscreen.SplitscreenController>(
+                    FindObjectsInactive.Include);
+                foreach (var controller in controllers)
+                    controller.SetupForPlayers(players);
+
+                foreach (var player in players)
+                {
+                    foreach (var controller in controllers)
+                    {
+                        if (!controller.GetCameraForPlayer(player, out var camera))
+                            continue;
+
+                        if (!m_Coordinator.m_PlayerCamerasByPlayer.TryAdd(player, camera))
+                            throw new InvalidOperationException(
+                                $"More than one split-screen camera was configured for player {player.PlayerID}.");
+                    }
+
+                    if (!m_Coordinator.m_PlayerCamerasByPlayer.ContainsKey(player))
+                        throw new InvalidOperationException(
+                            $"No split-screen camera was configured for player {player.PlayerID}.");
+                }
+
+                m_Coordinator.DebugPlayerCameraSetupCompleted(
+                    m_Coordinator.m_PlayerCamerasByPlayer.Count);
+            }
+
+            private void ClearSpawnedPlayerShips()
+            {
+                foreach (var ship in m_Coordinator.m_PlayerShips)
+                {
+                    if (ship != null)
+                        Destroy(ship);
+                }
+
+                m_Coordinator.m_PlayerShips.Clear();
+                m_Coordinator.m_PlayerShipsByPlayer.Clear();
+                m_Coordinator.m_PlayerCamerasByPlayer.Clear();
+            }
+
+            private async Awaitable<Result> SpawnAsync(GameLoadingParams loadingParams, Scene levelScene)
+            {
+                if (!levelScene.IsValid() || !levelScene.isLoaded)
+                    throw new InvalidOperationException(
+                        "Player ships cannot be spawned before the level scene is loaded.");
+
+                var ships = new List<GameObject>();
+                var shipsByPlayer = new Dictionary<IPlayer, GameObject>();
+                var players = loadingParams.Players;
+
+                var spawners = MonoBehaviourUtils.FindMonoBehavioursInSceneThatImplements<IStartingSpawner>();
+
+                try
+                {
+                    var playerIndex = 0;
+                    foreach (var player in players)
+                    {
+                        if (!loadingParams.GetShipForPlayer(player, out var shipDefinition) ||
+                            shipDefinition?.ShipGameObject == null)
+                        {
+                            throw new InvalidOperationException(
+                                $"No ship prefab was configured for player {playerIndex + 1}.");
+                        }
+
+#if CQC_DEBUG_LOADING && EXT_DEBUG_ENABLE
+                        DN.Notify($"Spawning player {playerIndex + 1}'s ship", 1f);
+#endif
+                        var ship = await InstantiateShipAsync(shipDefinition, playerIndex + 1);
+                        SceneManager.MoveGameObjectToScene(ship, levelScene);
+                        ship.SetActive(false);
+                        ships.Add(ship);
+                        shipsByPlayer.Add(player, ship);
+                        player.SpawnedShip = ship;
+
+                        playerIndex++;
+                        m_OnProgress?.Invoke(playerIndex / (float)players.Count, ship.name);
+#if CQC_DEBUG_LOADING && EXT_DEBUG_ENABLE
+                        DN.Notify($"Player {playerIndex}'s ship ready: {ship.name}", 1f);
+#endif
+                        await Awaitable.NextFrameAsync();
+
+                        SetShipSpawn(player, spawners);
+
+                        await Awaitable.NextFrameAsync();
+                    }
+
+                    return new Result(ships, shipsByPlayer);
+                }
+                catch
+                {
+                    foreach (var ship in ships)
+                    {
+                        if (ship != null)
+                            Destroy(ship);
+                    }
+
+                    throw;
+                }
+            }
+
+            private void SetShipSpawn(IPlayer player, IEnumerable<IStartingSpawner> spawners)
+            {
+                Debug.Assert(player.SpawnedShip != null, "Spawned Ship is NULL");
+
+                foreach (var startingSpawner in spawners)
+                {
+                    if (startingSpawner.IsStartingSpawnerForPlayer(player))
+                    {
+                        startingSpawner.SpawnShipStarting(player.SpawnedShip);
+                        return;
+                    }
+                }
+
+                throw new InvalidOperationException($"Did not find Spawner for {player.PlayerID}");
+            }
+
+            private static async Awaitable<GameObject> InstantiateShipAsync(
+                IShipDefinition shipDefinition,
+                int playerIndex)
+            {
+                var handle = shipDefinition.ShipGameObject.InstantiateAsync();
+                GameObject ship;
+                try
+                {
+                    ship = await handle;
+                }
+                catch (Exception exception)
+                {
+                    if (handle.IsValid())
+                        Addressables.Release(handle);
+
+                    throw new InvalidOperationException(
+                        $"Could not spawn player {playerIndex}'s ship: {exception.Message}", exception);
+                }
+
+                if (!handle.IsValid() || handle.Status != AsyncOperationStatus.Succeeded || ship == null)
+                {
+                    if (handle.IsValid())
+                        Addressables.Release(handle);
+
+                    throw new InvalidOperationException($"Could not spawn player {playerIndex}'s ship.");
+                }
+
+                ReleaseAddressableInstanceOnDestroy.Attach(ship, handle);
+                ship.SetActive(false);
+                return ship;
+            }
+
+            private sealed class Result
+            {
+                public Result(List<GameObject> ships, Dictionary<IPlayer, GameObject> shipsByPlayer)
+                {
+                    Ships = ships;
+                    ShipsByPlayer = shipsByPlayer;
+                }
+
+                public IReadOnlyList<GameObject> Ships { get; }
+                public IReadOnlyDictionary<IPlayer, GameObject> ShipsByPlayer { get; }
+            }
+        }
+
         private readonly List<GameObject> m_PlayerShips = new();
         private readonly Dictionary<IPlayer, GameObject> m_PlayerShipsByPlayer = new();
         private readonly Dictionary<IPlayer, CQC.Game.Splitscreen.SplitscreenCamera> m_PlayerCamerasByPlayer = new();
@@ -24,86 +239,11 @@ namespace CQC.Game.Loading
             return foundCamera;
         }
 
-        private void SetupPlayerCameras(IReadOnlyCollection<IPlayer> players)
-        {
-            m_PlayerCamerasByPlayer.Clear();
-            DebugPlayerCameraSetupStarted(players.Count);
-
-            var controllers = FindObjectsByType<CQC.Game.Splitscreen.SplitscreenController>(
-                FindObjectsInactive.Include,
-                FindObjectsSortMode.None);
-            foreach (var controller in controllers)
-                controller.SetupForPlayers(players);
-
-            foreach (var player in players)
-            {
-                foreach (var controller in controllers)
-                {
-                    if (!controller.GetCameraForPlayer(player, out var camera))
-                        continue;
-
-                    if (!m_PlayerCamerasByPlayer.TryAdd(player, camera))
-                    {
-                        throw new InvalidOperationException(
-                            $"More than one split-screen camera was configured for player {player.PlayerID}.");
-                    }
-                }
-
-                if (!m_PlayerCamerasByPlayer.ContainsKey(player))
-                    throw new InvalidOperationException($"No split-screen camera was configured for player {player.PlayerID}.");
-            }
-
-            DebugPlayerCameraSetupCompleted(m_PlayerCamerasByPlayer.Count);
-        }
-
         private async Awaitable<bool> SpawnPlayerShipsAsync(GameLoadingParams loadingParams, Scene levelScene)
         {
-            await Awaitable.MainThreadAsync();
-            ClearSpawnedPlayerShips();
-            SetLoadingState(LoadingState.SpawningPlayerShips);
-
-            try
-            {
-                var spawner = new PlayerShipSpawner(
-                    OnPlayerShipSpawnProgress,
-                    DebugPlayerShipSpawnStarted,
-                    DebugPlayerShipSpawned);
-                var spawnedShips = await spawner.SpawnAsync(loadingParams, levelScene);
-
-                m_PlayerShips.AddRange(spawnedShips.Ships);
-                foreach (var (player, ship) in spawnedShips.ShipsByPlayer)
-                    m_PlayerShipsByPlayer.Add(player, ship);
-
-                SetupPlayerCameras(loadingParams.Players);
-
-                foreach (var (player, ship) in m_PlayerShipsByPlayer)
-                    m_PlayerCamerasByPlayer[player].SetShipTarget(ship.transform);
-
-                return true;
-            }
-            catch (Exception exception)
-            {
-                Fail(exception.Message);
-                return false;
-            }
+            var spawner = new ShipSpawnerService(this);
+            return await spawner.SpawnPlayerShipsAsync(loadingParams, levelScene);
         }
 
-        private void OnPlayerShipSpawnProgress(float progress, string shipName)
-        {
-            SetLoadingState(LoadingState.SpawningPlayerShips, progress, shipName);
-        }
-
-        private void ClearSpawnedPlayerShips()
-        {
-            foreach (var ship in m_PlayerShips)
-            {
-                if (ship != null)
-                    Destroy(ship);
-            }
-
-            m_PlayerShips.Clear();
-            m_PlayerShipsByPlayer.Clear();
-            m_PlayerCamerasByPlayer.Clear();
-        }
     }
 }

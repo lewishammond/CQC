@@ -395,6 +395,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2628369618308170878, guid: 1699c2b84283416489d67b9cfafeca45, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.00000047683716
+      objectReference: {fileID: 0}
+    - target: {fileID: 2628369618308170878, guid: 1699c2b84283416489d67b9cfafeca45, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.00000029802322
+      objectReference: {fileID: 0}
+    - target: {fileID: 2628369618308170878, guid: 1699c2b84283416489d67b9cfafeca45, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 26.160002
+      objectReference: {fileID: 0}
     - target: {fileID: 3032502559778383146, guid: 1699c2b84283416489d67b9cfafeca45, type: 3}
       propertyPath: m_Name
       value: Player Camera (Edit This)
@@ -509,6 +521,52 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: cbd2dc7b6d8006f488dcb16a51fe8d3e, type: 3}
+--- !u!1 &1798750625
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1798750627}
+  - component: {fileID: 1798750626}
+  m_Layer: 0
+  m_Name: GameObject
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1798750626
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1798750625}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4529d3695a1747978d87ef97b1333083, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.ShipSpawner::CQC.Game.ShipSpawner.ShipSpawner
+  isStartingSpawner: 0
+  startingSpawnerForPlayerId: 1
+--- !u!4 &1798750627
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1798750625}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0.32542548, w: 0.9455677}
+  m_LocalPosition: {x: -90.519, y: -52.88528, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -37.983}
 --- !u!1001 &3841219480409355174
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -576,3 +634,4 @@ SceneRoots:
   - {fileID: 383892588}
   - {fileID: 1561388057}
   - {fileID: 1317564814}
+  - {fileID: 1798750627}

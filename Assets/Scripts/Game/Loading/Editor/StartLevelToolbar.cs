@@ -48,6 +48,10 @@ namespace CQC.Game.Loading.Editor
         {
             public EditorPlayBarPlayer(int playerID)
             {
+                if (playerID is < 1 or > 8)
+                    throw new ArgumentOutOfRangeException(nameof(playerID), playerID,
+                        "PlayerID must be between 1 and 8.");
+
                 PlayerID = playerID;
             }
 
@@ -272,7 +276,8 @@ namespace CQC.Game.Loading.Editor
                 if (ship == null)
                     return null;
 
-                configuration.SetShipForPlayer(new EditorPlayBarPlayer(playerIndex), ship);
+                // PlayerID is one-based (1-8); playerIndex is zero-based (0-7).
+                configuration.SetShipForPlayer(new EditorPlayBarPlayer(playerIndex + 1), ship);
             }
 
             return configuration;

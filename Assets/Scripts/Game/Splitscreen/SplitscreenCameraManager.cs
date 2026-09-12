@@ -36,19 +36,37 @@ namespace CQC.Game.Splitscreen.Game.Splitscreen
                 if (cinemachineCamera == null)
                     throw new System.InvalidOperationException("The Cinemachine camera prefab has no CinemachineCamera component.");
 
+                ConfigureCinemachineChannel(cameraObject, cinemachineCamera, i);
                 m_Cameras[i].SetCinemachineCamera(cinemachineCamera);
             }
         }
 
-        public bool GetCameraForPlayer(int playerId, out SplitscreenCamera camera)
+        private static void ConfigureCinemachineChannel(
+            GameObject cameraObject,
+            CinemachineCamera cinemachineCamera,
+            int playerIndex)
         {
-            if (playerId < 0 || playerId >= m_Cameras.Length)
+            // Cinemachine Brains discover virtual cameras globally.  Give each split-screen
+            // output camera its own channel so it can only select its matching player camera.
+            var channel = (OutputChannels)(1 << playerIndex);
+            cinemachineCamera.OutputChannel = channel;
+
+            var brain = cameraObject.GetComponentInChildren<CinemachineBrain>(true);
+            if (brain == null)
+                throw new System.InvalidOperationException("The split-screen camera prefab has no CinemachineBrain component.");
+
+            brain.ChannelMask = channel;
+        }
+
+        public bool GetCameraForPlayer(int playerIndex, out SplitscreenCamera camera)
+        {
+            if (playerIndex < 0 || playerIndex >= m_Cameras.Length)
             {
                 camera = null;
                 return false;
             }
 
-            camera = m_Cameras[playerId];
+            camera = m_Cameras[playerIndex];
             return true;
         }
 

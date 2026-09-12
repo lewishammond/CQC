@@ -1,16 +1,13 @@
 using System;
-using System.Collections.Generic;
 using CQC.Game.GameModes;
 using CQC.Game.Splitscreen;
-using UnityEngine;
+using CQC.Game.Utils;
 using UnityEngine.SceneManagement;
 
 namespace CQC.Game.Loading
 {
     internal sealed class SceneSetupService : IDisposable
     {
-        private readonly List<GameObject> m_SceneRoots = new();
-        private readonly List<MonoBehaviour> m_SceneSetupBehaviours = new();
         private int m_PlayerCount;
         private IGameModeDescription.UIFlags m_UIFlags;
         private bool m_IsInitialized;
@@ -47,43 +44,11 @@ namespace CQC.Game.Loading
             if (!scene.isLoaded)
                 return;
 
-            m_SceneRoots.Clear();
-            scene.GetRootGameObjects(m_SceneRoots);
-            foreach (var root in m_SceneRoots)
-            {
-                if (root != null)
-                    SetupRootForPlayerCount(root);
-            }
+            MonoBehaviourUtils.FindMonoBehavioursInSceneThatImplements<IRequiresPlayerCountSetup>(
+                playerCountSetup => playerCountSetup.SetupForPlayers(m_PlayerCount));
 
-            m_SceneRoots.Clear();
-            scene.GetRootGameObjects(m_SceneRoots);
-            foreach (var root in m_SceneRoots)
-            {
-                if (root != null)
-                    SetupRootForUIFlags(root);
-            }
-        }
-
-        private void SetupRootForPlayerCount(GameObject root)
-        {
-            m_SceneSetupBehaviours.Clear();
-            root.GetComponentsInChildren(includeInactive: true, m_SceneSetupBehaviours);
-            foreach (var behaviour in m_SceneSetupBehaviours)
-            {
-                if (behaviour is IRequiresPlayerCountSetup playerCountSetup)
-                    playerCountSetup.SetupForPlayers(m_PlayerCount);
-            }
-        }
-
-        private void SetupRootForUIFlags(GameObject root)
-        {
-            m_SceneSetupBehaviours.Clear();
-            root.GetComponentsInChildren(includeInactive: true, m_SceneSetupBehaviours);
-            foreach (var behaviour in m_SceneSetupBehaviours)
-            {
-                if (behaviour is IRequiresUIFlagsSetup uiFlagsSetup)
-                    uiFlagsSetup.SetupForUIFlags(m_UIFlags);
-            }
+            MonoBehaviourUtils.FindMonoBehavioursInSceneThatImplements<IRequiresUIFlagsSetup>(
+                uiFlagsSetup => uiFlagsSetup.SetupForUIFlags(m_UIFlags));
         }
     }
 }

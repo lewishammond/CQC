@@ -22,6 +22,12 @@ namespace CQC.Game.Loading
 
         public void SetShipForPlayer(IPlayer player, IShipDefinition ship)
         {
+            if (player == null)
+                throw new ArgumentNullException(nameof(player));
+            if (player.PlayerID is < 1 or > 8)
+                throw new ArgumentOutOfRangeException(nameof(player), player.PlayerID,
+                    "PlayerID must be between 1 and 8.");
+
             m_PlayersToShips ??= new Dictionary<IPlayer, IShipDefinition>();
             m_PlayersToShips[player] = ship;
             m_Players.Add(player);
