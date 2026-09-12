@@ -150,7 +150,7 @@ SpriteRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: -3104209921049367821, guid: f2322c3ac6910c64f85f9e6362cad7d1, type: 3}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.9622642, g: 0.9622642, b: 0.9622642, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -443,7 +443,7 @@ GameObject:
   - component: {fileID: 2959312204961287718}
   - component: {fileID: 4657681684682346047}
   m_Layer: 0
-  m_Name: Ship
+  m_Name: Ship-Aries
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

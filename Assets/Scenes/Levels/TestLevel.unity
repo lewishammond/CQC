@@ -300,7 +300,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 19455463d6f34a84bcc0f939c1f848dc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.ShipSpawner::CQC.Game.ShipSpawner.StartingSpawner
-  isStartingSpawner: 0
+  occupiedLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
   startingSpawnerForPlayerId: 1
 --- !u!1001 &1645056995
 PrefabInstance:
