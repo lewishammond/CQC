@@ -50,7 +50,9 @@ namespace CQC.Game.Fracture.Tests
 
             Assert.That(breakable.TryBreak(), Is.True);
             Assert.That(result, Is.Not.Null);
-            Assert.That(result.Fragments, Has.Count.EqualTo(3));
+            // Fragments is exposed as an IReadOnlyList but is backed by an array. Assert on
+            // the interface member so this stays valid regardless of the concrete collection.
+            Assert.That(result.Fragments.Count, Is.EqualTo(3));
             Assert.That(result.BreakEffectPositions, Is.Not.Empty);
 
             for (int i = 0; i < result.Fragments.Count; i++)

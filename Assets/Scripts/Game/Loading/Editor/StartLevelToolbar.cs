@@ -55,8 +55,72 @@ namespace CQC.Game.Loading.Editor
                 PlayerID = playerID;
             }
 
-            public int PlayerID { get; }
+            public int PlayerID { get; private set; }
+            public UnityEngine.InputSystem.Users.InputUser InputUser => default;
             public GameObject SpawnedShip { get; set; }
+
+            void IPlayer.SetPlayerID(int playerID)
+            {
+                PlayerID = playerID;
+            }
+        }
+
+        private sealed class EditorPlayBarPlayerDatabase : IPlayerDatabase
+        {
+            private readonly Dictionary<int, IPlayer> m_PlayersById = new();
+            private readonly List<IPlayer> m_Players = new();
+
+            public int PlayerCount => m_Players.Count;
+            public bool IsLocked { get; private set; }
+            public IReadOnlyList<IPlayer> Players => m_Players;
+            public event Action PlayersChanged;
+            public event Action<IPlayer> PlayerAdded;
+
+            public IPlayer RegisterPlayer(UnityEngine.InputSystem.Users.InputUser inputUser)
+            {
+                throw new NotSupportedException("The editor preview roster does not support input registration.");
+            }
+
+            public void AddPlayer(IPlayer player)
+            {
+                if (IsLocked)
+                    throw new InvalidOperationException("The editor preview roster is locked.");
+
+                m_PlayersById.Add(player.PlayerID, player);
+                m_Players.Add(player);
+                PlayerAdded?.Invoke(player);
+                PlayersChanged?.Invoke();
+            }
+
+            public void RemovePlayer(IPlayer player)
+            {
+                throw new NotSupportedException("The editor preview roster does not support player removal.");
+            }
+
+            public bool TryGetPlayer(int playerId, out IPlayer player)
+            {
+                return m_PlayersById.TryGetValue(playerId, out player);
+            }
+
+            public void ResetPlayers()
+            {
+                if (IsLocked)
+                    throw new InvalidOperationException("The editor preview roster is locked.");
+
+                m_PlayersById.Clear();
+                m_Players.Clear();
+                PlayersChanged?.Invoke();
+            }
+
+            public void Lock()
+            {
+                IsLocked = true;
+            }
+
+            public void Unlock()
+            {
+                IsLocked = false;
+            }
         }
 
         static StartLevelToolbar()
@@ -262,12 +326,26 @@ namespace CQC.Game.Loading.Editor
             if (ships.Length == 0)
                 return null;
 
-            var configuration = new GameLoadingParams
+            IPlayerDatabase playerDatabase = Application.isPlaying
+                ? IPlayerDatabase.Get()
+                : new EditorPlayBarPlayerDatabase();
+            if (playerDatabase.IsLocked)
+                playerDatabase.Unlock();
+            playerDatabase.ResetPlayers();
+
+            var players = new List<IPlayer>(playerCount);
+            for (var playerIndex = 0; playerIndex < playerCount; playerIndex++)
+            {
+                var player = new EditorPlayBarPlayer(playerIndex + 1);
+                players.Add(player);
+                playerDatabase.AddPlayer(player);
+            }
+
+            var configuration = new GameLoadingParams(playerDatabase)
             {
                 GameModeDescription = selectedMode.Description,
                 GameModeImplementationPrefab = selectedMode.Description.Implementation,
-                Map = selectedMap,
-                PlayerCount = playerCount
+                Map = selectedMap
             };
 
             for (var playerIndex = 0; playerIndex < playerCount; playerIndex++)
@@ -277,8 +355,11 @@ namespace CQC.Game.Loading.Editor
                     return null;
 
                 // PlayerID is one-based (1-8); playerIndex is zero-based (0-7).
-                configuration.SetShipForPlayer(new EditorPlayBarPlayer(playerIndex + 1), ship);
+                configuration.SetShipForPlayer(players[playerIndex], ship);
             }
+
+            if (Application.isPlaying)
+                playerDatabase.Lock();
 
             return configuration;
         }

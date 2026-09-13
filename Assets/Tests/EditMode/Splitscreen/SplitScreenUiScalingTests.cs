@@ -87,7 +87,7 @@ namespace CQC.Game.Splitscreen.Tests
                         existingHuds.Add(scaler);
                 }
 
-                SetupPlayerUisMethod.Invoke(manager, new object[] { cameras });
+                SetupPlayerUisMethod.Invoke(manager, new object[] { cameras, null });
                 yield return null;
 
                 var playerHuds = new List<CanvasScaler>();
@@ -172,7 +172,7 @@ namespace CQC.Game.Splitscreen.Tests
                     new() { playerCount = 2, padding = padding }
                 });
 
-                SetupPlayerUisMethod.Invoke(manager, new object[] { cameras });
+                SetupPlayerUisMethod.Invoke(manager, new object[] { cameras, null });
                 yield return null;
 
                 var playerHudCount = 0;
@@ -222,7 +222,7 @@ namespace CQC.Game.Splitscreen.Tests
                     new() { playerCount = 2, playerId = 2, padding = playerTwoPadding }
                 });
 
-                SetupPlayerUisMethod.Invoke(manager, new object[] { cameras });
+                SetupPlayerUisMethod.Invoke(manager, new object[] { cameras, null });
                 yield return null;
 
                 foreach (var canvas in UnityEngine.Object.FindObjectsByType<Canvas>())

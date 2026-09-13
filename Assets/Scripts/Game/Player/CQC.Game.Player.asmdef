@@ -1,3 +1,17 @@
 {
-	"name": "CQC.Game.Player"
+    "name": "CQC.Game.Player",
+    "rootNamespace": "",
+    "references": [
+        "GUID:2c4652eca7bb4ed4ba8f6504eb67987a",
+        "GUID:75469ad4d38634e559750d17036d5f7c"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
 }

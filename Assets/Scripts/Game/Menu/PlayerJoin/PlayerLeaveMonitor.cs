@@ -1,0 +1,157 @@
+using System.Collections.Generic;
+using Game.Player;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace CQC.Game.Menu.PlayerJoin
+{
+    public sealed class PlayerLeaveMonitor : MonoBehaviour
+    {
+        [SerializeField] private InputActionReference leaveAction;
+
+        private readonly HashSet<IPlayer> m_RegisteredPlayers = new();
+        private IPlayerDatabase m_PlayerDatabase;
+        private InputAction m_LeaveAction;
+        private bool m_EnabledLeaveAction;
+        private bool m_IsListening;
+
+        private void OnEnable()
+        {
+            m_PlayerDatabase = IPlayerDatabase.Get();
+            m_PlayerDatabase.PlayerAdded += OnPlayerAdded;
+            m_PlayerDatabase.PlayersChanged += SynchronizeRegisteredPlayers;
+            SynchronizeRegisteredPlayers();
+            StartListening();
+        }
+
+        private void OnDisable()
+        {
+            StopListening();
+
+            if (m_PlayerDatabase != null)
+            {
+                m_PlayerDatabase.PlayerAdded -= OnPlayerAdded;
+                m_PlayerDatabase.PlayersChanged -= SynchronizeRegisteredPlayers;
+                m_PlayerDatabase = null;
+            }
+
+            m_RegisteredPlayers.Clear();
+        }
+
+        private void StartListening()
+        {
+            if (m_IsListening)
+                return;
+
+            InputSystem.onDeviceChange += OnDeviceChange;
+            m_IsListening = true;
+
+            if (leaveAction == null || leaveAction.action == null)
+                return;
+
+            m_LeaveAction = leaveAction.action;
+            m_LeaveAction.performed += OnLeaveActionPerformed;
+            if (!m_LeaveAction.enabled)
+            {
+                m_LeaveAction.Enable();
+                m_EnabledLeaveAction = true;
+            }
+        }
+
+        private void StopListening()
+        {
+            if (!m_IsListening)
+                return;
+
+            InputSystem.onDeviceChange -= OnDeviceChange;
+            if (m_LeaveAction != null)
+            {
+                m_LeaveAction.performed -= OnLeaveActionPerformed;
+                if (m_EnabledLeaveAction)
+                    m_LeaveAction.Disable();
+            }
+
+            m_LeaveAction = null;
+            m_EnabledLeaveAction = false;
+            m_IsListening = false;
+        }
+
+        private void OnPlayerAdded(IPlayer player)
+        {
+            if (player.InputUser.valid)
+                m_RegisteredPlayers.Add(player);
+        }
+
+        private void SynchronizeRegisteredPlayers()
+        {
+            if (m_PlayerDatabase == null)
+                return;
+
+            var currentPlayers = new HashSet<IPlayer>();
+            foreach (IPlayer player in m_PlayerDatabase.Players)
+            {
+                if (player.InputUser.valid)
+                    currentPlayers.Add(player);
+            }
+
+            m_RegisteredPlayers.IntersectWith(currentPlayers);
+            m_RegisteredPlayers.UnionWith(currentPlayers);
+        }
+
+        private void OnLeaveActionPerformed(InputAction.CallbackContext context)
+        {
+            if (m_PlayerDatabase == null || m_PlayerDatabase.IsLocked || context.control == null)
+                return;
+
+            foreach (IPlayer player in m_RegisteredPlayers)
+            {
+                if (!PlayerOwnsDevice(player, context.control.device))
+                    continue;
+
+                RemovePlayer(player);
+                return;
+            }
+        }
+
+        private void OnDeviceChange(InputDevice device, InputDeviceChange change)
+        {
+            if (change != InputDeviceChange.Disconnected || m_PlayerDatabase == null || m_PlayerDatabase.IsLocked)
+                return;
+
+            foreach (IPlayer player in m_RegisteredPlayers)
+            {
+                if (!PlayerOwnsDevice(player, device))
+                    continue;
+
+                RemovePlayer(player);
+                return;
+            }
+        }
+
+        private void RemovePlayer(IPlayer player)
+        {
+            int playerId = player.PlayerID;
+            m_PlayerDatabase.RemovePlayer(player);
+
+            #if EXT_DEBUG_ENABLE
+            extDebug.Notifications.DN.Notify(this, $"Player {playerId} left.", 1f);
+            #endif
+
+            player.InputUser.UnpairDevicesAndRemoveUser();
+        }
+
+        private static bool PlayerOwnsDevice(IPlayer player, InputDevice device)
+        {
+            if (!player.InputUser.valid)
+                return false;
+
+            foreach (InputDevice pairedDevice in player.InputUser.pairedDevices)
+            {
+                if (pairedDevice == device)
+                    return true;
+            }
+
+            return false;
+        }
+    }
+}

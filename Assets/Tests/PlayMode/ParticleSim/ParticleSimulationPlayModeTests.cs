@@ -352,14 +352,32 @@ namespace CQC.Game.ParticleSim.Tests
         private IEnumerator AssertBouncesOff(Collider2D collider, string colliderName)
         {
             Physics2D.SyncTransforms();
+
+            // New colliders publish their PhysicsShape2D geometry during the physics loop.
+            // Waiting for that publication before taking the particle snapshot removes a
+            // frame-order dependency between collider creation and the Burst collision job.
+            yield return new WaitForFixedUpdate();
+
             m_Spawner.ConfigureCollisions(true, ~0, 0.05f, 1f);
             m_Spawner.RefreshCollisionWorld();
-            var parameters = Params(lifetime: 1f, speed: 10f, size: 1f);
+
+            // Refresh builds native world-space geometry asynchronously. Let the scheduled
+            // build complete before the particle's first simulation step.
+            yield return new WaitForFixedUpdate();
+
+            var parameters = Params(lifetime: 2f, speed: 10f, size: 1f);
             parameters.Direction = Spawner.DirectionShape.Line;
             parameters.DirectionAngle = 0f;
             m_Spawner.Spawn(parameters);
 
-            yield return new WaitForSeconds(0.3f);
+            // Use fixed ticks instead of wall-clock time: particle collision is fixed-step
+            // driven, so this remains deterministic when a test run is under load.
+            for (var tick = 0; tick < 15; tick++)
+                yield return new WaitForFixedUpdate();
+
+            // LateUpdate completes the previous simulation job before exposing particle
+            // transforms; advance to it before sampling the final position.
+            yield return null;
 
             var particle = ActiveParticles().Single();
             Assert.That(particle.transform.position.x, Is.LessThan(0.85f),

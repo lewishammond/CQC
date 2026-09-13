@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Linq;
 using CQC.Game.GameModes;
 using CQC.Game.Maps;
+using Game.Player;
 using extDebug.Menu;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
@@ -175,12 +176,11 @@ namespace CQC.Game.Loading
                 return;
             }
 
-            GameStartupCoordinator.SetPendingLoadingParams(new GameLoadingParams
+            GameStartupCoordinator.SetPendingLoadingParams(new GameLoadingParams(IPlayerDatabase.Get())
             {
                 GameModeDescription = mode,
                 GameModeImplementationPrefab = mode.Implementation,
-                Map = m_MapVariants[m_SelectedMap],
-                PlayerCount = m_SelectedPlayerCount
+                Map = m_MapVariants[m_SelectedMap]
             });
             m_Status = "Starting...";
             SceneManager.LoadScene(LoadingSceneName, LoadSceneMode.Single);

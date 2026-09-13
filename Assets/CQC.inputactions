@@ -773,6 +773,56 @@
                     "isPartOfComposite": false
                 }
             ]
+        },
+        {
+            "name": "JoinLeave",
+            "id": "0bd2b916-8b0d-41c9-a568-3075b0e85b49",
+            "actions": [
+                {
+                    "name": "Join",
+                    "type": "Button",
+                    "id": "88ff56c6-11ea-4e4b-bf66-f6a2b5c419b4",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "Leave",
+                    "type": "Button",
+                    "id": "8217a2a9-3a63-4c13-9b0b-3ffba1c55821",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "7093ddea-3d90-45f7-b3aa-ad26a6b10ee4",
+                    "path": "<Keyboard>/y",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "Join",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "c52734ae-9ebb-4605-8332-425b9ab61dd1",
+                    "path": "<Keyboard>/n",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "Leave",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+            ]
         }
     ],
     "controlSchemes": [

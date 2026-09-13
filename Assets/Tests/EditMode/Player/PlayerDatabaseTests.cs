@@ -1,0 +1,136 @@
+using System;
+using Game.Player;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace CQC.Game.Player.Tests
+{
+    public sealed class PlayerDatabaseTests
+    {
+        private GameObject m_DatabaseObject;
+        private LivePlayerDatabase m_Database;
+
+        [SetUp]
+        public void SetUp()
+        {
+            m_DatabaseObject = new GameObject("Player Database Test");
+            m_Database = m_DatabaseObject.AddComponent<LivePlayerDatabase>();
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            UnityEngine.Object.DestroyImmediate(m_DatabaseObject);
+        }
+
+        [Test]
+        public void GetNextPlayerId_ReturnsFirstAvailableSlot()
+        {
+            m_Database.AddPlayer(new TestPlayer(1));
+            m_Database.AddPlayer(new TestPlayer(3));
+
+            Assert.That(m_Database.GetNextPlayerId(), Is.EqualTo(2));
+        }
+
+        [Test]
+        public void Players_ProvidesOrderedRosterAndLookup()
+        {
+            var first = new TestPlayer(1);
+            var third = new TestPlayer(3);
+
+            m_Database.AddPlayer(third);
+            m_Database.AddPlayer(first);
+
+            Assert.That(m_Database.Players, Is.EqualTo(new IPlayer[] { first, third }));
+            Assert.That(m_Database.TryGetPlayer(3, out var found), Is.True);
+            Assert.That(found, Is.SameAs(third));
+            Assert.That(m_Database.TryGetPlayer(2, out _), Is.False);
+        }
+
+        [Test]
+        public void AddPlayer_RaisesPlayerAddedWithNewPlayer()
+        {
+            var player = new TestPlayer(1);
+            IPlayer addedPlayer = null;
+            m_Database.PlayerAdded += added => addedPlayer = added;
+
+            m_Database.AddPlayer(player);
+
+            Assert.That(addedPlayer, Is.SameAs(player));
+        }
+
+        [Test]
+        public void RemovePlayer_CompactsRemainingIds()
+        {
+            var first = new TestPlayer(1);
+            var removed = new TestPlayer(2);
+            var third = new TestPlayer(3);
+            var fourth = new TestPlayer(4);
+
+            m_Database.AddPlayer(first);
+            m_Database.AddPlayer(removed);
+            m_Database.AddPlayer(third);
+            m_Database.AddPlayer(fourth);
+
+            m_Database.RemovePlayer(removed);
+
+            Assert.That(first.PlayerID, Is.EqualTo(1));
+            Assert.That(third.PlayerID, Is.EqualTo(2));
+            Assert.That(fourth.PlayerID, Is.EqualTo(3));
+            Assert.That(m_Database.PlayerCount, Is.EqualTo(3));
+            Assert.That(m_Database.GetNextPlayerId(), Is.EqualTo(4));
+        }
+
+        [Test]
+        public void RemovePlayer_RejectsDifferentPlayerWithSameId()
+        {
+            m_Database.AddPlayer(new TestPlayer(1));
+
+            Assert.That(() => m_Database.RemovePlayer(new TestPlayer(1)),
+                Throws.TypeOf<InvalidOperationException>());
+        }
+
+        [Test]
+        public void Lock_PreventsPlayerMutationsUntilUnlocked()
+        {
+            m_Database.AddPlayer(new TestPlayer(1));
+            m_Database.Lock();
+
+            Assert.That(() => m_Database.AddPlayer(new TestPlayer(2)),
+                Throws.TypeOf<InvalidOperationException>());
+            Assert.That(() => m_Database.RemovePlayer(new TestPlayer(1)),
+                Throws.TypeOf<InvalidOperationException>());
+            Assert.That(() => m_Database.ResetPlayers(),
+                Throws.TypeOf<InvalidOperationException>());
+
+            m_Database.Unlock();
+            Assert.That(m_Database.GetNextPlayerId(), Is.EqualTo(2));
+        }
+
+        [Test]
+        public void LockAndUnlock_RejectInvalidStateTransitions()
+        {
+            Assert.That(() => m_Database.Unlock(), Throws.TypeOf<InvalidOperationException>());
+
+            m_Database.Lock();
+            Assert.That(() => m_Database.Lock(), Throws.TypeOf<InvalidOperationException>());
+        }
+
+        private sealed class TestPlayer : IPlayer
+        {
+            public TestPlayer(int playerID)
+            {
+                PlayerID = playerID;
+            }
+
+            public int PlayerID { get; private set; }
+            public UnityEngine.InputSystem.Users.InputUser InputUser => default;
+            public GameObject SpawnedShip { get; set; }
+
+            public void SetPlayerID(int playerID)
+            {
+                PlayerID = playerID;
+            }
+        }
+    }
+}

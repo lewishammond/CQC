@@ -23,11 +23,11 @@ namespace CQC.Game.Loading.Tests
 
     public sealed class SceneSetupTests
     {
-        private static readonly MethodInfo SetupRootMethod = typeof(GameStartupCoordinator)
-            .GetMethod("SetupRoot", BindingFlags.Instance | BindingFlags.NonPublic);
+        private static readonly MethodInfo InitializeSceneSetupMethod = typeof(GameStartupCoordinator)
+            .GetMethod("InitializeSceneSetup", BindingFlags.Instance | BindingFlags.NonPublic);
 
         [Test]
-        public void SetupRoot_ConfiguresReceiversOnInactiveObjects()
+        public void InitializeSceneSetup_ConfiguresReceiversOnInactiveObjects()
         {
             var coordinatorObject = new GameObject("Scene Setup Test Coordinator");
             var receiverObject = new GameObject("Inactive Scene Setup Receiver");
@@ -40,8 +40,8 @@ namespace CQC.Game.Loading.Tests
                 var receiver = receiverObject.AddComponent<SceneSetupReceiver>();
                 var uiFlags = IGameModeDescription.UIFlags.MatchUI | IGameModeDescription.UIFlags.TimerUI;
 
-                Assert.That(SetupRootMethod, Is.Not.Null);
-                SetupRootMethod.Invoke(coordinator, new object[] { receiverObject, 4, uiFlags });
+                Assert.That(InitializeSceneSetupMethod, Is.Not.Null);
+                InitializeSceneSetupMethod.Invoke(coordinator, new object[] { 4, uiFlags });
 
                 Assert.That(receiver.PlayerCount, Is.EqualTo(4));
                 Assert.That(receiver.UIFlags, Is.EqualTo(uiFlags));

@@ -15,22 +15,26 @@ namespace CQC.Game.Loading
         public IGameModeImplementation GameModeImplementationPrefab;
         public IMapVariant Map;
 
-        private HashSet<IPlayer> m_Players = new HashSet<IPlayer>();
+        private readonly IPlayerDatabase m_PlayerDatabase;
         private Dictionary<IPlayer, IShipDefinition> m_PlayersToShips;
 
-        public IReadOnlyCollection<IPlayer> Players => m_Players;
+        public GameLoadingParams(IPlayerDatabase playerDatabase)
+        {
+            m_PlayerDatabase = playerDatabase ?? throw new ArgumentNullException(nameof(playerDatabase));
+        }
+
+        public IReadOnlyList<IPlayer> Players => m_PlayerDatabase.Players;
+        public int PlayerCount => m_PlayerDatabase.PlayerCount;
 
         public void SetShipForPlayer(IPlayer player, IShipDefinition ship)
         {
             if (player == null)
                 throw new ArgumentNullException(nameof(player));
-            if (player.PlayerID is < 1 or > 8)
-                throw new ArgumentOutOfRangeException(nameof(player), player.PlayerID,
-                    "PlayerID must be between 1 and 8.");
+            if (!m_PlayerDatabase.TryGetPlayer(player.PlayerID, out var registeredPlayer) || registeredPlayer != player)
+                throw new ArgumentException("The player must be registered in the player database.", nameof(player));
 
             m_PlayersToShips ??= new Dictionary<IPlayer, IShipDefinition>();
             m_PlayersToShips[player] = ship;
-            m_Players.Add(player);
         }
 
         public bool GetShipForPlayer(IPlayer player, out IShipDefinition shipDefinition)
@@ -50,13 +54,8 @@ namespace CQC.Game.Loading
             if (PlayerCount < 1)
                 throw new InvalidOperationException("Invalid Player Count");
             
-            if (m_Players.Count != PlayerCount)
-                throw new InvalidOperationException("Invalid Player Count");
-
-            if (m_PlayersToShips.Count != PlayerCount)
+            if (m_PlayersToShips == null || m_PlayersToShips.Count != PlayerCount)
                 throw new InvalidOperationException("Invalid Ships");
         }
-        
-        public int PlayerCount;
     }
 }
