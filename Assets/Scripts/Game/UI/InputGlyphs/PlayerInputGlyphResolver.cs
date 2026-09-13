@@ -28,10 +28,13 @@ namespace CQC.Game.UI.InputGlyphs
                 return false;
             }
 
-            InputGlyphSet glyphSet = catalog.TryGetRequiredGlyphSet(out InputGlyphSet requiredGlyphSet)
-                ? requiredGlyphSet
-                : GetGlyphSet(playerInput, device);
-            if (catalog.TryGetSpriteTag(glyphSet, control.path, out spriteTag))
+            bool isPlatformGlyphSetRequired = catalog.TryGetRequiredGlyphSet(out InputGlyphSet requiredGlyphSet);
+            InputGlyphSet glyphSet = isPlatformGlyphSetRequired ? requiredGlyphSet : GetGlyphSet(playerInput, device);
+            string controlPath = isPlatformGlyphSetRequired
+                ? GetControlPathForGlyphSet(action, glyphSet, control.path)
+                : control.path;
+
+            if (catalog.TryGetSpriteTag(glyphSet, controlPath, out spriteTag))
             {
                 return true;
             }
@@ -88,6 +91,38 @@ namespace CQC.Game.UI.InputGlyphs
             }
 
             return null;
+        }
+
+        private static string GetControlPathForGlyphSet(InputAction action, InputGlyphSet glyphSet, string fallbackControlPath)
+        {
+            if (glyphSet is not (InputGlyphSet.Xbox or InputGlyphSet.PlayStation or InputGlyphSet.Switch or InputGlyphSet.GenericGamepad))
+            {
+                return fallbackControlPath;
+            }
+
+            foreach (InputBinding binding in action.bindings)
+            {
+                if (!binding.isComposite && !binding.isPartOfComposite &&
+                    binding.effectivePath?.Contains("<Gamepad>", StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    return binding.effectivePath;
+                }
+            }
+
+            foreach (InputBinding binding in action.bindings)
+            {
+                if (binding.effectivePath?.Contains("{Submit}", StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    return "<Gamepad>/buttonSouth";
+                }
+
+                if (binding.effectivePath?.Contains("{Cancel}", StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    return "<Gamepad>/buttonEast";
+                }
+            }
+
+            return fallbackControlPath;
         }
 
         private static InputGlyphSet GetGlyphSet(PlayerInput playerInput, InputDevice device)

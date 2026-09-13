@@ -1,0 +1,1 @@
+Store assets in their pure form so I can reimport them back in to the editor if needs be
