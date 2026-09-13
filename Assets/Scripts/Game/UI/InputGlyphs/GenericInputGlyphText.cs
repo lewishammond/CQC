@@ -2,115 +2,76 @@ using System;
 using System.Text;
 using TMPro;
 using UnityEngine;
-using UnityEngine.Localization;
+using UnityEngine.InputSystem;
 
 namespace CQC.Game.UI.InputGlyphs
 {
-    /// <summary>
-    /// Renders a localized prompt with a fixed, platform-filtered glyph sequence. Unlike
-    /// <see cref="LocalizedInputGlyphText"/>, it deliberately has no PlayerInput dependency.
-    /// Use it for prompts such as "Press [input:Join] to join" on a player-join screen.
-    /// </summary>
-    [DisallowMultipleComponent]
+    [ExecuteAlways, DisallowMultipleComponent]
     public sealed class GenericInputGlyphText : MonoBehaviour
     {
         [SerializeField] private TMP_Text text;
-        [SerializeField] private InputGlyphCatalog glyphCatalog;
-        [SerializeField] private LocalizedString localizedString;
-        [SerializeField] private GenericInputToken[] inputTokens;
-
-        private string resolvedLocalizedText;
-
-        private void Reset()
-        {
-            text = GetComponent<TMP_Text>();
-        }
+        [SerializeField] private InputGlyphCatalog catalog;
+        [TextArea] [SerializeField] private string template = "Press [input] to join";
+        [SerializeField] private InputActionReference action;
+        [SerializeField] private InputGlyphSet glyphSets = InputGlyphSet.KeyboardMouse | InputGlyphSet.Xbox | InputGlyphSet.PlayStation | InputGlyphSet.Switch;
+        [SerializeField] private string separator = " / ";
 
         private void OnEnable()
         {
-            if (localizedString != null)
-            {
-                localizedString.StringChanged += OnLocalizedStringChanged;
-                localizedString.RefreshString();
-            }
+            ControlGlyphs.ControlsChanged += Refresh;
+            Refresh();
         }
 
         private void OnDisable()
         {
-            if (localizedString != null)
-            {
-                localizedString.StringChanged -= OnLocalizedStringChanged;
-            }
+            ControlGlyphs.ControlsChanged -= Refresh;
+        }
+
+        private void Reset()
+        {
+            Refresh();
+        }
+
+        private void OnValidate()
+        {
+            Refresh();
         }
 
         public void Refresh()
         {
-            if (text == null || string.IsNullOrEmpty(resolvedLocalizedText))
+            if (text == null || catalog == null || action?.action == null)
             {
                 return;
             }
 
-            string result = resolvedLocalizedText;
-            foreach (GenericInputToken inputToken in inputTokens)
+            InputGlyphSet sets = ControlGlyphs.TryGetOverride(out InputGlyphSet forced) ? forced : glyphSets;
+            StringBuilder tags = new();
+            TMP_SpriteAsset spriteAsset = null;
+            foreach (InputGlyphSet glyphSet in InputGlyphSets.Enumerate(sets))
             {
-                result = result.Replace(inputToken.Token, inputToken.GetText(glyphCatalog), StringComparison.Ordinal);
-            }
-
-            text.text = result;
-        }
-
-        private void OnLocalizedStringChanged(string value)
-        {
-            resolvedLocalizedText = value;
-            Refresh();
-        }
-    }
-
-    [Serializable]
-    public sealed class GenericInputToken
-    {
-        [field: SerializeField] public string Token { get; private set; }
-        [field: SerializeField] public string Separator { get; private set; } = "/";
-        [field: SerializeField] public string FallbackText { get; private set; } = string.Empty;
-        [SerializeField] private GenericGlyph[] glyphs;
-
-        public string GetText(InputGlyphCatalog catalog)
-        {
-            if (catalog == null)
-            {
-                return FallbackText;
-            }
-
-            StringBuilder result = new();
-            bool hasRequiredGlyphSet = catalog.TryGetRequiredGlyphSet(out InputGlyphSet requiredGlyphSet);
-            foreach (GenericGlyph glyph in glyphs)
-            {
-                if (hasRequiredGlyphSet && glyph.GlyphSet != requiredGlyphSet)
+                string path = PlayerInputGlyphResolver.GetControlPathForGlyphSet(action.action, glyphSet);
+                if (!catalog.TryGetTextGlyph(glyphSet, path, out string tag, out TMP_SpriteAsset glyphSpriteAsset))
                 {
                     continue;
                 }
 
-                if (!catalog.TryGetSpriteTag(glyph.GlyphSet, glyph.ControlPath, out string spriteTag))
+                spriteAsset ??= glyphSpriteAsset;
+
+                if (tags.Length > 0)
                 {
-                    continue;
+                    tags.Append(separator);
                 }
 
-                if (result.Length > 0)
-                {
-                    result.Append(Separator);
-                }
-
-                result.Append(spriteTag);
+                tags.Append(ControlGlyphs.FormatTag(glyphSet, tag));
             }
 
-            return result.Length > 0 ? result.ToString() : FallbackText;
-        }
-    }
+            if (spriteAsset == null)
+            {
+                return;
+            }
 
-    [Serializable]
-    public sealed class GenericGlyph
-    {
-        [field: SerializeField] public InputGlyphSet GlyphSet { get; private set; }
-        [field: SerializeField] public string ControlPath { get; private set; }
+            text.spriteAsset = spriteAsset;
+            text.text = template.Replace("[input]", tags.ToString(), StringComparison.Ordinal);
+        }
     }
 }

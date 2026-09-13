@@ -1,0 +1,10 @@
+{
+  "name": "CQC.Game.UI.InputGlyphs.Editor",
+  "references": [
+    "CQC.Game.UI.InputGlyphs",
+    "Unity.TextMeshPro",
+    "Unity.VectorGraphics"
+  ],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true
+}

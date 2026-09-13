@@ -3,8 +3,8 @@
     "rootNamespace": "CQC.Game.UI.InputGlyphs",
     "references": [
         "Unity.InputSystem",
-        "Unity.Localization",
-        "Unity.TextMeshPro"
+        "Unity.TextMeshPro",
+        "Unity.ugui"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

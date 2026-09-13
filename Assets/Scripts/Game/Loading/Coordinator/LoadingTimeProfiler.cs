@@ -25,6 +25,7 @@ namespace CQC.Game.Loading
 #if CQC_DEBUG_LOADING_TIME
             var outcome = failed ? "failed" : "completed";
             UnityEngine.Debug.Log($"[Loading] Game loading {outcome} in {LastDurationMilliseconds:F1} ms.", context);
+            extDebug.Notifications.DN.Notify($"Finished Loading {outcome} in {LastDurationMilliseconds:F1} ms.");
 #endif
         }
     }

@@ -1,79 +1,76 @@
 # Input Glyphs
 
-This assembly renders TextMeshPro sprite tags inside localized text. It supports both player-specific prompts and generic join prompts.
+This assembly presents controller/keyboard glyphs in two ways:
 
-## One-time setup
+- TMP text inserts through `<sprite>` tags.
+- Standalone `Image` components that use direct sprite references.
 
-1. Create an asset with **Assets > Create > CQC > UI > Input Glyph Catalog**.
-2. Assign the TMP Sprite Asset containing the controller/keyboard icons to each target `TMP_Text`, or configure it as a TMP fallback sprite asset.
-3. In the catalog, add a glyph entry for every icon. `Control Path` uses Input System paths and `Sprite Name` must exactly match the sprite name in the TMP Sprite Asset.
+It has no Localization dependency.
 
-Example entries for a submit/join button:
+## Glyph catalog
 
-| Glyph Set | Control Path | Sprite Name |
+Run **CQC > UI > Rebuild Input Glyph Catalog** after adding or changing a glyph. It scans every `.svg` and `.png` below `Assets/Sprites/UI/ControllerGlyps`, updates the catalog, and builds the TMP atlas at `Assets/Generated/InputGlyphs/ControllerGlyphsTMP.asset`.
+
+The normal rebuild rasterizes vector art at 128px per glyph. For sharper glyphs, use **CQC > UI > Rebuild Input Glyph Catalog (High Quality 256px)**. This keeps the source artwork unchanged and rebuilds the atlas at twice the linear resolution. The atlas is larger in memory, so use the normal 128px option if the UI is only displayed at small sizes.
+
+| Glyph set | Input System path | TMP sprite name |
 | --- | --- | --- |
-| Xbox | `<Gamepad>/buttonSouth` | `Xbox_A` |
-| PlayStation | `<Gamepad>/buttonSouth` | `PS_Cross` |
-| Switch | `<Gamepad>/buttonSouth` | `Switch_B` |
-| KeyboardMouse | `<Keyboard>/enter` | `Keyboard_Enter` |
+| Xbox | `<Gamepad>/buttonSouth` | `xbox_button_a` |
+| PlayStation | `<Gamepad>/buttonSouth` | `playstation_cross` |
+| Switch | `<Gamepad>/buttonSouth` | `switch_button_b` |
+| KeyboardMouse | `<Keyboard>/enter` | `keyboard_enter` |
 
-Unity treats `buttonSouth` as a logical position. The catalog determines its displayed label: Xbox A, PlayStation Cross, and Switch B in the example above.
+For standalone images, each entry references its source **Glyph**. For TMP text, every catalog entry references the generated TMP atlas and an internal sprite name. Do not hand-author TMP sprite tags or manually assign a TMP sprite asset.
 
-## Player-specific prompt
+## Player-bound components
 
-Use `LocalizedInputGlyphText` on a TMP object belonging to one player.
+Use these when the UI belongs to a particular player:
 
-1. Assign the target **Text** and that player's **Player Input**.
-2. Assign the shared **Input Glyph Catalog**.
-3. Select the **Localized String** table entry.
-4. Add an **Input Token**:
-   - **Token:** `[input:Submit]`
-   - **Action:** the `InputActionReference` for the action to display.
-   - **Fallback Text:** optional text if no icon is configured.
+- `PlayerInputGlyphText`: assign **Text**, that player's **Player Input**, a **Catalog**, and a template. Write action tokens directly in the template:
 
-The localization entry can then be written naturally in every language:
+  ```text
+  Press [Input:UI/Select] to start
+  ```
 
-```text
-Press [input:Submit] to start
+  The component resolves `UI/Select` from that player's `PlayerInput` and replaces the token with the correct TMP sprite tag.
+
+- `PlayerInputGlyphImage`: assign an **Image**, **Player Input**, **Catalog**, and an **Input Action Reference**. It displays only the icon for that player's current bound control.
+
+## Generic components
+
+Use these when no player has joined yet, or when advertising compatible controls:
+
+- `GenericInputGlyphText`: assign a TMP text, catalog, action reference, and the **Glyph Sets** flags to advertise, such as Keyboard & Mouse, Xbox, and PlayStation. It replaces `[input]` in its template with the matching tag sequence.
+
+- `GenericGlyphImage`: assigns one non-player-specific glyph to an `Image`, based on its configured glyph set and action reference.
+
+## TMP Sprite Assets
+
+`PlayerInputGlyphText` and `GenericInputGlyphText` assign the generated TMP atlas directly to their `TMP_Text`. Templates should contain only the friendly input tokens (`[Input:UI/Select]` or `[input]`); the implementation emits the TMP sprite tags internally.
+
+The builder gives every glyph a cap-height baseline so a keycap aligns with adjacent text rather than sitting below it.
+
+## Global control filter
+
+Use the global filter to override active glyph UI at runtime:
+
+```csharp
+ControlGlyphs.ShowOnlyControlsFor(InputGlyphSet.PlayStation);
+ControlGlyphs.ShowOnlyControlsFor(
+    InputGlyphSet.KeyboardMouse | InputGlyphSet.Xbox);
+
+ControlGlyphs.ShowAll();
 ```
 
-The component resolves the player's own cloned `PlayerInput.actions`, so split-screen players can show different current bindings. It refreshes when the player changes control schemes and when an action's bindings change. Call `Refresh()` after a custom rebinding flow if its UI applies overrides outside the standard Input System notification path.
+All active glyph text and standalone-image components refresh when the filter changes. Generic components render only the selected flag families; player-bound components use the first selected family because they display one glyph. Call the desired override from your platform startup script.
 
-## Generic join prompt
+## Controller-set colours
 
-Use `GenericInputGlyphText` when no player exists yet, or when the prompt should advertise multiple ways to join.
+Set palette colours from the same startup script. Generic Gamepad follows Xbox automatically:
 
-1. Add it to a TMP object and assign **Text**, the **Input Glyph Catalog**, and a **Localized String**.
-2. Use a localization entry such as:
-
-```text
-Press [input:Join] to join
+```csharp
+ControlGlyphs.SetColor(InputGlyphSet.Xbox, new Color32(16, 124, 16, 255));
+ControlGlyphs.SetColor(InputGlyphSet.PlayStation, new Color32(0, 112, 209, 255));
 ```
 
-3. Add one **Generic Input Token**:
-   - **Token:** `[input:Join]`
-   - **Separator:** ` / `
-   - **Glyphs:** add `PlayStation`, `Xbox`, `Switch`, and `KeyboardMouse` entries, using the paths in the catalog table above.
-
-On PC, with no platform override, this renders the complete configured sequence (for example Cross / A / B / Enter) without checking whether any controller is connected.
-
-## Platform-required glyphs (`MustShow`)
-
-Use the catalog's **Platform Glyph Overrides** list for a platform where certification requires its icon family regardless of the player's active controller.
-
-| Runtime Platform | Glyph Set |
-| --- | --- |
-| PlayStation platform | PlayStation |
-| Xbox platform | Xbox |
-| Switch platform | Switch |
-
-At runtime:
-
-- `catalog.MustShow(InputGlyphSet.PlayStation)` returns `true` only when the current platform mandates PlayStation glyphs.
-- Player-specific prompts use the required glyph set even if their `PlayerInput` currently uses keyboard.
-- Generic prompts show only the required platform glyph instead of their PC-style mixed sequence.
-- With no override, the player-specific prompt follows that player's actual control scheme and generic prompts show every configured glyph.
-
-## Adding more bindings
-
-Add catalog entries for the control paths used by the input actions: for example `<Gamepad>/buttonWest`, `<Gamepad>/rightTrigger`, `<Keyboard>/e`, and `<Mouse>/leftButton`. Use an `Input Token` per placeholder in the localized sentence; placeholders are not Smart String variables, so `[input:ActionName]` avoids a conflict with Localization Smart String braces.
+Colours apply to TMP sprite tags and standalone glyph images. Sets without a configured colour remain white.
