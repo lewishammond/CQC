@@ -57,6 +57,9 @@ namespace CQC.Game.UI.InputGlyphs
         Xbox,
         PlayStation,
         Switch,
+        Switch2,
+        SteamController,
+        SteamDeck,
         GenericGamepad
     }
 
