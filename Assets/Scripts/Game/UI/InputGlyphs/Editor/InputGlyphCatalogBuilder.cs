@@ -36,8 +36,12 @@ namespace CQC.Game.UI.InputGlyphs.Editor
                 AssetDatabase.CreateAsset(catalog, CatalogPath);
             }
 
-            List<GlyphSource> sources = new();
-            foreach (string file in Directory.GetFiles(Root, "*.*", SearchOption.AllDirectories))
+            // Collapse visual variants onto one logical glyph name. If both a colour and
+            // regular asset exist, the colour asset always wins.
+            Dictionary<string, GlyphSource> preferredSources = new(StringComparer.OrdinalIgnoreCase);
+            string[] files = Directory.GetFiles(Root, "*.*", SearchOption.AllDirectories);
+            Array.Sort(files, StringComparer.OrdinalIgnoreCase);
+            foreach (string file in files)
             {
                 string extension = Path.GetExtension(file).ToLowerInvariant();
                 if (extension is not (".svg" or ".png")) continue;
@@ -45,24 +49,59 @@ namespace CQC.Game.UI.InputGlyphs.Editor
                 string guid = AssetDatabase.AssetPathToGUID(path);
                 if (string.IsNullOrEmpty(guid)) continue;
 
-                string name = Path.GetFileNameWithoutExtension(path);
+                string sourceName = Path.GetFileNameWithoutExtension(path);
+                string logicalName = NormalizeAssetName(sourceName);
                 InputGlyphSet set = InferSet(path);
-                sources.Add(new GlyphSource(path, guid, set, name, MakeSpriteTag(set, name)));
+                GlyphSource candidate = new(
+                    path,
+                    guid,
+                    set,
+                    logicalName,
+                    MakeSpriteTag(set, logicalName),
+                    HasColourVariant(sourceName),
+                    extension == ".svg");
+
+                string key = $"{set}:{logicalName}";
+                if (!preferredSources.TryGetValue(key, out GlyphSource current) || IsBetterSource(candidate, current))
+                    preferredSources[key] = candidate;
+            }
+
+            List<GlyphSource> sources = new(preferredSources.Values);
+            sources.Sort((left, right) => string.Compare(left.SpriteTag, right.SpriteTag, StringComparison.Ordinal));
+
+            foreach (GlyphSource source in sources)
+            {
+                if (source.IsColourVariant)
+                    Debug.Log($"Input glyph colour source: {source.SpriteTag} <- {source.Path}");
             }
 
             TMP_SpriteAsset textSpriteAsset = BuildTextSpriteAsset(sources, tileSize);
-            List<GlyphEntry> entries = new();
+
+            // Several differently named files can resolve to the same Input System control.
+            // Resolve that collision here too, so a colour glyph can never be overwritten by
+            // a regular/outline variant later in the scan.
+            Dictionary<string, GlyphSource> entrySources = new(StringComparer.OrdinalIgnoreCase);
             foreach (GlyphSource source in sources)
             {
                 foreach (string controlPath in InferControlPaths(source.Name))
                 {
-                    entries.Add(GlyphEntry.Create(
-                        source.Set,
-                        controlPath,
-                        AssetDatabase.LoadAssetAtPath<Sprite>(source.Path),
-                        textSpriteAsset,
-                        source.SpriteTag));
+                    string key = $"{source.Set}:{controlPath}";
+                    if (!entrySources.TryGetValue(key, out GlyphSource current) || IsBetterSource(source, current))
+                        entrySources[key] = source;
                 }
+            }
+
+            List<GlyphEntry> entries = new();
+            foreach (KeyValuePair<string, GlyphSource> pair in entrySources)
+            {
+                GlyphSource source = pair.Value;
+                string controlPath = pair.Key[(pair.Key.IndexOf(':') + 1)..];
+                entries.Add(GlyphEntry.Create(
+                    source.Set,
+                    controlPath,
+                    AssetDatabase.LoadAssetAtPath<Sprite>(source.Path),
+                    textSpriteAsset,
+                    source.SpriteTag));
             }
 
             catalog.ReplaceEntries(entries);
@@ -76,18 +115,48 @@ namespace CQC.Game.UI.InputGlyphs.Editor
             Directory.CreateDirectory(GeneratedRoot);
             int columns = Mathf.CeilToInt(Mathf.Sqrt(sources.Count));
             int rows = Mathf.CeilToInt(sources.Count / (float)columns);
-            Texture2D atlas = new Texture2D(columns * tileSize, rows * tileSize, TextureFormat.RGBA32, false, true);
+            int atlasWidth = columns * tileSize;
+            int atlasHeight = rows * tileSize;
+            int maxSupportedTextureSize = Mathf.Min(16384, SystemInfo.maxTextureSize);
+            if (atlasWidth > maxSupportedTextureSize || atlasHeight > maxSupportedTextureSize)
+            {
+                throw new InvalidOperationException(
+                    $"Input glyph atlas would be {atlasWidth}x{atlasHeight}, but this editor supports a maximum texture size of {maxSupportedTextureSize}. " +
+                    "Reduce the source count/tile size or split the glyph atlas.");
+            }
+
+            Texture2D atlas = new Texture2D(atlasWidth, atlasHeight, TextureFormat.RGBA32, false, true);
             atlas.SetPixels(new Color[atlas.width * atlas.height]);
 
-            Material rasterMaterial = new Material(Shader.Find("Unlit/Transparent"));
+            // SVG sprites store their fill colours in vector vertex/gradient data. Rendering them
+            // with a generic Unlit/Transparent material turns those coloured glyphs white. Unity's
+            // Vector Graphics API explicitly expects Unlit/Vector or Unlit/VectorGradient here.
+            // VectorGradient also handles ordinary flat-colour vector sprites, so use it whenever
+            // available and fall back to Unlit/Vector for older package/editor versions.
+            Shader vectorShader = Shader.Find("Unlit/VectorGradient") ?? Shader.Find("Unlit/Vector");
+            if (vectorShader == null)
+            {
+                throw new InvalidOperationException(
+                    "Could not find Unity Vector Graphics shader 'Unlit/VectorGradient' or 'Unlit/Vector'. " +
+                    "Make sure the Vector Graphics package is installed/imported before rebuilding input glyphs.");
+            }
+
+            Shader rasterShader = Shader.Find("Unlit/Transparent") ?? Shader.Find("Sprites/Default");
+            if (rasterShader == null)
+                throw new InvalidOperationException("Could not find a shader for raster input glyphs.");
+
+            Material vectorMaterial = new Material(vectorShader);
+            Material rasterMaterial = new Material(rasterShader);
             try
             {
                 for (int index = 0; index < sources.Count; index++)
                 {
-                    Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(sources[index].Path);
-                    if (sprite == null) throw new InvalidOperationException($"Input glyph is not a Sprite: {sources[index].Path}");
+                    GlyphSource source = sources[index];
+                    Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(source.Path);
+                    if (sprite == null) throw new InvalidOperationException($"Input glyph is not a Sprite: {source.Path}");
 
-                    Texture2D tile = VectorUtils.RenderSpriteToTexture2D(sprite, tileSize, tileSize, rasterMaterial, 4);
+                    Material renderMaterial = source.IsVector ? vectorMaterial : rasterMaterial;
+                    Texture2D tile = VectorUtils.RenderSpriteToTexture2D(sprite, tileSize, tileSize, renderMaterial, 4);
                     int x = index % columns * tileSize;
                     int y = index / columns * tileSize;
                     atlas.SetPixels(x, y, tileSize, tileSize, tile.GetPixels());
@@ -98,6 +167,7 @@ namespace CQC.Game.UI.InputGlyphs.Editor
             }
             finally
             {
+                UnityEngine.Object.DestroyImmediate(vectorMaterial);
                 UnityEngine.Object.DestroyImmediate(rasterMaterial);
                 UnityEngine.Object.DestroyImmediate(atlas);
             }
@@ -108,9 +178,10 @@ namespace CQC.Game.UI.InputGlyphs.Editor
             importer.mipmapEnabled = false;
             importer.isReadable = false;
             importer.textureCompression = TextureImporterCompression.Uncompressed;
-            // The atlas is larger than Unity's default 2048px import cap.  Its glyph rects are
-            // authored in source pixels, so downscaling would make TMP sample the wrong UVs.
-            importer.maxTextureSize = 8192;
+            // Glyph rects are authored in exact source pixels. Never let Unity resize an NPOT
+            // atlas or clamp a 256px rebuild to 8192, otherwise TMP samples the wrong UVs.
+            importer.npotScale = TextureImporterNPOTScale.None;
+            importer.maxTextureSize = Mathf.NextPowerOfTwo(Mathf.Max(atlasWidth, atlasHeight));
             importer.SaveAndReimport();
 
             Texture2D spriteSheet = AssetDatabase.LoadAssetAtPath<Texture2D>(TextAtlasPath);
@@ -135,9 +206,10 @@ namespace CQC.Game.UI.InputGlyphs.Editor
                 TMP_SpriteGlyph glyph = new TMP_SpriteGlyph
                 {
                     index = (uint)index,
-                    // TMP positions a glyph from its baseline. This keeps the icon's visual
-                    // centre aligned with the adjacent font glyph rather than its source tile.
-                    metrics = new GlyphMetrics(tileSize, tileSize, 0, tileSize * 0.875f, tileSize),
+                    // Keep layout metrics at the normal 128px logical size even when the atlas
+                    // is rendered at 256px. The glyph rect gets the extra pixels; the text layout
+                    // should not become twice as large just because we requested higher quality.
+                    metrics = new GlyphMetrics(TileSize, TileSize, 0, TileSize * 0.875f, TileSize),
                     glyphRect = new GlyphRect(x, y, tileSize, tileSize),
                     scale = 1f
                 };
@@ -162,18 +234,70 @@ namespace CQC.Game.UI.InputGlyphs.Editor
 
         private static string MakeSpriteTag(InputGlyphSet set, string name) => $"{set}_{name}".ToLowerInvariant();
 
+        private static string NormalizeAssetName(string name)
+        {
+            string[] parts = name.Split('_', StringSplitOptions.RemoveEmptyEntries);
+            List<string> normalizedParts = new(parts.Length);
+            foreach (string part in parts)
+            {
+                if (part.Equals("color", StringComparison.OrdinalIgnoreCase) ||
+                    part.Equals("colour", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                normalizedParts.Add(part);
+            }
+
+            return normalizedParts.Count == 0 ? name : string.Join("_", normalizedParts);
+        }
+
+        private static bool HasColourVariant(string name)
+        {
+            foreach (string part in name.Split('_', StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (part.Equals("color", StringComparison.OrdinalIgnoreCase) ||
+                    part.Equals("colour", StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static bool IsBetterSource(GlyphSource candidate, GlyphSource current)
+        {
+            if (candidate.IsColourVariant != current.IsColourVariant)
+                return candidate.IsColourVariant;
+
+            if (candidate.IsVector != current.IsVector)
+                return candidate.IsVector;
+
+            return string.Compare(candidate.Path, current.Path, StringComparison.OrdinalIgnoreCase) < 0;
+        }
+
         private static string[] One(string value) => new[] { value };
         private static string[] Two(string first, string second) => new[] { first, second };
 
         private readonly struct GlyphSource
         {
-            public GlyphSource(string path, string guid, InputGlyphSet set, string name, string spriteTag)
+            public GlyphSource(
+                string path,
+                string guid,
+                InputGlyphSet set,
+                string name,
+                string spriteTag,
+                bool isColourVariant,
+                bool isVector)
             {
                 Path = path;
                 Guid = guid;
                 Set = set;
                 Name = name;
                 SpriteTag = spriteTag;
+                IsColourVariant = isColourVariant;
+                IsVector = isVector;
             }
 
             public string Path { get; }
@@ -181,6 +305,8 @@ namespace CQC.Game.UI.InputGlyphs.Editor
             public InputGlyphSet Set { get; }
             public string Name { get; }
             public string SpriteTag { get; }
+            public bool IsColourVariant { get; }
+            public bool IsVector { get; }
         }
 
         private static InputGlyphSet InferSet(string path) => path switch
@@ -296,3 +422,4 @@ namespace CQC.Game.UI.InputGlyphs.Editor
         }
     }
 }
+

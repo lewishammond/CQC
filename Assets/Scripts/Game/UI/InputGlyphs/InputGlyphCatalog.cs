@@ -11,8 +11,9 @@ namespace CQC.Game.UI.InputGlyphs
     )]
     public sealed class InputGlyphCatalog : ScriptableObject
     {
-        [SerializeField]
-        private List<GlyphEntry> entries = new();
+        [SerializeField] private List<GlyphEntry> entries = new();
+
+        public IReadOnlyList<GlyphEntry> Entries => entries;
 
         public bool TryGetGlyph(
             InputGlyphSet set,
