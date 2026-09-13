@@ -15,7 +15,7 @@ namespace CQC.Game.ShipSpawner
     {
         private const float k_Radius = 0.1f;
         [SerializeField] private LayerMask occupiedLayers = Physics.AllLayers;
-        private Collider[] sphereResults = new Collider[1];
+        private readonly Collider[] m_SphereResults = new Collider[1];
 
         protected void TeleportShipHere(GameObject ship)
         {
@@ -46,10 +46,8 @@ namespace CQC.Game.ShipSpawner
 
         private bool IsOccupied()
         {
-            int collisions = Physics.OverlapSphereNonAlloc(transform.position, k_Radius, sphereResults, (int)occupiedLayers);
+            int collisions = Physics.OverlapSphereNonAlloc(transform.position, k_Radius, m_SphereResults, (int)occupiedLayers);
             return collisions > 0;
         }
     }
-
-
 }
