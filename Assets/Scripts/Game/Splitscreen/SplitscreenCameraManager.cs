@@ -7,6 +7,7 @@ namespace CQC.Game.Splitscreen.Game.Splitscreen
     public class SplitscreenCameraManager : MonoBehaviour
     {
         [SerializeField] private GameObject cameraPrefab;
+        [SerializeField] private bool useCinemachine = true;
         [SerializeField] private GameObject cinemachineCameraPrefab;
 
         private SplitscreenCamera[] m_Cameras;
@@ -26,19 +27,31 @@ namespace CQC.Game.Splitscreen.Game.Splitscreen
                 cameraObject.name = $"SplitScreen Camera {i}";
                 m_Cameras[i] = cameraObject.GetComponent<SplitscreenCamera>();
 
-                if (cinemachineCameraPrefab == null)
-                    throw new System.InvalidOperationException("A Player Cinemachine Camera prefab is required.");
-
-                var cinemachineObject = Instantiate(cinemachineCameraPrefab);
-                SceneManager.MoveGameObjectToScene(cinemachineObject, gameObject.scene);
-                cinemachineObject.name = $"Player {i} Cinemachine Camera";
-                var cinemachineCamera = cinemachineObject.GetComponent<CinemachineCamera>();
-                if (cinemachineCamera == null)
-                    throw new System.InvalidOperationException("The Cinemachine camera prefab has no CinemachineCamera component.");
-
-                ConfigureCinemachineChannel(cameraObject, cinemachineCamera, i);
-                m_Cameras[i].SetCinemachineCamera(cinemachineCamera);
+                if (useCinemachine)
+                    CreateCinemachineCamera(cameraObject, m_Cameras[i], i);
             }
+        }
+
+        private void CreateCinemachineCamera(GameObject cameraObject, SplitscreenCamera splitScreenCamera, int playerIndex)
+        {
+            if (splitScreenCamera is not SplitscreenCMCamera cinemachineSplitScreenCamera)
+            {
+                throw new System.InvalidOperationException(
+                    "The split-screen camera prefab must use SplitscreenCMCamera when Cinemachine is enabled.");
+            }
+
+            if (cinemachineCameraPrefab == null)
+                throw new System.InvalidOperationException("A Player Cinemachine Camera prefab is required when Cinemachine is enabled.");
+
+            var cinemachineObject = Instantiate(cinemachineCameraPrefab);
+            SceneManager.MoveGameObjectToScene(cinemachineObject, gameObject.scene);
+            cinemachineObject.name = $"Player {playerIndex} Cinemachine Camera";
+            var cinemachineCamera = cinemachineObject.GetComponent<CinemachineCamera>();
+            if (cinemachineCamera == null)
+                throw new System.InvalidOperationException("The Cinemachine camera prefab has no CinemachineCamera component.");
+
+            ConfigureCinemachineChannel(cameraObject, cinemachineCamera, playerIndex);
+            cinemachineSplitScreenCamera.SetCinemachineCamera(cinemachineCamera);
         }
 
         private static void ConfigureCinemachineChannel(
@@ -89,8 +102,8 @@ namespace CQC.Game.Splitscreen.Game.Splitscreen
                 var cam = m_Cameras[index];
                 if (cam != null)
                 {
-                    if (cam.CinemachineCamera != null)
-                        Destroy(cam.CinemachineCamera.gameObject);
+                    if (cam is SplitscreenCMCamera cinemachineCamera && cinemachineCamera.CinemachineCamera != null)
+                        Destroy(cinemachineCamera.CinemachineCamera.gameObject);
                     Destroy(cam.gameObject);
                 }
                 m_Cameras[index] = null;

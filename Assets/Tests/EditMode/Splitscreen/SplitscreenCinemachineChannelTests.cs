@@ -13,7 +13,10 @@ namespace CQC.Game.Splitscreen.Tests
         private static readonly FieldInfo CinemachineCameraPrefabField = typeof(SplitscreenCameraManager)
             .GetField("cinemachineCameraPrefab", BindingFlags.Instance | BindingFlags.NonPublic);
 
-        private static readonly FieldInfo CinemachineCameraField = typeof(SplitscreenCamera)
+        private static readonly FieldInfo UseCinemachineField = typeof(SplitscreenCameraManager)
+            .GetField("useCinemachine", BindingFlags.Instance | BindingFlags.NonPublic);
+
+        private static readonly FieldInfo CinemachineCameraField = typeof(SplitscreenCMCamera)
             .GetField("cinemachineCamera", BindingFlags.Instance | BindingFlags.NonPublic);
 
         private static readonly System.Type CinemachineCameraType = System.Type.GetType(
@@ -41,6 +44,7 @@ namespace CQC.Game.Splitscreen.Tests
                 for (var playerIndex = 0; playerIndex < 2; playerIndex++)
                 {
                     Assert.That(manager.GetCameraForPlayer(playerIndex, out var outputCamera), Is.True);
+                    Assert.That(outputCamera, Is.TypeOf<SplitscreenCMCamera>());
 
                     var expectedChannel = 1 << playerIndex;
                     var brain = outputCamera.GetComponentInChildren(CinemachineBrainType);
@@ -72,11 +76,43 @@ namespace CQC.Game.Splitscreen.Tests
             }
         }
 
-        private static GameObject CreateOutputCameraPrefab()
+        [Test]
+        public void CreateCameras_WithoutCinemachine_CreatesPlainBaseCameras()
         {
-            var prefab = new GameObject("Split-screen Camera Prefab", typeof(SplitscreenCamera));
+            var managerObject = new GameObject("Split-screen Camera Manager");
+            var outputCameraPrefab = CreateOutputCameraPrefab(typeof(SplitscreenCamera), false);
+
+            try
+            {
+                var manager = managerObject.AddComponent<SplitscreenCameraManager>();
+                CameraPrefabField.SetValue(manager, outputCameraPrefab);
+                UseCinemachineField.SetValue(manager, false);
+
+                manager.CreateCameras(2);
+
+                for (var playerIndex = 0; playerIndex < 2; playerIndex++)
+                {
+                    Assert.That(manager.GetCameraForPlayer(playerIndex, out var outputCamera), Is.True);
+                    Assert.That(outputCamera, Is.TypeOf<SplitscreenCamera>());
+                    Assert.That(outputCamera.GetComponentInChildren(CinemachineBrainType), Is.Null);
+                    Object.DestroyImmediate(outputCamera.gameObject);
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(managerObject);
+                Object.DestroyImmediate(outputCameraPrefab);
+            }
+        }
+
+        private static GameObject CreateOutputCameraPrefab(
+            System.Type cameraType = null,
+            bool withCinemachineBrain = true)
+        {
+            var prefab = new GameObject("Split-screen Camera Prefab", cameraType ?? typeof(SplitscreenCMCamera));
             var cameraObject = new GameObject("Output Camera", typeof(Camera));
-            cameraObject.AddComponent(CinemachineBrainType);
+            if (withCinemachineBrain)
+                cameraObject.AddComponent(CinemachineBrainType);
             cameraObject.transform.SetParent(prefab.transform);
             return prefab;
         }

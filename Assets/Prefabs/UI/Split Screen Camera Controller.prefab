@@ -1,0 +1,181 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &7508302164786966526
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1277165313711291943}
+  - component: {fileID: 8480934342766679566}
+  - component: {fileID: 747486279970740901}
+  - component: {fileID: 6328055437674667190}
+  - component: {fileID: 6335618726170799235}
+  - component: {fileID: 3212790792219213692}
+  - component: {fileID: 2385825080408918737}
+  - component: {fileID: 69769348913902951}
+  m_Layer: 0
+  m_Name: Split Screen Camera Controller
+  m_TagString: Untagged
+  m_Icon: {fileID: 2800000, guid: c2eb60ddeac8b45d8ba15c7df4826336, type: 3}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1277165313711291943
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7508302164786966526}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 9.48999, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8480934342766679566
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7508302164786966526}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41c56dc01c434f48b1c2c6be49a6e78b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Splitscreen::CQC.Game.Splitscreen.SplitscreenController
+  splitMode: 1
+  cameraManager: {fileID: 6335618726170799235}
+  divider: {fileID: 747486279970740901}
+  cameraRects: {fileID: 6328055437674667190}
+  playerUiManager: {fileID: 3212790792219213692}
+  miniMapRt: {fileID: 0}
+  playerCount: 8
+--- !u!114 &747486279970740901
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7508302164786966526}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0bad20b3d4f748c586a1c0bebcf140d9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Splitscreen::CQC.Game.Splitscreen.Game.Splitscreen.SplitscreenDivider
+  gridRenderer: {fileID: 0}
+--- !u!114 &6328055437674667190
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7508302164786966526}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72bc45854c70430d8526a643630a4383, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Splitscreen::CQC.Game.Splitscreen.Game.Splitscreen.SplitScreenCameraRects
+--- !u!114 &6335618726170799235
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7508302164786966526}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03910fe641aa4145b3391a5daaf06f05, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Splitscreen::CQC.Game.Splitscreen.Game.Splitscreen.SplitscreenCameraManager
+  cameraPrefab: {fileID: 3032502559778383146, guid: 1699c2b84283416489d67b9cfafeca45, type: 3}
+  useCinemachine: 1
+  cinemachineCameraPrefab: {fileID: 3840183065503462791, guid: 5519f219f77aece409a21463db412803, type: 3}
+--- !u!114 &3212790792219213692
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7508302164786966526}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e38127f14b7948f9a7b42d74608f50b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Splitscreen::CQC.Game.Splitscreen.Game.Splitscreen.SplitScreenPlayerUiManager
+  playerUiTemplate: {fileID: 6387585055024385491, guid: 1f267153e3fb6784f8422b16fdb2a25e, type: 3}
+  hudScaleByPlayerCount:
+  - key: 1
+    value: 1
+  - key: 2
+    value: 1
+  - key: 3
+    value: 1.6
+  - key: 4
+    value: 1.6
+  - key: 5
+    value: 1.6
+  - key: 6
+    value: 1.6
+  - key: 7
+    value: 1.6
+  - key: 8
+    value: 1.6
+  hudPaddingByPlayerCount: []
+  hudPaddingByPlayerId:
+  - playerCount: 8
+    playerId: 3
+    padding:
+      left: 93.7
+      right: 0
+      up: 0
+      down: 0
+  - playerCount: 7
+    playerId: 3
+    padding:
+      left: 93.7
+      right: 0
+      up: 0
+      down: 0
+  - playerCount: 4
+    playerId: 2
+    padding:
+      left: 93.7
+      right: 0
+      up: 0
+      down: 0
+  - playerCount: 3
+    playerId: 2
+    padding:
+      left: 93.7
+      right: 0
+      up: 0
+      down: 0
+--- !u!81 &2385825080408918737
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7508302164786966526}
+  m_Enabled: 1
+--- !u!114 &69769348913902951
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7508302164786966526}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db542bb6eb6e95441b554d9056e1f8a2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Audio::CQC.Game.Audio.SplitScreenAudioSystem
+  outputListener: {fileID: 0}
+  jobBatchSize: 32

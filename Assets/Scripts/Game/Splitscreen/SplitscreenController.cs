@@ -69,6 +69,34 @@ namespace CQC.Game.Splitscreen
                 SetPlayersForViews();
         }
 
+        /// <summary>
+        /// Removes the player at a zero-based split-screen index and rebuilds the remaining views.
+        /// Rebuilding releases the removed player's camera and HUD, then compacts the remaining
+        /// players into the available split-screen slots.
+        /// </summary>
+        public void RemovePlayerAt(int playerIndex)
+        {
+            if (m_Players == null)
+                throw new InvalidOperationException("Split-screen players have not been configured.");
+
+            if (playerIndex < 0 || playerIndex >= m_Players.Length)
+            {
+                throw new ArgumentOutOfRangeException(nameof(playerIndex), playerIndex,
+                    $"Player index must be between 0 and {m_Players.Length - 1}.");
+            }
+
+            if (m_Players.Length == 1)
+                throw new InvalidOperationException("Split-screen requires at least one player.");
+
+            var remainingPlayers = new IPlayer[m_Players.Length - 1];
+            Array.Copy(m_Players, 0, remainingPlayers, 0, playerIndex);
+            Array.Copy(m_Players, playerIndex + 1, remainingPlayers, playerIndex,
+                m_Players.Length - playerIndex - 1);
+
+            m_Players = remainingPlayers;
+            SetupForPlayers(m_Players.Length);
+        }
+
         public bool GetCameraForPlayer(IPlayer player, out SplitscreenCamera camera)
         {
             if (player != null && cams != null)
