@@ -13,10 +13,12 @@ namespace Game.Player
 
         event Action PlayersChanged;
         event Action<IPlayer> PlayerAdded;
+        event Action<IPlayer> PlayerRemoved;
 
         IPlayer RegisterPlayer(UnityEngine.InputSystem.Users.InputUser inputUser);
         public void AddPlayer(IPlayer player);
         public void RemovePlayer(IPlayer player);
+        public bool DoesPlayerExist(IPlayer player);
         public bool TryGetPlayer(int playerId, out IPlayer player);
         public void ResetPlayers();
         public void Lock();
@@ -42,6 +44,7 @@ namespace Game.Player
 
         public event Action PlayersChanged;
         public event Action<IPlayer> PlayerAdded;
+        public event Action<IPlayer> PlayerRemoved;
 
         public static LivePlayerDatabase GetOrCreate()
         {
@@ -120,8 +123,16 @@ namespace Game.Player
                 throw new InvalidOperationException("Player database collections are out of sync");
             }
 
+            PlayerRemoved?.Invoke(player);
             CompactPlayerIds();
             PlayersChanged?.Invoke();
+        }
+
+        public bool DoesPlayerExist(IPlayer player)
+        {
+            return player != null &&
+                   m_Players.TryGetValue(player.PlayerID, out IPlayer registeredPlayer) &&
+                   registeredPlayer == player;
         }
 
         public bool TryGetPlayer(int playerId, out IPlayer player)

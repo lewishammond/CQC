@@ -107,8 +107,8 @@ namespace CQC.Game.Splitscreen
                 playerCanvas.worldCamera = cameras[playerIndex].WorldCamera;
                 playerCanvas.planeDistance = 1f;
                 ConfigureHudLayout(playerUi, cameras.Length, playerIndex + 1);
-                var playerUiRect = playerUi.GetComponent<SplitScreenPlayerUiRect>();
-                playerUiRect ??= playerUi.gameObject.AddComponent<SplitScreenPlayerUiRect>();
+                var playerUiRect = playerUi.GetComponent<SplitscreenPlayerUI>();
+                playerUiRect ??= playerUi.gameObject.AddComponent<DefaultSplitscreenPlayerUI>();
 
                 if (players != null)
                 {
@@ -142,13 +142,51 @@ namespace CQC.Game.Splitscreen
                 if (playerUiRoot == null)
                     continue;
 
-                var playerUiRect = playerUiRoot.GetComponent<SplitScreenPlayerUiRect>();
-                playerUiRect ??= playerUiRoot.gameObject.AddComponent<SplitScreenPlayerUiRect>();
+                var playerUiRect = playerUiRoot.GetComponent<SplitscreenPlayerUI>();
+                playerUiRect ??= playerUiRoot.gameObject.AddComponent<DefaultSplitscreenPlayerUI>();
 #if CQC_DEBUG_ALLOW_SPLITCAM_DEBUG && EXT_DEBUG_ENABLE
                 extDebug.Notifications.DN.Notify($"Split-screen: updating HUD '{playerUiRoot.name}' for player {players[playerIndex].PlayerID}.", 3f);
 #endif
                 playerUiRect.SetPlayer(players[playerIndex]);
             }
+        }
+
+        internal bool GetUIForPlayer<T>(IPlayer player, out T playerUi) where T : SplitscreenPlayerUI
+        {
+            if (player != null)
+            {
+                foreach (var playerUiRoot in m_PlayerUiRoots)
+                {
+                    if (playerUiRoot == null)
+                        continue;
+
+                    var playerUiComponent = playerUiRoot.GetComponent<T>();
+                    if (playerUiComponent != null && Equals(playerUiComponent.Player, player))
+                    {
+                        playerUi = playerUiComponent;
+                        return true;
+                    }
+                }
+            }
+
+            playerUi = null;
+            return false;
+        }
+
+        internal bool GetUIByIndex<T>(int playerIndex, out T playerUi) where T : SplitscreenPlayerUI
+        {
+            if (playerIndex >= 0 && playerIndex < m_PlayerUiRoots.Count)
+            {
+                var playerUiRoot = m_PlayerUiRoots[playerIndex];
+                if (playerUiRoot != null && playerUiRoot.TryGetComponent(out T typedPlayerUi))
+                {
+                    playerUi = typedPlayerUi;
+                    return true;
+                }
+            }
+
+            playerUi = null;
+            return false;
         }
 
         private void ApplyUIFlags()

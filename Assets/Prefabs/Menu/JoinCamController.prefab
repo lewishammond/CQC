@@ -48,6 +48,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3212790792219213692, guid: 1855e0ee0c9c5644ebe640e9e21a7611, type: 3}
+      propertyPath: playerUiTemplate
+      value: 
+      objectReference: {fileID: 6387585055024385491, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
     - target: {fileID: 6335618726170799235, guid: 1855e0ee0c9c5644ebe640e9e21a7611, type: 3}
       propertyPath: useCinemachine
       value: 0

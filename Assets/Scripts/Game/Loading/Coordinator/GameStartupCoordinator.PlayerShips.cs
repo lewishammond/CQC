@@ -73,7 +73,7 @@ namespace CQC.Game.Loading
                 {
                     foreach (var controller in controllers)
                     {
-                        if (!controller.GetCameraForPlayer(player, out var camera))
+                        if (!controller.GetCameraForPlayer<CQC.Game.Splitscreen.SplitscreenCamera>(player, out var camera))
                             continue;
 
                         if (!m_Coordinator.m_PlayerCamerasByPlayer.TryAdd(player, camera))

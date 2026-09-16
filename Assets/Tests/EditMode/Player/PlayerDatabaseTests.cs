@@ -60,6 +60,30 @@ namespace CQC.Game.Player.Tests
         }
 
         [Test]
+        public void RemovePlayer_RaisesPlayerRemovedWithRemovedPlayer()
+        {
+            var player = new TestPlayer(1);
+            IPlayer removedPlayer = null;
+            m_Database.PlayerRemoved += removed => removedPlayer = removed;
+            m_Database.AddPlayer(player);
+
+            m_Database.RemovePlayer(player);
+
+            Assert.That(removedPlayer, Is.SameAs(player));
+        }
+
+        [Test]
+        public void DoesPlayerExist_ReturnsTrueOnlyForRegisteredPlayerInstance()
+        {
+            var player = new TestPlayer(1);
+            m_Database.AddPlayer(player);
+
+            Assert.That(m_Database.DoesPlayerExist(player), Is.True);
+            Assert.That(m_Database.DoesPlayerExist(new TestPlayer(1)), Is.False);
+            Assert.That(m_Database.DoesPlayerExist(null), Is.False);
+        }
+
+        [Test]
         public void RemovePlayer_CompactsRemainingIds()
         {
             var first = new TestPlayer(1);

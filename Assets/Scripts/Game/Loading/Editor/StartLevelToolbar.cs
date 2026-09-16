@@ -75,6 +75,7 @@ namespace CQC.Game.Loading.Editor
             public IReadOnlyList<IPlayer> Players => m_Players;
             public event Action PlayersChanged;
             public event Action<IPlayer> PlayerAdded;
+            public event Action<IPlayer> PlayerRemoved;
 
             public IPlayer RegisterPlayer(UnityEngine.InputSystem.Users.InputUser inputUser)
             {
@@ -95,6 +96,13 @@ namespace CQC.Game.Loading.Editor
             public void RemovePlayer(IPlayer player)
             {
                 throw new NotSupportedException("The editor preview roster does not support player removal.");
+            }
+
+            public bool DoesPlayerExist(IPlayer player)
+            {
+                return player != null &&
+                       m_PlayersById.TryGetValue(player.PlayerID, out IPlayer registeredPlayer) &&
+                       registeredPlayer == player;
             }
 
             public bool TryGetPlayer(int playerId, out IPlayer player)

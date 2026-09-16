@@ -119,26 +119,162 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &684604122 stripped
+--- !u!1 &407270231
 GameObject:
-  m_CorrespondingSourceObject: {fileID: 5355469218763799539, guid: f13b4579443f4bc4989051cac00ef81f, type: 3}
-  m_PrefabInstance: {fileID: 6312486159600420096}
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &684604131
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 407270232}
+  - component: {fileID: 407270235}
+  - component: {fileID: 407270234}
+  - component: {fileID: 407270233}
+  m_Layer: 5
+  m_Name: Text (TMP)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &407270232
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 407270231}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1911947944}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 456.4, y: 50}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &407270233
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 684604122}
+  m_GameObject: {fileID: 407270231}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 03910fe641aa4145b3391a5daaf06f05, type: 3}
+  m_Script: {fileID: 11500000, guid: 11bac3be5d14b204685c323afb093ecc, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CQC.Game.Splitscreen::CQC.Game.Splitscreen.Game.Splitscreen.SplitscreenCameraManager
-  cameraPrefab: {fileID: 1625649253026329327, guid: 6c235589c46e2f149ae33bdb2856b28d, type: 3}
-  useCinemachine: 0
-  cinemachineCameraPrefab: {fileID: 0}
+  m_EditorClassIdentifier: CQC.Game.UI.InputGlyphs::CQC.Game.UI.InputGlyphs.GenericInputGlyphText
+  text: {fileID: 407270234}
+  catalog: {fileID: 11400000, guid: ca4c02d05bc87084e91079a0068f05f0, type: 2}
+  template: Press [input] to join
+  action: {fileID: 258106733025487245, guid: 9493d8923cd790d49b16cd8c9e043744, type: 3}
+  glyphSets: 7
+  separator: ' / '
+--- !u!114 &407270234
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 407270231}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: Press <sprite name="keyboardmouse_keyboard_y"> / <sprite name="xbox_xbox_button_a"> / <sprite name="playstation_playstation_button_cross"> to join
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: 0f830b4b35476a64095c922deaa35b72, type: 2}
+  m_sharedMaterial: {fileID: 5618644325099872008, guid: 0f830b4b35476a64095c922deaa35b72, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 11400000, guid: 58cb3d74c8854b840bb934bf46b16d70, type: 2}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 41.65
+  m_fontSizeBase: 36
+  m_fontWeight: 400
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 0
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 256
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656bu
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!222 &407270235
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 407270231}
+  m_CullTransparentMesh: 1
 --- !u!114 &870648601 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 2716548220431815955, guid: c1e4a4e0237c48e4aa32d0bd1693804f, type: 3}
@@ -211,6 +347,84 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: cbd2dc7b6d8006f488dcb16a51fe8d3e, type: 3}
+--- !u!1 &1875102241
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1875102242}
+  - component: {fileID: 1875102245}
+  - component: {fileID: 1875102244}
+  - component: {fileID: 1875102243}
+  m_Layer: 0
+  m_Name: Listener
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1875102242
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1875102241}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 654.5444, y: 242.97559, z: 96.9999}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1875102243
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1875102241}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5043efdb16744d25aa4ddb73c1d18d1d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Menu.PlayerJoin::CQC.Game.Menu.PlayerJoin.PlayerRegistar
+  monitor: {fileID: 1875102245}
+--- !u!114 &1875102244
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1875102241}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71712e11caa748bdbf189256cbac6eb5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Menu.PlayerJoin::CQC.Game.Menu.PlayerJoin.PlayerLeaveMonitor
+  leaveAction: {fileID: -876848644865468750, guid: 9493d8923cd790d49b16cd8c9e043744, type: 3}
+--- !u!114 &1875102245
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1875102241}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e3286d14ac36c9e43b54375809bf2c34, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Menu.PlayerJoin::CQC.Game.Menu.PlayerJoin.PlayerJoinMonitor
+  joinAction: {fileID: 258106733025487245, guid: 9493d8923cd790d49b16cd8c9e043744, type: 3}
+--- !u!224 &1911947944 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 7463788238964008360, guid: c1e4a4e0237c48e4aa32d0bd1693804f, type: 3}
+  m_PrefabInstance: {fileID: 2019445308130951054}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &2019445308130951054
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -219,6 +433,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 3236307623349882356, guid: c1e4a4e0237c48e4aa32d0bd1693804f, type: 3}
+      propertyPath: m_AdditionalShaderChannelsFlag
+      value: 25
+      objectReference: {fileID: 0}
     - target: {fileID: 5216394254429734930, guid: c1e4a4e0237c48e4aa32d0bd1693804f, type: 3}
       propertyPath: m_Name
       value: SplitScreenView
@@ -305,7 +523,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 7463788238964008360, guid: c1e4a4e0237c48e4aa32d0bd1693804f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 407270232}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c1e4a4e0237c48e4aa32d0bd1693804f, type: 3}
 --- !u!1001 &6312486159600420096
@@ -364,17 +585,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Split Screen Camera Controller
       objectReference: {fileID: 0}
-    - target: {fileID: 6328401013730230787, guid: f13b4579443f4bc4989051cac00ef81f, type: 3}
-      propertyPath: cameraManager
-      value: 
-      objectReference: {fileID: 684604131}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 5355469218763799539, guid: f13b4579443f4bc4989051cac00ef81f, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 684604131}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: f13b4579443f4bc4989051cac00ef81f, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
@@ -383,3 +597,4 @@ SceneRoots:
   - {fileID: 6312486159600420096}
   - {fileID: 2019445308130951054}
   - {fileID: 1360414738}
+  - {fileID: 1875102242}

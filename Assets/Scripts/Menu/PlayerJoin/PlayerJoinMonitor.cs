@@ -58,15 +58,42 @@ namespace CQC.Game.Menu.PlayerJoin
         private void OnUnpairedDeviceUsed(InputControl control, InputEventPtr eventPtr)
         {
             var action = joinAction.action;
+
+            if (!IsDeviceSupported(control.device))
+                return;
             
+
+                
+            
+#if CQC_DEBUG_PLAYER_UNPAIRED_DEVICE && EXT_DEBUG_ENABLE
+            if (!control.device.noisy && !control.noisy && control.device is not Mouse) //Mouse is too noisy
+            {
+                extDebug.Notifications.DN.Notify(this, $"Unused Supported Device {control.device.displayName}", 1f);
+            }
+#endif
             if (action.GetBindingIndexForControl(control) < 0)
                 return;
-
-            #if CQC_DEBUG_PLAYER_UNPAIRED_DEVICE && EXT_DEBUG_ENABLE
-            extDebug.Notifications.DN.Notify(this, $"Unused Device {control.device.displayName}", 1f);
-            #endif
             
             OnNewRegisterAttempt?.Invoke(this, new PlayerJoinEventParams(control.device));
+        }
+        
+        public static bool IsDeviceSupported(InputDevice device)
+        {
+            var supported = InputSystem.settings.supportedDevices;
+
+            // Empty means "support all recognized devices".
+            if (supported.Count == 0)
+                return true;
+
+            foreach (var layout in supported)
+            {
+                // Handles derived layouts too, e.g.
+                // XInputControllerWindows -> Gamepad.
+                if (InputSystem.IsFirstLayoutBasedOnSecond(device.layout, layout))
+                    return true;
+            }
+
+            return false;
         }
     }
 }

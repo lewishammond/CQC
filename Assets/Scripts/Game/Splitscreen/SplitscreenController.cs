@@ -97,15 +97,15 @@ namespace CQC.Game.Splitscreen
             SetupForPlayers(m_Players.Length);
         }
 
-        public bool GetCameraForPlayer(IPlayer player, out SplitscreenCamera camera)
+        public bool GetCameraForPlayer<T>(IPlayer player, out T camera) where T : SplitscreenCamera
         {
             if (player != null && cams != null)
             {
                 foreach (var splitScreenCamera in cams)
                 {
-                    if (splitScreenCamera != null && Equals(splitScreenCamera.Player, player))
+                    if (splitScreenCamera is T typedCamera && Equals(typedCamera.Player, player))
                     {
-                        camera = splitScreenCamera;
+                        camera = typedCamera;
                         DebugSplitScreenCameraFound(camera, player);
                         return true;
                     }
@@ -114,6 +114,24 @@ namespace CQC.Game.Splitscreen
 
             camera = null;
             DebugSplitScreenCameraMissing(player);
+            return false;
+        }
+
+        public bool GetUIForPlayer<T>(IPlayer player, out T playerUi) where T : SplitscreenPlayerUI
+        {
+            if (playerUiManager != null)
+                return playerUiManager.GetUIForPlayer(player, out playerUi);
+
+            playerUi = null;
+            return false;
+        }
+
+        public bool GetUIByIndex<T>(int playerIndex, out T playerUi) where T : SplitscreenPlayerUI
+        {
+            if (playerUiManager != null)
+                return playerUiManager.GetUIByIndex(playerIndex, out playerUi);
+
+            playerUi = null;
             return false;
         }
 
