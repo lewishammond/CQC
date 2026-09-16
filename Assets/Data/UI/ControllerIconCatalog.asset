@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c1bd852e6344187478ccc5e2679f3efa, type: 3}
+  m_Name: ControllerIconCatalog
+  m_EditorClassIdentifier: CQC.Game.UI.InputGlyphs::CQC.Game.UI.InputGlyphs.ControllerIconCatalog
+  entries:
+  - <ControllerName>k__BackingField: Keyboard and Mouse
+    <GlyphSet>k__BackingField: 1
+    <GlyphPath>k__BackingField: 
+    <InputSystemLayouts>k__BackingField: []
+  - <ControllerName>k__BackingField: Xbox
+    <GlyphSet>k__BackingField: 2
+    <GlyphPath>k__BackingField: glyph:controller_xboxseries
+    <InputSystemLayouts>k__BackingField:
+    - XInputControllerWindows
+    - XInputController
+    - XboxGamepad
+    - XboxOneGamepad
+  - <ControllerName>k__BackingField: PlayStation
+    <GlyphSet>k__BackingField: 4
+    <GlyphPath>k__BackingField: glyph:controller_playstation5
+    <InputSystemLayouts>k__BackingField:
+    - DualSenseGamepadHID
+    - DualSenseGamepad
+    - DualShock4GamepadHID
+    - DualShockGamepad
+  - <ControllerName>k__BackingField: Nintendo Switch
+    <GlyphSet>k__BackingField: 8
+    <GlyphPath>k__BackingField: glyph:controller_switch
+    <InputSystemLayouts>k__BackingField:
+    - SwitchProControllerHID
+    - SwitchProController
+    - SwitchJoyCon
+  - <ControllerName>k__BackingField: Nintendo Switch 2
+    <GlyphSet>k__BackingField: 16
+    <GlyphPath>k__BackingField: glyph:controller_switch
+    <InputSystemLayouts>k__BackingField: []
+  - <ControllerName>k__BackingField: Steam Controller
+    <GlyphSet>k__BackingField: 32
+    <GlyphPath>k__BackingField: glyph:controller_steam_new
+    <InputSystemLayouts>k__BackingField:
+    - SteamController
+    - SteamControllerHID
+  - <ControllerName>k__BackingField: Steam Deck
+    <GlyphSet>k__BackingField: 64
+    <GlyphPath>k__BackingField: glyph:controller_steamdeck
+    <InputSystemLayouts>k__BackingField:
+    - SteamDeck
+    - SteamDeckGamepad
+  - <ControllerName>k__BackingField: Generic Gamepad
+    <GlyphSet>k__BackingField: 128
+    <GlyphPath>k__BackingField: glyph:controller_xboxseries
+    <InputSystemLayouts>k__BackingField:
+    - Gamepad

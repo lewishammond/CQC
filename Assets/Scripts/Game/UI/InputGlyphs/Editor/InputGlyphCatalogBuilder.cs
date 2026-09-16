@@ -147,6 +147,7 @@ namespace CQC.Game.UI.InputGlyphs.Editor
 
             Material vectorMaterial = new Material(vectorShader);
             Material rasterMaterial = new Material(rasterShader);
+            List<RectInt> glyphRects = new(sources.Count);
             try
             {
                 for (int index = 0; index < sources.Count; index++)
@@ -156,10 +157,17 @@ namespace CQC.Game.UI.InputGlyphs.Editor
                     if (sprite == null) throw new InvalidOperationException($"Input glyph is not a Sprite: {source.Path}");
 
                     Material renderMaterial = source.IsVector ? vectorMaterial : rasterMaterial;
-                    Texture2D tile = VectorUtils.RenderSpriteToTexture2D(sprite, tileSize, tileSize, renderMaterial, 4);
-                    int x = index % columns * tileSize;
-                    int y = index / columns * tileSize;
-                    atlas.SetPixels(x, y, tileSize, tileSize, tile.GetPixels());
+                    Vector2Int rasterSize = GetRasterSize(sprite, tileSize);
+                    Texture2D tile = VectorUtils.RenderSpriteToTexture2D(
+                        sprite,
+                        rasterSize.x,
+                        rasterSize.y,
+                        renderMaterial,
+                        4);
+                    int x = index % columns * tileSize + (tileSize - rasterSize.x) / 2;
+                    int y = index / columns * tileSize + (tileSize - rasterSize.y) / 2;
+                    atlas.SetPixels(x, y, rasterSize.x, rasterSize.y, tile.GetPixels());
+                    glyphRects.Add(new RectInt(x, y, rasterSize.x, rasterSize.y));
                     UnityEngine.Object.DestroyImmediate(tile);
                 }
 
@@ -201,16 +209,19 @@ namespace CQC.Game.UI.InputGlyphs.Editor
             spriteAsset.spriteCharacterTable.Clear();
             for (int index = 0; index < sources.Count; index++)
             {
-                int x = index % columns * tileSize;
-                int y = index / columns * tileSize;
+                RectInt glyphRect = glyphRects[index];
+                float logicalScale = TileSize / (float)tileSize;
+                float width = glyphRect.width * logicalScale;
+                float height = glyphRect.height * logicalScale;
                 TMP_SpriteGlyph glyph = new TMP_SpriteGlyph
                 {
                     index = (uint)index,
-                    // Keep layout metrics at the normal 128px logical size even when the atlas
-                    // is rendered at 256px. The glyph rect gets the extra pixels; the text layout
-                    // should not become twice as large just because we requested higher quality.
-                    metrics = new GlyphMetrics(TileSize, TileSize, 0, TileSize * 0.875f, TileSize),
-                    glyphRect = new GlyphRect(x, y, tileSize, tileSize),
+                    metrics = new GlyphMetrics(width, height, 0, height * 0.875f, width),
+                    glyphRect = new GlyphRect(
+                        glyphRect.x,
+                        glyphRect.y,
+                        glyphRect.width,
+                        glyphRect.height),
                     scale = 1f
                 };
                 spriteAsset.spriteGlyphTable.Add(glyph);
@@ -230,6 +241,14 @@ namespace CQC.Game.UI.InputGlyphs.Editor
             EditorUtility.SetDirty(spriteAsset);
             AssetDatabase.SaveAssets();
             return spriteAsset;
+        }
+
+        private static Vector2Int GetRasterSize(Sprite sprite, int tileSize)
+        {
+            float aspect = sprite.rect.width / sprite.rect.height;
+            return aspect >= 1f
+                ? new Vector2Int(tileSize, Mathf.Max(1, Mathf.RoundToInt(tileSize / aspect)))
+                : new Vector2Int(Mathf.Max(1, Mathf.RoundToInt(tileSize * aspect)), tileSize);
         }
 
         private static string MakeSpriteTag(InputGlyphSet set, string name) => $"{set}_{name}".ToLowerInvariant();
@@ -422,4 +441,3 @@ namespace CQC.Game.UI.InputGlyphs.Editor
         }
     }
 }
-
