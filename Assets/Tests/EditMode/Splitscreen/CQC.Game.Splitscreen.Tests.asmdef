@@ -3,6 +3,7 @@
     "rootNamespace": "CQC.Game.Splitscreen.Tests",
     "references": [
         "CQC.Game.Splitscreen",
+        "CQC.Game.Menu.PlayerJoin",
         "CQC.Game.Loading.PlayerCount",
         "CQC.Game.Player",
         "Unity.InputSystem"

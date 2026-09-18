@@ -29,6 +29,9 @@ namespace CQC.Game.Splitscreen
         private bool m_HasAwoken;
         private IPlayer[] m_Players;
 
+        public int PlayerCount => playerCount;
+        public event Action<int> PlayerCountChanged;
+
         private void Awake()
         {
             m_HasAwoken = true;
@@ -45,8 +48,12 @@ namespace CQC.Game.Splitscreen
             if (count is < 0 or > 8)
                 throw new ArgumentOutOfRangeException(nameof(count), count, "Player count must be between 0 and 8.");
 
-            var requiresRefresh = playerCount != count || cams == null || cams.Length != count;
+            var playerCountChanged = playerCount != count;
+            var requiresRefresh = playerCountChanged || cams == null || cams.Length != count;
             playerCount = count;
+
+            if (playerCountChanged)
+                PlayerCountChanged?.Invoke(playerCount);
 
             if (m_HasAwoken && requiresRefresh)
                 UpdateCams();
@@ -74,7 +81,7 @@ namespace CQC.Game.Splitscreen
         /// Rebuilding releases the removed player's camera and HUD, then compacts the remaining
         /// players into the available split-screen slots.
         /// </summary>
-        public void RemovePlayerAt(int playerIndex)
+        public void RemovePlayerAtIndex(int playerIndex)
         {
             if (m_Players == null)
                 throw new InvalidOperationException("Split-screen players have not been configured.");
