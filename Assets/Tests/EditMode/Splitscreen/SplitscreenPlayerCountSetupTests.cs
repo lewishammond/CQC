@@ -38,6 +38,26 @@ namespace CQC.Game.Splitscreen.Tests
         }
 
         [Test]
+        public void SetupForPlayers_AcceptsZeroPlayersBeforeAwake()
+        {
+            var controllerObject = new GameObject("Inactive Splitscreen Controller Test");
+            controllerObject.SetActive(false);
+
+            try
+            {
+                var controller = controllerObject.AddComponent<SplitscreenController>();
+
+                ((IRequiresPlayerCountSetup)controller).SetupForPlayers(0);
+
+                Assert.That(PlayerCountField.GetValue(controller), Is.Zero);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(controllerObject);
+            }
+        }
+
+        [Test]
         public void RemovePlayerAt_RemovesRequestedPlayerAndCompactsRemainingPlayers()
         {
             var controllerObject = new GameObject("Inactive Splitscreen Controller Test");
@@ -84,7 +104,7 @@ namespace CQC.Game.Splitscreen.Tests
         }
 
         [Test]
-        public void RemovePlayerAt_RejectsRemovingTheLastPlayer()
+        public void RemovePlayerAt_RemovingTheLastPlayerLeavesNoPlayers()
         {
             var controllerObject = new GameObject("Inactive Splitscreen Controller Test");
             controllerObject.SetActive(false);
@@ -94,7 +114,10 @@ namespace CQC.Game.Splitscreen.Tests
                 var controller = controllerObject.AddComponent<SplitscreenController>();
                 controller.SetupForPlayers(new List<IPlayer> { new TestPlayer(1) });
 
-                Assert.That(() => controller.RemovePlayerAt(0), Throws.TypeOf<InvalidOperationException>());
+                controller.RemovePlayerAt(0);
+
+                Assert.That(PlayerCountField.GetValue(controller), Is.Zero);
+                Assert.That(PlayersField.GetValue(controller), Is.Empty);
             }
             finally
             {

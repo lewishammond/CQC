@@ -80,14 +80,17 @@ namespace CQC.Game.Splitscreen
             if (players != null && players.Count != cameras.Length)
                 throw new System.ArgumentException("Each split-screen camera must have a player.", nameof(players));
 
+            ClearPlayerUis();
+            ClearStalePlayerUis();
+
+            if (cameras.Length == 0)
+                return;
+
             if (playerUiTemplate == null)
             {
                 Debug.LogWarning("Split-screen UI needs a dedicated player UI prefab assigned.", this);
                 return;
             }
-
-            ClearPlayerUis();
-            ClearStalePlayerUis();
 
             for (var playerIndex = 0; playerIndex < cameras.Length; playerIndex++)
             {

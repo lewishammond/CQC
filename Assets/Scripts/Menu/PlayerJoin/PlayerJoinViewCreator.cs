@@ -17,8 +17,22 @@ namespace CQC.Game.Menu.PlayerJoin
             if (playerDB.PlayerCount == 0)
             {
                 noPlayerScreen.SetActive(true);
-                splitscreenController.SetupForPlayers(1);
+                splitscreenController.SetupForPlayers(0);
             }
+            else
+            {
+                noPlayerScreen.SetActive(false);
+                splitscreenController.SetupForPlayers(playerDB.PlayerCount);
+            }
+            
+            playerDB.PlayerAdded += OnPlayerAdded;
+        }
+
+        private void OnPlayerAdded(IPlayer obj)
+        {
+            var playerDB = LivePlayerDatabase.GetOrCreate();
+            noPlayerScreen.SetActive(false);
+            splitscreenController.SetupForPlayers(playerDB.PlayerCount);
         }
     }
 }

@@ -21,7 +21,7 @@ namespace CQC.Game.Splitscreen
         [SerializeField] private SplitScreenCameraRects cameraRects;
         [SerializeField] private SplitScreenPlayerUiManager playerUiManager;
         [SerializeField] private RectTransform miniMapRt;
-        [SerializeField, Range(1,8)] private int playerCount;
+        [SerializeField, Range(0,8)] private int playerCount;
 
         private SplitscreenCamera[] cams;
         private SplitscreenCamera emptySlotCamera;
@@ -42,8 +42,8 @@ namespace CQC.Game.Splitscreen
 
         public void SetupForPlayers(int count)
         {
-            if (count is < 1 or > 8)
-                throw new ArgumentOutOfRangeException(nameof(count), count, "Player count must be between 1 and 8.");
+            if (count is < 0 or > 8)
+                throw new ArgumentOutOfRangeException(nameof(count), count, "Player count must be between 0 and 8.");
 
             var requiresRefresh = playerCount != count || cams == null || cams.Length != count;
             playerCount = count;
@@ -84,9 +84,6 @@ namespace CQC.Game.Splitscreen
                 throw new ArgumentOutOfRangeException(nameof(playerIndex), playerIndex,
                     $"Player index must be between 0 and {m_Players.Length - 1}.");
             }
-
-            if (m_Players.Length == 1)
-                throw new InvalidOperationException("Split-screen requires at least one player.");
 
             var remainingPlayers = new IPlayer[m_Players.Length - 1];
             Array.Copy(m_Players, 0, remainingPlayers, 0, playerIndex);
@@ -139,6 +136,15 @@ namespace CQC.Game.Splitscreen
         {
             cameraManager.CreateCameras(playerCount);
             cams = new SplitscreenCamera[playerCount];
+
+            if (playerCount == 0)
+            {
+                divider.SetupScreenDividers(playerCount, splitMode);
+                playerUiManager ??= GetComponent<SplitScreenPlayerUiManager>();
+                playerUiManager?.SetupPlayerUis(cams, m_Players);
+                ConfigureMiniMapRt(default);
+                return;
+            }
             
             for (int i = 0; i < playerCount; i++)
             {
