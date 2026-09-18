@@ -1,14 +1,24 @@
 ﻿using System;
+using CQC.Game.Splitscreen;
+using Game.Player;
 using UnityEngine;
 
 namespace CQC.Game.Menu.PlayerJoin
 {
     public class PlayerJoinViewCreator : MonoBehaviour
     {
+        [SerializeField] private SplitscreenController splitscreenController;
+        [SerializeField] private GameObject noPlayerScreen;
+        
+        
         private void OnEnable()
         {
-            need to create players that aready exist here and THEN respond to events
-                also need to acutally capture players connected primary controller in the Joiner.
+            var playerDB = LivePlayerDatabase.GetOrCreate();
+            if (playerDB.PlayerCount == 0)
+            {
+                noPlayerScreen.SetActive(true);
+                splitscreenController.SetupForPlayers(1);
+            }
         }
     }
 }
