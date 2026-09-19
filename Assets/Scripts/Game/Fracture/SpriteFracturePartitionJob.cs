@@ -29,6 +29,9 @@ namespace CQC.Game.Fracture
         [ReadOnly] public int RequestedPieceCount;
         [ReadOnly] public uint RandomSeed;
         [ReadOnly] public float Jaggedness;
+        [ReadOnly] public int FracturePixelSize;
+        [ReadOnly] public byte HasImpact;
+        [ReadOnly] public int2 ImpactPixel;
 
         public NativeArray<int> Labels;
         public NativeArray<int> Seeds;
@@ -77,7 +80,14 @@ namespace CQC.Game.Fracture
                 Seeds[i] = -1;
 
             int seedCount = 0;
-            if (TryFindThinSection(out bool vertical, out int coordinate))
+            if (HasImpact != 0)
+            {
+                seedCount = PlaceOrganicSeeds(
+                    pieceCount,
+                    ImpactPixel,
+                    seedCount);
+            }
+            else if (TryFindThinSection(out bool vertical, out int coordinate))
             {
                 int firstSeed = FindExtremeSeed(vertical, coordinate, true);
                 int secondSeed = FindExtremeSeed(vertical, coordinate, false);
@@ -86,6 +96,18 @@ namespace CQC.Game.Fracture
                     Seeds[seedCount++] = firstSeed;
                     Seeds[seedCount++] = secondSeed;
                 }
+
+                seedCount = PlaceOrganicSeeds(
+                    pieceCount,
+                    FindOrganicOrigin(),
+                    seedCount);
+            }
+            else
+            {
+                seedCount = PlaceOrganicSeeds(
+                    pieceCount,
+                    FindOrganicOrigin(),
+                    seedCount);
             }
 
             if (seedCount == 0)
@@ -134,6 +156,310 @@ namespace CQC.Game.Fracture
                 });
                 GrowAssignedRegions();
             }
+
+            SnapLabelsToFractureGrid(pieceCount);
+            pieceCount = CompactPieceLabels(pieceCount);
+            ActualPieceCount[0] = pieceCount;
+        }
+
+        private void SnapLabelsToFractureGrid(int pieceCount)
+        {
+            int gridSize = math.max(1, FracturePixelSize);
+            if (gridSize == 1 || CountOccupiedGridCells(gridSize) < 2)
+                return;
+
+            for (int blockY = 0; blockY < Height; blockY += gridSize)
+            {
+                int blockHeight = math.min(gridSize, Height - blockY);
+                for (int blockX = 0; blockX < Width; blockX += gridSize)
+                {
+                    int blockWidth = math.min(gridSize, Width - blockX);
+                    int bestLabel = -1;
+                    int bestCount = 0;
+                    uint bestTie = 0;
+                    for (int label = 0; label < pieceCount; label++)
+                    {
+                        int labelCount = CountLabelInBlock(
+                            blockX,
+                            blockY,
+                            blockWidth,
+                            blockHeight,
+                            label);
+                        uint tie = Hash((uint)(
+                            blockX * 73856093 ^
+                            blockY * 19349663 ^
+                            label * 83492791));
+                        if (labelCount > bestCount ||
+                            (labelCount == bestCount && labelCount > 0 &&
+                                tie > bestTie))
+                        {
+                            bestLabel = label;
+                            bestCount = labelCount;
+                            bestTie = tie;
+                        }
+                    }
+
+                    if (bestLabel < 0)
+                        continue;
+
+                    for (int y = blockY; y < blockY + blockHeight; y++)
+                    {
+                        for (int x = blockX; x < blockX + blockWidth; x++)
+                        {
+                            int index = y * Width + x;
+                            if (IsOpaque(index))
+                                Labels[index] = bestLabel;
+                        }
+                    }
+                }
+            }
+        }
+
+        private int CountOccupiedGridCells(int gridSize)
+        {
+            int count = 0;
+            for (int blockY = 0; blockY < Height; blockY += gridSize)
+            {
+                for (int blockX = 0; blockX < Width; blockX += gridSize)
+                {
+                    bool occupied = false;
+                    int endY = math.min(Height, blockY + gridSize);
+                    int endX = math.min(Width, blockX + gridSize);
+                    for (int y = blockY; y < endY && !occupied; y++)
+                    {
+                        for (int x = blockX; x < endX; x++)
+                        {
+                            if (!IsOpaque(y * Width + x))
+                                continue;
+
+                            occupied = true;
+                            break;
+                        }
+                    }
+
+                    if (occupied)
+                        count++;
+                }
+            }
+
+            return count;
+        }
+
+        private int CountLabelInBlock(
+            int blockX,
+            int blockY,
+            int blockWidth,
+            int blockHeight,
+            int label)
+        {
+            int count = 0;
+            for (int y = blockY; y < blockY + blockHeight; y++)
+            {
+                for (int x = blockX; x < blockX + blockWidth; x++)
+                {
+                    int index = y * Width + x;
+                    if (IsOpaque(index) && Labels[index] == label)
+                        count++;
+                }
+            }
+
+            return count;
+        }
+
+        private int CompactPieceLabels(int pieceCount)
+        {
+            int compactLabel = 0;
+            for (int label = 0; label < pieceCount; label++)
+            {
+                bool found = false;
+                for (int i = 0; i < Labels.Length; i++)
+                {
+                    if (Labels[i] != label)
+                        continue;
+
+                    found = true;
+                    break;
+                }
+
+                if (!found)
+                    continue;
+
+                if (label != compactLabel)
+                {
+                    for (int i = 0; i < Labels.Length; i++)
+                    {
+                        if (Labels[i] == label)
+                            Labels[i] = compactLabel;
+                    }
+                }
+
+                compactLabel++;
+            }
+
+            return compactLabel;
+        }
+
+        private int PlaceOrganicSeeds(
+            int pieceCount,
+            int2 originPixel,
+            int seedCount)
+        {
+            float phase = HashToUnitFloat(Hash(0x6d2b79f5u)) * math.PI * 2f;
+            int innerSeedCount = math.max(1, pieceCount / 3);
+            const float GoldenAngle = 2.39996323f;
+            for (int pieceIndex = seedCount;
+                 pieceIndex < pieceCount;
+                 pieceIndex++)
+            {
+                float randomAmount = HashToUnitFloat(Hash(
+                    (uint)(pieceIndex + 1) * 0x9e3779b9u));
+                float angle = phase + pieceIndex * GoldenAngle +
+                    (randomAmount - 0.5f) * 0.45f;
+                bool innerSeed = pieceIndex < innerSeedCount;
+                float targetRadius = innerSeed
+                    ? math.lerp(0.12f, 0.24f, randomAmount)
+                    : math.lerp(0.38f, 0.7f, randomAmount);
+                int seed = FindImpactRaySeed(
+                    new float2(math.cos(angle), math.sin(angle)),
+                    targetRadius,
+                    originPixel,
+                    seedCount);
+                if (seed < 0)
+                    seed = FindFarthestSeed(seedCount);
+                if (seed < 0)
+                    break;
+
+                Seeds[seedCount++] = seed;
+            }
+
+            return seedCount;
+        }
+
+        private int2 FindOrganicOrigin()
+        {
+            long sumX = 0;
+            long sumY = 0;
+            int count = 0;
+            for (int i = 0; i < Width * Height; i++)
+            {
+                if (!IsOpaque(i))
+                    continue;
+
+                sumX += i % Width;
+                sumY += i / Width;
+                count++;
+            }
+
+            if (count == 0)
+                return new int2(Width / 2, Height / 2);
+
+            float jitterX = HashToUnitFloat(Hash(0xa511e9b3u)) - 0.5f;
+            float jitterY = HashToUnitFloat(Hash(0x63d83595u)) - 0.5f;
+            var candidate = new int2(
+                (int)(sumX / count + jitterX * Width * 0.16f),
+                (int)(sumY / count + jitterY * Height * 0.16f));
+            return FindNearestOpaquePixel(candidate);
+        }
+
+        private int2 FindNearestOpaquePixel(int2 point)
+        {
+            int result = -1;
+            float bestDistance = float.MaxValue;
+            uint bestTie = 0;
+            for (int i = 0; i < Width * Height; i++)
+            {
+                if (!IsOpaque(i))
+                    continue;
+
+                int2 pixel = new int2(i % Width, i / Width);
+                float distance = math.lengthsq(pixel - point);
+                uint tie = Hash((uint)i);
+                if (distance < bestDistance ||
+                    (distance == bestDistance && tie > bestTie))
+                {
+                    result = i;
+                    bestDistance = distance;
+                    bestTie = tie;
+                }
+            }
+
+            return result >= 0
+                ? new int2(result % Width, result / Width)
+                : point;
+        }
+
+        private int FindImpactRaySeed(
+            float2 direction,
+            float targetRadius,
+            int2 originPixel,
+            int seedCount)
+        {
+            int result = -1;
+            float bestScore = float.MinValue;
+            uint bestTie = 0;
+            float2 inverseSize = 1f / new float2(
+                math.max(1, Width - 1),
+                math.max(1, Height - 1));
+
+            for (int i = 0; i < Width * Height; i++)
+            {
+                if (!IsOpaque(i) || IsSeed(i, seedCount))
+                    continue;
+
+                float2 offset =
+                    (new float2(i % Width, i / Width) - originPixel) *
+                    inverseSize;
+                float radius = math.length(offset);
+                if (radius < 0.0001f)
+                    continue;
+
+                float alignment = math.dot(offset / radius, direction);
+                float radialError = math.abs(radius - targetRadius);
+                float separation = MinimumSeedDistance(
+                    offset,
+                    seedCount,
+                    originPixel,
+                    inverseSize);
+                float separationPenalty = math.max(0f, 0.08f - separation) * 8f;
+                float noise = HashToUnitFloat(Hash(
+                    (uint)i ^ (uint)seedCount * 0x85ebca6bu));
+                float score = alignment * 2.4f - radialError * 3.2f -
+                    separationPenalty + noise * 0.18f;
+                uint tie = Hash((uint)i);
+                if (score > bestScore ||
+                    (math.abs(score - bestScore) < 0.0001f && tie > bestTie))
+                {
+                    bestScore = score;
+                    bestTie = tie;
+                    result = i;
+                }
+            }
+
+            return result;
+        }
+
+        private float MinimumSeedDistance(
+            float2 candidateOffset,
+            int seedCount,
+            int2 originPixel,
+            float2 inverseSize)
+        {
+            if (seedCount == 0)
+                return float.MaxValue;
+
+            float result = float.MaxValue;
+            for (int i = 0; i < seedCount; i++)
+            {
+                int seed = Seeds[i];
+                float2 seedOffset =
+                    (new float2(seed % Width, seed / Width) - originPixel) *
+                    inverseSize;
+                result = math.min(
+                    result,
+                    math.distance(candidateOffset, seedOffset));
+            }
+
+            return result;
         }
 
         private bool TryFindThinSection(out bool vertical, out int coordinate)
@@ -297,8 +623,22 @@ namespace CQC.Game.Fracture
             Labels[index] = parent.PieceIndex;
             int randomCost = (int)(Hash(
                 (uint)(index * 397 ^ parent.PixelIndex)) & 2047u);
+            int coarseX = x >> 2;
+            int coarseY = y >> 2;
+            int coarseNoise = (int)(Hash(
+                (uint)(coarseX * 73856093 ^ coarseY * 19349663 ^
+                    parent.PieceIndex * 83492791)) & 2047u);
+            int broadX = x >> 4;
+            int broadY = y >> 4;
+            int broadNoise = (int)(Hash(
+                (uint)(broadX * 19349663 ^ broadY * 83492791 ^
+                    parent.PieceIndex * 73856093)) & 2047u);
             int edgeCost = BaseStepCost +
-                (int)math.round(randomCost * math.saturate(Jaggedness));
+                (int)math.round(
+                    (randomCost * 0.3f +
+                        coarseNoise * 0.75f +
+                        broadNoise * 0.55f) *
+                    math.saturate(Jaggedness));
             Push(new FractureFrontierNode
             {
                 PixelIndex = index,
@@ -408,6 +748,11 @@ namespace CQC.Game.Fracture
             value *= 0x846ca68bu;
             value ^= value >> 16;
             return value;
+        }
+
+        private static float HashToUnitFloat(uint value)
+        {
+            return (value & 0x00ffffffu) / 16777216f;
         }
 
         private void Push(FractureFrontierNode node)

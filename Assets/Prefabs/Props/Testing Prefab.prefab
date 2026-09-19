@@ -230,12 +230,14 @@ MonoBehaviour:
   minimumPieceCount: 4
   maximumPieceCount: 5
   crackJaggedness: 1
+  fracturePixelSize: 1
   fragmentBehaviours: 4
   fragmentLifetime: 8
   createRigidbodies: 1
-  fragmentsCollideWithEachOther: 0
+  fragmentsCollideWithEachOther: 1
   colliderSimplificationPixels: 1
   separationImpulse: 0.5
+  angularSeparationImpulse: 0.12
   breakEffectPositionSpacing: 1
   onBroken:
     m_PersistentCalls:

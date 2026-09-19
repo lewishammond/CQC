@@ -11,7 +11,7 @@ namespace CQC.Game.Menu.PlayerJoin
 
         private void OnEnable()
         {
-            make platformtoolkit then join/leave
+            //make platformtoolkit then join/leave
             throw new NotImplementedException();
         }
     }
