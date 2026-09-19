@@ -2,6 +2,8 @@ using System;
 using Game.Player;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Users;
 
 namespace CQC.Game.Player.Tests
 {
@@ -9,6 +11,7 @@ namespace CQC.Game.Player.Tests
     {
         private GameObject m_DatabaseObject;
         private LivePlayerDatabase m_Database;
+        private readonly System.Collections.Generic.List<InputDevice> m_Devices = new();
 
         [SetUp]
         public void SetUp()
@@ -21,6 +24,12 @@ namespace CQC.Game.Player.Tests
         public void TearDown()
         {
             UnityEngine.Object.DestroyImmediate(m_DatabaseObject);
+
+            while (InputUser.all.Count > 0)
+                InputUser.all[0].UnpairDevicesAndRemoveUser();
+
+            foreach (InputDevice device in m_Devices)
+                InputSystem.RemoveDevice(device);
         }
 
         [Test]
@@ -138,6 +147,38 @@ namespace CQC.Game.Player.Tests
 
             m_Database.Lock();
             Assert.That(() => m_Database.Lock(), Throws.TypeOf<InvalidOperationException>());
+        }
+
+        [Test]
+        public void RemovePlayersWithDisconnectedControllers_RemovesAndUnpairsOnlyAffectedPlayers()
+        {
+            Keyboard connectedKeyboard = AddKeyboard();
+            Keyboard disconnectedKeyboard = AddKeyboard();
+            IPlayer connectedPlayer = RegisterPlayer(connectedKeyboard);
+            IPlayer disconnectedPlayer = RegisterPlayer(disconnectedKeyboard);
+
+            InputSystem.RemoveDevice(disconnectedKeyboard);
+            m_Devices.Remove(disconnectedKeyboard);
+
+            m_Database.RemovePlayersWithDisconnectedControllers();
+
+            Assert.That(m_Database.Players, Is.EqualTo(new[] { connectedPlayer }));
+            Assert.That(connectedPlayer.PlayerID, Is.EqualTo(1));
+            Assert.That(disconnectedPlayer.InputUser.valid, Is.False);
+        }
+
+        private Keyboard AddKeyboard()
+        {
+            Keyboard keyboard = InputSystem.AddDevice<Keyboard>();
+            m_Devices.Add(keyboard);
+            return keyboard;
+        }
+
+        private IPlayer RegisterPlayer(InputDevice device)
+        {
+            InputUser inputUser = InputUser.CreateUserWithoutPairedDevices();
+            inputUser = InputUser.PerformPairingWithDevice(device, inputUser);
+            return m_Database.RegisterPlayer(inputUser);
         }
 
         private sealed class TestPlayer : IPlayer

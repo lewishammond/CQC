@@ -110,6 +110,11 @@ namespace CQC.Game.Loading.Editor
                 return m_PlayersById.TryGetValue(playerId, out player);
             }
 
+            public void RemovePlayersWithDisconnectedControllers()
+            {
+                throw new NotSupportedException("The editor preview roster does not support input registration.");
+            }
+
             public void ResetPlayers()
             {
                 if (IsLocked)

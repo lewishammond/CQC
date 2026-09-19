@@ -11,6 +11,7 @@ namespace CQC.Game.Menu.PlayerJoin
 
         private void OnEnable()
         {
+            IPlayerDatabase.Get().RemovePlayersWithDisconnectedControllers();
             monitor.OnNewRegisterAttempt += OnNewRegister;
         }
 

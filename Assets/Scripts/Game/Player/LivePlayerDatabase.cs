@@ -20,6 +20,7 @@ namespace Game.Player
         public void RemovePlayer(IPlayer player);
         public bool DoesPlayerExist(IPlayer player);
         public bool TryGetPlayer(int playerId, out IPlayer player);
+        public void RemovePlayersWithDisconnectedControllers();
         public void ResetPlayers();
         public void Lock();
         public void Unlock();
@@ -140,6 +141,24 @@ namespace Game.Player
             return m_Players.TryGetValue(playerId, out player);
         }
 
+        public void RemovePlayersWithDisconnectedControllers()
+        {
+            EnsureUnlocked();
+
+            List<IPlayer> disconnectedPlayers = new();
+            foreach (IPlayer player in m_OrderedPlayers)
+            {
+                if (HasDisconnectedController(player))
+                    disconnectedPlayers.Add(player);
+            }
+
+            foreach (IPlayer player in disconnectedPlayers)
+            {
+                RemovePlayer(player);
+                player.InputUser.UnpairDevicesAndRemoveUser();
+            }
+        }
+
         public int GetNextPlayerId()
         {
             for (int i = 1; i <= PlayerCapacity.Max; i++)
@@ -190,6 +209,34 @@ namespace Game.Player
                 player.SetPlayerID(index + 1);
                 m_Players.Add(player.PlayerID, player);
             }
+        }
+
+        private static bool HasDisconnectedController(IPlayer player)
+        {
+            if (!player.InputUser.valid)
+                return true;
+
+            bool hasPairedController = false;
+            foreach (UnityEngine.InputSystem.InputDevice device in player.InputUser.pairedDevices)
+            {
+                hasPairedController = true;
+                if (!device.added || IsDisconnected(device))
+                    return true;
+            }
+
+            return !hasPairedController;
+        }
+
+        private static bool IsDisconnected(UnityEngine.InputSystem.InputDevice device)
+        {
+            foreach (UnityEngine.InputSystem.InputDevice disconnectedDevice in
+                     UnityEngine.InputSystem.InputSystem.disconnectedDevices)
+            {
+                if (disconnectedDevice == device)
+                    return true;
+            }
+
+            return false;
         }
     }
 }

@@ -10,7 +10,9 @@ namespace CQC.Game.Loading {
             Hexagon,
             Diamond,
             Square,
-            Line
+            Line,
+            Tick,
+            Cross
         }
 
         public enum MarkerShape {
@@ -30,6 +32,7 @@ namespace CQC.Game.Loading {
         [SerializeField, Range(0.15f, 1f)] private float markerFill = 0.62f;
         [SerializeField, Range(-180f, 180f)] private float rotationOffset;
         [SerializeField, Range(0f, 2f)] private float lineHighlightLift = 0.65f;
+        [SerializeField, Range(0.25f, 4f)] private float symbolThickness = 1f;
 
         [Header("Pulse")]
         [SerializeField, Min(0.1f)] private float pulsesPerSecond = 1.4f;
@@ -71,6 +74,16 @@ namespace CQC.Game.Loading {
             float phase = CurrentTime * pulsesPerSecond * resolution;
             Vector2 center = rect.center;
 
+            if (loopShape == LoopShape.Tick) {
+                DrawTick(center, radii, phase);
+                return;
+            }
+
+            if (loopShape == LoopShape.Cross) {
+                DrawCross(center, radii, phase);
+                return;
+            }
+
             if (fillShape && loopShape != LoopShape.Line) {
                 DrawFilledShape(center, radii, phase);
                 return;
@@ -91,6 +104,52 @@ namespace CQC.Game.Loading {
 
                 DrawMarker(position, markerSize, color);
             }
+        }
+
+        private void DrawTick(Vector2 center, Vector2 radii, float phase) {
+            Vector2 start = ScaleSymbolPoint(new Vector2(-0.9f, 0.05f), radii);
+            Vector2 corner = ScaleSymbolPoint(new Vector2(-0.25f, -0.65f), radii);
+            Vector2 end = ScaleSymbolPoint(new Vector2(0.9f, 0.65f), radii);
+            float firstLength = Vector2.Distance(start, corner);
+            float secondLength = Vector2.Distance(corner, end);
+            float totalLength = firstLength + secondLength;
+            float markerSize = totalLength / (resolution - 1) * markerFill * symbolThickness;
+
+            for (int index = 0; index < resolution; index++) {
+                float progress = index / (float)(resolution - 1);
+                if (!clockwise)
+                    progress = 1f - progress;
+
+                float distance = progress * totalLength;
+                Vector2 position = distance <= firstLength
+                    ? Vector2.Lerp(start, corner, distance / firstLength)
+                    : Vector2.Lerp(corner, end, (distance - firstLength) / secondLength);
+                float distanceBehindPulse = Mathf.Repeat(phase - index, resolution);
+                DrawMarker(center + position, markerSize, EvaluatePulseColor(distanceBehindPulse));
+            }
+        }
+
+        private void DrawCross(Vector2 center, Vector2 radii, float phase) {
+            Vector2 topLeft = ScaleSymbolPoint(new Vector2(-0.8f, 0.8f), radii);
+            Vector2 bottomRight = ScaleSymbolPoint(new Vector2(0.8f, -0.8f), radii);
+            Vector2 bottomLeft = ScaleSymbolPoint(new Vector2(-0.8f, -0.8f), radii);
+            Vector2 topRight = ScaleSymbolPoint(new Vector2(0.8f, 0.8f), radii);
+            float markerSize = Vector2.Distance(topLeft, bottomRight) / (resolution - 1) * markerFill * symbolThickness;
+
+            for (int index = 0; index < resolution; index++) {
+                float progress = index / (float)(resolution - 1);
+                if (!clockwise)
+                    progress = 1f - progress;
+
+                float distanceBehindPulse = Mathf.Repeat(phase - index, resolution);
+                Color color = EvaluatePulseColor(distanceBehindPulse);
+                DrawMarker(center + Vector2.Lerp(topLeft, bottomRight, progress), markerSize, color);
+                DrawMarker(center + Vector2.Lerp(bottomLeft, topRight, progress), markerSize, color);
+            }
+        }
+
+        private Vector2 ScaleSymbolPoint(Vector2 point, Vector2 radii) {
+            return Vector2.Scale(Rotate(point, rotationOffset), radii);
         }
 
         private Vector2 GetRadii(Rect rect) {
@@ -225,6 +284,7 @@ namespace CQC.Game.Loading {
             scale = Mathf.Clamp(scale, 0.1f, 3f);
             markerFill = Mathf.Clamp(markerFill, 0.15f, 1f);
             lineHighlightLift = Mathf.Clamp(lineHighlightLift, 0f, 2f);
+            symbolThickness = Mathf.Clamp(symbolThickness, 0.25f, 4f);
             pulseLength = Mathf.Clamp(pulseLength, 2, Mathf.Min(24, resolution));
         }
 #endif
