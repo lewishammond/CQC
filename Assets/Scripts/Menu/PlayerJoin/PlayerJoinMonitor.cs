@@ -27,6 +27,9 @@ namespace CQC.Game.Menu.PlayerJoin
         
         private void OnEnable()
         {
+            
+            
+            
             StartListening();
         }
         
@@ -61,9 +64,6 @@ namespace CQC.Game.Menu.PlayerJoin
 
             if (!IsDeviceSupported(control.device))
                 return;
-            
-
-                
             
 #if CQC_DEBUG_PLAYER_UNPAIRED_DEVICE && EXT_DEBUG_ENABLE
             if (!control.device.noisy && !control.noisy && control.device is not Mouse) //Mouse is too noisy
