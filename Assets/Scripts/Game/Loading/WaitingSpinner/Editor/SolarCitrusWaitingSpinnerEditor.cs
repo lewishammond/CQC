@@ -96,7 +96,7 @@ namespace CQC.Game.Loading.Editor {
             } else if (shape == SolarCitrusWaitingSpinner.LoopShape.Line) {
                 EditorGUILayout.PropertyField(lineHighlightLift);
             } else {
-                EditorGUILayout.PropertyField(symbolThickness);
+                DrawSymbolThickness();
             }
         }
 
@@ -105,7 +105,13 @@ namespace CQC.Game.Loading.Editor {
             EditorGUILayout.PropertyField(fillShape);
             EditorGUILayout.PropertyField(fillResolution);
             EditorGUILayout.PropertyField(lineHighlightLift);
-            EditorGUILayout.PropertyField(symbolThickness);
+            DrawSymbolThickness();
+        }
+
+        private void DrawSymbolThickness() {
+            EditorGUILayout.PropertyField(
+                symbolThickness,
+                new UnityEngine.GUIContent("Thickness (Squares Per Side)"));
         }
     }
 }

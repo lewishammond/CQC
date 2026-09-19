@@ -25,18 +25,6 @@ namespace CQC.Game.Menu.PlayerJoin
 
         public event EventHandler<PlayerJoinEventParams> OnNewRegisterAttempt;
         
-        private void OnEnable()
-        {
-            
-            
-            
-            StartListening();
-        }
-        
-        private void OnDisable()
-        {
-            StopListening();
-        }
         
         private void StartListening()
         {

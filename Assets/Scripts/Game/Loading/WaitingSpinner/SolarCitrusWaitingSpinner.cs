@@ -32,7 +32,9 @@ namespace CQC.Game.Loading {
         [SerializeField, Range(0.15f, 1f)] private float markerFill = 0.62f;
         [SerializeField, Range(-180f, 180f)] private float rotationOffset;
         [SerializeField, Range(0f, 2f)] private float lineHighlightLift = 0.65f;
-        [SerializeField, Range(0.25f, 4f)] private float symbolThickness = 1f;
+        [SerializeField, Range(0, 4)]
+        [Tooltip("Number of additional square rows drawn on each side of a Tick or Cross stroke.")]
+        private int symbolThickness = 1;
 
         [Header("Pulse")]
         [SerializeField, Min(0.1f)] private float pulsesPerSecond = 1.4f;
@@ -113,7 +115,10 @@ namespace CQC.Game.Loading {
             float firstLength = Vector2.Distance(start, corner);
             float secondLength = Vector2.Distance(corner, end);
             float totalLength = firstLength + secondLength;
-            float markerSize = totalLength / (resolution - 1) * markerFill * symbolThickness;
+            float markerSpacing = totalLength / (resolution - 1);
+            float markerSize = markerSpacing * markerFill;
+            Vector2 firstTangent = (corner - start).normalized;
+            Vector2 secondTangent = (end - corner).normalized;
 
             for (int index = 0; index < resolution; index++) {
                 float progress = index / (float)(resolution - 1);
@@ -121,11 +126,18 @@ namespace CQC.Game.Loading {
                     progress = 1f - progress;
 
                 float distance = progress * totalLength;
-                Vector2 position = distance <= firstLength
+                bool isFirstStroke = distance <= firstLength;
+                Vector2 position = isFirstStroke
                     ? Vector2.Lerp(start, corner, distance / firstLength)
                     : Vector2.Lerp(corner, end, (distance - firstLength) / secondLength);
+                Vector2 tangent = isFirstStroke ? firstTangent : secondTangent;
                 float distanceBehindPulse = Mathf.Repeat(phase - index, resolution);
-                DrawMarker(center + position, markerSize, EvaluatePulseColor(distanceBehindPulse));
+                DrawThickSymbolMarker(
+                    center + position,
+                    tangent,
+                    markerSpacing,
+                    markerSize,
+                    EvaluatePulseColor(distanceBehindPulse));
             }
         }
 
@@ -134,7 +146,10 @@ namespace CQC.Game.Loading {
             Vector2 bottomRight = ScaleSymbolPoint(new Vector2(0.8f, -0.8f), radii);
             Vector2 bottomLeft = ScaleSymbolPoint(new Vector2(-0.8f, -0.8f), radii);
             Vector2 topRight = ScaleSymbolPoint(new Vector2(0.8f, 0.8f), radii);
-            float markerSize = Vector2.Distance(topLeft, bottomRight) / (resolution - 1) * markerFill * symbolThickness;
+            float markerSpacing = Vector2.Distance(topLeft, bottomRight) / (resolution - 1);
+            float markerSize = markerSpacing * markerFill;
+            Vector2 descendingTangent = (bottomRight - topLeft).normalized;
+            Vector2 ascendingTangent = (topRight - bottomLeft).normalized;
 
             for (int index = 0; index < resolution; index++) {
                 float progress = index / (float)(resolution - 1);
@@ -143,8 +158,34 @@ namespace CQC.Game.Loading {
 
                 float distanceBehindPulse = Mathf.Repeat(phase - index, resolution);
                 Color color = EvaluatePulseColor(distanceBehindPulse);
-                DrawMarker(center + Vector2.Lerp(topLeft, bottomRight, progress), markerSize, color);
-                DrawMarker(center + Vector2.Lerp(bottomLeft, topRight, progress), markerSize, color);
+                DrawThickSymbolMarker(
+                    center + Vector2.Lerp(topLeft, bottomRight, progress),
+                    descendingTangent,
+                    markerSpacing,
+                    markerSize,
+                    color);
+                DrawThickSymbolMarker(
+                    center + Vector2.Lerp(bottomLeft, topRight, progress),
+                    ascendingTangent,
+                    markerSpacing,
+                    markerSize,
+                    color);
+            }
+        }
+
+        private void DrawThickSymbolMarker(
+            Vector2 position,
+            Vector2 tangent,
+            float markerSpacing,
+            float markerSize,
+            Color color) {
+            DrawMarker(position, markerSize, color);
+
+            Vector2 normal = new(-tangent.y, tangent.x);
+            for (int row = 1; row <= symbolThickness; row++) {
+                Vector2 offset = normal * (markerSpacing * row);
+                DrawMarker(position + offset, markerSize, color);
+                DrawMarker(position - offset, markerSize, color);
             }
         }
 
@@ -284,7 +325,7 @@ namespace CQC.Game.Loading {
             scale = Mathf.Clamp(scale, 0.1f, 3f);
             markerFill = Mathf.Clamp(markerFill, 0.15f, 1f);
             lineHighlightLift = Mathf.Clamp(lineHighlightLift, 0f, 2f);
-            symbolThickness = Mathf.Clamp(symbolThickness, 0.25f, 4f);
+            symbolThickness = Mathf.Clamp(symbolThickness, 0, 4);
             pulseLength = Mathf.Clamp(pulseLength, 2, Mathf.Min(24, resolution));
         }
 #endif
