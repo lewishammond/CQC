@@ -18,21 +18,26 @@ namespace CQC.Game.Splitscreen.Game.Splitscreen
             if (m_Cameras != null)
                 ClearCameras();
 
+            var destinationScene = GetDestinationScene();
             m_Cameras = new SplitscreenCamera[count];
 
             for (int i = 0; i < count; i++)
             {
                 var cameraObject = Instantiate(cameraPrefab);
-                SceneManager.MoveGameObjectToScene(cameraObject, gameObject.scene);
+                SceneManager.MoveGameObjectToScene(cameraObject, destinationScene);
                 cameraObject.name = $"SplitScreen Camera {i}";
                 m_Cameras[i] = cameraObject.GetComponent<SplitscreenCamera>();
 
                 if (useCinemachine)
-                    CreateCinemachineCamera(cameraObject, m_Cameras[i], i);
+                    CreateCinemachineCamera(cameraObject, m_Cameras[i], i, destinationScene);
             }
         }
 
-        private void CreateCinemachineCamera(GameObject cameraObject, SplitscreenCamera splitScreenCamera, int playerIndex)
+        private void CreateCinemachineCamera(
+            GameObject cameraObject,
+            SplitscreenCamera splitScreenCamera,
+            int playerIndex,
+            Scene destinationScene)
         {
             if (splitScreenCamera is not SplitscreenCMCamera cinemachineSplitScreenCamera)
             {
@@ -44,7 +49,7 @@ namespace CQC.Game.Splitscreen.Game.Splitscreen
                 throw new System.InvalidOperationException("A Player Cinemachine Camera prefab is required when Cinemachine is enabled.");
 
             var cinemachineObject = Instantiate(cinemachineCameraPrefab);
-            SceneManager.MoveGameObjectToScene(cinemachineObject, gameObject.scene);
+            SceneManager.MoveGameObjectToScene(cinemachineObject, destinationScene);
             cinemachineObject.name = $"Player {playerIndex} Cinemachine Camera";
             var cinemachineCamera = cinemachineObject.GetComponent<CinemachineCamera>();
             if (cinemachineCamera == null)
@@ -87,12 +92,25 @@ namespace CQC.Game.Splitscreen.Game.Splitscreen
         {
             if (m_EmptyCamera == null)
             {
+                var destinationScene = GetDestinationScene();
                 var cameraObject = new GameObject("Camera (Empty)", typeof(Camera), typeof(SplitscreenCamera));
-                SceneManager.MoveGameObjectToScene(cameraObject, gameObject.scene);
+                SceneManager.MoveGameObjectToScene(cameraObject, destinationScene);
                 m_EmptyCamera = cameraObject.GetComponent<SplitscreenCamera>();
             }
 
             camera = m_EmptyCamera;
+        }
+
+        private Scene GetDestinationScene()
+        {
+            var destinationScene = gameObject.scene;
+            if (!destinationScene.IsValid() || !destinationScene.isLoaded)
+            {
+                throw new System.InvalidOperationException(
+                    "Split-screen cameras can only be created after their controller's scene is loaded.");
+            }
+
+            return destinationScene;
         }
 
         public void ClearCameras()

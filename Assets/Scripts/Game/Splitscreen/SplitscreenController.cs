@@ -141,6 +141,12 @@ namespace CQC.Game.Splitscreen
 
         private void UpdateCams()
         {
+            // A controller from a scene that is being unloaded can remain discoverable until
+            // Unity completes destruction at the end of the frame. It no longer owns a valid
+            // destination scene, so it must not create runtime cameras.
+            if (!gameObject.scene.IsValid() || !gameObject.scene.isLoaded)
+                return;
+
             cameraManager.CreateCameras(playerCount);
             cams = new SplitscreenCamera[playerCount];
 

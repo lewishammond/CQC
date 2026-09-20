@@ -1,7 +1,9 @@
 using System.Reflection;
 using CQC.Game.Splitscreen.Game.Splitscreen;
 using NUnit.Framework;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace CQC.Game.Splitscreen.Tests
 {
@@ -102,6 +104,37 @@ namespace CQC.Game.Splitscreen.Tests
             {
                 Object.DestroyImmediate(managerObject);
                 Object.DestroyImmediate(outputCameraPrefab);
+            }
+        }
+
+        [Test]
+        public void CreateCameras_MovesCamerasToTheManagersAdditiveScene()
+        {
+            var managerScene = EditorSceneManager.NewPreviewScene();
+            var managerObject = new GameObject("Split-screen Camera Manager");
+            var outputCameraPrefab = CreateOutputCameraPrefab(typeof(SplitscreenCamera), false);
+
+            SceneManager.MoveGameObjectToScene(managerObject, managerScene);
+
+            try
+            {
+                var manager = managerObject.AddComponent<SplitscreenCameraManager>();
+                CameraPrefabField.SetValue(manager, outputCameraPrefab);
+                UseCinemachineField.SetValue(manager, false);
+
+                manager.CreateCameras(2);
+
+                for (var playerIndex = 0; playerIndex < 2; playerIndex++)
+                {
+                    Assert.That(manager.GetCameraForPlayer(playerIndex, out var camera), Is.True);
+                    Assert.That(camera.gameObject.scene, Is.EqualTo(managerScene));
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(managerObject);
+                Object.DestroyImmediate(outputCameraPrefab);
+                EditorSceneManager.ClosePreviewScene(managerScene);
             }
         }
 

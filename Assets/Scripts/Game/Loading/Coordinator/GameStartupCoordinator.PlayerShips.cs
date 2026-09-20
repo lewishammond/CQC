@@ -67,7 +67,10 @@ namespace CQC.Game.Loading
                 var controllers = FindObjectsByType<CQC.Game.Splitscreen.SplitscreenController>(
                     FindObjectsInactive.Include);
                 foreach (var controller in controllers)
-                    controller.SetupForPlayers(players);
+                {
+                    if (controller.gameObject.scene.IsValid() && controller.gameObject.scene.isLoaded)
+                        controller.SetupForPlayers(players);
+                }
 
                 foreach (var player in players)
                 {
