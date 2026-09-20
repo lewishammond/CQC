@@ -6,6 +6,7 @@ namespace CQC.Game.Menu.PlayerJoin
     using UnityEngine;
     using UnityEngine.Rendering;
 
+    [ExecuteAlways]
     public class ShapesCircleCutout : ImmediateModeShapeDrawer
     {
         [Header("Overlay")] [SerializeField] private Color overlayColor = new Color(0f, 0f, 0f, 0.75f);

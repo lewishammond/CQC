@@ -7,7 +7,8 @@
         "Unity.InputSystem",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
-        "Unity.PlatformToolkit"
+        "Unity.PlatformToolkit",
+        "CQC.Game.Menu.PlayerJoin.PT"
     ],
     "includePlatforms": [
         "Editor"

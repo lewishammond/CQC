@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace CQC.Game.Menu.PlayerJoin
 {
-    internal class PlatformToolKitRegister : MonoBehaviour
+    public class PlatformToolKitRegister : MonoBehaviour
     {
         private static bool ShouldUsePT => PlatformToolkit.Capabilities.InputOwnership;
 
@@ -25,7 +25,7 @@ namespace CQC.Game.Menu.PlayerJoin
             PlatformToolkit.Accounts.InputOwnership.OnChange -= InputOwnershipOnOnChange;
         }
 
-        internal void RegisterExistingAccounts()
+        public void RegisterExistingAccounts()
         {
             if (!ShouldUsePT)
                 return;
