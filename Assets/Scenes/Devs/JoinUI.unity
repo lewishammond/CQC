@@ -376,7 +376,7 @@ GameObject:
   - component: {fileID: 2011348989}
   - component: {fileID: 2011348990}
   m_Layer: 0
-  m_Name: GameObject
+  m_Name: Cutout
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -415,7 +415,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CQC.Game.Menu.PlayerJoin::CQC.Game.Menu.PlayerJoin.CircleCutoutOverlay
   useCullingMasks: 0
   overlayColor: {r: 1, g: 0, b: 0, a: 0.75}
-  cutoutRadius: 150
+  cutoutRadius: 393.1
   targetCamera: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:

@@ -118,7 +118,10 @@ namespace CQC.Game.Splitscreen
 #if CQC_DEBUG_ALLOW_SPLITCAM_DEBUG && EXT_DEBUG_ENABLE
                     extDebug.Notifications.DN.Notify($"Split-screen: associating HUD '{playerUi.name}' with player {players[playerIndex].PlayerID}.", 3f);
 #endif
-                    playerUiRect.SetPlayer(players[playerIndex]);
+                    if (playerUiRect is IPlayerJoinUISetup playerJoinUi)
+                        playerJoinUi.Setup(cameras[playerIndex], players[playerIndex]);
+                    else
+                        playerUiRect.SetPlayer(players[playerIndex]);
                 }
 
                 m_PlayerUiRoots.Add(playerUi);

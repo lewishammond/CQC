@@ -10,7 +10,7 @@ namespace CQC.Game.Splitscreen
             
         public IPlayer Player { get; private set; }
 
-        internal Camera WorldCamera => GetWorldCamera();
+        public Camera WorldCamera => GetWorldCamera();
 
         public void SetPlayer(IPlayer player)
         {

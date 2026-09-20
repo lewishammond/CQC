@@ -6,8 +6,13 @@ namespace CQC.Game.Menu.PlayerJoin
     using UnityEngine;
     using UnityEngine.Rendering;
 
+    public interface ISetCamera
+    {
+        void SetCamera(Camera camera);
+    }
+    
     [ExecuteAlways]
-    public class ShapesCircleCutout : ImmediateModeShapeDrawer
+    public class ShapesCircleCutout : ImmediateModeShapeDrawer, ISetCamera
     {
         [Header("Overlay")] [SerializeField] private Color overlayColor = new Color(0f, 0f, 0f, 0.75f);
 
@@ -15,6 +20,11 @@ namespace CQC.Game.Menu.PlayerJoin
         private float cutoutRadius = 150f; // pixels
 
         [Header("Camera")] [SerializeField] private Camera targetCamera;
+
+        public void SetCamera(Camera cam)
+        {
+            targetCamera = cam;
+        }
 
         public override void DrawShapes(Camera cam)
         {
@@ -29,10 +39,10 @@ namespace CQC.Game.Menu.PlayerJoin
                 // This is intended as a screen overlay.
                 Draw.BlendMode = ShapesBlendMode.Transparent;
                 Draw.ZTest = CompareFunction.Always;
-
+                
                 // Keep the hole size independent of camera distance/resolution.
-                Draw.RadiusSpace = ThicknessSpace.Pixels;
-                Draw.ThicknessSpace = ThicknessSpace.Pixels;
+                Draw.RadiusSpace = ThicknessSpace.Noots;
+                Draw.ThicknessSpace = ThicknessSpace.Noots;
 
                 float width = cam.pixelWidth;
                 float height = cam.pixelHeight;

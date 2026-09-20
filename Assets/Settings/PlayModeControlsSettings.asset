@@ -12,18 +12,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 38b1ecfa0be9419aa071c40a10e99998, type: 3}
   m_Name: PlayModeControlsSettings
   m_EditorClassIdentifier: Unity.PlatformToolkit.PlayMode.Editor::Unity.PlatformToolkit.PlayMode.PlayModeControlsSettings
-  m_CurrentCapability: {fileID: 11400000, guid: c62fbb7c5f39c4e4db77826693df0c6c, type: 2}
+  m_CurrentCapability: {fileID: 11400000, guid: 0f9cfa20530e997438ee089189f5f90a, type: 2}
   m_Environment:
     m_SimulateLongRunningTaskDelayInMilliseconds: 0
   m_Accounts:
-    m_SignedInAccounts: []
+    m_SignedInAccounts:
+    - rid: 8712172162812477579
     m_AccountData:
     - rid: 8712172162812477579
     - rid: 8712172162812477580
     - rid: 8712172162812477581
     - rid: 8712172162812477582
     m_PrimaryAccountData:
-      rid: -2
+      rid: 8712172162812477579
   m_AttributeDefinitions:
     m_Definitions:
       items: []
@@ -39,8 +40,6 @@ MonoBehaviour:
   references:
     version: 2
     RefIds:
-    - rid: -2
-      type: {class: , ns: , asm: }
     - rid: 8712172162812477579
       type: {class: PlayModeAccountData, ns: Unity.PlatformToolkit.PlayMode, asm: Unity.PlatformToolkit.PlayMode.Editor}
       data:
