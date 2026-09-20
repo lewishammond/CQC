@@ -1,4 +1,8 @@
-﻿using UnityEngine;
+﻿using System;
+using System.Collections.Generic;
+using JetBrains.Annotations;
+using Unity.PlatformToolkit;
+using UnityEngine;
 using UnityEngine.InputSystem.Users;
 
 namespace Game.Player
@@ -7,26 +11,73 @@ namespace Game.Player
     {
         int PlayerID { get; }
         InputUser InputUser { get; }
+        IAccount Account { get; }
         void SetPlayerID(int playerID);
         int PlayerIndex => PlayerID - 1;
         GameObject SpawnedShip { get; set; }
     }
 
-    public class Player : IPlayer
+    public class Player : IPlayer, IEquatable<Player>
     {
         public Player(int id, InputUser inputUser)
         {
             PlayerID = id;
-            InputUser = inputUser;
+            this.m_InputUser = inputUser;
+        }
+
+        public Player(int id, InputUser inputUser, IAccount account)
+        {
+            PlayerID = id;
+            this.m_InputUser = inputUser;
+            account = account;
         }
 
         public int PlayerID { get; private set; }
-        public InputUser InputUser { get; }
+        
+        private readonly IAccount m_Account;
+        public IAccount Account => m_Account;
+
+        private readonly InputUser m_InputUser;
+        public InputUser InputUser => m_InputUser;
+        
+        
         public GameObject SpawnedShip { get; set; }
 
         void IPlayer.SetPlayerID(int playerID)
         {
             PlayerID = playerID;
+        }
+
+        public bool Equals(Player other)
+        {
+            if (other is null)
+                return false;
+
+            if (ReferenceEquals(this, other))
+                return true;
+
+            return EqualityComparer<InputUser>.Default.Equals(m_InputUser, other.m_InputUser)
+                   && EqualityComparer<IAccount>.Default.Equals(m_Account, other.m_Account);
+        }
+
+        public override bool Equals(object obj)
+        {
+            return obj is Player other && Equals(other);
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(m_InputUser, m_Account);
+        }
+
+        public static bool operator ==(Player left, Player right)
+        {
+            return EqualityComparer<Player>.Default.Equals(left, right);
+        }
+
+        public static bool operator !=(Player left, Player right)
+        {
+            return !(left == right);
         }
     }
 }

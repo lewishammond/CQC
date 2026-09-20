@@ -5,6 +5,7 @@ using CQC.Game.Loading;
 using CQC.Game.Menu.PlayerJoin;
 using Game.Player;
 using NUnit.Framework;
+using Unity.PlatformToolkit;
 using UnityEngine;
 
 namespace CQC.Game.Splitscreen.Tests
@@ -218,6 +219,7 @@ namespace CQC.Game.Splitscreen.Tests
 
             public int PlayerID { get; private set; }
             public UnityEngine.InputSystem.Users.InputUser InputUser => default;
+            public IAccount Account { get; }
             public GameObject SpawnedShip { get; set; }
 
             public void SetPlayerID(int playerID)

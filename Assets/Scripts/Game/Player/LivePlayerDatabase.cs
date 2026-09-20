@@ -1,6 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
+using Unity.PlatformToolkit;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Users;
 using PlayerCapacity = Game.Player.PlayerCount;
 
 namespace Game.Player
@@ -19,6 +23,7 @@ namespace Game.Player
         public void AddPlayer(IPlayer player);
         public void RemovePlayer(IPlayer player);
         public bool DoesPlayerExist(IPlayer player);
+        public bool IsInputDeviceAssigned(InputDevice device, out IPlayer player);
         public bool TryGetPlayer(int playerId, out IPlayer player);
         public void RemovePlayersWithDisconnectedControllers();
         public void ResetPlayers();
@@ -94,13 +99,21 @@ namespace Game.Player
             PlayersChanged?.Invoke();
         }
 
-        public IPlayer RegisterPlayer(UnityEngine.InputSystem.Users.InputUser inputUser)
+        public IPlayer RegisterPlayer(InputUser inputUser)
+        {
+            return RegisterPlayer(inputUser, null);
+        }
+
+        public IPlayer RegisterPlayer(InputUser inputUser, IAccount account)
         {
             EnsureUnlocked();
             if (!inputUser.valid)
                 throw new ArgumentException("A valid InputUser is required.", nameof(inputUser));
 
-            var player = new Player(GetNextPlayerId(), inputUser);
+            if (IsInputDeviceAssigned(inputUser.pairedDevices[0], out _))
+                throw new InvalidOperationException("This device is already registered with another player");
+
+            var player = new Player(GetNextPlayerId(), inputUser, account);
             AddPlayer(player);
             
             return player;
@@ -134,6 +147,21 @@ namespace Game.Player
             return player != null &&
                    m_Players.TryGetValue(player.PlayerID, out IPlayer registeredPlayer) &&
                    registeredPlayer == player;
+        }
+
+        public bool IsInputDeviceAssigned(InputDevice device, out IPlayer player)
+        {
+            foreach (var p in Players)
+            {
+                if (p.InputUser.pairedDevices.Contains(device))
+                {
+                    player = p;
+                    return true;
+                }
+            }
+
+            player = null;
+            return false;
         }
 
         public bool TryGetPlayer(int playerId, out IPlayer player)

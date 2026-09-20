@@ -1,6 +1,7 @@
 using System;
 using Game.Player;
 using NUnit.Framework;
+using Unity.PlatformToolkit;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Users;
@@ -190,6 +191,7 @@ namespace CQC.Game.Player.Tests
 
             public int PlayerID { get; private set; }
             public UnityEngine.InputSystem.Users.InputUser InputUser => default;
+            public IAccount Account { get; }
             public GameObject SpawnedShip { get; set; }
 
             public void SetPlayerID(int playerID)

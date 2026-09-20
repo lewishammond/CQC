@@ -11,6 +11,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEditor.Toolbars;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 namespace CQC.Game.Loading.Editor
@@ -103,6 +104,21 @@ namespace CQC.Game.Loading.Editor
                 return player != null &&
                        m_PlayersById.TryGetValue(player.PlayerID, out IPlayer registeredPlayer) &&
                        registeredPlayer == player;
+            }
+
+            public bool IsInputDeviceAssigned(InputDevice device, out IPlayer player)
+            {
+                foreach (var p in Players)
+                {
+                    if (p.InputUser.pairedDevices.Contains(device))
+                    {
+                        player = p;
+                        return true;
+                    }
+                }
+
+                player = null;
+                return false;
             }
 
             public bool TryGetPlayer(int playerId, out IPlayer player)
