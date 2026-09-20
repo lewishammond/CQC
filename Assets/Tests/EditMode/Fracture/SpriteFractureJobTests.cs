@@ -105,6 +105,170 @@ namespace CQC.Game.Fracture.Tests
             }
         }
 
+        [Test]
+        public void Execute_HighJaggednessAvoidsStraightTwoPieceCut()
+        {
+            const int size = 64;
+            Color32[] source = new Color32[size * size];
+            for (int i = 0; i < source.Length; i++)
+                source[i] = Color.white;
+
+            using var pixels = new NativeArray<Color32>(source, Allocator.TempJob);
+            using var labels = new NativeArray<int>(source.Length, Allocator.TempJob);
+            using var seeds = new NativeArray<int>(2, Allocator.TempJob);
+            using var count = new NativeArray<int>(1, Allocator.TempJob);
+            using var heap = new NativeList<FractureFrontierNode>(
+                source.Length,
+                Allocator.TempJob);
+            var job = new SpriteFracturePartitionJob
+            {
+                Pixels = pixels,
+                Width = size,
+                Height = size,
+                RequestedPieceCount = 2,
+                RandomSeed = 8675309,
+                Jaggedness = 1f,
+                Labels = labels,
+                Seeds = seeds,
+                ActualPieceCount = count,
+                Heap = heap
+            };
+
+            job.Schedule().Complete();
+
+            var boundary = new int[size];
+            for (int y = 0; y < size; y++)
+            {
+                boundary[y] = -1;
+                for (int x = 1; x < size; x++)
+                {
+                    if (labels[y * size + x] == labels[y * size + x - 1])
+                        continue;
+
+                    boundary[y] = x;
+                    break;
+                }
+            }
+
+            int directionChanges = 0;
+            int previousDelta = 0;
+            bool hasPreviousDelta = false;
+            for (int y = 1; y < size; y++)
+            {
+                if (boundary[y] < 0 || boundary[y - 1] < 0)
+                    continue;
+
+                int delta = boundary[y] - boundary[y - 1];
+                if (hasPreviousDelta && delta != previousDelta)
+                    directionChanges++;
+                previousDelta = delta;
+                hasPreviousDelta = true;
+            }
+
+            Assert.That(directionChanges, Is.GreaterThan(8));
+        }
+
+        [Test]
+        public void Execute_OrganicLayoutUsesMixedDistanceSeeds()
+        {
+            const int size = 56;
+            const int pieceCount = 7;
+            Color32[] source = new Color32[size * size];
+            for (int i = 0; i < source.Length; i++)
+                source[i] = Color.white;
+
+            using var pixels = new NativeArray<Color32>(source, Allocator.TempJob);
+            using var labels = new NativeArray<int>(source.Length, Allocator.TempJob);
+            using var seeds = new NativeArray<int>(pieceCount, Allocator.TempJob);
+            using var count = new NativeArray<int>(1, Allocator.TempJob);
+            using var heap = new NativeList<FractureFrontierNode>(
+                source.Length,
+                Allocator.TempJob);
+            var job = new SpriteFracturePartitionJob
+            {
+                Pixels = pixels,
+                Width = size,
+                Height = size,
+                RequestedPieceCount = pieceCount,
+                RandomSeed = 314159,
+                Jaggedness = 1f,
+                Labels = labels,
+                Seeds = seeds,
+                ActualPieceCount = count,
+                Heap = heap
+            };
+
+            job.Schedule().Complete();
+
+            float2 center = new float2(size - 1) * 0.5f;
+            float minimumRadius = float.MaxValue;
+            float maximumRadius = 0f;
+            for (int i = 0; i < seeds.Length; i++)
+            {
+                float2 seed = new float2(seeds[i] % size, seeds[i] / size);
+                float radius = math.distance(seed, center);
+                minimumRadius = math.min(minimumRadius, radius);
+                maximumRadius = math.max(maximumRadius, radius);
+            }
+
+            Assert.That(count[0], Is.EqualTo(pieceCount));
+            Assert.That(minimumRadius, Is.LessThan(size * 0.3f));
+            Assert.That(maximumRadius, Is.GreaterThan(size * 0.38f));
+        }
+
+        [Test]
+        public void Execute_FracturePixelSizeSnapsLabelsToPixelArtGrid()
+        {
+            const int size = 48;
+            const int fracturePixelSize = 4;
+            Color32[] source = new Color32[size * size];
+            for (int i = 0; i < source.Length; i++)
+                source[i] = Color.white;
+
+            using var pixels = new NativeArray<Color32>(source, Allocator.TempJob);
+            using var labels = new NativeArray<int>(source.Length, Allocator.TempJob);
+            using var seeds = new NativeArray<int>(7, Allocator.TempJob);
+            using var count = new NativeArray<int>(1, Allocator.TempJob);
+            using var heap = new NativeList<FractureFrontierNode>(
+                source.Length,
+                Allocator.TempJob);
+            var job = new SpriteFracturePartitionJob
+            {
+                Pixels = pixels,
+                Width = size,
+                Height = size,
+                RequestedPieceCount = 7,
+                RandomSeed = 271828,
+                Jaggedness = 1f,
+                FracturePixelSize = fracturePixelSize,
+                Labels = labels,
+                Seeds = seeds,
+                ActualPieceCount = count,
+                Heap = heap
+            };
+
+            job.Schedule().Complete();
+
+            Assert.That(count[0], Is.GreaterThanOrEqualTo(2));
+            for (int blockY = 0; blockY < size; blockY += fracturePixelSize)
+            {
+                for (int blockX = 0; blockX < size; blockX += fracturePixelSize)
+                {
+                    int expectedLabel = labels[blockY * size + blockX];
+                    for (int y = blockY; y < blockY + fracturePixelSize; y++)
+                    {
+                        for (int x = blockX; x < blockX + fracturePixelSize; x++)
+                        {
+                            Assert.That(
+                                labels[y * size + x],
+                                Is.EqualTo(expectedLabel),
+                                $"Block ({blockX}, {blockY}) was split.");
+                        }
+                    }
+                }
+            }
+        }
+
         private static Color32[] CreateThinNeckPixels(int width, int height)
         {
             var pixels = new Color32[width * height];

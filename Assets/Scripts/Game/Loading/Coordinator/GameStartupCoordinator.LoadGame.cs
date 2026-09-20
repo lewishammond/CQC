@@ -42,6 +42,11 @@ namespace CQC.Game.Loading
             if (!await LoadLevelSceneAsync(loadingParams.Map.Scene))
                 return;
 
+            // The level scene is now active, so its pre-baked gameplay content can
+            // participate in the same loading contract before play begins.
+            if (!await LoadBeforePlayRequirementsAsync())
+                return;
+
             if (!await SpawnPlayerShipsAsync(loadingParams, loadingParams.Map.Scene.LoadedScene))
                 return;
             
@@ -90,6 +95,9 @@ namespace CQC.Game.Loading
             for (var i = 0; i < m_Loaders.Count; i++)
             {
                 var loader = m_Loaders[i];
+                if (loader.IsLoaded)
+                    continue;
+
                 DebugLoadingLoaderStarted(loader);
                 SetLoadingState(LoadingState.PreparingLoadRequirements, i / (float)m_Loaders.Count, loader.LoadingStatus);
                 await loader.LoadBeforePlayAsync();

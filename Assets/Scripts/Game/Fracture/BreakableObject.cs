@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CQC.Game.Destruction;
+using CQC.Game.Loading;
 using Unity.Collections;
 using Unity.Jobs;
 using Unity.Mathematics;
@@ -45,7 +46,7 @@ namespace CQC.Game.Fracture
     [DisallowMultipleComponent]
     [RequireComponent(typeof(SpriteRenderer))]
     [AddComponentMenu("CQC/Destruction/Breakable Object")]
-    public sealed partial class BreakableObject : MonoBehaviour
+    public sealed partial class BreakableObject : MonoBehaviour, IMustLoadBeforePlay
     {
         private const int MinimumPieceCount = 2;
         private const int MaximumPieceCount = 32;
@@ -64,6 +65,13 @@ namespace CQC.Game.Fracture
         [Tooltip("Random edge-cost variation used to make cracks branch and zig-zag.")]
         private float crackJaggedness = 0.8f;
 
+        [SerializeField, Min(1)]
+        [Tooltip(
+            "Size of one fracture grid cell in source texture pixels. Use the " +
+            "number of texture pixels per visible pixel-art block so cracks do " +
+            "not cut through an authored pixel.")]
+        private int fracturePixelSize = 1;
+
         [SerializeField]
         private FragmentBehaviours fragmentBehaviours = 0;
 
@@ -79,7 +87,7 @@ namespace CQC.Game.Fracture
             "Allow fragments from the same break to collide with each other. " +
             "Disabled by default to avoid building an expensive contact island " +
             "between adjacent crack faces.")]
-        private bool fragmentsCollideWithEachOther;
+        private bool fragmentsCollideWithEachOther = true;
 
         [SerializeField, Min(0f)]
         [Tooltip(
@@ -89,6 +97,12 @@ namespace CQC.Game.Fracture
 
         [SerializeField, Min(0f)]
         private float separationImpulse = 0.35f;
+
+        [SerializeField, Min(0f)]
+        [Tooltip(
+            "Maximum angular impulse applied to fragments. Impact fractures " +
+            "alternate spin direction to create a more readable burst.")]
+        private float angularSeparationImpulse = 0.12f;
 
         [SerializeField, Min(0f)]
         [Tooltip(
@@ -104,6 +118,33 @@ namespace CQC.Game.Fracture
         private bool destroyOriginalObject = true;
 
         private bool m_HasBroken;
+        private bool m_IsPrepared;
+        private bool m_PrepareFailed;
+        private GameObject[] m_PreparedFragments = Array.Empty<GameObject>();
+        private Vector3[] m_PreparedLocalEffectPositions = Array.Empty<Vector3>();
+
+        private readonly struct FragmentPixelData
+        {
+            public FragmentPixelData(
+                Color32[] pixels,
+                int width,
+                int height,
+                int2 offset,
+                int opaquePixelCount)
+            {
+                Pixels = pixels;
+                Width = width;
+                Height = height;
+                Offset = offset;
+                OpaquePixelCount = opaquePixelCount;
+            }
+
+            public Color32[] Pixels { get; }
+            public int Width { get; }
+            public int Height { get; }
+            public int2 Offset { get; }
+            public int OpaquePixelCount { get; }
+        }
 
         public int PieceCount
         {
@@ -149,6 +190,12 @@ namespace CQC.Game.Fracture
             set => crackJaggedness = Mathf.Clamp01(value);
         }
 
+        public int FracturePixelSize
+        {
+            get => Mathf.Max(1, fracturePixelSize);
+            set => fracturePixelSize = Mathf.Max(1, value);
+        }
+
         public FragmentBehaviours FragmentBehaviours
         {
             get => fragmentBehaviours;
@@ -185,6 +232,12 @@ namespace CQC.Game.Fracture
             set => separationImpulse = Mathf.Max(0f, value);
         }
 
+        public float AngularSeparationImpulse
+        {
+            get => Mathf.Max(0f, angularSeparationImpulse);
+            set => angularSeparationImpulse = Mathf.Max(0f, value);
+        }
+
         public float BreakEffectPositionSpacing
         {
             get => Mathf.Max(0f, breakEffectPositionSpacing);
@@ -201,6 +254,13 @@ namespace CQC.Game.Fracture
 
         public event Action<BreakableObject, FractureBreakResult> Broken;
 
+        public bool IsLoaded => m_IsPrepared;
+        public bool HasLoadFailed => m_PrepareFailed;
+        public float LoadProgress => m_IsPrepared || m_PrepareFailed ? 1f : 0f;
+        public string LoadingStatus => m_PrepareFailed
+            ? $"Failed to pre-bake destruction for {name}"
+            : $"Pre-baking destruction for {name}";
+
         private void Awake()
         {
             if (spriteRenderer == null)
@@ -214,6 +274,27 @@ namespace CQC.Game.Fracture
                 maximumPieceCount);
         }
 
+        private void OnDestroy()
+        {
+            if (m_HasBroken)
+                return;
+
+            for (int i = 0; i < m_PreparedFragments.Length; i++)
+            {
+                if (m_PreparedFragments[i] != null)
+                    Destroy(m_PreparedFragments[i]);
+            }
+        }
+
+        public async Awaitable LoadBeforePlayAsync()
+        {
+            if (m_IsPrepared || m_PrepareFailed)
+                return;
+
+            await Awaitable.MainThreadAsync();
+            PrepareFracture();
+        }
+
         [ContextMenu("Break")]
         public void Break()
         {
@@ -222,11 +303,34 @@ namespace CQC.Game.Fracture
 
         public bool TryBreak()
         {
-            if (m_HasBroken ||
+            if (m_HasBroken || !m_IsPrepared)
+                return false;
+
+            m_HasBroken = true;
+            var worldEffectPositions = new Vector3[m_PreparedLocalEffectPositions.Length];
+            for (int i = 0; i < worldEffectPositions.Length; i++)
+                worldEffectPositions[i] = transform.TransformPoint(m_PreparedLocalEffectPositions[i]);
+
+            for (int i = 0; i < m_PreparedFragments.Length; i++)
+                m_PreparedFragments[i].SetActive(true);
+
+            var result = new FractureBreakResult(
+                m_PreparedFragments,
+                worldEffectPositions);
+            onBroken?.Invoke(result);
+            Broken?.Invoke(this, result);
+            ReplaceOriginal();
+            return true;
+        }
+
+        private void PrepareFracture()
+        {
+            if (m_IsPrepared || m_PrepareFailed || m_HasBroken ||
                 spriteRenderer == null ||
                 spriteRenderer.sprite == null)
             {
-                return false;
+                m_PrepareFailed = !m_IsPrepared;
+                return;
             }
 
             Sprite sourceSprite = spriteRenderer.sprite;
@@ -239,7 +343,8 @@ namespace CQC.Game.Fracture
                 Debug.LogWarning(
                     $"{nameof(BreakableObject)} could not read '{sourceSprite.name}'.",
                     this);
-                return false;
+                m_PrepareFailed = true;
+                return;
             }
 
             if (!TryPartition(
@@ -249,53 +354,58 @@ namespace CQC.Game.Fracture
                     out int[] labels,
                     out int actualPieceCount))
             {
-                return false;
+                m_PrepareFailed = true;
+                return;
             }
 
-            m_HasBroken = true;
             List<GameObject> fragments = ListPool<GameObject>.Get();
             try
             {
+                FragmentPixelData[] fragmentPixelData =
+                    BuildFragmentPixelData(
+                        sourcePixels,
+                        labels,
+                        width,
+                        height,
+                        actualPieceCount);
+                int sourceOpaquePixelCount = 0;
+                for (int i = 0; i < fragmentPixelData.Length; i++)
+                    sourceOpaquePixelCount += fragmentPixelData[i].OpaquePixelCount;
+
                 Vector3[] breakEffectPositions = BuildBreakEffectPositions(
                     labels,
                     width,
                     height,
                     sourceSprite.bounds);
+                for (int i = 0; i < breakEffectPositions.Length; i++)
+                    breakEffectPositions[i] = transform.InverseTransformPoint(breakEffectPositions[i]);
                 Rigidbody2D sourceBody = GetComponent<Rigidbody2D>();
                 Collider2D sourceCollider = GetComponent<Collider2D>();
                 for (int pieceIndex = 0;
                      pieceIndex < actualPieceCount;
                      pieceIndex++)
                 {
-                    Color32[] fragmentPixels = BuildFragmentPixels(
-                        sourcePixels,
-                        labels,
-                        pieceIndex);
                     GameObject fragment = CreateFragment(
                         sourceSprite,
-                        fragmentPixels,
-                        width,
-                        height,
+                        fragmentPixelData[pieceIndex],
                         pieceIndex,
                         actualPieceCount,
+                        sourceOpaquePixelCount,
                         sourceBody,
                         sourceCollider);
                     fragments.Add(fragment);
                 }
 
                 ConfigureSiblingCollisions(fragments);
-
-                var result = new FractureBreakResult(
-                    fragments.ToArray(),
-                    breakEffectPositions);
-                onBroken?.Invoke(result);
-                Broken?.Invoke(this, result);
-                ReplaceOriginal();
-                return true;
+                m_PreparedFragments = fragments.ToArray();
+                m_PreparedLocalEffectPositions = breakEffectPositions;
+                for (int i = 0; i < m_PreparedFragments.Length; i++)
+                    m_PreparedFragments[i].SetActive(false);
+                m_IsPrepared = true;
             }
             catch (Exception exception)
             {
-                m_HasBroken = false;
+                m_PrepareFailed = true;
                 for (int i = 0; i < fragments.Count; i++)
                 {
                     if (fragments[i] != null)
@@ -303,7 +413,6 @@ namespace CQC.Game.Fracture
                 }
 
                 Debug.LogException(exception, this);
-                return false;
             }
             finally
             {
@@ -346,6 +455,7 @@ namespace CQC.Game.Fracture
                 RequestedPieceCount = requestedPieces,
                 RandomSeed = (uint)(GetEntityId().GetHashCode() * Random.Range(0, 1987) ^ Time.frameCount),
                 Jaggedness = CrackJaggedness,
+                FracturePixelSize = FracturePixelSize,
                 Labels = nativeLabels,
                 Seeds = seeds,
                 ActualPieceCount = count,
@@ -362,11 +472,10 @@ namespace CQC.Game.Fracture
 
         private GameObject CreateFragment(
             Sprite sourceSprite,
-            Color32[] fragmentPixels,
-            int width,
-            int height,
+            FragmentPixelData pixelData,
             int pieceIndex,
             int actualPieceCount,
+            int sourceOpaquePixelCount,
             Rigidbody2D sourceBody,
             Collider2D sourceCollider)
         {
@@ -381,19 +490,29 @@ namespace CQC.Game.Fracture
 
             Texture2D texture = CreateFragmentTexture(
                 sourceSprite,
-                fragmentPixels,
-                width,
-                height,
+                pixelData,
                 pieceIndex);
             Sprite sprite = Sprite.Create(
                 texture,
-                new Rect(0f, 0f, width, height),
-                sourceSprite.pivot / sourceSprite.rect.size,
+                new Rect(0f, 0f, pixelData.Width, pixelData.Height),
+                new Vector2(0.5f, 0.5f),
                 sourceSprite.pixelsPerUnit,
                 0,
                 SpriteMeshType.FullRect,
-                sourceSprite.border);
+                Vector4.zero);
             sprite.name = $"{sourceSprite.name} Fragment {pieceIndex + 1}";
+
+            Vector2 cropCenter = new Vector2(
+                pixelData.Offset.x + pixelData.Width * 0.5f,
+                pixelData.Offset.y + pixelData.Height * 0.5f);
+            Vector2 localOffset =
+                (cropCenter - sourceSprite.pivot) /
+                sourceSprite.pixelsPerUnit;
+            if (spriteRenderer.flipX)
+                localOffset.x = -localOffset.x;
+            if (spriteRenderer.flipY)
+                localOffset.y = -localOffset.y;
+            fragment.transform.position = transform.TransformPoint(localOffset);
 
             SpriteRenderer fragmentRenderer =
                 fragment.AddComponent<SpriteRenderer>();
@@ -403,10 +522,10 @@ namespace CQC.Game.Fracture
 
             PolygonCollider2D collider = BuildCollider(
                 fragment,
-                fragmentPixels,
-                width,
-                height,
-                sourceSprite.bounds,
+                pixelData.Pixels,
+                pixelData.Width,
+                pixelData.Height,
+                sprite.bounds,
                 sourceCollider,
                 spriteRenderer.flipX,
                 spriteRenderer.flipY,
@@ -414,14 +533,15 @@ namespace CQC.Game.Fracture
             Rigidbody2D body = CreateBody(
                 fragment,
                 sourceBody,
-                actualPieceCount);
+                pixelData.OpaquePixelCount,
+                sourceOpaquePixelCount);
             ApplyFragmentBehaviours(fragment);
             ApplySeparationImpulse(
                 body,
-                fragmentPixels,
-                width,
-                height,
-                sourceSprite,
+                pixelData.Pixels,
+                pixelData.Width,
+                pixelData.Height,
+                sprite,
                 pieceIndex,
                 actualPieceCount);
 
@@ -433,9 +553,7 @@ namespace CQC.Game.Fracture
 
         private static Texture2D CreateFragmentTexture(
             Sprite sourceSprite,
-            Color32[] pixels,
-            int width,
-            int height,
+            FragmentPixelData pixelData,
             int pieceIndex)
         {
             GraphicsFormat graphicsFormat =
@@ -444,8 +562,8 @@ namespace CQC.Game.Fracture
                     ? GraphicsFormat.R8G8B8A8_SRGB
                     : GraphicsFormat.R8G8B8A8_UNorm;
             var texture = new Texture2D(
-                width,
-                height,
+                pixelData.Width,
+                pixelData.Height,
                 graphicsFormat,
                 TextureCreationFlags.DontUploadUponCreate)
             {
@@ -453,7 +571,7 @@ namespace CQC.Game.Fracture
                 filterMode = sourceSprite.texture.filterMode,
                 wrapMode = TextureWrapMode.Clamp
             };
-            texture.SetPixels32(pixels);
+            texture.SetPixels32(pixelData.Pixels);
             texture.Apply(false, false);
             return texture;
         }
@@ -622,7 +740,8 @@ namespace CQC.Game.Fracture
         private Rigidbody2D CreateBody(
             GameObject fragment,
             Rigidbody2D source,
-            int actualPieceCount)
+            int fragmentOpaquePixelCount,
+            int sourceOpaquePixelCount)
         {
             if (!createRigidbodies && source == null)
                 return null;
@@ -635,7 +754,11 @@ namespace CQC.Game.Fracture
             body.simulated = source.simulated;
             body.useAutoMass = source.useAutoMass;
             if (!source.useAutoMass)
-                body.mass = source.mass / Mathf.Max(1, actualPieceCount);
+            {
+                float massRatio = fragmentOpaquePixelCount /
+                    (float)Mathf.Max(1, sourceOpaquePixelCount);
+                body.mass = Mathf.Max(0.0001f, source.mass * massRatio);
+            }
             body.gravityScale = source.gravityScale;
             body.linearDamping = source.linearDamping;
             body.angularDamping = source.angularDamping;
@@ -699,6 +822,7 @@ namespace CQC.Game.Fracture
             minimumPieceCount = source.minimumPieceCount;
             maximumPieceCount = source.maximumPieceCount;
             crackJaggedness = source.crackJaggedness;
+            fracturePixelSize = source.fracturePixelSize;
             fragmentBehaviours = source.fragmentBehaviours;
             fragmentLifetime = source.fragmentLifetime;
             createRigidbodies = source.createRigidbodies;
@@ -707,6 +831,7 @@ namespace CQC.Game.Fracture
             colliderSimplificationPixels =
                 source.colliderSimplificationPixels;
             separationImpulse = source.separationImpulse;
+            angularSeparationImpulse = source.angularSeparationImpulse;
             breakEffectPositionSpacing = source.breakEffectPositionSpacing;
             destroyOriginalObject = source.destroyOriginalObject;
         }
@@ -777,6 +902,7 @@ namespace CQC.Game.Fracture
             Vector2 localOffset = sourceSprite.bounds.min +
                 Vector3.Scale(centroid, sourceSprite.bounds.size);
             Vector2 direction = transform.TransformVector(localOffset).normalized;
+
             if (direction.sqrMagnitude < Mathf.Epsilon)
             {
                 float angle = pieceIndex * Mathf.PI * 2f / actualPieceCount;
@@ -784,6 +910,15 @@ namespace CQC.Game.Fracture
             }
 
             body.AddForce(direction * SeparationImpulse, ForceMode2D.Impulse);
+            if (AngularSeparationImpulse > 0f)
+            {
+                float spinDirection = (pieceIndex & 1) == 0 ? 1f : -1f;
+                float spinVariation = 0.65f +
+                    Mathf.Abs(Mathf.Sin((pieceIndex + 1) * 2.17f)) * 0.35f;
+                body.AddTorque(
+                    spinDirection * AngularSeparationImpulse * spinVariation,
+                    ForceMode2D.Impulse);
+            }
         }
 
         private void ReplaceOriginal()
@@ -805,16 +940,90 @@ namespace CQC.Game.Fracture
             enabled = false;
         }
 
-        private static Color32[] BuildFragmentPixels(
+        private static FragmentPixelData[] BuildFragmentPixelData(
             Color32[] source,
             int[] labels,
-            int pieceIndex)
+            int width,
+            int height,
+            int pieceCount)
         {
-            var result = new Color32[source.Length];
-            for (int i = 0; i < source.Length; i++)
+            using var nativeSource = new NativeArray<Color32>(
+                source,
+                Allocator.TempJob);
+            using var nativeLabels = new NativeArray<int>(
+                labels,
+                Allocator.TempJob);
+            using var bounds = new NativeArray<int4>(
+                pieceCount,
+                Allocator.TempJob);
+            using var opaquePixelCounts = new NativeArray<int>(
+                pieceCount,
+                Allocator.TempJob);
+            new FragmentBoundsJob
             {
-                if (labels[i] == pieceIndex)
-                    result[i] = source[i];
+                Pixels = nativeSource,
+                Labels = nativeLabels,
+                Width = width,
+                Height = height,
+                Bounds = bounds,
+                OpaquePixelCounts = opaquePixelCounts
+            }.Schedule(pieceCount, 1).Complete();
+
+            var croppedPixels = new NativeArray<Color32>[pieceCount];
+            var result = new FragmentPixelData[pieceCount];
+            JobHandle cropHandle = default;
+            try
+            {
+                for (int pieceIndex = 0;
+                     pieceIndex < pieceCount;
+                     pieceIndex++)
+                {
+                    int4 pieceBounds = bounds[pieceIndex];
+                    int cropWidth = math.max(1, pieceBounds.z - pieceBounds.x);
+                    int cropHeight = math.max(1, pieceBounds.w - pieceBounds.y);
+                    croppedPixels[pieceIndex] = new NativeArray<Color32>(
+                        cropWidth * cropHeight,
+                        Allocator.TempJob,
+                        NativeArrayOptions.UninitializedMemory);
+                    JobHandle pieceHandle = new CropFragmentPixelsJob
+                    {
+                        SourcePixels = nativeSource,
+                        Labels = nativeLabels,
+                        PieceIndex = pieceIndex,
+                        SourceWidth = width,
+                        CropOffset = pieceBounds.xy,
+                        CropWidth = cropWidth,
+                        CroppedPixels = croppedPixels[pieceIndex]
+                    }.Schedule(croppedPixels[pieceIndex].Length, 64);
+                    cropHandle = JobHandle.CombineDependencies(
+                        cropHandle,
+                        pieceHandle);
+                }
+
+                cropHandle.Complete();
+                for (int pieceIndex = 0;
+                     pieceIndex < pieceCount;
+                     pieceIndex++)
+                {
+                    int4 pieceBounds = bounds[pieceIndex];
+                    int cropWidth = math.max(1, pieceBounds.z - pieceBounds.x);
+                    int cropHeight = math.max(1, pieceBounds.w - pieceBounds.y);
+                    result[pieceIndex] = new FragmentPixelData(
+                        croppedPixels[pieceIndex].ToArray(),
+                        cropWidth,
+                        cropHeight,
+                        pieceBounds.xy,
+                        opaquePixelCounts[pieceIndex]);
+                }
+            }
+            finally
+            {
+                cropHandle.Complete();
+                for (int i = 0; i < croppedPixels.Length; i++)
+                {
+                    if (croppedPixels[i].IsCreated)
+                        croppedPixels[i].Dispose();
+                }
             }
 
             return result;
