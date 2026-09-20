@@ -29,7 +29,7 @@ namespace Game.Player
         {
             PlayerID = id;
             this.m_InputUser = inputUser;
-            account = account;
+            m_Account = account;
         }
 
         public int PlayerID { get; private set; }

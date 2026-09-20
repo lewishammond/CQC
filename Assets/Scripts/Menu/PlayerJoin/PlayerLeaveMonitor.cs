@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 
 namespace CQC.Game.Menu.PlayerJoin
 {
-    public sealed class PlayerLeaveMonitor : MonoBehaviour
+    internal sealed class PlayerLeaveMonitor : MonoBehaviour
     {
         [SerializeField] private InputActionReference leaveAction;
 
@@ -21,12 +21,10 @@ namespace CQC.Game.Menu.PlayerJoin
             m_PlayerDatabase.PlayerAdded += OnPlayerAdded;
             m_PlayerDatabase.PlayersChanged += SynchronizeRegisteredPlayers;
             SynchronizeRegisteredPlayers();
-            StartListening();
         }
 
         private void OnDisable()
         {
-            StopListening();
 
             if (m_PlayerDatabase != null)
             {
@@ -38,7 +36,7 @@ namespace CQC.Game.Menu.PlayerJoin
             m_RegisteredPlayers.Clear();
         }
 
-        private void StartListening()
+        public void StartListening()
         {
             if (m_IsListening)
                 return;
@@ -58,7 +56,7 @@ namespace CQC.Game.Menu.PlayerJoin
             }
         }
 
-        private void StopListening()
+        public void StopListening()
         {
             if (!m_IsListening)
                 return;

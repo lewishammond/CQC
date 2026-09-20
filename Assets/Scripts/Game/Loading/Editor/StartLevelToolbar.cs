@@ -5,6 +5,7 @@ using System.Linq;
 using CQC.Game.GameModes;
 using CQC.Game.Maps;
 using Game.Player;
+using Unity.PlatformToolkit;
 using ShipDatabaseAsset = CQC.Game.ShipDefinition.ShipDatabase;
 using ShipDefinitionAsset = CQC.Game.ShipDefinition.ShipDefinition;
 using UnityEditor;
@@ -58,6 +59,7 @@ namespace CQC.Game.Loading.Editor
 
             public int PlayerID { get; private set; }
             public UnityEngine.InputSystem.Users.InputUser InputUser => default;
+            public IAccount Account { get; }
             public GameObject SpawnedShip { get; set; }
 
             void IPlayer.SetPlayerID(int playerID)

@@ -18,7 +18,7 @@ namespace CQC.Game.Menu.PlayerJoin
         }
     }
     
-    public class PlayerJoinMonitor : MonoBehaviour
+    internal class PlayerJoinMonitor : MonoBehaviour
     {
         [SerializeField] private InputActionReference joinAction;
         private bool m_IsListening = false;
@@ -26,7 +26,7 @@ namespace CQC.Game.Menu.PlayerJoin
         public event EventHandler<PlayerJoinEventParams> OnNewRegisterAttempt;
         
         
-        private void StartListening()
+        internal void StartListening()
         {
             if (m_IsListening)
                 return;
@@ -36,7 +36,7 @@ namespace CQC.Game.Menu.PlayerJoin
             m_IsListening = true;
         }
 
-        private void StopListening()
+        internal void StopListening()
         {
             if (!m_IsListening)
                 return;

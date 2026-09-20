@@ -11,7 +11,17 @@ namespace CQC.Game.Menu.PlayerJoin
 
         private void OnEnable()
         {
-            //platformToolkit.
+            platformToolkit.RegisterExistingAccounts();
+            platformToolkit.StartListening();
+            joinMonitor.StartListening();
+            leaveMonitor.StartListening();
+        }
+        
+        private void OnDisable()
+        {
+            platformToolkit.StopListening();
+            joinMonitor.StopListening();
+            leaveMonitor.StopListening();
         }
     }
 }

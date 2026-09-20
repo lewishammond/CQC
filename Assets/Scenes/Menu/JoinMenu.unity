@@ -1538,6 +1538,8 @@ GameObject:
   - component: {fileID: 1875102245}
   - component: {fileID: 1875102244}
   - component: {fileID: 1875102243}
+  - component: {fileID: 1875102247}
+  - component: {fileID: 1875102246}
   m_Layer: 0
   m_Name: Listener
   m_TagString: Untagged
@@ -1599,6 +1601,33 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.Menu.PlayerJoin::CQC.Game.Menu.PlayerJoin.PlayerJoinMonitor
   joinAction: {fileID: 258106733025487245, guid: 9493d8923cd790d49b16cd8c9e043744, type: 3}
+--- !u!114 &1875102246
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1875102241}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6735703d03414775a681e9dbe1aedbc6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Menu.PlayerJoin::CQC.Game.Menu.PlayerJoin.PlayerRegisterCoordinator
+  platformToolkit: {fileID: 1875102247}
+  joinMonitor: {fileID: 1875102245}
+  leaveMonitor: {fileID: 1875102244}
+--- !u!114 &1875102247
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1875102241}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b7e3f023dc464f22839feb8c2d573035, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Menu.PlayerJoin::CQC.Game.Menu.PlayerJoin.PlatformToolKitRegister
 --- !u!1 &1917501585
 GameObject:
   m_ObjectHideFlags: 0
