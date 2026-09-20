@@ -42,7 +42,8 @@ namespace CQC.Game.Fracture.Tests
             var breakable = source.AddComponent<BreakableObject>();
             breakable.PieceCount = 3;
             breakable.CrackJaggedness = 1f;
-            breakable.FragmentBehaviours = FragmentBehaviours.None;
+            breakable.FragmentBehaviours = FragmentBehaviours.Despawn;
+            breakable.FragmentLifetime = 3.15f;
             breakable.DestroyOriginalObject = false;
             breakable.CreateRigidbodies = true;
             breakable.SeparationImpulse = 0.2f;
@@ -51,7 +52,16 @@ namespace CQC.Game.Fracture.Tests
             FractureBreakResult result = null;
             breakable.Broken += (_, value) => result = value;
 
-            yield return breakable.LoadBeforePlayAsync();
+            Awaitable preparation = breakable.LoadBeforePlayAsync();
+            var preparationAwaiter = preparation.GetAwaiter();
+            while (!preparationAwaiter.IsCompleted)
+                yield return null;
+            preparationAwaiter.GetResult();
+            Assert.That(breakable.IsLoaded, Is.True);
+            GameObject fragmentManager =
+                GameObject.Find("Runtime Fracture Manager");
+            Assert.That(fragmentManager, Is.Not.Null);
+            m_Objects.Add(fragmentManager);
             Assert.That(breakable.TryBreak(), Is.True);
             Assert.That(result, Is.Not.Null);
             // Fragments is exposed as an IReadOnlyList but is backed by an array. Assert on
@@ -63,7 +73,13 @@ namespace CQC.Game.Fracture.Tests
             {
                 GameObject fragment = result.Fragments[i];
                 m_Objects.Add(fragment);
+                Assert.That(
+                    fragment.GetComponent("RuntimeFractureFragment"),
+                    Is.Null);
                 Assert.That(fragment.GetComponent<Rigidbody2D>(), Is.Not.Null);
+                Assert.That(
+                    fragment.GetComponent<Rigidbody2D>().linearVelocity.sqrMagnitude,
+                    Is.GreaterThan(0f));
                 Sprite fragmentSprite =
                     fragment.GetComponent<SpriteRenderer>().sprite;
                 Assert.That(fragmentSprite.texture.width, Is.LessThanOrEqualTo(width));
@@ -71,6 +87,7 @@ namespace CQC.Game.Fracture.Tests
                 PolygonCollider2D collider = fragment.GetComponent<PolygonCollider2D>();
                 Assert.That(collider, Is.Not.Null);
                 Assert.That(collider.pathCount, Is.GreaterThan(0));
+                Assert.That(collider.enabled, Is.True);
             }
 
             AssertFragmentsReconstructExactly(
@@ -96,6 +113,15 @@ namespace CQC.Game.Fracture.Tests
             yield return new WaitForFixedUpdate();
             yield return new WaitForFixedUpdate();
             yield return new WaitForSeconds(0.2f);
+
+            for (int i = 0; i < result.Fragments.Count; i++)
+            {
+                GameObject fragment = result.Fragments[i];
+                Assert.That(fragment.GetComponent<Collider2D>().enabled, Is.False);
+                Assert.That(
+                    fragment.GetComponent<SpriteRenderer>().color.a,
+                    Is.LessThan(1f).And.GreaterThan(0f));
+            }
         }
 
         [UnityTest]

@@ -310,7 +310,7 @@ namespace CQC.Game.Fracture
                 float targetRadius = innerSeed
                     ? math.lerp(0.12f, 0.24f, randomAmount)
                     : math.lerp(0.38f, 0.7f, randomAmount);
-                int seed = FindImpactRaySeed(
+                int seed = FindOrganicRaySeed(
                     new float2(math.cos(angle), math.sin(angle)),
                     targetRadius,
                     originPixel,
@@ -379,7 +379,7 @@ namespace CQC.Game.Fracture
                 : point;
         }
 
-        private int FindImpactRaySeed(
+        private int FindOrganicRaySeed(
             float2 direction,
             float targetRadius,
             int2 originPixel,

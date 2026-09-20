@@ -10,6 +10,7 @@ using UnityEngine.Experimental.Rendering;
 using UnityEngine.Pool;
 using UnityEngine.Rendering;
 using UnityEngine.Events;
+using UnityEngine.SceneManagement;
 using Random = UnityEngine.Random;
 
 namespace CQC.Game.Fracture
@@ -76,7 +77,8 @@ namespace CQC.Game.Fracture
         private FragmentBehaviours fragmentBehaviours = 0;
 
         [SerializeField, Min(0f)]
-        private float fragmentLifetime = 8f;
+        [Tooltip("Seconds a fragment remains alive. Only the final three seconds fade out.")]
+        private float fragmentLifetimeSeconds = 60f;
 
         [SerializeField]
         [Tooltip("Give every piece its own Rigidbody2D. Existing body settings are inherited.")]
@@ -85,9 +87,9 @@ namespace CQC.Game.Fracture
         [SerializeField]
         [Tooltip(
             "Allow fragments from the same break to collide with each other. " +
-            "Disabled by default to avoid building an expensive contact island " +
-            "between adjacent crack faces.")]
-        private bool fragmentsCollideWithEachOther = true;
+            "Enabled by default; disable only when large fragment groups create " +
+            "an expensive contact island.")]
+        private bool enableFragmentCollisions = true;
 
         [SerializeField, Min(0f)]
         [Tooltip(
@@ -100,8 +102,8 @@ namespace CQC.Game.Fracture
 
         [SerializeField, Min(0f)]
         [Tooltip(
-            "Maximum angular impulse applied to fragments. Impact fractures " +
-            "alternate spin direction to create a more readable burst.")]
+            "Maximum angular impulse applied when fragments are revealed. " +
+            "Pieces alternate spin direction to create a readable burst.")]
         private float angularSeparationImpulse = 0.12f;
 
         [SerializeField, Min(0f)]
@@ -122,6 +124,9 @@ namespace CQC.Game.Fracture
         private bool m_PrepareFailed;
         private GameObject[] m_PreparedFragments = Array.Empty<GameObject>();
         private Vector3[] m_PreparedLocalEffectPositions = Array.Empty<Vector3>();
+        private Rigidbody2D[] m_PreparedBodies = Array.Empty<Rigidbody2D>();
+        private Vector2[] m_PreparedImpulseDirections = Array.Empty<Vector2>();
+        private RuntimeFractureManager m_FragmentManager;
 
         private readonly struct FragmentPixelData
         {
@@ -204,8 +209,8 @@ namespace CQC.Game.Fracture
 
         public float FragmentLifetime
         {
-            get => Mathf.Max(0f, fragmentLifetime);
-            set => fragmentLifetime = Mathf.Max(0f, value);
+            get => Mathf.Max(0f, fragmentLifetimeSeconds);
+            set => fragmentLifetimeSeconds = Mathf.Max(0f, value);
         }
 
         public bool CreateRigidbodies
@@ -216,8 +221,8 @@ namespace CQC.Game.Fracture
 
         public bool FragmentsCollideWithEachOther
         {
-            get => fragmentsCollideWithEachOther;
-            set => fragmentsCollideWithEachOther = value;
+            get => enableFragmentCollisions;
+            set => enableFragmentCollisions = value;
         }
 
         public float ColliderSimplificationPixels
@@ -312,7 +317,20 @@ namespace CQC.Game.Fracture
                 worldEffectPositions[i] = transform.TransformPoint(m_PreparedLocalEffectPositions[i]);
 
             for (int i = 0; i < m_PreparedFragments.Length; i++)
+            {
                 m_PreparedFragments[i].SetActive(true);
+                ApplySeparationImpulse(
+                    m_PreparedBodies[i],
+                    transform.TransformVector(
+                        m_PreparedImpulseDirections[i]).normalized,
+                    i);
+                if ((fragmentBehaviours & FragmentBehaviours.Despawn) != 0)
+                {
+                    m_FragmentManager.DespawnAfter(
+                        m_PreparedFragments[i],
+                        FragmentLifetime);
+                }
+            }
 
             var result = new FractureBreakResult(
                 m_PreparedFragments,
@@ -381,6 +399,10 @@ namespace CQC.Game.Fracture
                     breakEffectPositions[i] = transform.InverseTransformPoint(breakEffectPositions[i]);
                 Rigidbody2D sourceBody = GetComponent<Rigidbody2D>();
                 Collider2D sourceCollider = GetComponent<Collider2D>();
+                m_FragmentManager =
+                    RuntimeFractureManager.GetOrCreate(gameObject.scene);
+                var preparedBodies = new Rigidbody2D[actualPieceCount];
+                var preparedImpulseDirections = new Vector2[actualPieceCount];
                 for (int pieceIndex = 0;
                      pieceIndex < actualPieceCount;
                      pieceIndex++)
@@ -394,11 +416,19 @@ namespace CQC.Game.Fracture
                         sourceBody,
                         sourceCollider);
                     fragments.Add(fragment);
+                    preparedBodies[pieceIndex] = fragment.GetComponent<Rigidbody2D>();
+                    preparedImpulseDirections[pieceIndex] =
+                        CalculateSeparationDirection(
+                            fragment.transform,
+                            pieceIndex,
+                            actualPieceCount);
                 }
 
                 ConfigureSiblingCollisions(fragments);
                 m_PreparedFragments = fragments.ToArray();
                 m_PreparedLocalEffectPositions = breakEffectPositions;
+                m_PreparedBodies = preparedBodies;
+                m_PreparedImpulseDirections = preparedImpulseDirections;
                 for (int i = 0; i < m_PreparedFragments.Length; i++)
                     m_PreparedFragments[i].SetActive(false);
                 m_IsPrepared = true;
@@ -481,6 +511,7 @@ namespace CQC.Game.Fracture
         {
             var fragment = new GameObject(
                 $"{gameObject.name} Fragment {pieceIndex + 1}");
+            SceneManager.MoveGameObjectToScene(fragment, gameObject.scene);
             fragment.layer = gameObject.layer;
             fragment.tag = gameObject.tag;
             fragment.transform.SetParent(transform.parent, false);
@@ -517,8 +548,7 @@ namespace CQC.Game.Fracture
             SpriteRenderer fragmentRenderer =
                 fragment.AddComponent<SpriteRenderer>();
             CopyRenderer(spriteRenderer, fragmentRenderer, sprite);
-            var runtimeAssets = fragment.AddComponent<RuntimeFractureFragment>();
-            runtimeAssets.SetAssets(sprite, texture);
+            m_FragmentManager.Register(fragment, sprite, texture);
 
             PolygonCollider2D collider = BuildCollider(
                 fragment,
@@ -530,20 +560,12 @@ namespace CQC.Game.Fracture
                 spriteRenderer.flipX,
                 spriteRenderer.flipY,
                 ColliderSimplificationPixels);
-            Rigidbody2D body = CreateBody(
+            CreateBody(
                 fragment,
                 sourceBody,
                 pixelData.OpaquePixelCount,
                 sourceOpaquePixelCount);
             ApplyFragmentBehaviours(fragment);
-            ApplySeparationImpulse(
-                body,
-                pixelData.Pixels,
-                pixelData.Width,
-                pixelData.Height,
-                sprite,
-                pieceIndex,
-                actualPieceCount);
 
             if (collider.pathCount == 0)
                 collider.enabled = false;
@@ -783,17 +805,12 @@ namespace CQC.Game.Fracture
             if ((fragmentBehaviours & FragmentBehaviours.PixelDestructible) != 0)
                 fragment.AddComponent<DestructionObject>();
 
-            if ((fragmentBehaviours & FragmentBehaviours.Despawn) != 0)
-            {
-                fragment.GetComponent<RuntimeFractureFragment>()
-                    .DespawnAfter(FragmentLifetime);
-            }
         }
 
         private void ConfigureSiblingCollisions(
             IReadOnlyList<GameObject> fragments)
         {
-            if (fragmentsCollideWithEachOther)
+            if (enableFragmentCollisions)
                 return;
 
             for (int firstIndex = 0;
@@ -824,10 +841,10 @@ namespace CQC.Game.Fracture
             crackJaggedness = source.crackJaggedness;
             fracturePixelSize = source.fracturePixelSize;
             fragmentBehaviours = source.fragmentBehaviours;
-            fragmentLifetime = source.fragmentLifetime;
+            fragmentLifetimeSeconds = source.fragmentLifetimeSeconds;
             createRigidbodies = source.createRigidbodies;
-            fragmentsCollideWithEachOther =
-                source.fragmentsCollideWithEachOther;
+            enableFragmentCollisions =
+                source.enableFragmentCollisions;
             colliderSimplificationPixels =
                 source.colliderSimplificationPixels;
             separationImpulse = source.separationImpulse;
@@ -879,34 +896,14 @@ namespace CQC.Game.Fracture
 
         private void ApplySeparationImpulse(
             Rigidbody2D body,
-            Color32[] fragmentPixels,
-            int width,
-            int height,
-            Sprite sourceSprite,
-            int pieceIndex,
-            int actualPieceCount)
+            Vector2 direction,
+            int pieceIndex)
         {
             if (body == null ||
                 body.bodyType != RigidbodyType2D.Dynamic ||
                 SeparationImpulse <= 0f)
             {
                 return;
-            }
-
-            Vector2 centroid = CalculateCentroid(fragmentPixels, width, height);
-            if (spriteRenderer.flipX)
-                centroid.x = 1f - centroid.x;
-            if (spriteRenderer.flipY)
-                centroid.y = 1f - centroid.y;
-
-            Vector2 localOffset = sourceSprite.bounds.min +
-                Vector3.Scale(centroid, sourceSprite.bounds.size);
-            Vector2 direction = transform.TransformVector(localOffset).normalized;
-
-            if (direction.sqrMagnitude < Mathf.Epsilon)
-            {
-                float angle = pieceIndex * Mathf.PI * 2f / actualPieceCount;
-                direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
             }
 
             body.AddForce(direction * SeparationImpulse, ForceMode2D.Impulse);
@@ -919,6 +916,24 @@ namespace CQC.Game.Fracture
                     spinDirection * AngularSeparationImpulse * spinVariation,
                     ForceMode2D.Impulse);
             }
+        }
+
+        private Vector2 CalculateSeparationDirection(
+            Transform fragmentTransform,
+            int pieceIndex,
+            int actualPieceCount)
+        {
+            Vector2 direction = transform
+                .InverseTransformPoint(fragmentTransform.position)
+                .normalized;
+
+            if (direction.sqrMagnitude < Mathf.Epsilon)
+            {
+                float angle = pieceIndex * Mathf.PI * 2f / actualPieceCount;
+                direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+            }
+
+            return direction;
         }
 
         private void ReplaceOriginal()
@@ -1027,27 +1042,6 @@ namespace CQC.Game.Fracture
             }
 
             return result;
-        }
-
-        private static Vector2 CalculateCentroid(
-            Color32[] pixels,
-            int width,
-            int height)
-        {
-            Vector2 sum = Vector2.zero;
-            int count = 0;
-            for (int i = 0; i < pixels.Length; i++)
-            {
-                if (pixels[i].a == 0)
-                    continue;
-
-                sum += new Vector2(
-                    (i % width + 0.5f) / width,
-                    (i / width + 0.5f) / height);
-                count++;
-            }
-
-            return count > 0 ? sum / count : new Vector2(0.5f, 0.5f);
         }
 
         private static bool TryReadSpritePixels(
