@@ -49,6 +49,7 @@ namespace CQC.Game.Fracture
     {
         private const int MinimumPieceCount = 2;
         private const int MaximumPieceCount = 32;
+        private const int MaximumFractureGridDimension = 48;
 
         [SerializeField] private SpriteRenderer spriteRenderer;
 
@@ -117,6 +118,7 @@ namespace CQC.Game.Fracture
         private bool destroyOriginalObject = true;
 
         private bool m_HasBroken;
+        private PendingPartition m_PendingPartition;
 
         private readonly struct FragmentPixelData
         {
@@ -125,13 +127,15 @@ namespace CQC.Game.Fracture
                 int width,
                 int height,
                 int2 offset,
-                int opaquePixelCount)
+                int opaquePixelCount,
+                Vector2[][] colliderPaths)
             {
                 Pixels = pixels;
                 Width = width;
                 Height = height;
                 Offset = offset;
                 OpaquePixelCount = opaquePixelCount;
+                ColliderPaths = colliderPaths;
             }
 
             public Color32[] Pixels { get; }
@@ -139,6 +143,108 @@ namespace CQC.Game.Fracture
             public int Height { get; }
             public int2 Offset { get; }
             public int OpaquePixelCount { get; }
+            public Vector2[][] ColliderPaths { get; }
+        }
+
+        private sealed class PendingPartition : IDisposable
+        {
+            public int Width;
+            public int Height;
+            public Sprite SourceSprite;
+            public Vector2? ImpactPoint;
+            public bool FlipX;
+            public bool FlipY;
+            public NativeArray<Color32> Pixels;
+            public NativeArray<Color32> SourceNativePixels;
+            public NativeArray<int> Labels;
+            public NativeArray<int> GridLabels;
+            public NativeArray<int> Seeds;
+            public NativeArray<int> ActualPieceCount;
+            public NativeArray<int> FrontierBucketHeads;
+            public NativeArray<int> FrontierNext;
+            public NativeArray<int4> Bounds;
+            public NativeArray<int> OpaquePixelCounts;
+            public NativeArray<Color32>[] CroppedPixels;
+            public NativeArray<byte>[] ColliderEdges;
+            public NativeList<int2>[] TraceVertices;
+            public NativeList<float2>[] ColliderVertices;
+            public NativeList<int2>[] PathRanges;
+            public NativeList<float2> BreakEffectPositions;
+            public float BreakEffectZ;
+            public bool CropsScheduled;
+            public JobHandle Handle;
+
+            public void Dispose()
+            {
+                Handle.Complete();
+                if (CroppedPixels != null)
+                {
+                    for (int i = 0; i < CroppedPixels.Length; i++)
+                    {
+                        if (CroppedPixels[i].IsCreated)
+                            CroppedPixels[i].Dispose();
+                    }
+                }
+                DisposeAll(ColliderEdges);
+                DisposeAll(TraceVertices);
+                DisposeAll(ColliderVertices);
+                DisposeAll(PathRanges);
+                if (BreakEffectPositions.IsCreated)
+                    BreakEffectPositions.Dispose();
+                if (OpaquePixelCounts.IsCreated)
+                    OpaquePixelCounts.Dispose();
+                if (Bounds.IsCreated)
+                    Bounds.Dispose();
+                if (FrontierNext.IsCreated)
+                    FrontierNext.Dispose();
+                if (FrontierBucketHeads.IsCreated)
+                    FrontierBucketHeads.Dispose();
+                if (ActualPieceCount.IsCreated)
+                    ActualPieceCount.Dispose();
+                if (Seeds.IsCreated)
+                    Seeds.Dispose();
+                if (Labels.IsCreated)
+                    Labels.Dispose();
+                if (GridLabels.IsCreated)
+                    GridLabels.Dispose();
+                if (Pixels.IsCreated)
+                    Pixels.Dispose();
+                if (SourceNativePixels.IsCreated)
+                    SourceNativePixels.Dispose();
+            }
+
+            private static void DisposeAll(NativeArray<byte>[] arrays)
+            {
+                if (arrays == null)
+                    return;
+                for (int i = 0; i < arrays.Length; i++)
+                {
+                    if (arrays[i].IsCreated)
+                        arrays[i].Dispose();
+                }
+            }
+
+            private static void DisposeAll(NativeList<int2>[] lists)
+            {
+                if (lists == null)
+                    return;
+                for (int i = 0; i < lists.Length; i++)
+                {
+                    if (lists[i].IsCreated)
+                        lists[i].Dispose();
+                }
+            }
+
+            private static void DisposeAll(NativeList<float2>[] lists)
+            {
+                if (lists == null)
+                    return;
+                for (int i = 0; i < lists.Length; i++)
+                {
+                    if (lists[i].IsCreated)
+                        lists[i].Dispose();
+                }
+            }
         }
 
         public int PieceCount
@@ -255,6 +361,24 @@ namespace CQC.Game.Fracture
                 spriteRenderer = GetComponent<SpriteRenderer>();
         }
 
+        private void FixedUpdate()
+        {
+            PendingPartition pending = m_PendingPartition;
+            if (pending == null)
+                return;
+
+            CompletePendingPartition(pending);
+        }
+
+        private void OnDestroy()
+        {
+            if (m_PendingPartition == null)
+                return;
+
+            m_PendingPartition.Dispose();
+            m_PendingPartition = null;
+        }
+
         private void OnValidate()
         {
             PieceCountRange = new Vector2Int(
@@ -279,8 +403,10 @@ namespace CQC.Game.Fracture
         }
 
         /// <summary>
-        /// Breaks the sprite around a world-space impact point. Fracture lines
-        /// radiate from the hit and fragment impulses travel away from it.
+        /// Schedules a break around a world-space impact point. Fracture lines
+        /// radiate from the hit and fragment impulses travel away from it. The
+        /// completed result is delivered through OnBroken/Broken after the
+        /// two-stage job pipeline finishes on subsequent fixed updates.
         /// </summary>
         public bool TryBreak(Vector2 impactPoint)
         {
@@ -309,38 +435,223 @@ namespace CQC.Game.Fracture
                 return false;
             }
 
-            if (!TryPartition(
+            if (!TryBeginPartition(
                     sourcePixels,
                     width,
                     height,
                     sourceSprite,
-                    impactPoint,
-                    out int[] labels,
-                    out int actualPieceCount))
+                    impactPoint))
             {
                 return false;
             }
 
             m_HasBroken = true;
+            return true;
+        }
+
+        private void CompletePendingPartition(PendingPartition pending)
+        {
+            bool retainPending = false;
+            try
+            {
+                pending.Handle.Complete();
+                int actualPieceCount = pending.ActualPieceCount[0];
+                if (actualPieceCount < MinimumPieceCount)
+                {
+                    m_HasBroken = false;
+                    return;
+                }
+
+                if (!pending.CropsScheduled)
+                {
+                    SchedulePendingCrops(pending, actualPieceCount);
+                    retainPending = true;
+                    return;
+                }
+
+                FragmentPixelData[] fragmentPixelData =
+                    ReadPendingFragmentPixels(pending, actualPieceCount);
+                Vector3[] breakEffectPositions =
+                    ReadPendingBreakEffectPositions(pending);
+                FinalizeBreak(
+                    pending.SourceSprite,
+                    pending.ImpactPoint,
+                    actualPieceCount,
+                    fragmentPixelData,
+                    breakEffectPositions);
+            }
+            catch (Exception exception)
+            {
+                m_HasBroken = false;
+                Debug.LogException(exception, this);
+            }
+            finally
+            {
+                if (!retainPending)
+                {
+                    if (ReferenceEquals(m_PendingPartition, pending))
+                        m_PendingPartition = null;
+                    pending.Dispose();
+                }
+            }
+        }
+
+        private static void SchedulePendingCrops(
+            PendingPartition pending,
+            int actualPieceCount)
+        {
+            pending.CroppedPixels =
+                new NativeArray<Color32>[actualPieceCount];
+            pending.ColliderEdges =
+                new NativeArray<byte>[actualPieceCount];
+            pending.TraceVertices =
+                new NativeList<int2>[actualPieceCount];
+            pending.ColliderVertices =
+                new NativeList<float2>[actualPieceCount];
+            pending.PathRanges =
+                new NativeList<int2>[actualPieceCount];
+            JobHandle colliderHandle = default;
+            for (int pieceIndex = 0;
+                 pieceIndex < actualPieceCount;
+                 pieceIndex++)
+            {
+                int4 pieceBounds = pending.Bounds[pieceIndex];
+                int cropWidth = math.max(1, pieceBounds.z - pieceBounds.x);
+                int cropHeight = math.max(1, pieceBounds.w - pieceBounds.y);
+                pending.CroppedPixels[pieceIndex] =
+                    new NativeArray<Color32>(
+                        cropWidth * cropHeight,
+                        Allocator.Persistent,
+                        NativeArrayOptions.UninitializedMemory);
+                JobHandle pieceHandle = new CropFragmentPixelsJob
+                {
+                    SourcePixels = pending.SourceNativePixels,
+                    Labels = pending.Labels,
+                    PieceIndex = pieceIndex,
+                    SourceWidth = pending.Width,
+                    CropOffset = pieceBounds.xy,
+                    CropWidth = cropWidth,
+                    CroppedPixels = pending.CroppedPixels[pieceIndex]
+                }.Schedule(
+                    pending.CroppedPixels[pieceIndex].Length,
+                    64);
+                int maximumEdges = cropWidth * cropHeight * 4;
+                pending.ColliderEdges[pieceIndex] =
+                    new NativeArray<byte>(
+                        (cropWidth + 1) * (cropHeight + 1),
+                        Allocator.Persistent);
+                pending.TraceVertices[pieceIndex] =
+                    new NativeList<int2>(maximumEdges, Allocator.Persistent);
+                pending.ColliderVertices[pieceIndex] =
+                    new NativeList<float2>(maximumEdges, Allocator.Persistent);
+                pending.PathRanges[pieceIndex] =
+                    new NativeList<int2>(
+                        cropWidth * cropHeight,
+                        Allocator.Persistent);
+                float2 spriteSize = new float2(cropWidth, cropHeight) /
+                    pending.SourceSprite.pixelsPerUnit;
+                JobHandle pathHandle = new PixelColliderPathJob
+                {
+                    Pixels = pending.CroppedPixels[pieceIndex],
+                    TextureWidth = cropWidth,
+                    TextureHeight = cropHeight,
+                    TextureRectMin = int2.zero,
+                    TextureRectSize = new int2(cropWidth, cropHeight),
+                    SpriteBoundsMin = -spriteSize * 0.5f,
+                    SpriteBoundsSize = spriteSize,
+                    FlipX = pending.FlipX,
+                    FlipY = pending.FlipY,
+                    Edges = pending.ColliderEdges[pieceIndex],
+                    TraceVertices = pending.TraceVertices[pieceIndex],
+                    ColliderVertices = pending.ColliderVertices[pieceIndex],
+                    PathRanges = pending.PathRanges[pieceIndex]
+                }.Schedule(pieceHandle);
+                colliderHandle = JobHandle.CombineDependencies(
+                    colliderHandle,
+                    pathHandle);
+            }
+
+            pending.Handle = colliderHandle;
+            pending.CropsScheduled = true;
+            JobHandle.ScheduleBatchedJobs();
+        }
+
+        private static FragmentPixelData[] ReadPendingFragmentPixels(
+            PendingPartition pending,
+            int actualPieceCount)
+        {
+            var result = new FragmentPixelData[actualPieceCount];
+            for (int pieceIndex = 0;
+                 pieceIndex < actualPieceCount;
+                 pieceIndex++)
+            {
+                int4 pieceBounds = pending.Bounds[pieceIndex];
+                int cropWidth = math.max(1, pieceBounds.z - pieceBounds.x);
+                int cropHeight = math.max(1, pieceBounds.w - pieceBounds.y);
+                result[pieceIndex] = new FragmentPixelData(
+                    pending.CroppedPixels[pieceIndex].ToArray(),
+                    cropWidth,
+                    cropHeight,
+                    pieceBounds.xy,
+                    pending.OpaquePixelCounts[pieceIndex],
+                    ReadColliderPaths(pending, pieceIndex));
+            }
+
+            return result;
+        }
+
+        private static Vector2[][] ReadColliderPaths(
+            PendingPartition pending,
+            int pieceIndex)
+        {
+            NativeList<int2> ranges = pending.PathRanges[pieceIndex];
+            NativeList<float2> vertices = pending.ColliderVertices[pieceIndex];
+            var result = new Vector2[ranges.Length][];
+            for (int pathIndex = 0; pathIndex < ranges.Length; pathIndex++)
+            {
+                int2 range = ranges[pathIndex];
+                var path = new Vector2[range.y];
+                for (int pointIndex = 0; pointIndex < range.y; pointIndex++)
+                {
+                    float2 point = vertices[range.x + pointIndex];
+                    path[pointIndex] = new Vector2(point.x, point.y);
+                }
+                result[pathIndex] = path;
+            }
+
+            return result;
+        }
+
+        private static Vector3[] ReadPendingBreakEffectPositions(
+            PendingPartition pending)
+        {
+            var result = new Vector3[pending.BreakEffectPositions.Length];
+            for (int i = 0; i < result.Length; i++)
+            {
+                float2 point = pending.BreakEffectPositions[i];
+                result[i] = new Vector3(
+                    point.x,
+                    point.y,
+                    pending.BreakEffectZ);
+            }
+
+            return result;
+        }
+
+        private void FinalizeBreak(
+            Sprite sourceSprite,
+            Vector2? impactPoint,
+            int actualPieceCount,
+            FragmentPixelData[] fragmentPixelData,
+            Vector3[] breakEffectPositions)
+        {
             List<GameObject> fragments = ListPool<GameObject>.Get();
             try
             {
-                FragmentPixelData[] fragmentPixelData =
-                    BuildFragmentPixelData(
-                        sourcePixels,
-                        labels,
-                        width,
-                        height,
-                        actualPieceCount);
                 int sourceOpaquePixelCount = 0;
                 for (int i = 0; i < fragmentPixelData.Length; i++)
                     sourceOpaquePixelCount += fragmentPixelData[i].OpaquePixelCount;
 
-                Vector3[] breakEffectPositions = BuildBreakEffectPositions(
-                    labels,
-                    width,
-                    height,
-                    sourceSprite.bounds);
                 Rigidbody2D sourceBody = GetComponent<Rigidbody2D>();
                 Collider2D sourceCollider = GetComponent<Collider2D>();
                 for (int pieceIndex = 0;
@@ -367,7 +678,6 @@ namespace CQC.Game.Fracture
                 onBroken?.Invoke(result);
                 Broken?.Invoke(this, result);
                 ReplaceOriginal();
-                return true;
             }
             catch (Exception exception)
             {
@@ -379,7 +689,6 @@ namespace CQC.Game.Fracture
                 }
 
                 Debug.LogException(exception, this);
-                return false;
             }
             finally
             {
@@ -387,63 +696,160 @@ namespace CQC.Game.Fracture
             }
         }
 
-        private bool TryPartition(
+        private bool TryBeginPartition(
             Color32[] sourcePixels,
             int width,
             int height,
             Sprite sourceSprite,
-            Vector2? impactPoint,
-            out int[] labels,
-            out int actualPieceCount)
+            Vector2? impactPoint)
         {
             Vector2Int countRange = PieceCountRange;
             int requestedPieces = Mathf.Min(
                 Random.Range(countRange.x, countRange.y + 1),
                 sourcePixels.Length);
-            using var pixels = new NativeArray<Color32>(
-                sourcePixels,
-                Allocator.TempJob);
-            using var nativeLabels = new NativeArray<int>(
-                sourcePixels.Length,
-                Allocator.TempJob,
-                NativeArrayOptions.UninitializedMemory);
-            using var seeds = new NativeArray<int>(
-                requestedPieces,
-                Allocator.TempJob,
-                NativeArrayOptions.UninitializedMemory);
-            using var count = new NativeArray<int>(1, Allocator.TempJob);
-            using var heap = new NativeList<FractureFrontierNode>(
-                sourcePixels.Length,
-                Allocator.TempJob);
+            int processingPixelSize = Mathf.Max(
+                FracturePixelSize,
+                Mathf.CeilToInt(
+                    Mathf.Max(width, height) /
+                    (float)MaximumFractureGridDimension));
+            int gridWidth = Mathf.CeilToInt(width / (float)processingPixelSize);
+            int gridHeight = Mathf.CeilToInt(height / (float)processingPixelSize);
+            int gridLength = gridWidth * gridHeight;
+            var pending = new PendingPartition
+            {
+                Width = width,
+                Height = height,
+                SourceSprite = sourceSprite,
+                ImpactPoint = impactPoint,
+                FlipX = spriteRenderer.flipX,
+                FlipY = spriteRenderer.flipY,
+                Pixels = new NativeArray<Color32>(
+                    gridLength,
+                    Allocator.Persistent,
+                    NativeArrayOptions.UninitializedMemory),
+                Labels = new NativeArray<int>(
+                    sourcePixels.Length,
+                    Allocator.Persistent,
+                    NativeArrayOptions.UninitializedMemory),
+                GridLabels = new NativeArray<int>(
+                    gridLength,
+                    Allocator.Persistent,
+                    NativeArrayOptions.UninitializedMemory),
+                Seeds = new NativeArray<int>(
+                    requestedPieces,
+                    Allocator.Persistent,
+                    NativeArrayOptions.UninitializedMemory),
+                ActualPieceCount = new NativeArray<int>(
+                    1,
+                    Allocator.Persistent),
+                FrontierBucketHeads = new NativeArray<int>(
+                    SpriteFracturePartitionJob.FrontierBucketCapacity,
+                    Allocator.Persistent,
+                    NativeArrayOptions.UninitializedMemory),
+                FrontierNext = new NativeArray<int>(
+                    gridLength,
+                    Allocator.Persistent,
+                    NativeArrayOptions.UninitializedMemory),
+                Bounds = new NativeArray<int4>(
+                    requestedPieces,
+                    Allocator.Persistent,
+                    NativeArrayOptions.UninitializedMemory),
+                OpaquePixelCounts = new NativeArray<int>(
+                    requestedPieces,
+                    Allocator.Persistent,
+                    NativeArrayOptions.UninitializedMemory),
+                SourceNativePixels = new NativeArray<Color32>(
+                    sourcePixels,
+                    Allocator.Persistent),
+                BreakEffectPositions = new NativeList<float2>(
+                    width * height,
+                    Allocator.Persistent),
+                BreakEffectZ = transform.position.z
+            };
 
             bool hasImpact = impactPoint.HasValue;
-            int2 impactPixel = hasImpact
+            int2 sourceImpactPixel = hasImpact
                 ? WorldToPixel(impactPoint.Value, sourceSprite, width, height)
                 : default;
+            int2 impactPixel = sourceImpactPixel / processingPixelSize;
+
+            JobHandle buildGridHandle = new BuildFractureGridJob
+            {
+                SourcePixels = pending.SourceNativePixels,
+                SourceWidth = width,
+                SourceHeight = height,
+                GridWidth = gridWidth,
+                PixelSize = processingPixelSize,
+                GridPixels = pending.Pixels
+            }.Schedule(gridLength, 32);
 
             var job = new SpriteFracturePartitionJob
             {
-                Pixels = pixels,
-                Width = width,
-                Height = height,
+                Pixels = pending.Pixels,
+                Width = gridWidth,
+                Height = gridHeight,
                 RequestedPieceCount = requestedPieces,
                 RandomSeed = (uint)(GetEntityId().GetHashCode() * Random.Range(0, 1987) ^ Time.frameCount),
                 Jaggedness = CrackJaggedness,
-                FracturePixelSize = FracturePixelSize,
+                FracturePixelSize = 1,
                 HasImpact = hasImpact ? (byte)1 : (byte)0,
                 ImpactPixel = impactPixel,
-                Labels = nativeLabels,
-                Seeds = seeds,
-                ActualPieceCount = count,
-                Heap = heap
+                Labels = pending.GridLabels,
+                Seeds = pending.Seeds,
+                ActualPieceCount = pending.ActualPieceCount,
+                FrontierBucketHeads = pending.FrontierBucketHeads,
+                FrontierNext = pending.FrontierNext
             };
 
-            job.Schedule().Complete();
-            actualPieceCount = count[0];
-            labels = actualPieceCount >= 2
-                ? nativeLabels.ToArray()
-                : null;
-            return labels != null;
+            try
+            {
+                JobHandle partitionHandle = job.Schedule(buildGridHandle);
+                JobHandle expandHandle = new ExpandFractureLabelsJob
+                {
+                    SourcePixels = pending.SourceNativePixels,
+                    GridLabels = pending.GridLabels,
+                    SourceWidth = width,
+                    GridWidth = gridWidth,
+                    PixelSize = processingPixelSize,
+                    Labels = pending.Labels
+                }.Schedule(sourcePixels.Length, 128, partitionHandle);
+                JobHandle boundsHandle = new FragmentBoundsJob
+                {
+                    Pixels = pending.SourceNativePixels,
+                    Labels = pending.Labels,
+                    Width = width,
+                    Height = height,
+                    Bounds = pending.Bounds,
+                    OpaquePixelCounts = pending.OpaquePixelCounts
+                }.Schedule(requestedPieces, 1, expandHandle);
+                Bounds sourceBounds = sourceSprite.bounds;
+                JobHandle crackHandle = new SpriteCrackSampleJob
+                {
+                    Labels = pending.Labels,
+                    Width = width,
+                    Height = height,
+                    SpriteBoundsMin = new float2(
+                        sourceBounds.min.x,
+                        sourceBounds.min.y),
+                    SpriteBoundsSize = new float2(
+                        sourceBounds.size.x,
+                        sourceBounds.size.y),
+                    LocalToWorld = transform.localToWorldMatrix,
+                    MinimumWorldSpacing = BreakEffectPositionSpacing,
+                    WorldPositions = pending.BreakEffectPositions
+                }.Schedule(expandHandle);
+                pending.Handle = JobHandle.CombineDependencies(
+                    boundsHandle,
+                    crackHandle);
+                JobHandle.ScheduleBatchedJobs();
+                m_PendingPartition = pending;
+                return true;
+            }
+            catch
+            {
+                pending.Dispose();
+                throw;
+            }
         }
 
         private GameObject CreateFragment(
@@ -499,13 +905,11 @@ namespace CQC.Game.Fracture
 
             PolygonCollider2D collider = BuildCollider(
                 fragment,
-                pixelData.Pixels,
+                pixelData.ColliderPaths,
                 pixelData.Width,
                 pixelData.Height,
                 sprite.bounds,
                 sourceCollider,
-                spriteRenderer.flipX,
-                spriteRenderer.flipY,
                 ColliderSimplificationPixels);
             Rigidbody2D body = CreateBody(
                 fragment,
@@ -580,75 +984,28 @@ namespace CQC.Game.Fracture
 
         private static PolygonCollider2D BuildCollider(
             GameObject fragment,
-            Color32[] pixels,
+            Vector2[][] paths,
             int width,
             int height,
             Bounds spriteBounds,
             Collider2D sourceCollider,
-            bool flipX,
-            bool flipY,
             float simplificationPixels)
         {
-            int maximumEdges = width * height * 4;
-            using var nativePixels = new NativeArray<Color32>(
-                pixels,
-                Allocator.TempJob);
-            using var edges = new NativeArray<byte>(
-                (width + 1) * (height + 1),
-                Allocator.TempJob);
-            using var traceVertices = new NativeList<int2>(
-                maximumEdges,
-                Allocator.TempJob);
-            using var colliderVertices = new NativeList<float2>(
-                maximumEdges,
-                Allocator.TempJob);
-            using var pathRanges = new NativeList<int2>(
-                width * height,
-                Allocator.TempJob);
-
-            var pathJob = new PixelColliderPathJob
-            {
-                Pixels = nativePixels,
-                TextureWidth = width,
-                TextureHeight = height,
-                TextureRectMin = int2.zero,
-                TextureRectSize = new int2(width, height),
-                SpriteBoundsMin = new float2(
-                    spriteBounds.min.x,
-                    spriteBounds.min.y),
-                SpriteBoundsSize = new float2(
-                    spriteBounds.size.x,
-                    spriteBounds.size.y),
-                FlipX = flipX,
-                FlipY = flipY,
-                Edges = edges,
-                TraceVertices = traceVertices,
-                ColliderVertices = colliderVertices,
-                PathRanges = pathRanges
-            };
-            pathJob.Schedule().Complete();
-
             PolygonCollider2D collider =
                 fragment.AddComponent<PolygonCollider2D>();
-            collider.pathCount = pathRanges.Length;
+            collider.pathCount = paths.Length;
             float localPixelSize = Mathf.Min(
                 spriteBounds.size.x / width,
                 spriteBounds.size.y / height);
             float simplificationTolerance =
                 simplificationPixels * localPixelSize;
-            for (int pathIndex = 0; pathIndex < pathRanges.Length; pathIndex++)
+            for (int pathIndex = 0; pathIndex < paths.Length; pathIndex++)
             {
-                int2 range = pathRanges[pathIndex];
-                var path = new Vector2[range.y];
-                for (int pointIndex = 0; pointIndex < range.y; pointIndex++)
-                {
-                    float2 point = colliderVertices[range.x + pointIndex];
-                    path[pointIndex] = new Vector2(point.x, point.y);
-                }
-
                 collider.SetPath(
                     pathIndex,
-                    SimplifyClosedPath(path, simplificationTolerance));
+                    SimplifyClosedPath(
+                        paths[pathIndex],
+                        simplificationTolerance));
             }
 
             if (sourceCollider != null)
@@ -814,47 +1171,6 @@ namespace CQC.Game.Fracture
             destroyOriginalObject = source.destroyOriginalObject;
         }
 
-        private Vector3[] BuildBreakEffectPositions(
-            int[] labels,
-            int width,
-            int height,
-            Bounds spriteBounds)
-        {
-            using var nativeLabels = new NativeArray<int>(
-                labels,
-                Allocator.TempJob);
-            using var positions = new NativeList<float2>(
-                width * height,
-                Allocator.TempJob);
-            var job = new SpriteCrackSampleJob
-            {
-                Labels = nativeLabels,
-                Width = width,
-                Height = height,
-                SpriteBoundsMin = new float2(
-                    spriteBounds.min.x,
-                    spriteBounds.min.y),
-                SpriteBoundsSize = new float2(
-                    spriteBounds.size.x,
-                    spriteBounds.size.y),
-                LocalToWorld = transform.localToWorldMatrix,
-                MinimumWorldSpacing = BreakEffectPositionSpacing,
-                WorldPositions = positions
-            };
-            job.Schedule().Complete();
-
-            var result = new Vector3[positions.Length];
-            for (int i = 0; i < positions.Length; i++)
-            {
-                result[i] = new Vector3(
-                    positions[i].x,
-                    positions[i].y,
-                    transform.position.z);
-            }
-
-            return result;
-        }
-
         private void ApplySeparationImpulse(
             Rigidbody2D body,
             Color32[] fragmentPixels,
@@ -954,95 +1270,6 @@ namespace CQC.Game.Fracture
                 body.simulated = false;
 
             enabled = false;
-        }
-
-        private static FragmentPixelData[] BuildFragmentPixelData(
-            Color32[] source,
-            int[] labels,
-            int width,
-            int height,
-            int pieceCount)
-        {
-            using var nativeSource = new NativeArray<Color32>(
-                source,
-                Allocator.TempJob);
-            using var nativeLabels = new NativeArray<int>(
-                labels,
-                Allocator.TempJob);
-            using var bounds = new NativeArray<int4>(
-                pieceCount,
-                Allocator.TempJob);
-            using var opaquePixelCounts = new NativeArray<int>(
-                pieceCount,
-                Allocator.TempJob);
-            new FragmentBoundsJob
-            {
-                Pixels = nativeSource,
-                Labels = nativeLabels,
-                Width = width,
-                Height = height,
-                Bounds = bounds,
-                OpaquePixelCounts = opaquePixelCounts
-            }.Schedule(pieceCount, 1).Complete();
-
-            var croppedPixels = new NativeArray<Color32>[pieceCount];
-            var result = new FragmentPixelData[pieceCount];
-            JobHandle cropHandle = default;
-            try
-            {
-                for (int pieceIndex = 0;
-                     pieceIndex < pieceCount;
-                     pieceIndex++)
-                {
-                    int4 pieceBounds = bounds[pieceIndex];
-                    int cropWidth = math.max(1, pieceBounds.z - pieceBounds.x);
-                    int cropHeight = math.max(1, pieceBounds.w - pieceBounds.y);
-                    croppedPixels[pieceIndex] = new NativeArray<Color32>(
-                        cropWidth * cropHeight,
-                        Allocator.TempJob,
-                        NativeArrayOptions.UninitializedMemory);
-                    JobHandle pieceHandle = new CropFragmentPixelsJob
-                    {
-                        SourcePixels = nativeSource,
-                        Labels = nativeLabels,
-                        PieceIndex = pieceIndex,
-                        SourceWidth = width,
-                        CropOffset = pieceBounds.xy,
-                        CropWidth = cropWidth,
-                        CroppedPixels = croppedPixels[pieceIndex]
-                    }.Schedule(croppedPixels[pieceIndex].Length, 64);
-                    cropHandle = JobHandle.CombineDependencies(
-                        cropHandle,
-                        pieceHandle);
-                }
-
-                cropHandle.Complete();
-                for (int pieceIndex = 0;
-                     pieceIndex < pieceCount;
-                     pieceIndex++)
-                {
-                    int4 pieceBounds = bounds[pieceIndex];
-                    int cropWidth = math.max(1, pieceBounds.z - pieceBounds.x);
-                    int cropHeight = math.max(1, pieceBounds.w - pieceBounds.y);
-                    result[pieceIndex] = new FragmentPixelData(
-                        croppedPixels[pieceIndex].ToArray(),
-                        cropWidth,
-                        cropHeight,
-                        pieceBounds.xy,
-                        opaquePixelCounts[pieceIndex]);
-                }
-            }
-            finally
-            {
-                cropHandle.Complete();
-                for (int i = 0; i < croppedPixels.Length; i++)
-                {
-                    if (croppedPixels[i].IsCreated)
-                        croppedPixels[i].Dispose();
-                }
-            }
-
-            return result;
         }
 
         private static Vector2 CalculateCentroid(

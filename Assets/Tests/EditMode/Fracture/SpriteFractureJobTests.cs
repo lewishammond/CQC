@@ -21,7 +21,10 @@ namespace CQC.Game.Fracture.Tests
                 NativeArrayOptions.UninitializedMemory);
             using var seeds = new NativeArray<int>(3, Allocator.TempJob);
             using var count = new NativeArray<int>(1, Allocator.TempJob);
-            using var heap = new NativeList<FractureFrontierNode>(
+            using var frontierBucketHeads = new NativeArray<int>(
+                SpriteFracturePartitionJob.FrontierBucketCapacity,
+                Allocator.TempJob);
+            using var frontierNext = new NativeArray<int>(
                 source.Length,
                 Allocator.TempJob);
             var job = new SpriteFracturePartitionJob
@@ -35,7 +38,8 @@ namespace CQC.Game.Fracture.Tests
                 Labels = labels,
                 Seeds = seeds,
                 ActualPieceCount = count,
-                Heap = heap
+                FrontierBucketHeads = frontierBucketHeads,
+                FrontierNext = frontierNext
             };
 
             job.Schedule().Complete();
@@ -191,7 +195,10 @@ namespace CQC.Game.Fracture.Tests
             using var labels = new NativeArray<int>(source.Length, Allocator.TempJob);
             using var seeds = new NativeArray<int>(2, Allocator.TempJob);
             using var count = new NativeArray<int>(1, Allocator.TempJob);
-            using var heap = new NativeList<FractureFrontierNode>(
+            using var frontierBucketHeads = new NativeArray<int>(
+                SpriteFracturePartitionJob.FrontierBucketCapacity,
+                Allocator.TempJob);
+            using var frontierNext = new NativeArray<int>(
                 source.Length,
                 Allocator.TempJob);
             var job = new SpriteFracturePartitionJob
@@ -205,7 +212,8 @@ namespace CQC.Game.Fracture.Tests
                 Labels = labels,
                 Seeds = seeds,
                 ActualPieceCount = count,
-                Heap = heap
+                FrontierBucketHeads = frontierBucketHeads,
+                FrontierNext = frontierNext
             };
 
             job.Schedule().Complete();
@@ -255,7 +263,10 @@ namespace CQC.Game.Fracture.Tests
             using var labels = new NativeArray<int>(source.Length, Allocator.TempJob);
             using var seeds = new NativeArray<int>(pieceCount, Allocator.TempJob);
             using var count = new NativeArray<int>(1, Allocator.TempJob);
-            using var heap = new NativeList<FractureFrontierNode>(
+            using var frontierBucketHeads = new NativeArray<int>(
+                SpriteFracturePartitionJob.FrontierBucketCapacity,
+                Allocator.TempJob);
+            using var frontierNext = new NativeArray<int>(
                 source.Length,
                 Allocator.TempJob);
             var job = new SpriteFracturePartitionJob
@@ -269,7 +280,8 @@ namespace CQC.Game.Fracture.Tests
                 Labels = labels,
                 Seeds = seeds,
                 ActualPieceCount = count,
-                Heap = heap
+                FrontierBucketHeads = frontierBucketHeads,
+                FrontierNext = frontierNext
             };
 
             job.Schedule().Complete();
@@ -303,7 +315,10 @@ namespace CQC.Game.Fracture.Tests
             using var labels = new NativeArray<int>(source.Length, Allocator.TempJob);
             using var seeds = new NativeArray<int>(7, Allocator.TempJob);
             using var count = new NativeArray<int>(1, Allocator.TempJob);
-            using var heap = new NativeList<FractureFrontierNode>(
+            using var frontierBucketHeads = new NativeArray<int>(
+                SpriteFracturePartitionJob.FrontierBucketCapacity,
+                Allocator.TempJob);
+            using var frontierNext = new NativeArray<int>(
                 source.Length,
                 Allocator.TempJob);
             var job = new SpriteFracturePartitionJob
@@ -318,7 +333,8 @@ namespace CQC.Game.Fracture.Tests
                 Labels = labels,
                 Seeds = seeds,
                 ActualPieceCount = count,
-                Heap = heap
+                FrontierBucketHeads = frontierBucketHeads,
+                FrontierNext = frontierNext
             };
 
             job.Schedule().Complete();
@@ -357,7 +373,10 @@ namespace CQC.Game.Fracture.Tests
                 NativeArrayOptions.UninitializedMemory);
             using var seeds = new NativeArray<int>(pieceCount, Allocator.TempJob);
             using var count = new NativeArray<int>(1, Allocator.TempJob);
-            using var heap = new NativeList<FractureFrontierNode>(
+            using var frontierBucketHeads = new NativeArray<int>(
+                SpriteFracturePartitionJob.FrontierBucketCapacity,
+                Allocator.TempJob);
+            using var frontierNext = new NativeArray<int>(
                 source.Length,
                 Allocator.TempJob);
             var job = new SpriteFracturePartitionJob
@@ -373,7 +392,8 @@ namespace CQC.Game.Fracture.Tests
                 Labels = labels,
                 Seeds = seeds,
                 ActualPieceCount = count,
-                Heap = heap
+                FrontierBucketHeads = frontierBucketHeads,
+                FrontierNext = frontierNext
             };
 
             job.Schedule().Complete();

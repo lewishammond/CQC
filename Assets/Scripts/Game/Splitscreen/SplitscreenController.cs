@@ -240,7 +240,8 @@ namespace CQC.Game.Splitscreen
 
         private void OnValidate()
         {
-            if (!Application.isPlaying)
+            if (!Application.isPlaying || !isActiveAndEnabled ||
+                !gameObject.scene.IsValid() || !gameObject.scene.isLoaded)
             {
                 return;
             }
@@ -249,6 +250,14 @@ namespace CQC.Game.Splitscreen
             // OnValidate causes Unity's component notification SendMessage warning.
             CancelInvoke(nameof(UpdateCams));
             Invoke(nameof(UpdateCams), 0f);
+        }
+
+        private void OnDisable()
+        {
+            // OnValidate defers camera creation until the current validation pass has finished.
+            // Cancel that pending work when this controller's scene starts unloading so it cannot
+            // try to move newly-created cameras into a scene Unity has already invalidated.
+            CancelInvoke(nameof(UpdateCams));
         }
     }
 }

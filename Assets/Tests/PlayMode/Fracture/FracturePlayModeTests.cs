@@ -45,13 +45,17 @@ namespace CQC.Game.Fracture.Tests
             breakable.FragmentBehaviours = FragmentBehaviours.None;
             breakable.DestroyOriginalObject = false;
             breakable.CreateRigidbodies = true;
-            breakable.SeparationImpulse = 0.2f;
+            breakable.SeparationImpulse = 0f;
+            breakable.AngularSeparationImpulse = 0f;
             breakable.BreakEffectPositionSpacing = 0.2f;
 
             FractureBreakResult result = null;
             breakable.Broken += (_, value) => result = value;
 
             Assert.That(breakable.TryBreak(), Is.True);
+            yield return new WaitForFixedUpdate();
+            Assert.That(result, Is.Null);
+            yield return new WaitForFixedUpdate();
             Assert.That(result, Is.Not.Null);
             // Fragments is exposed as an IReadOnlyList but is backed by an array. Assert on
             // the interface member so this stays valid regardless of the concrete collection.

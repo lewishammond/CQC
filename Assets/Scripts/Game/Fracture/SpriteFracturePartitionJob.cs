@@ -6,13 +6,6 @@ using UnityEngine;
 
 namespace CQC.Game.Fracture
 {
-    public struct FractureFrontierNode
-    {
-        public int PixelIndex;
-        public int PieceIndex;
-        public int Priority;
-    }
-
     /// <summary>
     /// Partitions opaque pixels into connected pieces. A narrow cross-section is
     /// selected before generic seed placement, while randomized traversal costs
@@ -21,7 +14,11 @@ namespace CQC.Game.Fracture
     [BurstCompile]
     public struct SpriteFracturePartitionJob : IJob
     {
-        private const int BaseStepCost = 1024;
+        private const int BaseStepCost = 64;
+        private const int NoiseMask = 127;
+        private const int MaximumNoiseCost = 203;
+        public const int FrontierBucketCapacity =
+            BaseStepCost + MaximumNoiseCost + 1;
 
         [ReadOnly] public NativeArray<Color32> Pixels;
         [ReadOnly] public int Width;
@@ -36,7 +33,14 @@ namespace CQC.Game.Fracture
         public NativeArray<int> Labels;
         public NativeArray<int> Seeds;
         public NativeArray<int> ActualPieceCount;
-        public NativeList<FractureFrontierNode> Heap;
+        public NativeArray<int> FrontierBucketHeads;
+        public NativeArray<int> FrontierNext;
+
+        private int m_FrontierCount;
+        private int m_CurrentPriority;
+        private int m_OpaqueCount;
+        private long m_OpaqueSumX;
+        private long m_OpaqueSumY;
 
         public void Execute()
         {
@@ -48,7 +52,10 @@ namespace CQC.Game.Fracture
             if (!Pixels.IsCreated ||
                 !Labels.IsCreated ||
                 !Seeds.IsCreated ||
-                !Heap.IsCreated ||
+                !FrontierBucketHeads.IsCreated ||
+                FrontierBucketHeads.Length < FrontierBucketCapacity ||
+                !FrontierNext.IsCreated ||
+                FrontierNext.Length < cellCount ||
                 Width <= 0 ||
                 Height <= 0 ||
                 Labels.Length < cellCount)
@@ -56,9 +63,11 @@ namespace CQC.Game.Fracture
                 return;
             }
 
-            Heap.Clear();
+            ClearFrontier();
             int opaqueCount = 0;
             int firstOpaque = -1;
+            m_OpaqueSumX = 0;
+            m_OpaqueSumY = 0;
             for (int i = 0; i < cellCount; i++)
             {
                 Labels[i] = -1;
@@ -66,9 +75,12 @@ namespace CQC.Game.Fracture
                     continue;
 
                 opaqueCount++;
+                m_OpaqueSumX += i % Width;
+                m_OpaqueSumY += i / Width;
                 if (firstOpaque < 0)
                     firstOpaque = i;
             }
+            m_OpaqueCount = opaqueCount;
 
             int pieceCount = math.min(
                 math.max(2, RequestedPieceCount),
@@ -128,12 +140,7 @@ namespace CQC.Game.Fracture
             {
                 int pixelIndex = Seeds[pieceIndex];
                 Labels[pixelIndex] = pieceIndex;
-                Push(new FractureFrontierNode
-                {
-                    PixelIndex = pixelIndex,
-                    PieceIndex = pieceIndex,
-                    Priority = 0
-                });
+                Push(pixelIndex, 0);
             }
 
             GrowAssignedRegions();
@@ -148,12 +155,7 @@ namespace CQC.Game.Fracture
 
                 int pieceIndex = FindNearestSeedLabel(i, pieceCount);
                 Labels[i] = pieceIndex;
-                Push(new FractureFrontierNode
-                {
-                    PixelIndex = i,
-                    PieceIndex = pieceIndex,
-                    Priority = 0
-                });
+                Push(i, 0);
                 GrowAssignedRegions();
             }
 
@@ -337,32 +339,23 @@ namespace CQC.Game.Fracture
 
         private int2 FindOrganicOrigin()
         {
-            long sumX = 0;
-            long sumY = 0;
-            int count = 0;
-            for (int i = 0; i < Width * Height; i++)
-            {
-                if (!IsOpaque(i))
-                    continue;
-
-                sumX += i % Width;
-                sumY += i / Width;
-                count++;
-            }
-
-            if (count == 0)
+            if (m_OpaqueCount == 0)
                 return new int2(Width / 2, Height / 2);
 
             float jitterX = HashToUnitFloat(Hash(0xa511e9b3u)) - 0.5f;
             float jitterY = HashToUnitFloat(Hash(0x63d83595u)) - 0.5f;
             var candidate = new int2(
-                (int)(sumX / count + jitterX * Width * 0.16f),
-                (int)(sumY / count + jitterY * Height * 0.16f));
+                (int)(m_OpaqueSumX / m_OpaqueCount + jitterX * Width * 0.16f),
+                (int)(m_OpaqueSumY / m_OpaqueCount + jitterY * Height * 0.16f));
             return FindNearestOpaquePixel(candidate);
         }
 
         private int2 FindNearestOpaquePixel(int2 point)
         {
+            point = math.clamp(point, int2.zero, new int2(Width - 1, Height - 1));
+            if (IsOpaque(point.y * Width + point.x))
+                return point;
+
             int result = -1;
             float bestDistance = float.MaxValue;
             uint bestTie = 0;
@@ -401,39 +394,56 @@ namespace CQC.Game.Fracture
                 math.max(1, Width - 1),
                 math.max(1, Height - 1));
 
-            for (int i = 0; i < Width * Height; i++)
+            int candidateStep = math.max(
+                1,
+                (int)math.ceil(math.sqrt(
+                    Width * Height / 16384f)));
+            int phaseX = (int)(Hash((uint)seedCount * 0x27d4eb2du) %
+                (uint)candidateStep);
+            int phaseY = (int)(Hash((uint)seedCount * 0x165667b1u) %
+                (uint)candidateStep);
+
+            for (int y = phaseY; y < Height; y += candidateStep)
             {
-                if (!IsOpaque(i) || IsSeed(i, seedCount))
-                    continue;
-
-                float2 offset =
-                    (new float2(i % Width, i / Width) - originPixel) *
-                    inverseSize;
-                float radius = math.length(offset);
-                if (radius < 0.0001f)
-                    continue;
-
-                float alignment = math.dot(offset / radius, direction);
-                float radialError = math.abs(radius - targetRadius);
-                float separation = MinimumSeedDistance(
-                    offset,
-                    seedCount,
-                    originPixel,
-                    inverseSize);
-                float separationPenalty = math.max(0f, 0.08f - separation) * 8f;
-                float noise = HashToUnitFloat(Hash(
-                    (uint)i ^ (uint)seedCount * 0x85ebca6bu));
-                float score = alignment * 2.4f - radialError * 3.2f -
-                    separationPenalty + noise * 0.18f;
-                uint tie = Hash((uint)i);
-                if (score > bestScore ||
-                    (math.abs(score - bestScore) < 0.0001f && tie > bestTie))
+                for (int x = phaseX; x < Width; x += candidateStep)
                 {
-                    bestScore = score;
-                    bestTie = tie;
-                    result = i;
+                    int i = y * Width + x;
+                    if (!IsOpaque(i) || IsSeed(i, seedCount))
+                        continue;
+
+                    float2 offset =
+                        (new float2(x, y) - originPixel) * inverseSize;
+                    float radius = math.length(offset);
+                    if (radius < 0.0001f)
+                        continue;
+
+                    float alignment = math.dot(offset / radius, direction);
+                    float radialError = math.abs(radius - targetRadius);
+                    float separation = MinimumSeedDistance(
+                        offset,
+                        seedCount,
+                        originPixel,
+                        inverseSize);
+                    float separationPenalty =
+                        math.max(0f, 0.08f - separation) * 8f;
+                    float noise = HashToUnitFloat(Hash(
+                        (uint)i ^ (uint)seedCount * 0x85ebca6bu));
+                    float score = alignment * 2.4f - radialError * 3.2f -
+                        separationPenalty + noise * 0.18f;
+                    uint tie = Hash((uint)i);
+                    if (score > bestScore ||
+                        (math.abs(score - bestScore) < 0.0001f &&
+                            tie > bestTie))
+                    {
+                        bestScore = score;
+                        bestTie = tie;
+                        result = i;
+                    }
                 }
             }
+
+            if (result < 0 && candidateStep > 1)
+                return FindFarthestSeed(seedCount);
 
             return result;
         }
@@ -464,24 +474,50 @@ namespace CQC.Game.Fracture
 
         private bool TryFindThinSection(out bool vertical, out int coordinate)
         {
+            int scratchLength = Width + Height;
+            if (FrontierNext.Length < scratchLength)
+                return TryFindThinSectionWithoutScratch(out vertical, out coordinate);
+
+            for (int i = 0; i < scratchLength; i++)
+                FrontierNext[i] = 0;
+
+            for (int i = 0; i < Width * Height; i++)
+            {
+                if (!IsOpaque(i))
+                    continue;
+
+                FrontierNext[i % Width]++;
+                FrontierNext[Width + i / Width]++;
+            }
+
             int occupiedColumns = 0;
             int occupiedRows = 0;
             int opaqueCount = 0;
+            int firstOccupiedColumn = Width;
+            int lastOccupiedColumn = -1;
+            int firstOccupiedRow = Height;
+            int lastOccupiedRow = -1;
 
             for (int x = 0; x < Width; x++)
             {
-                int count = CountColumn(x);
+                int count = FrontierNext[x];
                 if (count > 0)
                 {
                     occupiedColumns++;
                     opaqueCount += count;
+                    firstOccupiedColumn = math.min(firstOccupiedColumn, x);
+                    lastOccupiedColumn = x;
                 }
             }
 
             for (int y = 0; y < Height; y++)
             {
-                if (CountRow(y) > 0)
-                    occupiedRows++;
+                if (FrontierNext[Width + y] <= 0)
+                    continue;
+
+                occupiedRows++;
+                firstOccupiedRow = math.min(firstOccupiedRow, y);
+                lastOccupiedRow = y;
             }
 
             int bestScore = int.MaxValue;
@@ -491,11 +527,11 @@ namespace CQC.Game.Fracture
             int averageColumn = opaqueCount / math.max(1, occupiedColumns);
             for (int x = 1; x < Width - 1; x++)
             {
-                int thickness = CountColumn(x);
+                int thickness = FrontierNext[x];
                 if (thickness == 0 ||
                     thickness * 4 > averageColumn * 3 ||
-                    !HasOpaqueColumnSide(x, true) ||
-                    !HasOpaqueColumnSide(x, false))
+                    x <= firstOccupiedColumn ||
+                    x >= lastOccupiedColumn)
                 {
                     continue;
                 }
@@ -512,11 +548,11 @@ namespace CQC.Game.Fracture
             int averageRow = opaqueCount / math.max(1, occupiedRows);
             for (int y = 1; y < Height - 1; y++)
             {
-                int thickness = CountRow(y);
+                int thickness = FrontierNext[Width + y];
                 if (thickness == 0 ||
                     thickness * 4 > averageRow * 3 ||
-                    !HasOpaqueRowSide(y, true) ||
-                    !HasOpaqueRowSide(y, false))
+                    y <= firstOccupiedRow ||
+                    y >= lastOccupiedRow)
                 {
                     continue;
                 }
@@ -531,6 +567,15 @@ namespace CQC.Game.Fracture
             }
 
             return coordinate >= 0;
+        }
+
+        private bool TryFindThinSectionWithoutScratch(
+            out bool vertical,
+            out int coordinate)
+        {
+            vertical = true;
+            coordinate = -1;
+            return false;
         }
 
         private int FindExtremeSeed(bool vertical, int coordinate, bool lowerSide)
@@ -599,19 +644,23 @@ namespace CQC.Game.Fracture
 
         private void GrowAssignedRegions()
         {
-            while (Heap.Length > 0)
+            while (m_FrontierCount > 0)
             {
-                FractureFrontierNode node = Pop();
-                int x = node.PixelIndex % Width;
-                int y = node.PixelIndex / Width;
-                TryClaim(x - 1, y, node);
-                TryClaim(x + 1, y, node);
-                TryClaim(x, y - 1, node);
-                TryClaim(x, y + 1, node);
+                int pixelIndex = Pop(out int priority);
+                int x = pixelIndex % Width;
+                int y = pixelIndex / Width;
+                TryClaim(x - 1, y, pixelIndex, priority);
+                TryClaim(x + 1, y, pixelIndex, priority);
+                TryClaim(x, y - 1, pixelIndex, priority);
+                TryClaim(x, y + 1, pixelIndex, priority);
             }
         }
 
-        private void TryClaim(int x, int y, FractureFrontierNode parent)
+        private void TryClaim(
+            int x,
+            int y,
+            int parentPixelIndex,
+            int parentPriority)
         {
             if (x < 0 || x >= Width || y < 0 || y >= Height)
                 return;
@@ -620,31 +669,26 @@ namespace CQC.Game.Fracture
             if (!IsOpaque(index) || Labels[index] >= 0)
                 return;
 
-            Labels[index] = parent.PieceIndex;
+            Labels[index] = Labels[parentPixelIndex];
             int randomCost = (int)(Hash(
-                (uint)(index * 397 ^ parent.PixelIndex)) & 2047u);
+                (uint)(index * 397 ^ parentPixelIndex)) & NoiseMask);
             int coarseX = x >> 2;
             int coarseY = y >> 2;
             int coarseNoise = (int)(Hash(
                 (uint)(coarseX * 73856093 ^ coarseY * 19349663 ^
-                    parent.PieceIndex * 83492791)) & 2047u);
+                    Labels[parentPixelIndex] * 83492791)) & NoiseMask);
             int broadX = x >> 4;
             int broadY = y >> 4;
             int broadNoise = (int)(Hash(
                 (uint)(broadX * 19349663 ^ broadY * 83492791 ^
-                    parent.PieceIndex * 73856093)) & 2047u);
+                    Labels[parentPixelIndex] * 73856093)) & NoiseMask);
             int edgeCost = BaseStepCost +
                 (int)math.round(
                     (randomCost * 0.3f +
                         coarseNoise * 0.75f +
                         broadNoise * 0.55f) *
                     math.saturate(Jaggedness));
-            Push(new FractureFrontierNode
-            {
-                PixelIndex = index,
-                PieceIndex = parent.PieceIndex,
-                Priority = parent.Priority + edgeCost
-            });
+            Push(index, parentPriority + edgeCost);
         }
 
         private int FindNearestSeedLabel(int pixelIndex, int pieceCount)
@@ -662,57 +706,6 @@ namespace CQC.Game.Fracture
             }
 
             return result;
-        }
-
-        private int CountColumn(int x)
-        {
-            int count = 0;
-            for (int y = 0; y < Height; y++)
-            {
-                if (IsOpaque(y * Width + x))
-                    count++;
-            }
-
-            return count;
-        }
-
-        private int CountRow(int y)
-        {
-            int count = 0;
-            int start = y * Width;
-            for (int x = 0; x < Width; x++)
-            {
-                if (IsOpaque(start + x))
-                    count++;
-            }
-
-            return count;
-        }
-
-        private bool HasOpaqueColumnSide(int coordinate, bool lowerSide)
-        {
-            int start = lowerSide ? 0 : coordinate + 1;
-            int end = lowerSide ? coordinate : Width;
-            for (int x = start; x < end; x++)
-            {
-                if (CountColumn(x) > 0)
-                    return true;
-            }
-
-            return false;
-        }
-
-        private bool HasOpaqueRowSide(int coordinate, bool lowerSide)
-        {
-            int start = lowerSide ? 0 : coordinate + 1;
-            int end = lowerSide ? coordinate : Height;
-            for (int y = start; y < end; y++)
-            {
-                if (CountRow(y) > 0)
-                    return true;
-            }
-
-            return false;
         }
 
         private bool IsSeed(int pixelIndex, int seedCount)
@@ -755,53 +748,40 @@ namespace CQC.Game.Fracture
             return (value & 0x00ffffffu) / 16777216f;
         }
 
-        private void Push(FractureFrontierNode node)
+        private void ClearFrontier()
         {
-            int index = Heap.Length;
-            Heap.Add(node);
-            while (index > 0)
-            {
-                int parent = (index - 1) / 2;
-                if (Heap[parent].Priority <= node.Priority)
-                    break;
+            for (int i = 0; i < FrontierBucketCapacity; i++)
+                FrontierBucketHeads[i] = -1;
 
-                Heap[index] = Heap[parent];
-                index = parent;
-            }
-
-            Heap[index] = node;
+            m_FrontierCount = 0;
+            m_CurrentPriority = 0;
         }
 
-        private FractureFrontierNode Pop()
+        private void Push(int pixelIndex, int priority)
         {
-            FractureFrontierNode result = Heap[0];
-            int lastIndex = Heap.Length - 1;
-            FractureFrontierNode last = Heap[lastIndex];
-            Heap.RemoveAt(lastIndex);
-            if (lastIndex == 0)
-                return result;
+            if (m_FrontierCount == 0)
+                m_CurrentPriority = priority;
 
-            int index = 0;
-            while (true)
+            int bucketIndex = priority % FrontierBucketCapacity;
+            FrontierNext[pixelIndex] = FrontierBucketHeads[bucketIndex];
+            FrontierBucketHeads[bucketIndex] = pixelIndex;
+            m_FrontierCount++;
+        }
+
+        private int Pop(out int priority)
+        {
+            int bucketIndex = m_CurrentPriority % FrontierBucketCapacity;
+            while (FrontierBucketHeads[bucketIndex] < 0)
             {
-                int left = index * 2 + 1;
-                if (left >= Heap.Length)
-                    break;
-
-                int right = left + 1;
-                int child = right < Heap.Length &&
-                    Heap[right].Priority < Heap[left].Priority
-                    ? right
-                    : left;
-                if (Heap[child].Priority >= last.Priority)
-                    break;
-
-                Heap[index] = Heap[child];
-                index = child;
+                m_CurrentPriority++;
+                bucketIndex = m_CurrentPriority % FrontierBucketCapacity;
             }
 
-            Heap[index] = last;
-            return result;
+            int pixelIndex = FrontierBucketHeads[bucketIndex];
+            FrontierBucketHeads[bucketIndex] = FrontierNext[pixelIndex];
+            m_FrontierCount--;
+            priority = m_CurrentPriority;
+            return pixelIndex;
         }
     }
 }
