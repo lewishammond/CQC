@@ -92,6 +92,18 @@ namespace CQC.Game.Loading
             foreach (var loader in m_Loaders)
                 DebugLoadingLoaderDiscovered(loader);
 
+            // Schedule worker-thread preparation as one batch. By the time the
+            // coordinator reaches later loaders, their jobs have already been
+            // running alongside earlier main-thread completion work.
+            for (var i = 0; i < m_Loaders.Count; i++)
+            {
+                if (!m_Loaders[i].IsLoaded &&
+                    m_Loaders[i] is IBatchedLoadBeforePlay batchedLoader)
+                {
+                    batchedLoader.ScheduleLoadBeforePlay();
+                }
+            }
+
             for (var i = 0; i < m_Loaders.Count; i++)
             {
                 var loader = m_Loaders[i];
@@ -100,7 +112,10 @@ namespace CQC.Game.Loading
 
                 DebugLoadingLoaderStarted(loader);
                 SetLoadingState(LoadingState.PreparingLoadRequirements, i / (float)m_Loaders.Count, loader.LoadingStatus);
-                await loader.LoadBeforePlayAsync();
+                if (loader is IBatchedLoadBeforePlay batchedLoader)
+                    await batchedLoader.CompleteLoadBeforePlayAsync();
+                else
+                    await loader.LoadBeforePlayAsync();
                 DebugLoadingLoaderFinished(loader);
                 SetLoadingState(LoadingState.PreparingLoadRequirements, (i + 1) / (float)m_Loaders.Count, loader.LoadingStatus);
 

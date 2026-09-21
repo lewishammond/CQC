@@ -47,8 +47,11 @@ namespace CQC.Game.Fracture
         [ReadOnly] public NativeArray<int> Labels;
         [ReadOnly] public int PieceIndex;
         [ReadOnly] public int SourceWidth;
+        [ReadOnly] public int SourceHeight;
         [ReadOnly] public int2 CropOffset;
         [ReadOnly] public int CropWidth;
+        [ReadOnly] public float ExposedEdgeDarkening;
+        [ReadOnly] public int ExposedEdgeWidthPixels;
 
         [WriteOnly] public NativeArray<Color32> CroppedPixels;
 
@@ -57,9 +60,55 @@ namespace CQC.Game.Fracture
             int x = croppedIndex % CropWidth + CropOffset.x;
             int y = croppedIndex / CropWidth + CropOffset.y;
             int sourceIndex = y * SourceWidth + x;
-            CroppedPixels[croppedIndex] = Labels[sourceIndex] == PieceIndex
-                ? SourcePixels[sourceIndex]
-                : default;
+            if (Labels[sourceIndex] != PieceIndex)
+            {
+                CroppedPixels[croppedIndex] = default;
+                return;
+            }
+
+            Color32 color = SourcePixels[sourceIndex];
+            if (ExposedEdgeDarkening <= 0f || !TouchesCutEdge(x, y))
+            {
+                CroppedPixels[croppedIndex] = color;
+                return;
+            }
+
+            float brightness = 1f - math.saturate(ExposedEdgeDarkening);
+            color.r = (byte)math.round(color.r * brightness);
+            color.g = (byte)math.round(color.g * brightness);
+            color.b = (byte)math.round(color.b * brightness);
+            CroppedPixels[croppedIndex] = color;
+        }
+
+        private bool TouchesCutEdge(int centerX, int centerY)
+        {
+            int radius = math.max(1, ExposedEdgeWidthPixels);
+            for (int offsetY = -radius; offsetY <= radius; offsetY++)
+            {
+                for (int offsetX = -radius; offsetX <= radius; offsetX++)
+                {
+                    if (math.abs(offsetX) + math.abs(offsetY) > radius)
+                        continue;
+
+                    int x = centerX + offsetX;
+                    int y = centerY + offsetY;
+                    if (x < 0 || x >= SourceWidth ||
+                        y < 0 || y >= SourceHeight)
+                    {
+                        continue;
+                    }
+
+                    int index = y * SourceWidth + x;
+                    if (SourcePixels[index].a > 0 &&
+                        Labels[index] >= 0 &&
+                        Labels[index] != PieceIndex)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
         }
     }
 }
