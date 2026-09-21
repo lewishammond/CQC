@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using CQC.Game.Destruction;
 using NUnit.Framework;
+using Unity.Collections;
 using UnityEngine;
 using UnityEngine.TestTools;
 
@@ -36,20 +37,45 @@ namespace CQC.Game.Fracture.Tests
             SpriteRenderer renderer = source.AddComponent<SpriteRenderer>();
             renderer.sprite = sourceSprite;
             source.AddComponent<PolygonCollider2D>();
+            Rigidbody2D sourceBody = source.AddComponent<Rigidbody2D>();
+            sourceBody.mass = 9f;
+            sourceBody.gravityScale = 0f;
             var breakable = source.AddComponent<BreakableObject>();
             breakable.PieceCount = 3;
             breakable.CrackJaggedness = 1f;
-            breakable.FragmentBehaviours = FragmentBehaviours.None;
+            breakable.FragmentBehaviours = FragmentBehaviours.Despawn;
+            breakable.FragmentLifetime = 3.15f;
             breakable.DestroyOriginalObject = false;
             breakable.CreateRigidbodies = true;
             breakable.SeparationImpulse = 0.2f;
+            breakable.ScatterAngleDegrees = 70f;
+            breakable.ScatterImpulseVariation = 0.35f;
+            breakable.ExposedEdgeDarkening = 0.25f;
+            breakable.ExposedEdgeWidthPixels = 1;
             breakable.BreakEffectPositionSpacing = 0.2f;
 
             FractureBreakResult result = null;
             breakable.Broken += (_, value) => result = value;
 
+            Awaitable preparation = breakable.LoadBeforePlayAsync();
+            var preparationAwaiter = preparation.GetAwaiter();
+            while (!preparationAwaiter.IsCompleted)
+                yield return null;
+            preparationAwaiter.GetResult();
+            Assert.That(breakable.IsLoaded, Is.True);
+            GameObject fragmentManager =
+                GameObject.Find("Runtime Fracture Manager");
+            Assert.That(fragmentManager, Is.Not.Null);
+            m_Objects.Add(fragmentManager);
+            Transform preparedRoot = fragmentManager.transform.Find(
+                "Prepared Fragments");
+            Assert.That(preparedRoot, Is.Not.Null);
+            Assert.That(preparedRoot.childCount, Is.EqualTo(1));
+            Transform preparedGroup = preparedRoot.GetChild(0);
+            Assert.That(preparedGroup.gameObject.activeSelf, Is.False);
             Assert.That(breakable.TryBreak(), Is.True);
             Assert.That(result, Is.Not.Null);
+            Assert.That(preparedGroup.gameObject.activeSelf, Is.True);
             // Fragments is exposed as an IReadOnlyList but is backed by an array. Assert on
             // the interface member so this stays valid regardless of the concrete collection.
             Assert.That(result.Fragments.Count, Is.EqualTo(3));
@@ -59,25 +85,144 @@ namespace CQC.Game.Fracture.Tests
             {
                 GameObject fragment = result.Fragments[i];
                 m_Objects.Add(fragment);
-                Assert.That(fragment.transform.position, Is.EqualTo(source.transform.position));
+                Assert.That(fragment.transform.parent, Is.EqualTo(preparedGroup));
+                Assert.That(
+                    fragment.GetComponent("RuntimeFractureFragment"),
+                    Is.Null);
                 Assert.That(fragment.GetComponent<Rigidbody2D>(), Is.Not.Null);
+                Assert.That(
+                    fragment.GetComponent<Rigidbody2D>().linearVelocity.sqrMagnitude,
+                    Is.GreaterThan(0f));
+                Sprite fragmentSprite =
+                    fragment.GetComponent<SpriteRenderer>().sprite;
+                Assert.That(fragmentSprite.texture.isReadable, Is.False);
+                Assert.That(fragmentSprite.texture.width, Is.LessThanOrEqualTo(width));
+                Assert.That(fragmentSprite.texture.height, Is.LessThanOrEqualTo(height));
                 PolygonCollider2D collider = fragment.GetComponent<PolygonCollider2D>();
                 Assert.That(collider, Is.Not.Null);
                 Assert.That(collider.pathCount, Is.GreaterThan(0));
+                Assert.That(collider.enabled, Is.True);
             }
 
-            AssertFragmentsReconstructExactly(
+            AssertFragmentsReconstructCoverageAndTintCutEdges(
                 sourcePixels,
+                source,
+                sourceSprite,
                 result.Fragments,
                 width,
                 height);
-            AssertThinNeckSeparatesLobes(result.Fragments, width, height);
+            AssertThinNeckSeparatesLobes(
+                source,
+                sourceSprite,
+                result.Fragments,
+                width,
+                height);
+            AssertFragmentMassesMatchPixelArea(
+                sourcePixels,
+                result.Fragments,
+                sourceBody.mass);
+            AssertFragmentsScatterBeyondRadialPath(
+                source,
+                result.Fragments,
+                30f);
             AssertEffectSpacing(result.BreakEffectPositions, 0.2f);
 
             // Keep the generated pieces visible while physics separates them.
             yield return new WaitForFixedUpdate();
             yield return new WaitForFixedUpdate();
             yield return new WaitForSeconds(0.2f);
+
+            for (int i = 0; i < result.Fragments.Count; i++)
+            {
+                GameObject fragment = result.Fragments[i];
+                Assert.That(fragment.GetComponent<Collider2D>().enabled, Is.False);
+                Assert.That(
+                    fragment.GetComponent<SpriteRenderer>().color.a,
+                    Is.LessThan(1f).And.GreaterThan(0f));
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator MultipleBreakablesBatchPreparationAndVaryScatter()
+        {
+            CreateCamera();
+            const int size = 24;
+            Sprite sprite = CreateSprite(
+                CreateSolidPixels(size, size),
+                size,
+                size,
+                16f);
+            var sources = new GameObject[2];
+            var breakables = new BreakableObject[2];
+            var results = new FractureBreakResult[2];
+            for (int i = 0; i < sources.Length; i++)
+            {
+                GameObject source = Track(new GameObject($"Batched Fracture {i}"));
+                source.transform.position = new Vector3(i * 3f, 0f, 0f);
+                source.AddComponent<SpriteRenderer>().sprite = sprite;
+                source.AddComponent<BoxCollider2D>();
+                Rigidbody2D body = source.AddComponent<Rigidbody2D>();
+                body.gravityScale = 0f;
+                BreakableObject breakable = source.AddComponent<BreakableObject>();
+                breakable.PieceCount = 9;
+                breakable.DestroyOriginalObject = false;
+                breakable.SeparationImpulse = 0.5f;
+                breakable.ScatterAngleDegrees = 70f;
+                breakable.ScatterImpulseVariation = 0.35f;
+                int resultIndex = i;
+                breakable.Broken += (_, result) => results[resultIndex] = result;
+                sources[i] = source;
+                breakables[i] = breakable;
+            }
+
+            // Both worker jobs are scheduled before either object performs its
+            // main-thread texture, collider, and GameObject completion work.
+            breakables[0].ScheduleLoadBeforePlay();
+            breakables[1].ScheduleLoadBeforePlay();
+            Assert.That(breakables[0].LoadProgress, Is.GreaterThan(0f).And.LessThan(1f));
+            Assert.That(breakables[1].LoadProgress, Is.GreaterThan(0f).And.LessThan(1f));
+
+            for (int i = 0; i < breakables.Length; i++)
+            {
+                Awaitable completion = breakables[i].CompleteLoadBeforePlayAsync();
+                var awaiter = completion.GetAwaiter();
+                while (!awaiter.IsCompleted)
+                    yield return null;
+                awaiter.GetResult();
+                Assert.That(breakables[i].IsLoaded, Is.True);
+            }
+
+            GameObject fragmentManager = GameObject.Find("Runtime Fracture Manager");
+            Assert.That(fragmentManager, Is.Not.Null);
+            m_Objects.Add(fragmentManager);
+            Assert.That(breakables[0].TryBreak(), Is.True);
+            Assert.That(breakables[1].TryBreak(), Is.True);
+            Assert.That(results[0], Is.Not.Null);
+            Assert.That(results[1], Is.Not.Null);
+
+            bool foundDifferentScatter = false;
+            int comparisonCount = Mathf.Min(
+                results[0].Fragments.Count,
+                results[1].Fragments.Count);
+            for (int i = 0; i < comparisonCount; i++)
+            {
+                GameObject first = results[0].Fragments[i];
+                GameObject second = results[1].Fragments[i];
+                m_Objects.Add(first);
+                m_Objects.Add(second);
+                Vector2 firstVelocity = first.GetComponent<Rigidbody2D>().linearVelocity;
+                Vector2 secondVelocity = second.GetComponent<Rigidbody2D>().linearVelocity;
+                if (Vector2.Angle(firstVelocity, secondVelocity) > 1f ||
+                    Mathf.Abs(firstVelocity.magnitude - secondVelocity.magnitude) > 0.01f)
+                {
+                    foundDifferentScatter = true;
+                }
+            }
+
+            Assert.That(
+                foundDifferentScatter,
+                Is.True,
+                "Separate destructibles should not reuse one scatter pattern.");
         }
 
         [UnityTest]
@@ -190,29 +335,49 @@ namespace CQC.Game.Fracture.Tests
             return pixels;
         }
 
-        private static void AssertFragmentsReconstructExactly(
+        private static void AssertFragmentsReconstructCoverageAndTintCutEdges(
             Color32[] source,
+            GameObject sourceObject,
+            Sprite sourceSprite,
             IReadOnlyList<GameObject> fragments,
             int width,
             int height)
         {
             var reconstructed = new Color32[source.Length];
             var ownership = new int[source.Length];
+            int darkenedPixelCount = 0;
             for (int fragmentIndex = 0;
                  fragmentIndex < fragments.Count;
                  fragmentIndex++)
             {
-                Color32[] fragmentPixels = fragments[fragmentIndex]
+                Color32[] fragmentPixels = ReadPixels(fragments[fragmentIndex]
                     .GetComponent<SpriteRenderer>()
-                    .sprite.texture.GetPixels32();
-                Assert.That(fragmentPixels, Has.Length.EqualTo(width * height));
-                for (int i = 0; i < fragmentPixels.Length; i++)
+                    .sprite.texture);
+                Sprite fragmentSprite = fragments[fragmentIndex]
+                    .GetComponent<SpriteRenderer>().sprite;
+                Vector2Int offset = GetFragmentPixelOffset(
+                    sourceObject,
+                    sourceSprite,
+                    fragments[fragmentIndex],
+                    fragmentSprite);
+                for (int y = 0; y < fragmentSprite.texture.height; y++)
                 {
-                    if (fragmentPixels[i].a == 0)
-                        continue;
+                    for (int x = 0; x < fragmentSprite.texture.width; x++)
+                    {
+                        int fragmentPixelIndex =
+                            y * fragmentSprite.texture.width + x;
+                        if (fragmentPixels[fragmentPixelIndex].a == 0)
+                            continue;
 
-                    ownership[i]++;
-                    reconstructed[i] = fragmentPixels[i];
+                        int sourceX = offset.x + x;
+                        int sourceY = offset.y + y;
+                        Assert.That(sourceX, Is.InRange(0, width - 1));
+                        Assert.That(sourceY, Is.InRange(0, height - 1));
+                        int sourcePixelIndex = sourceY * width + sourceX;
+                        ownership[sourcePixelIndex]++;
+                        reconstructed[sourcePixelIndex] =
+                            fragmentPixels[fragmentPixelIndex];
+                    }
                 }
             }
 
@@ -222,39 +387,169 @@ namespace CQC.Game.Fracture.Tests
                     ownership[i],
                     Is.EqualTo(source[i].a > 0 ? 1 : 0),
                     $"Unexpected fragment ownership at pixel {i}.");
-                Assert.That(reconstructed[i], Is.EqualTo(source[i]));
+                Assert.That(reconstructed[i].a, Is.EqualTo(source[i].a));
+                if (source[i].a == 0)
+                    continue;
+
+                Assert.That(reconstructed[i].r, Is.LessThanOrEqualTo(source[i].r));
+                Assert.That(reconstructed[i].g, Is.LessThanOrEqualTo(source[i].g));
+                Assert.That(reconstructed[i].b, Is.LessThanOrEqualTo(source[i].b));
+                if (!reconstructed[i].Equals(source[i]))
+                    darkenedPixelCount++;
             }
+
+            Assert.That(
+                darkenedPixelCount,
+                Is.GreaterThan(0),
+                "Newly exposed cut edges should receive a darker tint.");
         }
 
         private static void AssertThinNeckSeparatesLobes(
+            GameObject sourceObject,
+            Sprite sourceSprite,
             IReadOnlyList<GameObject> fragments,
             int width,
             int height)
         {
-            int leftOwner = FindOwner(fragments, 3, height / 2, width);
-            int rightOwner = FindOwner(fragments, width - 4, height / 2, width);
+            int leftOwner = FindOwner(
+                sourceObject,
+                sourceSprite,
+                fragments,
+                3,
+                height / 2);
+            int rightOwner = FindOwner(
+                sourceObject,
+                sourceSprite,
+                fragments,
+                width - 4,
+                height / 2);
             Assert.That(leftOwner, Is.GreaterThanOrEqualTo(0));
             Assert.That(rightOwner, Is.GreaterThanOrEqualTo(0));
             Assert.That(rightOwner, Is.Not.EqualTo(leftOwner));
         }
 
         private static int FindOwner(
+            GameObject sourceObject,
+            Sprite sourceSprite,
             IReadOnlyList<GameObject> fragments,
             int x,
-            int y,
-            int width)
+            int y)
         {
-            int index = y * width + x;
             for (int i = 0; i < fragments.Count; i++)
             {
-                Color32[] pixels = fragments[i]
-                    .GetComponent<SpriteRenderer>()
-                    .sprite.texture.GetPixels32();
-                if (pixels[index].a > 0)
+                Sprite fragmentSprite = fragments[i]
+                    .GetComponent<SpriteRenderer>().sprite;
+                Vector2Int offset = GetFragmentPixelOffset(
+                    sourceObject,
+                    sourceSprite,
+                    fragments[i],
+                    fragmentSprite);
+                int localX = x - offset.x;
+                int localY = y - offset.y;
+                if (localX < 0 ||
+                    localX >= fragmentSprite.texture.width ||
+                    localY < 0 ||
+                    localY >= fragmentSprite.texture.height)
+                {
+                    continue;
+                }
+
+                Color32[] pixels = ReadPixels(fragmentSprite.texture);
+                if (pixels[localY * fragmentSprite.texture.width + localX].a > 0)
                     return i;
             }
 
             return -1;
+        }
+
+        private static Vector2Int GetFragmentPixelOffset(
+            GameObject sourceObject,
+            Sprite sourceSprite,
+            GameObject fragment,
+            Sprite fragmentSprite)
+        {
+            Vector2 localCenter = sourceObject.transform.InverseTransformPoint(
+                fragment.transform.position);
+            SpriteRenderer sourceRenderer =
+                sourceObject.GetComponent<SpriteRenderer>();
+            if (sourceRenderer.flipX)
+                localCenter.x = -localCenter.x;
+            if (sourceRenderer.flipY)
+                localCenter.y = -localCenter.y;
+
+            Vector2 centerPixel = sourceSprite.pivot +
+                localCenter * sourceSprite.pixelsPerUnit;
+            return new Vector2Int(
+                Mathf.RoundToInt(
+                    centerPixel.x - fragmentSprite.texture.width * 0.5f),
+                Mathf.RoundToInt(
+                    centerPixel.y - fragmentSprite.texture.height * 0.5f));
+        }
+
+        private static void AssertFragmentMassesMatchPixelArea(
+            Color32[] sourcePixels,
+            IReadOnlyList<GameObject> fragments,
+            float sourceMass)
+        {
+            int sourceOpaquePixelCount = 0;
+            for (int i = 0; i < sourcePixels.Length; i++)
+            {
+                if (sourcePixels[i].a > 0)
+                    sourceOpaquePixelCount++;
+            }
+
+            float fragmentMassTotal = 0f;
+            float minimumMass = float.MaxValue;
+            float maximumMass = 0f;
+            for (int i = 0; i < fragments.Count; i++)
+            {
+                Color32[] pixels = ReadPixels(fragments[i]
+                    .GetComponent<SpriteRenderer>()
+                    .sprite.texture);
+                int opaquePixelCount = 0;
+                for (int pixelIndex = 0;
+                     pixelIndex < pixels.Length;
+                     pixelIndex++)
+                {
+                    if (pixels[pixelIndex].a > 0)
+                        opaquePixelCount++;
+                }
+
+                float expectedMass = sourceMass * opaquePixelCount /
+                    sourceOpaquePixelCount;
+                float actualMass = fragments[i].GetComponent<Rigidbody2D>().mass;
+                Assert.That(actualMass, Is.EqualTo(expectedMass).Within(0.0001f));
+                fragmentMassTotal += actualMass;
+                minimumMass = Mathf.Min(minimumMass, actualMass);
+                maximumMass = Mathf.Max(maximumMass, actualMass);
+            }
+
+            Assert.That(fragmentMassTotal, Is.EqualTo(sourceMass).Within(0.0001f));
+            Assert.That(maximumMass, Is.GreaterThan(minimumMass));
+        }
+
+        private static void AssertFragmentsScatterBeyondRadialPath(
+            GameObject source,
+            IReadOnlyList<GameObject> fragments,
+            float minimumAngle)
+        {
+            int offCenterFragmentCount = 0;
+            for (int i = 0; i < fragments.Count; i++)
+            {
+                Vector2 radialDirection =
+                    fragments[i].transform.position - source.transform.position;
+                if (radialDirection.sqrMagnitude < 0.0001f)
+                    continue;
+
+                offCenterFragmentCount++;
+                Vector2 velocity = fragments[i]
+                    .GetComponent<Rigidbody2D>().linearVelocity;
+                Assert.That(
+                    Vector2.Angle(radialDirection, velocity),
+                    Is.GreaterThanOrEqualTo(minimumAngle));
+            }
+
+            Assert.That(offCenterFragmentCount, Is.GreaterThan(0));
         }
 
         private static void AssertEffectSpacing(
@@ -270,6 +565,15 @@ namespace CQC.Game.Fracture.Tests
                         Is.GreaterThanOrEqualTo(minimumSpacing - 0.001f));
                 }
             }
+        }
+
+        private static Color32[] ReadPixels(Texture2D texture)
+        {
+            using var pixels = new NativeArray<Color32>(
+                texture.width * texture.height,
+                Allocator.Temp);
+            Assert.That(TexturePixelReader.CopyTo(texture, pixels), Is.True);
+            return pixels.ToArray();
         }
 
         private static void SetPrivateField(
