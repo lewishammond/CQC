@@ -57,5 +57,35 @@ namespace CQC.Game.Utils
             Gizmos.DrawLine(to, headBase + perpendicular);
             Gizmos.DrawLine(to, headBase - perpendicular);
         }
+
+        public static void DrawCircle2D(
+            Vector3 center,
+            float radius,
+            int segments = 64)
+        {
+            if (radius <= 0f)
+                return;
+
+            segments = Mathf.Max(3, segments);
+
+            float step = Mathf.PI * 2f / segments;
+
+            Vector3 previous = center + Vector3.right * radius;
+
+            for (int i = 1; i <= segments; i++)
+            {
+                float angle = step * i;
+
+                Vector3 next = center + new Vector3(
+                    Mathf.Cos(angle) * radius,
+                    Mathf.Sin(angle) * radius,
+                    0f
+                );
+
+                Gizmos.DrawLine(previous, next);
+
+                previous = next;
+            }
+        }
     }
 }

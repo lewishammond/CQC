@@ -32,6 +32,9 @@ namespace CQC.Game.Menu.PlayerJoin
             if (targetCamera != null && cam != targetCamera)
                 return;
 
+            if (cam.cameraType == CameraType.SceneView)
+                return;
+
             using (Draw.Command(cam))
             {
                 Draw.ResetAllDrawStates();
