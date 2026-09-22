@@ -8,6 +8,8 @@ namespace CQC.Game.Menu.PlayerJoin
     public class PlayerJoinUI : SplitscreenPlayerUI, IPlayerJoinUISetup
     {
         [SerializeField] private ShapesCircleCutout cutout;
+
+        public event Action PlayerChanged;
         
         internal bool HasValidPlayer => Player != null;
 
@@ -17,6 +19,11 @@ namespace CQC.Game.Menu.PlayerJoin
             cutoutCam?.SetCamera(camera.WorldCamera);
             
             SetPlayer(player);
+        }
+
+        protected override void OnPlayerSet(IPlayer player)
+        {
+            PlayerChanged?.Invoke();
         }
     }
 }

@@ -77,39 +77,5 @@ namespace CQC.Game.UI.InputGlyphs
 
         private void OnControlsChanged(PlayerInput _) => Refresh();
 
-        private void ShowRasterIcon(InputGlyphSet set, string path)
-        {
-            if (!catalog.TryGetTextGlyph(set, path, out string tag, out TMP_SpriteAsset spriteAsset))
-            {
-                image.enabled = false;
-                return;
-            }
-
-            int firstQuote = tag.IndexOf('"') + 1;
-            int lastQuote = tag.LastIndexOf('"');
-            if (firstQuote <= 0 || lastQuote <= firstQuote)
-            {
-                image.enabled = false;
-                return;
-            }
-
-            string spriteName = tag.Substring(firstQuote, lastQuote - firstQuote);
-            int glyphIndex = spriteAsset.GetSpriteIndexFromName(spriteName);
-            Texture2D texture = spriteAsset.spriteSheet as Texture2D;
-            if (glyphIndex < 0 || texture == null)
-            {
-                image.enabled = false;
-                return;
-            }
-
-            var glyph = spriteAsset.spriteGlyphTable[glyphIndex];
-            image.enabled = true;
-            image.sprite = Sprite.Create(
-                texture,
-                new Rect(glyph.glyphRect.x, glyph.glyphRect.y, glyph.glyphRect.width, glyph.glyphRect.height),
-                new Vector2(0.5f, 0.5f),
-                128f);
-            image.color = ControlGlyphs.GetColor(set);
-        }
     }
 }

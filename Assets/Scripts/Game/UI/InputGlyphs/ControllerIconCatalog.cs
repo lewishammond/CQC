@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Users;
 
 namespace CQC.Game.UI.InputGlyphs
 {
@@ -30,6 +31,26 @@ namespace CQC.Game.UI.InputGlyphs
             }
 
             return TryGetIcon(PlayerInputGlyphResolver.GetGlyphSet(playerInput), out entry);
+        }
+
+        public bool TryGetIcon(InputUser inputUser, out ControllerIconEntry entry)
+        {
+            if (inputUser.valid)
+            {
+                foreach (InputDevice device in inputUser.pairedDevices)
+                {
+                    foreach (ControllerIconEntry candidate in entries)
+                    {
+                        if (candidate.Matches(device))
+                        {
+                            entry = candidate;
+                            return true;
+                        }
+                    }
+                }
+            }
+
+            return TryGetIcon(PlayerInputGlyphResolver.GetGlyphSet(inputUser), out entry);
         }
 
         public bool TryGetIcon(InputGlyphSet glyphSet, out ControllerIconEntry entry)
