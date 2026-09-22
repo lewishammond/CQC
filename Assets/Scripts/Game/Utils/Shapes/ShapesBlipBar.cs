@@ -23,7 +23,10 @@ namespace CQC.Game.Utils.Shapes {
         [SerializeField] private float blipFill = 0.75f;
 
         [Header("Colours")]
+        [SerializeField] private Gradient fillGradient;
+        [HideInInspector]
         [SerializeField] private Color activeColor = new(1f, 0.78f, 0.05f, 1f);
+        [HideInInspector]
         [SerializeField] private Color inactiveColor = new(0.12f, 0.16f, 0.22f, 1f);
 
         public int BlipCount {
@@ -51,6 +54,11 @@ namespace CQC.Game.Utils.Shapes {
             set => inactiveColor = value;
         }
 
+        public Gradient FillGradient {
+            get => fillGradient;
+            set => fillGradient = value;
+        }
+
         public override void DrawPanelShapes(Rect rect, ImCanvasContext context) {
             if (rect.width <= 0f || rect.height <= 0f || blipCount <= 0)
                 return;
@@ -66,12 +74,18 @@ namespace CQC.Game.Utils.Shapes {
             float firstCenter = rect.xMin + width * 0.5f;
             float y = rect.center.y;
             float radius = Mathf.Min(size.x, size.y) * 0.25f;
+            Color activeBlipColor = EvaluateFillColor(active, blipCount);
 
             for (int index = 0; index < blipCount; index++) {
                 Vector2 center = new(firstCenter + step * index, y);
-                Color color = index < active ? activeColor : inactiveColor;
+                Color color = index < active ? activeBlipColor : inactiveColor;
                 DrawBlip(center, size, radius, color);
             }
+        }
+
+        private Color EvaluateFillColor(int active, int count) {
+            float fill = count > 0 ? (float)active / count : 0f;
+            return fillGradient != null ? fillGradient.Evaluate(fill) : Color.Lerp(inactiveColor, activeColor, fill);
         }
 
         private void DrawBlip(Vector2 center, Vector2 size, float radius, Color color) {
@@ -93,6 +107,15 @@ namespace CQC.Game.Utils.Shapes {
             blipCount = Mathf.Max(0, blipCount);
             activatedCount = Mathf.Clamp(activatedCount, 0, blipCount);
             blipFill = Mathf.Clamp(blipFill, 0.1f, 1f);
+            fillGradient ??= CreateFillGradient(inactiveColor, activeColor);
+        }
+
+        private static Gradient CreateFillGradient(Color inactive, Color active) {
+            var gradient = new Gradient();
+            gradient.SetKeys(
+                new[] { new GradientColorKey(inactive, 0f), new GradientColorKey(active, 1f) },
+                new[] { new GradientAlphaKey(inactive.a, 0f), new GradientAlphaKey(active.a, 1f) });
+            return gradient;
         }
 #endif
     }

@@ -49,9 +49,39 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.Utils.Shapes::CQC.Game.Utils.Shapes.ShapesBlipBar
   blipCount: 10
-  activatedCount: 1
+  activatedCount: 10
   shape: 0
   blipFill: 1
+  fillGradient:
+    serializedVersion: 2
+    key0: {r: 0.7411765, g: 0.28235295, b: 0.26666668, a: 1}
+    key1: {r: 0.8901961, g: 0.46666667, b: 0.23921569, a: 1}
+    key2: {r: 0.96862745, g: 0.92941177, b: 0.48235294, a: 0}
+    key3: {r: 0.78431374, g: 0.85882354, b: 0.29411766, a: 0}
+    key4: {r: 0.47843137, g: 0.7607843, b: 0.34901962, a: 0}
+    key5: {r: 0, g: 0, b: 0, a: 0}
+    key6: {r: 0, g: 0, b: 0, a: 0}
+    key7: {r: 0, g: 0, b: 0, a: 0}
+    ctime0: 0
+    ctime1: 21010
+    ctime2: 34888
+    ctime3: 46260
+    ctime4: 65535
+    ctime5: 0
+    ctime6: 0
+    ctime7: 0
+    atime0: 0
+    atime1: 65535
+    atime2: 0
+    atime3: 0
+    atime4: 0
+    atime5: 0
+    atime6: 0
+    atime7: 0
+    m_Mode: 0
+    m_ColorSpace: 0
+    m_NumColorKeys: 5
+    m_NumAlphaKeys: 2
   activeColor: {r: 0.8901961, g: 0.46666667, b: 0.23921569, a: 1}
   inactiveColor: {r: 0.10588235, g: 0.10196079, b: 0.16862746, a: 1}
 --- !u!1 &1215608355628061503
