@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
@@ -10,12 +9,11 @@ internal sealed class CqcProjectSettings : ScriptableSingleton<CqcProjectSetting
     internal const string LevelMenuDebugSymbol = "CQC_DEBUG_ALLOW_LVL_MENU";
     internal const string SplitScreenDebugSymbol = "CQC_DEBUG_ALLOW_SPLITCAM_DEBUG";
 
-    [SerializeField]
-    private List<string> customSymbols = new()
+    [SerializeField] private List<string> customSymbols = new()
     {
         ExternalDebugSymbol,
         LevelMenuDebugSymbol,
-        SplitScreenDebugSymbol,
+        SplitScreenDebugSymbol
     };
 
     internal IEnumerable<string> CustomSymbols => customSymbols.Where(IsValidSymbol);
@@ -46,7 +44,6 @@ internal sealed class CqcProjectSettings : ScriptableSingleton<CqcProjectSetting
             MessageType.None);
 
         for (var i = 0; i < settings.customSymbols.Count; i++)
-        {
             using (new EditorGUILayout.HorizontalScope())
             {
                 var symbol = EditorGUILayout.TextField(settings.customSymbols[i]);
@@ -64,7 +61,6 @@ internal sealed class CqcProjectSettings : ScriptableSingleton<CqcProjectSetting
                     settings.SaveSettings();
                 }
             }
-        }
 
         if (GUILayout.Button("Add Symbol"))
         {

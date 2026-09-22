@@ -5,6 +5,8 @@
     "Unity.TextMeshPro",
     "Unity.VectorGraphics"
   ],
-  "includePlatforms": ["Editor"],
+  "includePlatforms": [
+    "Editor"
+  ],
   "autoReferenced": true
 }

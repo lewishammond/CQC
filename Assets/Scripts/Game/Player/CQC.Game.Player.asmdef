@@ -1,19 +1,19 @@
 {
-    "name": "CQC.Game.Player",
-    "rootNamespace": "",
-    "references": [
-        "GUID:2c4652eca7bb4ed4ba8f6504eb67987a",
-        "GUID:75469ad4d38634e559750d17036d5f7c",
-        "GUID:f04caea560db23843b70f5b24fba7cf2",
-        "GUID:8e428e4f5dd542f9aea90ea9e3547fbb"
-    ],
-    "includePlatforms": [],
-    "excludePlatforms": [],
-    "allowUnsafeCode": false,
-    "overrideReferences": false,
-    "precompiledReferences": [],
-    "autoReferenced": true,
-    "defineConstraints": [],
-    "versionDefines": [],
-    "noEngineReferences": false
+  "name": "CQC.Game.Player",
+  "rootNamespace": "",
+  "references": [
+    "GUID:2c4652eca7bb4ed4ba8f6504eb67987a",
+    "GUID:75469ad4d38634e559750d17036d5f7c",
+    "GUID:f04caea560db23843b70f5b24fba7cf2",
+    "GUID:8e428e4f5dd542f9aea90ea9e3547fbb"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
 }

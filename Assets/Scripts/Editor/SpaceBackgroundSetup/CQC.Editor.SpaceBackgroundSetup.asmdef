@@ -1,19 +1,19 @@
 {
-    "name": "CQC.Editor.SpaceBackgroundSetup",
-    "rootNamespace": "CQC.Editor.SpaceBackgroundSetup",
-    "references": [
-        "Unity.Pipeline",
-        "Unity.ShaderGraph.Editor"
-    ],
-    "includePlatforms": [
-        "Editor"
-    ],
-    "excludePlatforms": [],
-    "allowUnsafeCode": false,
-    "overrideReferences": false,
-    "precompiledReferences": [],
-    "autoReferenced": true,
-    "defineConstraints": [],
-    "versionDefines": [],
-    "noEngineReferences": false
+  "name": "CQC.Editor.SpaceBackgroundSetup",
+  "rootNamespace": "CQC.Editor.SpaceBackgroundSetup",
+  "references": [
+    "Unity.Pipeline",
+    "Unity.ShaderGraph.Editor"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
 }

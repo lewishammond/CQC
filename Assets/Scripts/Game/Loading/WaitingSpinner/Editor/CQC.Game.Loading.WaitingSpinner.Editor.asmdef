@@ -1,18 +1,18 @@
 {
-    "name": "CQC.Game.Loading.WaitingSpinner.Editor",
-    "rootNamespace": "CQC.Game.Loading.Editor",
-    "references": [
-        "CQC.Game.Loading.WaitingSpinner"
-    ],
-    "includePlatforms": [
-        "Editor"
-    ],
-    "excludePlatforms": [],
-    "allowUnsafeCode": false,
-    "overrideReferences": false,
-    "precompiledReferences": [],
-    "autoReferenced": true,
-    "defineConstraints": [],
-    "versionDefines": [],
-    "noEngineReferences": false
+  "name": "CQC.Game.Loading.WaitingSpinner.Editor",
+  "rootNamespace": "CQC.Game.Loading.Editor",
+  "references": [
+    "CQC.Game.Loading.WaitingSpinner"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
 }

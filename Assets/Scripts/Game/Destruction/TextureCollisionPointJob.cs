@@ -9,7 +9,7 @@ using UnityEngine;
 namespace CQC.Game.Destruction
 {
     /// <summary>
-    /// The texture-space result of a collision point lookup.
+    ///     The texture-space result of a collision point lookup.
     /// </summary>
     public struct TextureCollisionPoint
     {
@@ -26,14 +26,14 @@ namespace CQC.Game.Destruction
         public float2 WorldPosition;
 
         /// <summary>
-        /// World-space distance from the query point to the closest pixel.
-        /// PositiveInfinity when no pixel was found.
+        ///     World-space distance from the query point to the closest pixel.
+        ///     PositiveInfinity when no pixel was found.
         /// </summary>
         public float Distance;
 
         /// <summary>
-        /// Squared world-space distance from the query point to the closest pixel.
-        /// PositiveInfinity when no pixel was found.
+        ///     Squared world-space distance from the query point to the closest pixel.
+        ///     PositiveInfinity when no pixel was found.
         /// </summary>
         public float DistanceSq;
 
@@ -44,8 +44,8 @@ namespace CQC.Game.Destruction
     }
 
     /// <summary>
-    /// Finds the closest rendered sprite pixel within a world-space radius.
-    /// All Unity object state must be captured before this job is scheduled.
+    ///     Finds the closest rendered sprite pixel within a world-space radius.
+    ///     All Unity object state must be captured before this job is scheduled.
     /// </summary>
     [BurstCompile]
     public struct TextureCollisionPointJob : IJob
@@ -56,8 +56,8 @@ namespace CQC.Game.Destruction
         [ReadOnly] public float Radius;
 
         /// <summary>
-        /// Minimum alpha required for a pixel to count as part of the sprite.
-        /// Use 1 to reject completely transparent pixels.
+        ///     Minimum alpha required for a pixel to count as part of the sprite.
+        ///     Use 1 to reject completely transparent pixels.
         /// </summary>
         [ReadOnly] public byte AlphaThreshold;
 
@@ -90,48 +90,48 @@ namespace CQC.Game.Destruction
                 return;
             }
 
-            float radiusSq = Radius * Radius;
+            var radiusSq = Radius * Radius;
 
             // Query point in sprite-local space.
-            float2 localPoint =
+            var localPoint =
                 math.transform(
                     WorldToLocal,
                     new float3(WorldPoint, 0f)).xy;
 
-            float2 localPixelSize =
+            var localPixelSize =
                 SpriteBoundsSize / TextureRectSize;
 
             // Transform the world-space radius into a conservative
             // local-space search AABB.
-            float2 localX =
+            var localX =
                 math.mul(
                     WorldToLocal,
                     new float4(Radius, 0f, 0f, 0f)).xy;
 
-            float2 localY =
+            var localY =
                 math.mul(
                     WorldToLocal,
                     new float4(0f, Radius, 0f, 0f)).xy;
 
-            float2 localRadius =
+            var localRadius =
                 math.abs(localX) + math.abs(localY);
 
-            float2 localMin = localPoint - localRadius;
-            float2 localMax = localPoint + localRadius;
+            var localMin = localPoint - localRadius;
+            var localMax = localPoint + localRadius;
 
-            float2 normalizedMin =
+            var normalizedMin =
                 (localMin - SpriteBoundsMin) /
                 SpriteBoundsSize;
 
-            float2 normalizedMax =
+            var normalizedMax =
                 (localMax - SpriteBoundsMin) /
                 SpriteBoundsSize;
 
-            int2 pixelMin =
+            var pixelMin =
                 (int2)math.floor(
                     normalizedMin * TextureRectSize);
 
-            int2 pixelMax =
+            var pixelMax =
                 (int2)math.ceil(
                     normalizedMax * TextureRectSize);
 
@@ -145,74 +145,70 @@ namespace CQC.Game.Destruction
                 0,
                 TextureRectSize - 1);
 
-            float closestDistanceSq = float.PositiveInfinity;
+            var closestDistanceSq = float.PositiveInfinity;
 
             int2 closestTexturePixel = default;
-            int closestPixelIndex = -1;
+            var closestPixelIndex = -1;
             Color32 closestColor = default;
             float2 closestWorldPosition = default;
 
-            for (int y = pixelMin.y; y <= pixelMax.y; y++)
+            for (var y = pixelMin.y; y <= pixelMax.y; y++)
+            for (var x = pixelMin.x; x <= pixelMax.x; x++)
             {
-                for (int x = pixelMin.x; x <= pixelMax.x; x++)
-                {
-                    int2 spritePixel = new int2(x, y);
+                var spritePixel = new int2(x, y);
 
-                    // Centre of this rendered pixel in sprite-local space.
-                    float2 pixelLocal =
-                        SpriteBoundsMin +
-                        ((float2)spritePixel + 0.5f) *
-                        localPixelSize;
+                // Centre of this rendered pixel in sprite-local space.
+                var pixelLocal =
+                    SpriteBoundsMin +
+                    ((float2)spritePixel + 0.5f) *
+                    localPixelSize;
 
-                    // Convert to world space so distance is measured
-                    // in the same units as Radius.
-                    float2 pixelWorld =
-                        math.transform(
-                            LocalToWorld,
-                            new float3(pixelLocal, 0f)).xy;
+                // Convert to world space so distance is measured
+                // in the same units as Radius.
+                var pixelWorld =
+                    math.transform(
+                        LocalToWorld,
+                        new float3(pixelLocal, 0f)).xy;
 
-                    float distanceSq =
-                        math.lengthsq(
-                            pixelWorld - WorldPoint);
+                var distanceSq =
+                    math.lengthsq(
+                        pixelWorld - WorldPoint);
 
-                    // Outside radius or already worse than our current hit.
-                    if (distanceSq > radiusSq ||
-                        distanceSq >= closestDistanceSq)
-                    {
-                        continue;
-                    }
+                // Outside radius or already worse than our current hit.
+                if (distanceSq > radiusSq ||
+                    distanceSq >= closestDistanceSq)
+                    continue;
 
-                    int textureX = FlipX
-                        ? TextureRectSize.x - 1 - x
-                        : x;
+                var textureX = FlipX
+                    ? TextureRectSize.x - 1 - x
+                    : x;
 
-                    int textureY = FlipY
-                        ? TextureRectSize.y - 1 - y
-                        : y;
+                var textureY = FlipY
+                    ? TextureRectSize.y - 1 - y
+                    : y;
 
-                    int2 texturePixel =
-                        TextureRectMin +
-                        new int2(textureX, textureY);
+                var texturePixel =
+                    TextureRectMin +
+                    new int2(textureX, textureY);
 
-                    int pixelIndex =
-                        texturePixel.y * TextureWidth +
-                        texturePixel.x;
+                var pixelIndex =
+                    texturePixel.y * TextureWidth +
+                    texturePixel.x;
 
-                    if ((uint)pixelIndex >= (uint)Pixels.Length)
-                        continue;
+                if ((uint)pixelIndex >= (uint)Pixels.Length)
+                    continue;
 
-                    Color32 color = Pixels[pixelIndex];
+                var color = Pixels[pixelIndex];
 
-                    // Ignore transparent / insufficient-alpha pixels.
-                    if (color.a < AlphaThreshold)
-                        continue;
+                // Ignore transparent / insufficient-alpha pixels.
+                if (color.a < AlphaThreshold)
+                    continue;
 
-                    closestDistanceSq = distanceSq;
-                    closestTexturePixel = texturePixel;
-                    closestPixelIndex = pixelIndex;
-                    closestColor = color;
-                    closestWorldPosition = pixelWorld;
-                }
+                closestDistanceSq = distanceSq;
+                closestTexturePixel = texturePixel;
+                closestPixelIndex = pixelIndex;
+                closestColor = color;
+                closestWorldPosition = pixelWorld;
             }
 
             if (closestPixelIndex < 0)

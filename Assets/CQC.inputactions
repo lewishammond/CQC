@@ -266,7 +266,7 @@
                     "name": "Submit",
                     "type": "Button",
                     "id": "c2d21ecd-c87a-4e95-b9d2-440b3503e03c",
-                    "expectedControlType": "Button",
+                    "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false,
@@ -276,7 +276,7 @@
                     "name": "Cancel",
                     "type": "Button",
                     "id": "8cb92f90-a541-4718-b790-ac5febd9c30a",
-                    "expectedControlType": "Button",
+                    "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
                     "initialStateCheck": false,
@@ -620,17 +620,6 @@
                 },
                 {
                     "name": "",
-                    "id": "9e92bb26-7e3b-4ec4-b06b-3c8f8e498ddc",
-                    "path": "*/{Submit}",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Keyboard&Mouse;Gamepad;Touch;Joystick;XR",
-                    "action": "Submit",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
                     "id": "82627dcc-3b13-4ba9-841d-e4b746d6553e",
                     "path": "*/{Cancel}",
                     "interactions": "",
@@ -830,6 +819,35 @@
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
                     "action": "Leave",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+            ]
+        },
+        {
+            "name": "JoinUI",
+            "id": "e4ce99ef-ae35-448a-be82-4bd62b0aed01",
+            "actions": [
+                {
+                    "name": "ChangeName",
+                    "type": "Button",
+                    "id": "07cf219e-6df4-4067-81fc-0a2318ef3341",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "46a130fc-a683-4ef8-bbf2-4ea9120c0c8d",
+                    "path": "<Gamepad>/dpad/up",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Gamepad",
+                    "action": "ChangeName",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

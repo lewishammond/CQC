@@ -4,33 +4,44 @@ using System;
 
 namespace extDebug.Menu
 {
-	public class DMInt32 : DMValue<Int32>
-	{
-		#region Public Vars
+    public class DMInt32 : DMValue<int>
+    {
+        #region Public Methods
 
-		public Int32 Step = 1;
+        public DMInt32(DMBranch parent, string path, Func<int> getter, Action<int> setter = null, int[] variants = null,
+            int order = 0) : base(parent, path, getter, setter, variants, order)
+        {
+        }
 
-		public Int32 ShiftStep = 10;
+        #endregion
 
-		public string Format = "0";
+        #region Public Vars
 
-		#endregion
+        public int Step = 1;
 
-		#region Public Methods
+        public int ShiftStep = 10;
 
-		public DMInt32(DMBranch parent, string path, Func<Int32> getter, Action<Int32> setter = null, Int32[] variants = null, int order = 0) : base(parent, path, getter, setter, variants, order)
-		{ }
+        public string Format = "0";
 
-		#endregion
+        #endregion
 
-		#region Protected Methods
+        #region Protected Methods
 
-		protected override string ValueToString(Int32 value) => value.ToString(Format);
+        protected override string ValueToString(int value)
+        {
+            return value.ToString(Format);
+        }
 
-		protected override Int32 ValueIncrement(Int32 value, bool isShift) => value + (isShift ? ShiftStep : Step);
+        protected override int ValueIncrement(int value, bool isShift)
+        {
+            return value + (isShift ? ShiftStep : Step);
+        }
 
-		protected override Int32 ValueDecrement(Int32 value, bool isShift) => value - (isShift ? ShiftStep : Step);
+        protected override int ValueDecrement(int value, bool isShift)
+        {
+            return value - (isShift ? ShiftStep : Step);
+        }
 
-		#endregion
-	}
+        #endregion
+    }
 }

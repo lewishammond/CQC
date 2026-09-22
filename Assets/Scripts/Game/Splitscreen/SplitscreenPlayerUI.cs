@@ -13,7 +13,7 @@ namespace CQC.Game.Splitscreen
     public abstract class SplitscreenPlayerUI : MonoBehaviour
     {
         public IPlayer Player { get; private set; }
-        
+
         public void SetPlayer(IPlayer player)
         {
             Player = player ?? throw new ArgumentNullException(nameof(player));
@@ -21,6 +21,8 @@ namespace CQC.Game.Splitscreen
             OnPlayerSet(player);
         }
 
-        protected virtual void OnPlayerSet(IPlayer player) { }
+        protected virtual void OnPlayerSet(IPlayer player)
+        {
+        }
     }
 }

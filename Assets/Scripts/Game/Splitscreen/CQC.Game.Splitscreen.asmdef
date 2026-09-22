@@ -1,22 +1,22 @@
 {
-    "name": "CQC.Game.Splitscreen",
-    "rootNamespace": "CQC.Game.Splitscreen",
-    "references": [
-        "GUID:cf414061cae3a954baf92763590f3127",
-        "GUID:a7f33816f7938cb429a9f02bfa27a87f",
-        "GUID:814ed57249894ce8a84844df498858c0",
-        "GUID:a64f26a225adec645aa5a04f37609aad",
-        "GUID:25cdce9f8c1a93447b84c837cd4fe03e",
-        "GUID:25fdfa47c9708f34a890fe13548d2399",
-        "GUID:4307f53044263cf4b835bd812fc161a4"
-    ],
-    "includePlatforms": [],
-    "excludePlatforms": [],
-    "allowUnsafeCode": false,
-    "overrideReferences": false,
-    "precompiledReferences": [],
-    "autoReferenced": true,
-    "defineConstraints": [],
-    "versionDefines": [],
-    "noEngineReferences": false
+  "name": "CQC.Game.Splitscreen",
+  "rootNamespace": "CQC.Game.Splitscreen",
+  "references": [
+    "GUID:cf414061cae3a954baf92763590f3127",
+    "GUID:a7f33816f7938cb429a9f02bfa27a87f",
+    "GUID:814ed57249894ce8a84844df498858c0",
+    "GUID:a64f26a225adec645aa5a04f37609aad",
+    "GUID:25cdce9f8c1a93447b84c837cd4fe03e",
+    "GUID:25fdfa47c9708f34a890fe13548d2399",
+    "GUID:4307f53044263cf4b835bd812fc161a4"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
 }

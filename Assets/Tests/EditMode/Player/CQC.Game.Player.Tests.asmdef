@@ -1,29 +1,29 @@
 {
-    "name": "CQC.Game.Player.Tests",
-    "rootNamespace": "CQC.Game.Player.Tests",
-    "references": [
-        "CQC.Game.Player",
-        "CQC.Game.Menu.PlayerJoin",
-        "Unity.InputSystem",
-        "UnityEngine.TestRunner",
-        "UnityEditor.TestRunner",
-        "Unity.PlatformToolkit",
-        "CQC.Game.Menu.PlayerJoin.PT"
-    ],
-    "includePlatforms": [
-        "Editor"
-    ],
-    "excludePlatforms": [],
-    "allowUnsafeCode": false,
-    "overrideReferences": true,
-    "precompiledReferences": [
-        "nunit.framework.dll"
-    ],
-    "autoReferenced": false,
-    "defineConstraints": [
-        "UNITY_INCLUDE_TESTS",
-        "UNITY_INCLUDE_TESTS"
-    ],
-    "versionDefines": [],
-    "noEngineReferences": false
+  "name": "CQC.Game.Player.Tests",
+  "rootNamespace": "CQC.Game.Player.Tests",
+  "references": [
+    "CQC.Game.Player",
+    "CQC.Game.Menu.PlayerJoin",
+    "Unity.InputSystem",
+    "UnityEngine.TestRunner",
+    "UnityEditor.TestRunner",
+    "Unity.PlatformToolkit",
+    "CQC.Game.Menu.PlayerJoin.PT"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS",
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
 }

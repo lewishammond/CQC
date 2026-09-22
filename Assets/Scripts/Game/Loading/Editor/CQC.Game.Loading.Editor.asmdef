@@ -1,26 +1,26 @@
 {
-    "name": "CQC.Game.Loading.Editor",
-    "rootNamespace": "CQC.Game.Loading.Editor",
-    "references": [
-        "GUID:6f42c43b9c6e4bf6a2e5d1c8b7a4e903",
-        "GUID:25cdce9f8c1a93447b84c837cd4fe03e",
-        "GUID:24e922ffde38413eae3dfb774cbb662a",
-        "GUID:75469ad4d38634e559750d17036d5f7c",
-        "GUID:b9bcc270e0194313b13eb4eebd21ce30",
-        "GUID:a64f26a225adec645aa5a04f37609aad",
-        "GUID:2af1824519c37af48af7d906a0ce3b8b",
-        "GUID:caca889fed6088d40b22c2d7e2909c31",
-        "GUID:f04caea560db23843b70f5b24fba7cf2"
-    ],
-    "includePlatforms": [
-        "Editor"
-    ],
-    "excludePlatforms": [],
-    "allowUnsafeCode": false,
-    "overrideReferences": false,
-    "precompiledReferences": [],
-    "autoReferenced": true,
-    "defineConstraints": [],
-    "versionDefines": [],
-    "noEngineReferences": false
+  "name": "CQC.Game.Loading.Editor",
+  "rootNamespace": "CQC.Game.Loading.Editor",
+  "references": [
+    "GUID:6f42c43b9c6e4bf6a2e5d1c8b7a4e903",
+    "GUID:25cdce9f8c1a93447b84c837cd4fe03e",
+    "GUID:24e922ffde38413eae3dfb774cbb662a",
+    "GUID:75469ad4d38634e559750d17036d5f7c",
+    "GUID:b9bcc270e0194313b13eb4eebd21ce30",
+    "GUID:a64f26a225adec645aa5a04f37609aad",
+    "GUID:2af1824519c37af48af7d906a0ce3b8b",
+    "GUID:caca889fed6088d40b22c2d7e2909c31",
+    "GUID:f04caea560db23843b70f5b24fba7cf2"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
 }
