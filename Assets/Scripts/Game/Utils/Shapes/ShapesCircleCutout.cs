@@ -27,6 +27,21 @@ namespace CQC.Game.Menu.PlayerJoin
             SetVerticesDirty();
         }
 
+        public bool TryGetLocalCircle(RectTransform relativeTo, out Vector2 center, out float radius)
+        {
+            center = default;
+            radius = 0f;
+            if (relativeTo == null)
+                return false;
+
+            Rect rect = rectTransform.rect;
+            Vector3 worldCenter = rectTransform.TransformPoint(rect.center);
+            Vector3 worldEdge = rectTransform.TransformPoint(rect.center + Vector2.right * GetInnerRadius(rect));
+            center = relativeTo.InverseTransformPoint(worldCenter);
+            radius = Vector2.Distance(center, relativeTo.InverseTransformPoint(worldEdge));
+            return radius > 0f;
+        }
+
         protected override void OnEnable()
         {
             base.OnEnable();
@@ -41,7 +56,7 @@ namespace CQC.Game.Menu.PlayerJoin
             // Extend beyond the Canvas bounds so the circular outer edge cannot expose corners.
             float outer = Mathf.Max(rect.width, rect.height) * 2f;
             // Noots are relative to this Canvas' camera viewport, not the desktop screen.
-            float inner = Mathf.Min(rect.width, rect.height) * (cutoutRadius / Shapes.ShapesConfig.Instance.NOOTS_ACROSS_SCREEN);
+            float inner = GetInnerRadius(rect);
 
             for (int i = 0; i < SegmentCount; i++)
             {
@@ -55,6 +70,14 @@ namespace CQC.Game.Menu.PlayerJoin
                 vh.AddTriangle(start, start + 1, start + 2);
                 vh.AddTriangle(start, start + 2, start + 3);
             }
+        }
+
+        private float GetInnerRadius(Rect rect)
+        {
+            float nootsAcrossScreen = Shapes.ShapesConfig.Instance != null
+                ? Shapes.ShapesConfig.Instance.NOOTS_ACROSS_SCREEN
+                : 100f;
+            return Mathf.Min(rect.width, rect.height) * (cutoutRadius / nootsAcrossScreen);
         }
 
         private void AddVertex(VertexHelper vh, Vector2 position) => vh.AddVert(position, color, Vector2.zero);
