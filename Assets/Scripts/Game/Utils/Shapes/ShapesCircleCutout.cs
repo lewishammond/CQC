@@ -31,11 +31,6 @@ namespace CQC.Game.Menu.PlayerJoin
         {
             base.OnEnable();
             color = overlayColor;
-            RectTransform rt = rectTransform;
-            rt.anchorMin = Vector2.zero;
-            rt.anchorMax = Vector2.one;
-            rt.offsetMin = Vector2.zero;
-            rt.offsetMax = Vector2.zero;
         }
 
         protected override void OnPopulateMesh(VertexHelper vh)
