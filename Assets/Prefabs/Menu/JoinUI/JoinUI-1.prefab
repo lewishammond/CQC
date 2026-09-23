@@ -2546,6 +2546,7 @@ GameObject:
   - component: {fileID: 7782100323829512171}
   - component: {fileID: 5173181682302135881}
   - component: {fileID: 7358096673044253650}
+  - component: {fileID: -390251873703715966}
   m_Layer: 5
   m_Name: JoinUI-1
   m_TagString: Untagged
@@ -2634,6 +2635,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.Loading.WaitingSpinner::CQC.Game.Loading.LoadingImmediateModeCanvas
   useCullingMasks: 0
+--- !u!114 &-390251873703715966
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8862230285696791212}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ea0f9d02eea4c1ab6b751dc3a106b1d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Menu.PlayerJoin::CQC.Game.Menu.PlayerJoin.SubJoinUI
+  playerCount: 1
 --- !u!1 &8942394472764411242
 GameObject:
   m_ObjectHideFlags: 0

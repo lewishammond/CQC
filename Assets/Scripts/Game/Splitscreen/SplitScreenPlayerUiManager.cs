@@ -68,14 +68,25 @@ namespace CQC.Game.Splitscreen
         private IGameModeDescription.UIFlags m_UIFlags;
         private bool m_HasUIFlags;
 
-        public void SetupForUIFlags(IGameModeDescription.UIFlags flags)
+        public virtual void SetupForUIFlags(IGameModeDescription.UIFlags flags)
         {
             m_UIFlags = flags;
             m_HasUIFlags = true;
             ApplyUIFlags();
+            OnUIFlagsChanged();
         }
 
-        internal void SetupPlayerUis(SplitscreenCamera[] cameras, IReadOnlyList<IPlayer> players)
+        protected virtual void OnUIFlagsChanged()
+        {
+        }
+
+        protected void ApplyCurrentUIFlagsTo(GameObject playerUiRoot)
+        {
+            if (m_HasUIFlags)
+                SetupUIFlags(playerUiRoot);
+        }
+
+        protected internal virtual void SetupPlayerUis(SplitscreenCamera[] cameras, IReadOnlyList<IPlayer> players)
         {
             if (players != null && players.Count != cameras.Length)
                 throw new System.ArgumentException("Each split-screen camera must have a player.", nameof(players));
@@ -131,7 +142,7 @@ namespace CQC.Game.Splitscreen
             }
         }
 
-        internal void SetPlayers(IReadOnlyList<IPlayer> players)
+        protected internal virtual void SetPlayers(IReadOnlyList<IPlayer> players)
         {
             if (players == null)
                 throw new System.ArgumentException("Each split-screen HUD must have a player.", nameof(players));
@@ -157,7 +168,7 @@ namespace CQC.Game.Splitscreen
             }
         }
 
-        internal bool GetUIForPlayer<T>(IPlayer player, out T playerUi) where T : SplitscreenPlayerUI
+        protected internal virtual bool GetUIForPlayer<T>(IPlayer player, out T playerUi) where T : SplitscreenPlayerUI
         {
             if (player != null)
             {
@@ -179,7 +190,7 @@ namespace CQC.Game.Splitscreen
             return false;
         }
 
-        internal bool GetUIByIndex<T>(int playerIndex, out T playerUi) where T : SplitscreenPlayerUI
+        protected internal virtual bool GetUIByIndex<T>(int playerIndex, out T playerUi) where T : SplitscreenPlayerUI
         {
             if (playerIndex >= 0 && playerIndex < m_PlayerUiRoots.Count)
             {
@@ -216,7 +227,7 @@ namespace CQC.Game.Splitscreen
             }
         }
 
-        private void OnValidate()
+        protected virtual void OnValidate()
         {
             hudScaleByPlayerCount ??= CreateDefaultHudScaleDictionary();
             hudPaddingByPlayerCount ??= new List<PlayerCountHudPaddingOverride>();
@@ -226,7 +237,7 @@ namespace CQC.Game.Splitscreen
                 ApplyLiveHudSettings();
         }
 
-        private void OnDestroy()
+        protected virtual void OnDestroy()
         {
             ClearPlayerUis();
         }
@@ -318,7 +329,7 @@ namespace CQC.Game.Splitscreen
             playerSafeArea.offsetMax = templateSafeArea.offsetMax - new Vector2(padding.right, padding.up);
         }
 
-        private float GetHudScaleForPlayerCount(int playerCount)
+        protected float GetHudScaleForPlayerCount(int playerCount)
         {
             return hudScaleByPlayerCount.TryGetValue(playerCount, out var scale)
                 ? Mathf.Clamp(scale, 0.5f, 2f)
@@ -336,7 +347,7 @@ namespace CQC.Game.Splitscreen
             return default;
         }
 
-        private HudPadding GetHudPaddingForPlayer(int playerCount, int playerId)
+        protected HudPadding GetHudPaddingForPlayer(int playerCount, int playerId)
         {
             foreach (var overrideEntry in hudPaddingByPlayerId)
             {
