@@ -76,12 +76,11 @@ namespace CQC.Game.ParticleSim.Editor
         {
             serializedObject.Update();
 
-            DrawHeading("Pool");
+            DrawHeading("Particle");
             EditorGUILayout.PropertyField(m_ParticlePrefab);
             EditorGUILayout.PropertyField(m_ParticleMaterial);
-            var particlePrefabGuid = m_ParticlePrefab.FindPropertyRelative("m_AssetGUID");
-            if (particlePrefabGuid == null || string.IsNullOrEmpty(particlePrefabGuid.stringValue))
-                EditorGUILayout.HelpBox("Assign the same Addressable particle prefab registered with PrefabPoolManager.", MessageType.Info);
+            if (m_ParticlePrefab.objectReferenceValue == null)
+                EditorGUILayout.HelpBox("Assign the particle prefab. Its SpriteRenderer supplies the sprite for all particles.", MessageType.Info);
             if (m_ParticleMaterial.objectReferenceValue == null)
                 EditorGUILayout.HelpBox("Assign the shared CQC SRP Batcher particle material. A runtime fallback is available, but an asset reference prevents shader stripping.", MessageType.Warning);
 

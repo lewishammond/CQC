@@ -1,0 +1,20 @@
+{
+    "name": "CQC.Editor.PhysicsCoreMigration",
+    "rootNamespace": "CQC.Editor.PhysicsCoreMigration",
+    "references": [
+        "GUID:546aa8e398a6ec84e9f32fc41688bbc2",
+        "GUID:9ac9b6b61df8d624fbf7a8e207f444e0",
+        "CQC.Game.Physics"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

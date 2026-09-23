@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using CQC.Game.Destruction;
+using Unity.U2D.Physics;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -20,7 +22,7 @@ namespace CQC.Game.Fracture
             public Sprite RuntimeSprite;
             public Texture2D RuntimeTexture;
             public SpriteRenderer Renderer;
-            public Collider2D[] Colliders;
+            public PhysicsArea[] Colliders;
             public Transform Group;
             public float InitialAlpha;
             public float FadeStartTime;
@@ -135,7 +137,7 @@ namespace CQC.Game.Fracture
             }
 
             state.Renderer = fragment.GetComponent<SpriteRenderer>();
-            state.Colliders = fragment.GetComponents<Collider2D>();
+            state.Colliders = fragment.GetComponents<PhysicsArea>();
             state.InitialAlpha = state.Renderer != null
                 ? state.Renderer.color.a
                 : 0f;
@@ -263,13 +265,13 @@ namespace CQC.Game.Fracture
                 state.Colliders[i].enabled = false;
         }
 
-        private static void EnableColliders(Collider2D[] colliders)
+        private static void EnableColliders(PhysicsArea[] colliders)
         {
             for (int i = 0; i < colliders.Length; i++)
             {
-                Collider2D collider = colliders[i];
-                collider.enabled = collider is not PolygonCollider2D polygon ||
-                    polygon.pathCount > 0;
+                PhysicsArea collider = colliders[i];
+                collider.enabled = collider is not OutlineArea destructionArea ||
+                    destructionArea.PathCount > 0;
             }
         }
 

@@ -1,71 +1,70 @@
-using Unity.Mathematics;
+using CQC.Game.Physics;
+using Unity.U2D.Physics;
 using UnityEngine;
 
 namespace CQC.Game.Destruction
 {
     public partial class DestructionObject
     {
-        [SerializeField] private Collider2D targetCollider;
+        [SerializeField] private PhysicsArea targetArea;
 
-        private PolygonCollider2D runtimePolygonCollider;
+        private OutlineArea runtimeDestructionArea;
 
         private void ApplyColliderPaths()
         {
-            PolygonCollider2D polygonCollider = GetOrCreatePolygonCollider();
-            polygonCollider.enabled = false;
-            polygonCollider.pathCount = colliderPathRanges.Length;
+            OutlineArea destructionArea = GetOrCreateDestructionArea();
+            bool wasEnabled = destructionArea.enabled;
+            destructionArea.SetPaths(colliderVertices, colliderPathRanges);
 
-            for (int pathIndex = 0;
-                 pathIndex < colliderPathRanges.Length;
-                 pathIndex++)
-            {
-                int2 range = colliderPathRanges[pathIndex];
-                var path = new Vector2[range.y];
+            if (targetArea != null && targetArea != destructionArea)
+                targetArea.enabled = false;
 
-                for (int pointIndex = 0; pointIndex < range.y; pointIndex++)
-                {
-                    float2 point = colliderVertices[range.x + pointIndex];
-                    path[pointIndex] = new Vector2(point.x, point.y);
-                }
-
-                polygonCollider.SetPath(pathIndex, path);
-            }
-
-            if (targetCollider != null && targetCollider != polygonCollider)
-                targetCollider.enabled = false;
-
-            polygonCollider.enabled = colliderPathRanges.Length > 0;
+            destructionArea.enabled = colliderPathRanges.Length > 0;
+            if (wasEnabled && destructionArea.enabled)
+                destructionArea.ApplyGeometry();
         }
 
-        private PolygonCollider2D GetOrCreatePolygonCollider()
+        private bool IsOwnArea(PhysicsArea area)
         {
-            if (runtimePolygonCollider != null)
-                return runtimePolygonCollider;
+            return area != null && (area == targetArea || area == runtimeDestructionArea);
+        }
 
-            runtimePolygonCollider = targetCollider as PolygonCollider2D;
-            if (runtimePolygonCollider != null)
-                return runtimePolygonCollider;
+        private void RouteContactCallbacks(PhysicsArea area)
+        {
+            if (area == null || area.callbackTarget != null)
+                return;
 
-            runtimePolygonCollider = gameObject.AddComponent<PolygonCollider2D>();
+            area.callbackSource = PhysicsArea.CallbackSourceType.Area;
+            area.callbackTarget = this;
+            area.ApplyDefinition();
+        }
 
-            if (targetCollider == null)
-                return runtimePolygonCollider;
+        private OutlineArea GetOrCreateDestructionArea()
+        {
+            if (runtimeDestructionArea != null)
+                return runtimeDestructionArea;
 
-            runtimePolygonCollider.sharedMaterial = targetCollider.sharedMaterial;
-            runtimePolygonCollider.isTrigger = targetCollider.isTrigger;
-            runtimePolygonCollider.usedByEffector = targetCollider.usedByEffector;
-            // Collider2D.density is only writable for a dynamic Rigidbody2D using
-            // auto mass. Destructible scenery commonly has no Rigidbody2D (or a
-            // static/kinematic one), where assigning density logs a native error.
-            var rigidbody = targetCollider.attachedRigidbody;
-            if (rigidbody != null &&
-                rigidbody.bodyType == RigidbodyType2D.Dynamic &&
-                rigidbody.useAutoMass)
+            runtimeDestructionArea = targetArea as OutlineArea;
+            if (runtimeDestructionArea != null)
+                return runtimeDestructionArea;
+
+            runtimeDestructionArea = gameObject.AddComponent<OutlineArea>();
+
+            if (targetArea == null)
             {
-                runtimePolygonCollider.density = targetCollider.density;
+                runtimeDestructionArea.definition = PhysicsDefaults2D.ShapeDefinition;
+                RouteContactCallbacks(runtimeDestructionArea);
+                return runtimeDestructionArea;
             }
-            runtimePolygonCollider.offset = targetCollider.offset;
-            return runtimePolygonCollider;
+
+            runtimeDestructionArea.definition = targetArea.definition;
+            runtimeDestructionArea.definitionAsset = targetArea.definitionAsset;
+            runtimeDestructionArea.contactAsset = targetArea.contactAsset;
+            runtimeDestructionArea.materialAsset = targetArea.materialAsset;
+            runtimeDestructionArea.transformation = targetArea.transformation;
+            runtimeDestructionArea.callbackSource = targetArea.callbackSource;
+            runtimeDestructionArea.callbackTarget = targetArea.callbackTarget;
+            return runtimeDestructionArea;
         }
     }
 }

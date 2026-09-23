@@ -38,5 +38,26 @@ namespace CQC.Game.Ship
         
         internal float AngularDamping => torqueStrength * dampingPercent;
         internal float LinearDamping => linearDamping;
+
+        internal float EvaluateThrustMultiplier(float facingDot) => Mathf.Max(0f, movementAssistCurve.Evaluate(facingDot));
+
+        internal ShipFlightTuning CreateTuning(bool flightAssist)
+        {
+            return new ShipFlightTuning
+            {
+                TorqueStrength = torqueStrength,
+                AngularDamping = AngularDamping,
+                RotationDeadZone = rotationDeadZone,
+                MaxTorque = maxTorque,
+                MaxAngularVelocity = maxAngularVelocity,
+                AngularVelocityDeadZone = angularVelocityDeadZone,
+                ThrustStrength = thrustStrength,
+                MaxSpeed = maxSpeed,
+                LinearDamping = LinearDamping,
+                LinearVelocityDeadZone = linearVelocityDeadZone,
+                RotationalFlightAssistStrength = flightAssist ? rotationalFlightAssistOnStrength : rotationalFlightAssistOffStrength,
+                LinearFlightAssistStrength = flightAssist ? linearFlightAssistOnStrength : linearFlightAssistOffStrength
+            };
+        }
     }
 }

@@ -1,5 +1,7 @@
+using CQC.Game.Physics;
 using NUnit.Framework;
 using System.Reflection;
+using Unity.U2D.Physics;
 using UnityEditor;
 using UnityEngine;
 
@@ -8,30 +10,32 @@ namespace CQC.Game.Ship.Tests
     public class ShipMovementTests
     {
         private GameObject shipObject;
-        private Rigidbody2D rigidbody;
+        private PhysicsPose pose;
         private ShipMovement movement;
         private ShipMovementProfile profile;
-        private SimulationMode2D previousSimulationMode;
+
+        private PhysicsBody Body => pose.body;
 
         [SetUp]
         public void SetUp()
         {
-            previousSimulationMode = Physics2D.simulationMode;
-            Physics2D.simulationMode = SimulationMode2D.Script;
-
             shipObject = new GameObject("ShipMovementTestShip");
             shipObject.SetActive(false);
 
-            rigidbody = shipObject.AddComponent<Rigidbody2D>();
-            rigidbody.gravityScale = 0f;
-            rigidbody.bodyType = RigidbodyType2D.Dynamic;
-            rigidbody.linearDamping = 0f;
-            rigidbody.angularDamping = 0f;
+            pose = shipObject.AddComponent<PhysicsPose>();
+            PhysicsBodyDefinition definition = PhysicsBodyDefinition.defaultDefinition;
+            definition.type = PhysicsBody.BodyType.Dynamic;
+            definition.gravityScale = 0f;
+            definition.linearDamping = 0f;
+            definition.angularDamping = 0f;
+            definition.massOverride = PhysicsBody.MassOverride.All;
+            definition.massConfiguration = PhysicsBody.MassConfiguration.defaultConfiguration;
+            pose.definition = definition;
 
             movement = shipObject.AddComponent<ShipMovement>();
             profile = ScriptableObject.CreateInstance<ShipMovementProfile>();
             ConfigureProfile();
-            SetObjectReference(movement, "rb", rigidbody);
+            SetObjectReference(movement, "pose", pose);
             SetObjectReference(movement, "movementProfile", profile);
             InvokeAwake(movement);
             movement.enabled = true;
@@ -42,7 +46,7 @@ namespace CQC.Game.Ship.Tests
         [TearDown]
         public void TearDown()
         {
-            Physics2D.simulationMode = previousSimulationMode;
+            SetWorldPaused(false);
 
             if (shipObject != null)
             {
@@ -60,6 +64,7 @@ namespace CQC.Game.Ship.Tests
         {
             Assert.That(movement.enabled, Is.True);
             Assert.That(movement.FlightAssistOn, Is.True);
+            Assert.That(Body.isValid, Is.True);
         }
 
         [Test]
@@ -68,8 +73,8 @@ namespace CQC.Game.Ship.Tests
             movement.UpdateMovement(Vector2.up, Vector2.right);
             SimulatePhysics();
 
-            Assert.That(rigidbody.linearVelocity.x, Is.GreaterThan(0f));
-            Assert.That(Mathf.Abs(rigidbody.linearVelocity.y), Is.LessThan(0.001f));
+            Assert.That(Body.linearVelocity.x, Is.GreaterThan(0f));
+            Assert.That(Mathf.Abs(Body.linearVelocity.y), Is.LessThan(0.001f));
         }
 
         [Test]
@@ -77,37 +82,42 @@ namespace CQC.Game.Ship.Tests
         {
             movement.UpdateMovement(Vector2.up, Vector2.up);
             SimulatePhysics();
-            float alignedSpeed = rigidbody.linearVelocity.magnitude;
+            float alignedSpeed = Body.linearVelocity.magnitude;
 
-            rigidbody.linearVelocity = Vector2.zero;
-            shipObject.transform.rotation = Quaternion.Euler(0f, 0f, 180f);
+            PhysicsBody body = Body;
+            body.linearVelocity = Vector2.zero;
+            body.rotation = PhysicsRotate.FromDegrees(180f);
             movement.UpdateMovement(Vector2.down, Vector2.up);
             SimulatePhysics();
-            float OpposedSpeed = rigidbody.linearVelocity.magnitude;
+            float opposedSpeed = Body.linearVelocity.magnitude;
 
-            Assert.That(alignedSpeed, Is.GreaterThan(OpposedSpeed));
-            Assert.That(OpposedSpeed, Is.GreaterThan(0f));
+            Assert.That(alignedSpeed, Is.GreaterThan(opposedSpeed));
+            Assert.That(opposedSpeed, Is.GreaterThan(0f));
         }
 
         [Test]
         public void Movement_ClampsLinearSpeedToProfileMaximum()
         {
-            rigidbody.linearVelocity = Vector2.one * 100f;
+            PhysicsBody body = Body;
+            body.linearVelocity = Vector2.one * 100f;
+            SetWorldPaused(true);
 
             movement.UpdateMovement(Vector2.up, Vector2.zero);
+            SimulatePhysics();
 
-            Assert.That(rigidbody.linearVelocity.magnitude, Is.EqualTo(10f).Within(0.001f));
+            Assert.That(Body.linearVelocity.magnitude, Is.EqualTo(10f).Within(0.001f));
         }
 
         [Test]
         public void FlightAssistOn_BrakesLinearVelocityWhenInputIsReleased()
         {
-            rigidbody.linearVelocity = Vector2.right * 5f;
+            PhysicsBody body = Body;
+            body.linearVelocity = Vector2.right * 5f;
 
             movement.UpdateMovement(Vector2.zero, Vector2.zero);
             SimulatePhysics();
 
-            Assert.That(rigidbody.linearVelocity.magnitude, Is.LessThan(5f));
+            Assert.That(Body.linearVelocity.magnitude, Is.LessThan(5f));
         }
 
         [Test]
@@ -115,23 +125,25 @@ namespace CQC.Game.Ship.Tests
         {
             SetFloat(profile, "linearFlightAssistOffStrength", 0f);
             movement.SetFlightAssist(false);
-            rigidbody.linearVelocity = Vector2.right * 5f;
+            PhysicsBody body = Body;
+            body.linearVelocity = Vector2.right * 5f;
 
             movement.UpdateMovement(Vector2.zero, Vector2.zero);
             SimulatePhysics();
 
-            Assert.That(rigidbody.linearVelocity.magnitude, Is.EqualTo(5f).Within(0.001f));
+            Assert.That(Body.linearVelocity.magnitude, Is.EqualTo(5f).Within(0.001f));
         }
 
         [Test]
         public void FlightAssistOn_BrakesAngularVelocityWhenInputIsReleased()
         {
-            rigidbody.angularVelocity = 100f;
+            PhysicsBody body = Body;
+            body.angularVelocity = 100f;
 
             movement.UpdateMovement(Vector2.zero, Vector2.zero);
             SimulatePhysics();
 
-            Assert.That(Mathf.Abs(rigidbody.angularVelocity), Is.LessThan(100f));
+            Assert.That(Mathf.Abs(Body.angularVelocity), Is.LessThan(100f));
         }
 
         [Test]
@@ -139,23 +151,36 @@ namespace CQC.Game.Ship.Tests
         {
             SetFloat(profile, "rotationalFlightAssistOffStrength", 0f);
             movement.SetFlightAssist(false);
-            rigidbody.angularVelocity = 100f;
+            PhysicsBody body = Body;
+            body.angularVelocity = 100f;
 
             movement.UpdateMovement(Vector2.zero, Vector2.zero);
             SimulatePhysics();
 
-            Assert.That(Mathf.Abs(rigidbody.angularVelocity), Is.EqualTo(100f).Within(0.001f));
+            Assert.That(Mathf.Abs(Body.angularVelocity), Is.EqualTo(100f).Within(0.001f));
         }
 
         [Test]
         public void Rotation_AppliesTorqueTowardDesiredDirection()
         {
-            rigidbody.rotation = 90f;
+            PhysicsBody body = Body;
+            body.rotation = PhysicsRotate.FromDegrees(90f);
 
             movement.UpdateMovement(Vector2.up, Vector2.zero);
             SimulatePhysics();
 
-            Assert.That(rigidbody.angularVelocity, Is.LessThan(0f));
+            Assert.That(Body.angularVelocity, Is.LessThan(0f));
+        }
+
+        [Test]
+        public void ShipWithoutMovementInput_ReceivesNoForces()
+        {
+            PhysicsBody body = Body;
+            body.linearVelocity = Vector2.right * 5f;
+
+            SimulatePhysics();
+
+            Assert.That(Body.linearVelocity.magnitude, Is.EqualTo(5f).Within(0.001f));
         }
 
         private void ConfigureProfile()
@@ -197,9 +222,15 @@ namespace CQC.Game.Ship.Tests
                 .Invoke(target, null);
         }
 
+        private static void SetWorldPaused(bool paused)
+        {
+            PhysicsWorld world = PhysicsStepper2D.World;
+            world.paused = paused;
+        }
+
         private static void SimulatePhysics()
         {
-            Physics2D.Simulate(Time.fixedDeltaTime);
+            PhysicsStepper2D.Step(Time.fixedDeltaTime);
         }
     }
 }

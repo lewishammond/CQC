@@ -5,6 +5,6 @@ namespace CQC.Game.Weapons
 {
     public interface IBullet
     {
-        public void StartFire(Transform transform, float speed, float lifeTime, Collider2D[] ownerColliders);
+        public void StartFire(Transform transform, float speed, float lifeTime, BulletOwner owner);
     }
 }

@@ -127,6 +127,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1572537494999867924, guid: 8503a3a1488150242a769ea59ab9208c, type: 3}
+      propertyPath: m_Definition.m_TransformWriteMode
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 3374153312170026029, guid: 8503a3a1488150242a769ea59ab9208c, type: 3}
       propertyPath: m_Interpolate
       value: 1
@@ -550,8 +554,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4529d3695a1747978d87ef97b1333083, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.ShipSpawner::CQC.Game.ShipSpawner.ShipSpawner
-  isStartingSpawner: 0
-  startingSpawnerForPlayerId: 1
+  occupiedLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!4 &1798750627
 Transform:
   m_ObjectHideFlags: 0

@@ -1,90 +1,75 @@
 using System.Collections;
+using CQC.Game.Physics;
 using CQC.Game.Utils.ObjectPools;
+using Unity.U2D.Physics;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 
 namespace CQC.Game.Weapons
 {
-    public class Bullet : MonoBehaviour, IBullet
+    public class Bullet : MonoBehaviour, IBullet, PhysicsAreaCallbacks.IContactCallback
     {
         [SerializeField] private AssetReferenceGameObject explosionPrefab;
-        [SerializeField] private Collider2D collider;
+        [SerializeField] private PhysicsArea area;
         [SerializeField] private ReturnToPool returnToPool;
         [SerializeField] private Transform bulletTransform;
-        [SerializeField] private Rigidbody2D rb;
+        [SerializeField] private PhysicsPose pose;
 
         private GameObjectPool pool;
-        private Collider2D[] ignoredOwnerColliders;
+        private PhysicsBody ownerBody;
+        private bool isIgnoringOwner;
         private bool isReturnedToPool;
 
-        private void Awake()
-        {
-            rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
-        }
+        internal PhysicsShape Shape => area != null ? area.shape : default;
+        internal PhysicsBody OwnerBody => ownerBody;
 
-        public void StartFire(Transform launchTransform, float speed, float lifeTime, Collider2D[] ownerColliders)
+        public void StartFire(Transform launchTransform, float speed, float lifeTime, BulletOwner owner)
         {
             StopAllCoroutines();
             isReturnedToPool = false;
             RestoreOwnerCollisions();
 
             transform.SetPositionAndRotation(launchTransform.position, launchTransform.rotation);
-            IgnoreOwnerCollisions(ownerColliders);
-            rb.linearVelocity = launchTransform.right * speed;
-            StartCoroutine(RestoreOwnerCollisionsAfterClear());
+            PhysicsBody body = pose.body;
+            body.transform = new PhysicsTransform(launchTransform.position, new PhysicsRotate(launchTransform.rotation, body.world.transformPlane));
+            IgnoreOwnerCollisions(owner);
+            body.linearVelocity = launchTransform.right * speed;
             StartCoroutine(DestroyAfterLifeTime(lifeTime));
         }
 
-        private void IgnoreOwnerCollisions(Collider2D[] ownerColliders)
+        private void IgnoreOwnerCollisions(BulletOwner owner)
         {
-            ignoredOwnerColliders = ownerColliders;
-
-            if (ignoredOwnerColliders == null)
+            if (!owner.Body.isValid)
                 return;
 
-            foreach (var ownerCollider in ignoredOwnerColliders)
-            {
-                if (ownerCollider != null)
-                    Physics2D.IgnoreCollision(collider, ownerCollider, true);
-            }
+            ownerBody = owner.Body;
+            isIgnoringOwner = true;
+            SetCollisionGroup(owner.CollisionGroup);
+            BulletPhysicsSystem.TrackOwnerOverlap(this);
         }
 
-        private void RestoreOwnerCollisions()
+        internal void RestoreOwnerCollisions()
         {
-            if (ignoredOwnerColliders == null)
+            if (!isIgnoringOwner)
                 return;
 
-            foreach (var ownerCollider in ignoredOwnerColliders)
-            {
-                if (ownerCollider != null)
-                    Physics2D.IgnoreCollision(collider, ownerCollider, false);
-            }
-
-            ignoredOwnerColliders = null;
+            isIgnoringOwner = false;
+            ownerBody = default;
+            SetCollisionGroup(0);
+            BulletPhysicsSystem.StopTrackingOwnerOverlap(this);
         }
 
-        private IEnumerator RestoreOwnerCollisionsAfterClear()
+        private void SetCollisionGroup(int group)
         {
-            yield return new WaitForFixedUpdate();
+            if (area == null)
+                return;
 
-            while (IsOverlappingOwner())
-                yield return new WaitForFixedUpdate();
-
-            RestoreOwnerCollisions();
-        }
-
-        private bool IsOverlappingOwner()
-        {
-            if (ignoredOwnerColliders == null)
-                return false;
-
-            foreach (var ownerCollider in ignoredOwnerColliders)
+            foreach (PhysicsShape shape in area)
             {
-                if (ownerCollider != null && ownerCollider.enabled && collider.Distance(ownerCollider).isOverlapped)
-                    return true;
+                PhysicsShape.ContactFilter contactFilter = shape.contactFilter;
+                contactFilter.groupIndex = group;
+                shape.contactFilter = contactFilter;
             }
-
-            return false;
         }
 
         private IEnumerator DestroyAfterLifeTime(float time)
@@ -93,13 +78,34 @@ namespace CQC.Game.Weapons
             ReturnToPoolOnce();
         }
 
-        private void OnCollisionEnter2D(Collision2D other)
+        public void OnContactBegin2D(PhysicsAreaCallbacks.ContactBeginEvent beginEvent)
         {
+            if (isReturnedToPool)
+                return;
+
+            PhysicsArea other = beginEvent.areaA == area ? beginEvent.areaB : beginEvent.areaA;
+            if (!PhysicsContacts2D.TryGetFirstPoint(beginEvent.beginEvent, out Vector2 point, out _))
+                point = transform.position;
+
+            Transform otherTransform = other == null ? transform
+                : other.resolvedPose != null ? other.resolvedPose.transform
+                : other.transform;
+
             pool ??= PrefabPoolManager.Instance.GetPool(explosionPrefab);
             pool.Pool.Get(out GameObject explosionVFX);
-            var pt = other.GetContact(0).point;
-            explosionVFX.transform.SetPositionAndRotation(pt, other.transform.rotation);
-            ReturnToPoolOnce();
+            explosionVFX.transform.SetPositionAndRotation(point, otherTransform.rotation);
+
+            isReturnedToPool = true;
+            BulletPhysicsSystem.ReturnAfterCallbacks(this);
+        }
+
+        public void OnContactEnd2D(PhysicsAreaCallbacks.ContactEndEvent endEvent)
+        {
+        }
+
+        internal void CompleteDeferredReturn()
+        {
+            returnToPool.Return();
         }
 
         private void ReturnToPoolOnce()
@@ -113,8 +119,13 @@ namespace CQC.Game.Weapons
 
         private void OnDisable()
         {
-            rb.linearVelocity = Vector2.zero;
-            rb.angularVelocity = 0f;
+            PhysicsBody body = pose != null ? pose.body : default;
+            if (body.isValid)
+            {
+                body.linearVelocity = Vector2.zero;
+                body.angularVelocity = 0f;
+            }
+
             RestoreOwnerCollisions();
         }
     }

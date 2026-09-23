@@ -1,12 +1,13 @@
 using System;
 using System.Collections.Generic;
 using CQC.Game.ExecutionOrder;
+using CQC.Game.Physics;
 using CQC.Game.Utils.ObjectPools;
 using Unity.Burst;
 using Unity.Collections;
+using Unity.Jobs;
+using Unity.U2D.Physics;
 using UnityEngine;
-using UnityEngine.AddressableAssets;
-using UnityEngine.Jobs;
 using UnityEngine.Pool;
 using UnityEngine.Rendering;
 
@@ -63,8 +64,9 @@ namespace CQC.Game.ParticleSim
             public float WorldDirectionAngle;
         }
 
-        [Header("Particle Pool")]
-        [SerializeField] private AssetReferenceGameObject particlePrefab;
+        [Header("Particle")]
+        [SerializeField, Tooltip("The particle prefab. Its SpriteRenderer supplies the sprite for all particles.")]
+        private SpriteRenderer particlePrefab;
         [SerializeField] private Material particleMaterial;
 
         [Header("Emission")]
@@ -103,8 +105,7 @@ namespace CQC.Game.ParticleSim
         [SerializeField, Min(0f)] private float collisionSkin = 0.001f;
         [SerializeField, Min(0.05f)] private float collisionWorldRefreshInterval = 0.5f;
 
-        private readonly List<SimulatedParticle> m_Particles = new(k_DefaultCapacity);
-        private TransformAccessArray m_Transforms;
+        private int m_ParticleCount;
         private NativeArray<ParticleState> m_States;
         private NativeArray<float> m_SpeedSamples;
         private NativeArray<float> m_SizeSamples;
@@ -113,7 +114,6 @@ namespace CQC.Game.ParticleSim
         private Texture2D m_ColourOverLifetimeTexture;
         private Sprite m_RenderSprite;
 
-        private IObjectPool<GameObject> m_ParticlePool;
         private IObjectPool<GameObject> m_SpawnerPool;
         private Unity.Jobs.JobHandle m_SimulationHandle;
         private bool m_JobScheduled;
@@ -122,21 +122,22 @@ namespace CQC.Game.ParticleSim
         private bool m_CurvesDirty = true;
         private float m_PlaybackTime;
         private float m_EmissionAccumulator;
-        private bool m_PoolResolutionWarningLogged;
         private Gradient m_DefaultColourOverLifetime;
         private bool m_RestoreDefaultColourOverLifetimeOnEnable;
         private bool m_KeepAlive;
 
-        public int ActiveParticleCount => m_Particles.Count;
+        public int ActiveParticleCount => m_ParticleCount;
+
+        /// <summary>The runtime material that renders all particles of this spawner in one instanced batch.</summary>
+        public Material RenderMaterial => m_RuntimeParticleMaterial;
         public bool IsPlaying => m_IsPlaying;
-        public AssetReferenceGameObject ParticlePrefab
+        public SpriteRenderer ParticlePrefab
         {
             get => particlePrefab;
             set
             {
                 particlePrefab = value;
-                m_ParticlePool = null;
-                m_PoolResolutionWarningLogged = false;
+                m_RenderSprite = null;
             }
         }
         public Material ParticleMaterial
@@ -219,7 +220,6 @@ namespace CQC.Game.ParticleSim
         private void Awake()
         {
             m_DefaultColourOverLifetime = colourOverLifetime;
-            m_Transforms = new TransformAccessArray(k_DefaultCapacity);
             AllocateParticleArrays(k_DefaultCapacity);
             AllocateCurveArrays();
             m_RenderData = new NativeArray<ParticleRenderData>(k_DefaultCapacity, Allocator.Persistent);
@@ -227,7 +227,7 @@ namespace CQC.Game.ParticleSim
 
         private void OnEnable()
         {
-            ParticleCollisionWorld2D.Register(this);
+            ParticleWorldReaders.Register(this);
             if (m_RestoreDefaultColourOverLifetimeOnEnable)
             {
                 colourOverLifetime = m_DefaultColourOverLifetime ?? CreateWhiteGradient();
@@ -247,7 +247,7 @@ namespace CQC.Game.ParticleSim
             if (!m_IsPlaying)
                 return;
 
-            if (!TryResolveParticlePool())
+            if (particlePrefab == null)
                 return;
 
             var deltaTime = Time.deltaTime;
@@ -280,19 +280,11 @@ namespace CQC.Game.ParticleSim
                 m_IsPlaying = false;
         }
 
-        private void FixedUpdate()
-        {
-            if (!enableCollisions)
-                return;
-
-            ParticleCollisionWorld2D.Refresh();
-        }
-
         private void LateUpdate()
         {
             CompleteSimulation();
 
-            if (m_Particles.Count > 0)
+            if (m_ParticleCount > 0)
             {
                 RenderParticles();
                 ScheduleSimulation(Time.deltaTime);
@@ -300,14 +292,14 @@ namespace CQC.Game.ParticleSim
 
             if (!m_KeepAlive &&
                 !m_IsPlaying &&
-                m_Particles.Count == 0 &&
+                m_ParticleCount == 0 &&
                 m_SpawnerPool != null)
                 Return();
         }
 
         public void Play()
         {
-            if (m_Particles.Count == 0)
+            if (m_ParticleCount == 0)
                 SetRenderStartColour(startColour);
 
             m_IsPlaying = true;
@@ -340,11 +332,11 @@ namespace CQC.Game.ParticleSim
         /// <summary>Emits particles using an explicit per-particle start colour for this call.</summary>
         public void Spawn(SpawnParams spawnParams, Color particleStartColour)
         {
-            if (!TryResolveParticlePool())
-                throw new InvalidOperationException("No particle pool is available. Assign a particle prefab or call SetParticlePool first.");
+            if (particlePrefab == null)
+                throw new InvalidOperationException("No particle prefab is assigned.");
 
             var count = Mathf.Max(0, spawnParams.Count);
-            if (m_Particles.Count == 0)
+            if (m_ParticleCount == 0)
                 SetRenderStartColour(particleStartColour);
 
             var spawnSize = spawnParams.MinMaxSize == Vector2.zero ? Vector2.one : spawnParams.MinMaxSize;
@@ -363,10 +355,10 @@ namespace CQC.Game.ParticleSim
         /// <summary>Emits a configured burst with an explicit per-particle start colour.</summary>
         public void Emit(int count, Color particleStartColour)
         {
-            if (!TryResolveParticlePool())
-                throw new InvalidOperationException("No particle pool is available. Assign a particle prefab or call SetParticlePool first.");
+            if (particlePrefab == null)
+                throw new InvalidOperationException("No particle prefab is assigned.");
 
-            if (m_Particles.Count == 0)
+            if (m_ParticleCount == 0)
                 SetRenderStartColour(particleStartColour);
 
             Emit(Mathf.Max(0, count), transform.position, spawnShape, spawnRadius, spawnBoxSize, spawnFromEdge,
@@ -382,8 +374,8 @@ namespace CQC.Game.ParticleSim
         {
             if (bursts == null || bursts.Count == 0)
                 return;
-            if (!TryResolveParticlePool())
-                throw new InvalidOperationException("No particle pool is available. Assign a particle prefab or call SetParticlePool first.");
+            if (particlePrefab == null)
+                throw new InvalidOperationException("No particle prefab is assigned.");
 
             var totalCount = 0;
             for (var i = 0; i < bursts.Count; i++)
@@ -391,11 +383,11 @@ namespace CQC.Game.ParticleSim
             if (totalCount == 0)
                 return;
 
-            if (m_Particles.Count == 0)
+            if (m_ParticleCount == 0)
                 SetRenderStartColour(bursts[0].StartColour);
 
             CompleteSimulation();
-            EnsureParticleCapacity(m_Particles.Count + totalCount);
+            EnsureParticleCapacity(m_ParticleCount + totalCount);
             var emitterRotation = transform.eulerAngles.z;
             for (var i = 0; i < bursts.Count; i++)
             {
@@ -432,12 +424,6 @@ namespace CQC.Game.ParticleSim
             m_RestoreDefaultColourOverLifetimeOnEnable = false;
         }
 
-        public void SetParticlePool(IObjectPool<GameObject> pool)
-        {
-            m_ParticlePool = pool ?? throw new ArgumentNullException(nameof(pool));
-            m_PoolResolutionWarningLogged = false;
-        }
-
         public void SetPool(IObjectPool<GameObject> pool)
         {
             m_SpawnerPool = pool ?? throw new ArgumentNullException(nameof(pool));
@@ -469,16 +455,6 @@ namespace CQC.Game.ParticleSim
             bounciness = Mathf.Max(0f, restitution);
         }
 
-        /// <summary>
-        /// Immediately refreshes the set of enabled, non-trigger Collider2D objects used by the Burst collision job.
-        /// Collider transforms and geometry are sampled every physics tick; call this after adding/removing colliders
-        /// when an immediate refresh is needed instead of waiting for the amortized world-discovery interval.
-        /// </summary>
-        public void RefreshCollisionWorld()
-        {
-            ParticleCollisionWorld2D.Refresh(true);
-        }
-
         public void ConfigureVisuals(AnimationCurve speedCurve, AnimationCurve sizeCurve, AnimationCurve alphaCurve, Gradient colourGradient)
         {
             speedOverLifetime = speedCurve ?? AnimationCurve.Linear(0f, 1f, 1f, 1f);
@@ -486,34 +462,6 @@ namespace CQC.Game.ParticleSim
             alphaOverLifetime = alphaCurve ?? AnimationCurve.Linear(0f, 1f, 1f, 1f);
             colourOverLifetime = colourGradient ?? CreateWhiteGradient();
             m_CurvesDirty = true;
-        }
-
-        private bool TryResolveParticlePool()
-        {
-            if (m_ParticlePool != null)
-                return true;
-
-            if (particlePrefab == null || !particlePrefab.RuntimeKeyIsValid())
-                return false;
-
-            try
-            {
-                var manager = PrefabPoolManager.Instance;
-                if (!manager.IsLoaded)
-                    return false;
-
-                m_ParticlePool = manager.GetPool(particlePrefab).Pool;
-                return true;
-            }
-            catch (Exception exception)
-            {
-                if (!m_PoolResolutionWarningLogged)
-                {
-                    Debug.LogWarning($"Unable to resolve the particle pool: {exception.Message}", this);
-                    m_PoolResolutionWarningLogged = true;
-                }
-                return false;
-            }
         }
 
         private void Emit(int count, Vector3 center, SpawnShape areaShape, float radius, Vector2 boxSize, bool fromEdge,
@@ -526,54 +474,31 @@ namespace CQC.Game.ParticleSim
 
             if (completeSimulation)
                 CompleteSimulation();
-            EnsureParticleCapacity(m_Particles.Count + count);
+            EnsureParticleCapacity(m_ParticleCount + count);
             EnsureRuntimeMaterial();
+
+            if (m_RenderSprite == null)
+                EnsureRenderResources(particlePrefab);
 
             for (var i = 0; i < count; i++)
             {
-                var particleObject = m_ParticlePool.Get();
-                if (!particleObject.TryGetComponent(out SimulatedParticle particle))
-                {
-                    Debug.LogError(
-                        $"Particle pool object '{particleObject.name}' is missing {nameof(SimulatedParticle)}.",
-                        particleObject);
-                    m_ParticlePool.Release(particleObject);
-                    continue;
-                }
-
-                particle.SetPool(m_ParticlePool);
-
-                var renderer = particle.Renderer;
-                // All instances from this particle pool share the same authored sprite.
-                // Resolve its render resources once per spawner instead of once per particle.
-                if (m_RenderSprite == null)
-                    EnsureRenderResources(renderer);
-                if (renderer.sharedMaterial != m_RuntimeParticleMaterial)
-                    renderer.sharedMaterial = m_RuntimeParticleMaterial;
-                if (renderer.color != Color.white)
-                    renderer.color = Color.white;
-                // Individual SpriteRenderers cannot merge independently transformed draws in URP 2D.
-                // Keep the component as the prefab's sprite/material authoring source, but submit all
-                // live particle sprite quads through one instanced render batch instead.
-                if (renderer.enabled)
-                    renderer.enabled = false;
-
                 var randomOffset = RandomSpawnOffset(areaShape, radius, boxSize, fromEdge);
                 // Keep particles on the emitter's depth plane. Lifetime is sent separately
                 // as instanced shader data; moving world Z would push particles away from
                 // a perspective 2D camera.
-                particle.transform.position = new Vector3(
+                var position = new Vector3(
                     center.x + randomOffset.x,
                     center.y + randomOffset.y,
                     center.z);
 
                 var angle = RandomDirectionAngle(emissionDirection, heading, spread, circleAngleRange);
                 var radians = angle * Mathf.Deg2Rad;
-                var index = m_Particles.Count;
+                var index = m_ParticleCount;
                 var startSize = Mathf.Max(0f, RandomRange(sizeRange));
-                particle.transform.localScale = new Vector3(startSize, startSize, 1f);
                 m_States[index] = new ParticleState
                 {
+                    Position = position,
+                    Size = startSize,
                     Direction = new Vector2(Mathf.Cos(radians), Mathf.Sin(radians)),
                     StartSpeed = Mathf.Max(0f, RandomRange(speedRange)),
                     Age = 0f,
@@ -585,21 +510,20 @@ namespace CQC.Game.ParticleSim
                 };
                 m_RenderData[index] = new ParticleRenderData
                 {
-                    objectToWorld = Matrix4x4.TRS(particle.transform.position,
+                    objectToWorld = Matrix4x4.TRS(position,
                         Quaternion.Euler(0f, 0f, m_States[index].StartRotation),
                         new Vector3(startSize, startSize, 1f)),
                     _ParticleStartColour = particleStartColour,
                     _ParticleAge = 0f
                 };
 
-                m_Particles.Add(particle);
-                m_Transforms.Add(particle.transform);
+                m_ParticleCount++;
             }
         }
 
         private void ScheduleSimulation(float deltaTime)
         {
-            if (m_JobScheduled || m_Particles.Count == 0)
+            if (m_JobScheduled || m_ParticleCount == 0)
                 return;
 
             BakeCurvesIfRequired();
@@ -610,15 +534,17 @@ namespace CQC.Game.ParticleSim
                 SpeedSamples = m_SpeedSamples,
                 SizeSamples = m_SizeSamples,
                 RenderData = m_RenderData,
-                EnableCollisions = enableCollisions && ParticleCollisionWorld2D.ShapeCount > 0,
-                CollisionShapes = ParticleCollisionWorld2D.Shapes,
-                CollisionVertices = ParticleCollisionWorld2D.Vertices,
-                CollisionShapeCount = ParticleCollisionWorld2D.ShapeCount,
+                EnableCollisions = enableCollisions,
+                World = PhysicsStepper2D.World,
+                CollisionFilter = new PhysicsQuery.QueryFilter(
+                    PhysicsMask.All,
+                    new PhysicsMask(collisionMask),
+                    PhysicsWorld.IgnoreFilter.IgnoreTriggerShapes),
                 ParticleRadius = particleRadius,
                 Bounciness = bounciness,
                 CollisionSkin = collisionSkin
             };
-            m_SimulationHandle = job.Schedule(m_Transforms, ParticleCollisionWorld2D.SnapshotHandle);
+            m_SimulationHandle = job.Schedule(m_ParticleCount, 64);
             m_JobScheduled = true;
             
             
@@ -632,7 +558,7 @@ namespace CQC.Game.ParticleSim
             m_SimulationHandle.Complete();
             m_JobScheduled = false;
 
-            for (var i = m_Particles.Count - 1; i >= 0; i--)
+            for (var i = m_ParticleCount - 1; i >= 0; i--)
             {
                 var state = m_States[i];
                 if (state.Alive == 0)
@@ -644,38 +570,40 @@ namespace CQC.Game.ParticleSim
             }
         }
 
-        // Called by the shared physics snapshot before it replaces native collision geometry.
-        internal void CompleteSimulationForCollisionSnapshot() => CompleteSimulation();
+        internal void CompleteSimulationBeforePhysicsStep()
+        {
+            if (enableCollisions)
+                CompleteSimulation();
+        }
 
         private void RemoveParticleAtSwapBack(int index)
         {
-            var last = m_Particles.Count - 1;
-            var expired = m_Particles[index];
-
+            var last = m_ParticleCount - 1;
             if (index != last)
             {
-                m_Particles[index] = m_Particles[last];
                 m_States[index] = m_States[last];
                 m_RenderData[index] = m_RenderData[last];
             }
 
-            m_Particles.RemoveAt(last);
-            m_Transforms.RemoveAtSwapBack(index);
-            if (expired != null)
-                expired.Return();
+            m_ParticleCount = last;
         }
 
         private void ClearParticles()
         {
             CompleteSimulation();
-            for (var i = m_Particles.Count - 1; i >= 0; i--)
-            {
-                var particle = m_Particles[i];
-                m_Transforms.RemoveAtSwapBack(i);
-                m_Particles.RemoveAt(i);
-                if (particle != null)
-                    particle.Return();
-            }
+            m_ParticleCount = 0;
+        }
+
+        /// <summary>Completes the simulation and copies the position and size of every active particle.</summary>
+        public void GetActiveParticles(List<ParticleSnapshot> results)
+        {
+            if (results == null)
+                throw new ArgumentNullException(nameof(results));
+
+            CompleteSimulation();
+            results.Clear();
+            for (var i = 0; i < m_ParticleCount; i++)
+                results.Add(new ParticleSnapshot(m_States[i].Position, m_States[i].Size));
         }
 
         private void EnsureParticleCapacity(int required)
@@ -686,7 +614,6 @@ namespace CQC.Game.ParticleSim
             var newCapacity = Mathf.NextPowerOfTwo(required);
             Resize(ref m_States, newCapacity);
             Resize(ref m_RenderData, newCapacity);
-            m_Transforms.capacity = Mathf.Max(m_Transforms.capacity, newCapacity);
         }
 
         private void AllocateParticleArrays(int capacity)
@@ -713,7 +640,7 @@ namespace CQC.Game.ParticleSim
 
         private void RenderParticles()
         {
-            if (m_RenderSprite == null || m_RuntimeParticleMaterial == null || m_Particles.Count == 0)
+            if (m_RenderSprite == null || m_RuntimeParticleMaterial == null || m_ParticleCount == 0)
                 return;
 
             var renderParams = new RenderParams(m_RuntimeParticleMaterial)
@@ -725,7 +652,7 @@ namespace CQC.Game.ParticleSim
                 worldBounds = new Bounds(Vector3.zero, new Vector3(100000f, 100000f, 100f))
             };
             var spriteParams = new SpriteParams(m_RenderSprite, Color.white, SpriteMaskInteraction.None);
-            var activeRenderData = m_RenderData.GetSubArray(0, m_Particles.Count);
+            var activeRenderData = m_RenderData.GetSubArray(0, m_ParticleCount);
             Graphics.RenderSpriteInstanced(renderParams, spriteParams, 0, activeRenderData);
         }
 
@@ -881,17 +808,15 @@ namespace CQC.Game.ParticleSim
 
         private void OnDisable()
         {
-            ParticleCollisionWorld2D.Unregister(this);
+            ParticleWorldReaders.Unregister(this);
             if (m_States.IsCreated)
                 ClearParticles();
         }
 
         private void OnDestroy()
         {
-            ParticleCollisionWorld2D.Unregister(this);
+            ParticleWorldReaders.Unregister(this);
             CompleteSimulation();
-            if (m_Transforms.isCreated)
-                m_Transforms.Dispose();
             DisposeIfCreated(ref m_States);
             DisposeIfCreated(ref m_SpeedSamples);
             DisposeIfCreated(ref m_SizeSamples);
@@ -908,8 +833,23 @@ namespace CQC.Game.ParticleSim
                 array.Dispose();
         }
 
+        /// <summary>The position and size of one particle, copied by <see cref="GetActiveParticles"/>.</summary>
+        public readonly struct ParticleSnapshot
+        {
+            public readonly Vector3 Position;
+            public readonly float Size;
+
+            public ParticleSnapshot(Vector3 position, float size)
+            {
+                Position = position;
+                Size = size;
+            }
+        }
+
         private struct ParticleState
         {
+            public Vector3 Position;
+            public float Size;
             public Vector2 Direction;
             public float StartSpeed;
             public float Age;
@@ -918,26 +858,6 @@ namespace CQC.Game.ParticleSim
             public float StartRotation;
             public float AngularVelocity;
             public byte Alive;
-        }
-
-        internal enum CollisionShapeType : byte
-        {
-            Circle,
-            Capsule,
-            Edges,
-            Polygon
-        }
-
-        internal struct CollisionShapeData
-        {
-            public int VertexStart;
-            public int VertexCount;
-            public float Radius;
-            public Vector2 BoundsMin;
-            public Vector2 BoundsMax;
-            public Matrix4x4 LocalToWorld;
-            public CollisionShapeType Type;
-            public int Layer;
         }
 
         [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
@@ -950,25 +870,24 @@ namespace CQC.Game.ParticleSim
         }
 
         [BurstCompile(OptimizeFor = OptimizeFor.Performance, FloatMode = FloatMode.Fast, FloatPrecision = FloatPrecision.Low)]
-        private struct ParticleTransformJob : IJobParallelForTransform
+        private struct ParticleTransformJob : IJobParallelFor
         {
             public float DeltaTime;
             public NativeArray<ParticleState> States;
             [ReadOnly] public NativeArray<float> SpeedSamples;
             [ReadOnly] public NativeArray<float> SizeSamples;
             public NativeArray<ParticleRenderData> RenderData;
-            [ReadOnly] public NativeArray<CollisionShapeData> CollisionShapes;
-            [ReadOnly] public NativeArray<Vector2> CollisionVertices;
-            public int CollisionShapeCount;
+            [ReadOnly] public PhysicsWorld World;
+            public PhysicsQuery.QueryFilter CollisionFilter;
             public bool EnableCollisions;
             public float ParticleRadius;
             public float Bounciness;
             public float CollisionSkin;
 
-            public void Execute(int index, TransformAccess transform)
+            public void Execute(int index)
             {
                 var state = States[index];
-                var position = transform.position;
+                var position = state.Position;
                 var previous = new Vector2(position.x, position.y);
 
                 state.Age += DeltaTime;
@@ -997,12 +916,11 @@ namespace CQC.Game.ParticleSim
                     position.y = resolved.y;
                 }
 
-                transform.position = position;
-                transform.rotation = Quaternion.Euler(0f, 0f, state.StartRotation + state.AngularVelocity * state.Age);
-
-                transform.localScale = new Vector3(currentSize, currentSize, 1f);
+                var rotation = Quaternion.Euler(0f, 0f, state.StartRotation + state.AngularVelocity * state.Age);
+                state.Position = position;
+                state.Size = currentSize;
                 var renderData = RenderData[index];
-                renderData.objectToWorld = Matrix4x4.TRS(position, transform.rotation,
+                renderData.objectToWorld = Matrix4x4.TRS(position, rotation,
                     new Vector3(currentSize, currentSize, 1f));
                 renderData._ParticleAge = normalizedAge;
                 RenderData[index] = renderData;
@@ -1016,26 +934,7 @@ namespace CQC.Game.ParticleSim
                 if (distance <= 0.000001f)
                     return;
 
-                var earliest = 2f;
-                var hitNormal = Vector2.zero;
-                var sweptMin = Vector2.Min(previous, current) - Vector2.one * radius;
-                var sweptMax = Vector2.Max(previous, current) + Vector2.one * radius;
-                for (var i = 0; i < CollisionShapeCount; i++)
-                {
-                    var shape = CollisionShapes[i];
-                    if (sweptMax.x < shape.BoundsMin.x || sweptMin.x > shape.BoundsMax.x ||
-                        sweptMax.y < shape.BoundsMin.y || sweptMin.y > shape.BoundsMax.y)
-                        continue;
-
-                    var hit = SweepShape(previous, displacement, radius, shape, out var hitTime, out var normal);
-                    if (hit && hitTime < earliest)
-                    {
-                        earliest = hitTime;
-                        hitNormal = normal;
-                    }
-                }
-
-                if (earliest > 1f)
+                if (!TryCast(previous, displacement, radius, out var earliest, out var hitNormal))
                     return;
 
                 state.Direction = Vector2.Reflect(state.Direction, hitNormal).normalized;
@@ -1045,186 +944,21 @@ namespace CQC.Game.ParticleSim
                 current = impact + hitNormal * CollisionSkin + state.Direction * remainingDistance;
             }
 
-            private bool SweepShape(Vector2 start, Vector2 displacement, float particleRadius,
-                CollisionShapeData shape, out float time, out Vector2 normal)
+            private bool TryCast(Vector2 start, Vector2 displacement, float radius, out float fraction, out Vector2 normal)
             {
-                var combinedRadius = particleRadius + shape.Radius;
-                if (shape.Type == CollisionShapeType.Circle)
-                    return SweepCircle(start, displacement, CollisionVertices[shape.VertexStart], combinedRadius,
-                        out time, out normal);
+                var hits = radius > 0f
+                    ? World.CastGeometry(new CircleGeometry { center = start, radius = radius }, displacement,
+                        CollisionFilter, PhysicsQuery.WorldCastMode.Closest, Allocator.Temp)
+                    : World.CastRay(new PhysicsQuery.CastRayInput { origin = start, translation = displacement },
+                        CollisionFilter, PhysicsQuery.WorldCastMode.Closest, Allocator.Temp);
 
-                if (shape.Type == CollisionShapeType.Capsule)
-                    return SweepSegmentCapsule(start, displacement,
-                        CollisionVertices[shape.VertexStart], CollisionVertices[shape.VertexStart + 1],
-                        combinedRadius, out time, out normal);
+                var hit = hits.Length > 0 ? hits[0] : default;
+                if (hits.IsCreated)
+                    hits.Dispose();
 
-                var closed = shape.Type == CollisionShapeType.Polygon;
-                if (closed && IsInsidePolygon(start, shape, out normal))
-                {
-                    time = 0f;
-                    return true;
-                }
-
-                var earliest = 2f;
-                var earliestNormal = Vector2.zero;
-                var segmentCount = closed ? shape.VertexCount : shape.VertexCount - 1;
-                for (var i = 0; i < segmentCount; i++)
-                {
-                    var next = closed ? (i + 1) % shape.VertexCount : i + 1;
-                    var a = CollisionVertices[shape.VertexStart + i];
-                    var b = CollisionVertices[shape.VertexStart + next];
-                    if (SweepSegmentCapsule(start, displacement, a, b, combinedRadius,
-                            out var candidateTime, out var candidateNormal) && candidateTime < earliest)
-                    {
-                        earliest = candidateTime;
-                        earliestNormal = candidateNormal;
-                    }
-                }
-
-                time = earliest;
-                normal = earliestNormal;
-                return earliest <= 1f;
-            }
-
-            private bool IsInsidePolygon(Vector2 point, CollisionShapeData shape, out Vector2 normal)
-            {
-                var signedArea = 0f;
-                for (var i = 0; i < shape.VertexCount; i++)
-                {
-                    var next = (i + 1) % shape.VertexCount;
-                    var a = CollisionVertices[shape.VertexStart + i];
-                    var b = CollisionVertices[shape.VertexStart + next];
-                    signedArea += a.x * b.y - b.x * a.y;
-                }
-
-                var inside = false;
-                var nearestDistance = float.MaxValue;
-                var nearestNormal = Vector2.zero;
-                for (var i = 0; i < shape.VertexCount; i++)
-                {
-                    var next = (i + 1) % shape.VertexCount;
-                    var a = CollisionVertices[shape.VertexStart + i];
-                    var b = CollisionVertices[shape.VertexStart + next];
-                    if ((a.y > point.y) != (b.y > point.y) &&
-                        point.x < (b.x - a.x) * (point.y - a.y) / (b.y - a.y) + a.x)
-                        inside = !inside;
-
-                    var closest = ClosestPointOnSegment(point, a, b);
-                    var distance = (point - closest).sqrMagnitude;
-                    if (distance < nearestDistance)
-                    {
-                        nearestDistance = distance;
-                        var edge = (b - a).normalized;
-                        nearestNormal = signedArea >= 0f
-                            ? new Vector2(edge.y, -edge.x)
-                            : new Vector2(-edge.y, edge.x);
-                    }
-                }
-
-                normal = nearestNormal;
-                return inside;
-            }
-
-            private static bool SweepSegmentCapsule(Vector2 start, Vector2 displacement, Vector2 a, Vector2 b,
-                float radius, out float time, out Vector2 normal)
-            {
-                var closestAtStart = ClosestPointOnSegment(start, a, b);
-                var fromSegment = start - closestAtStart;
-                if (fromSegment.sqrMagnitude <= radius * radius)
-                {
-                    time = 0f;
-                    normal = fromSegment.sqrMagnitude > 0.000001f
-                        ? fromSegment.normalized
-                        : -displacement.normalized;
-                    return true;
-                }
-
-                var earliest = 2f;
-                var earliestNormal = Vector2.zero;
-                if (SweepCircle(start, displacement, a, radius, out var candidateTime, out var candidateNormal))
-                {
-                    earliest = candidateTime;
-                    earliestNormal = candidateNormal;
-                }
-                if (SweepCircle(start, displacement, b, radius, out candidateTime, out candidateNormal) &&
-                    candidateTime < earliest)
-                {
-                    earliest = candidateTime;
-                    earliestNormal = candidateNormal;
-                }
-
-                var segment = b - a;
-                var length = segment.magnitude;
-                if (length > 0.000001f)
-                {
-                    var tangent = segment / length;
-                    var perpendicular = new Vector2(-tangent.y, tangent.x);
-                    var startNormalDistance = Vector2.Dot(start - a, perpendicular);
-                    var normalVelocity = Vector2.Dot(displacement, perpendicular);
-                    if (Mathf.Abs(normalVelocity) > 0.000001f)
-                    {
-                        for (var side = -1; side <= 1; side += 2)
-                        {
-                            var sideTime = (side * radius - startNormalDistance) / normalVelocity;
-                            if (sideTime < 0f || sideTime > 1f || sideTime >= earliest)
-                                continue;
-
-                            var impact = start + displacement * sideTime;
-                            var along = Vector2.Dot(impact - a, tangent);
-                            if (along >= 0f && along <= length)
-                            {
-                                earliest = sideTime;
-                                earliestNormal = perpendicular * side;
-                            }
-                        }
-                    }
-                }
-
-                time = earliest;
-                normal = earliestNormal;
-                return earliest <= 1f;
-            }
-
-            private static bool SweepCircle(Vector2 start, Vector2 displacement, Vector2 center, float radius,
-                out float time, out Vector2 normal)
-            {
-                var relative = start - center;
-                var c = Vector2.Dot(relative, relative) - radius * radius;
-                if (c <= 0f)
-                {
-                    time = 0f;
-                    normal = relative.sqrMagnitude > 0.000001f ? relative.normalized : -displacement.normalized;
-                    return true;
-                }
-
-                var a = Vector2.Dot(displacement, displacement);
-                var b = Vector2.Dot(relative, displacement);
-                var discriminant = b * b - a * c;
-                if (discriminant < 0f || a <= 0.000001f)
-                {
-                    time = 0f;
-                    normal = Vector2.zero;
-                    return false;
-                }
-
-                time = (-b - Mathf.Sqrt(discriminant)) / a;
-                if (time < 0f || time > 1f)
-                {
-                    normal = Vector2.zero;
-                    return false;
-                }
-
-                normal = (start + displacement * time - center).normalized;
-                return true;
-            }
-
-            private static Vector2 ClosestPointOnSegment(Vector2 point, Vector2 a, Vector2 b)
-            {
-                var segment = b - a;
-                var lengthSquared = segment.sqrMagnitude;
-                if (lengthSquared <= 0.000001f)
-                    return a;
-                return a + segment * Mathf.Clamp01(Vector2.Dot(point - a, segment) / lengthSquared);
+                fraction = hit.fraction;
+                normal = hit.normal.sqrMagnitude > 0.000001f ? hit.normal : -displacement.normalized;
+                return hit.isValid;
             }
 
             private static float Sample(NativeArray<float> samples, float time)

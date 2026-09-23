@@ -1,3 +1,4 @@
+using Unity.U2D.Physics;
 using UnityEngine;
 
 namespace CQC.Game.Ship
@@ -18,16 +19,16 @@ namespace CQC.Game.Ship
         [Header("Mechanics")]
         [Tooltip("Gameplay behaviours that should stop when the ship is inactive, such as ShipMovement.")]
         [SerializeField] private Behaviour[] mechanics;
-        [SerializeField] private Rigidbody2D shipRigidbody;
+        [SerializeField] private PhysicsPose shipPose;
 
         public bool VisualsActive => visuals == null || visuals.activeSelf;
         public bool ControlsActive { get; private set; } = true;
 
         private void Awake()
         {
-            if (shipRigidbody == null)
+            if (shipPose == null)
             {
-                shipRigidbody = GetComponent<Rigidbody2D>();
+                shipPose = GetComponent<PhysicsPose>();
             }
 
             ApplyVisuals(VisualsActive);
@@ -58,12 +59,15 @@ namespace CQC.Game.Ship
             SetBehavioursEnabled(controls, activate);
             SetBehavioursEnabled(mechanics, activate);
 
-            if (shipRigidbody == null)
+            if (shipPose == null)
             {
                 return;
             }
 
-            shipRigidbody.simulated = activate;
+            PhysicsBodyDefinition definition = shipPose.definition;
+            definition.enabled = activate;
+            shipPose.definition = definition;
+            shipPose.ApplyDefinition();
         }
 
         private static void SetBehavioursEnabled(Behaviour[] behaviours, bool enabled)

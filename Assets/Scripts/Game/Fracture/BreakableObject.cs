@@ -2,9 +2,11 @@ using System;
 using System.Collections.Generic;
 using CQC.Game.Destruction;
 using CQC.Game.Loading;
+using CQC.Game.Physics;
 using Unity.Collections;
 using Unity.Jobs;
 using Unity.Mathematics;
+using Unity.U2D.Physics;
 using UnityEngine;
 using UnityEngine.Experimental.Rendering;
 using UnityEngine.Pool;
@@ -92,7 +94,7 @@ namespace CQC.Game.Fracture
         private float fragmentLifetimeSeconds = 60f;
 
         [SerializeField]
-        [Tooltip("Give every piece its own Rigidbody2D. Existing body settings are inherited.")]
+        [Tooltip("Give every piece its own dynamic Physics Pose. Existing body settings are inherited.")]
         private bool createRigidbodies = true;
 
         [SerializeField]
@@ -105,7 +107,7 @@ namespace CQC.Game.Fracture
         [SerializeField, Min(0f)]
         [Tooltip(
             "Maximum collider contour simplification in source pixels. Higher " +
-            "values reduce Physics2D polygon complexity. Zero keeps every turn.")]
+            "values reduce physics polygon complexity. Zero keeps every turn.")]
         private float colliderSimplificationPixels = 1f;
 
         [SerializeField, Min(0f)]
@@ -146,7 +148,7 @@ namespace CQC.Game.Fracture
         private bool m_PrepareFailed;
         private GameObject[] m_PreparedFragments = Array.Empty<GameObject>();
         private Vector3[] m_PreparedLocalEffectPositions = Array.Empty<Vector3>();
-        private Rigidbody2D[] m_PreparedBodies = Array.Empty<Rigidbody2D>();
+        private PhysicsPose[] m_PreparedBodies = Array.Empty<PhysicsPose>();
         private Vector2[] m_PreparedImpulseDirections = Array.Empty<Vector2>();
         private RuntimeFractureManager m_FragmentManager;
         private Transform m_PreparedFragmentGroup;
@@ -416,13 +418,21 @@ namespace CQC.Game.Fracture
                 worldEffectPositions[i] = transform.TransformPoint(m_PreparedLocalEffectPositions[i]);
 
             m_PreparedFragmentGroup.gameObject.SetActive(true);
+            var separationImpulses = new NativeList<PhysicsBody.BatchImpulse>(
+                m_PreparedFragments.Length,
+                Allocator.Temp);
             for (int i = 0; i < m_PreparedFragments.Length; i++)
             {
-                ApplySeparationImpulse(
-                    m_PreparedBodies[i],
-                    transform.TransformVector(
-                        m_PreparedImpulseDirections[i]).normalized,
-                    i);
+                if (TryCreateSeparationImpulse(
+                        m_PreparedBodies[i],
+                        transform.TransformVector(
+                            m_PreparedImpulseDirections[i]).normalized,
+                        i,
+                        out PhysicsBody.BatchImpulse impulse))
+                {
+                    separationImpulses.Add(impulse);
+                }
+
                 if ((fragmentBehaviours & FragmentBehaviours.Despawn) != 0)
                 {
                     m_FragmentManager.DespawnAfter(
@@ -430,6 +440,9 @@ namespace CQC.Game.Fracture
                         FragmentLifetime);
                 }
             }
+
+            PhysicsBody.SetBatchImpulse(separationImpulses.AsArray().AsReadOnlySpan());
+            separationImpulses.Dispose();
 
             var result = new FractureBreakResult(
                 m_PreparedFragments,
@@ -626,15 +639,15 @@ namespace CQC.Game.Fracture
                     sourceSprite.bounds);
                 for (int i = 0; i < breakEffectPositions.Length; i++)
                     breakEffectPositions[i] = transform.InverseTransformPoint(breakEffectPositions[i]);
-                Rigidbody2D sourceBody = GetComponent<Rigidbody2D>();
-                Collider2D sourceCollider = GetComponent<Collider2D>();
+                PhysicsPose sourceBody = GetComponent<PhysicsPose>();
+                PhysicsArea sourceCollider = GetComponent<PhysicsArea>();
                 m_FragmentManager =
                     RuntimeFractureManager.GetOrCreate(gameObject.scene);
                 m_PreparedFragmentGroup =
                     m_FragmentManager.CreatePreparedGroup(
                         $"{gameObject.name} Fragments");
                 m_PreparedFragmentGroup.gameObject.SetActive(false);
-                var preparedBodies = new Rigidbody2D[actualPieceCount];
+                var preparedBodies = new PhysicsPose[actualPieceCount];
                 var preparedImpulseDirections = new Vector2[actualPieceCount];
                 for (int pieceIndex = 0;
                      pieceIndex < actualPieceCount;
@@ -649,7 +662,7 @@ namespace CQC.Game.Fracture
                         sourceBody,
                         sourceCollider);
                     fragments.Add(fragment);
-                    preparedBodies[pieceIndex] = fragment.GetComponent<Rigidbody2D>();
+                    preparedBodies[pieceIndex] = fragment.GetComponent<PhysicsPose>();
                     preparedImpulseDirections[pieceIndex] =
                         CalculateSeparationDirection(
                             fragment.transform,
@@ -718,8 +731,8 @@ namespace CQC.Game.Fracture
             int pieceIndex,
             int actualPieceCount,
             int sourceOpaquePixelCount,
-            Rigidbody2D sourceBody,
-            Collider2D sourceCollider)
+            PhysicsPose sourceBody,
+            PhysicsArea sourceCollider)
         {
             var fragment = new GameObject(
                 $"{gameObject.name} Fragment {pieceIndex + 1}");
@@ -761,7 +774,12 @@ namespace CQC.Game.Fracture
                 fragment.AddComponent<SpriteRenderer>();
             CopyRenderer(spriteRenderer, fragmentRenderer, sprite);
 
-            PolygonCollider2D collider = BuildCollider(
+            CreateBody(
+                fragment,
+                sourceBody,
+                pixelData.OpaquePixelCount,
+                sourceOpaquePixelCount);
+            OutlineArea collider = BuildCollider(
                 fragment,
                 pixelData.Pixels,
                 pixelData.Width,
@@ -771,14 +789,9 @@ namespace CQC.Game.Fracture
                 spriteRenderer.flipX,
                 spriteRenderer.flipY,
                 ColliderSimplificationPixels);
-            CreateBody(
-                fragment,
-                sourceBody,
-                pixelData.OpaquePixelCount,
-                sourceOpaquePixelCount);
             ApplyFragmentBehaviours(fragment);
 
-            if (collider.pathCount == 0)
+            if (collider.PathCount == 0)
                 collider.enabled = false;
 
             fragment.transform.SetParent(m_PreparedFragmentGroup, true);
@@ -843,13 +856,13 @@ namespace CQC.Game.Fracture
             destination.renderingLayerMask = source.renderingLayerMask;
         }
 
-        private static PolygonCollider2D BuildCollider(
+        private static OutlineArea BuildCollider(
             GameObject fragment,
             Color32[] pixels,
             int width,
             int height,
             Bounds spriteBounds,
-            Collider2D sourceCollider,
+            PhysicsArea sourceCollider,
             bool flipX,
             bool flipY,
             float simplificationPixels)
@@ -893,9 +906,9 @@ namespace CQC.Game.Fracture
             };
             pathJob.Schedule().Complete();
 
-            PolygonCollider2D collider =
-                fragment.AddComponent<PolygonCollider2D>();
-            collider.pathCount = pathRanges.Length;
+            OutlineArea collider =
+                fragment.AddComponent<OutlineArea>();
+            collider.ClearPaths();
             float localPixelSize = Mathf.Min(
                 spriteBounds.size.x / width,
                 spriteBounds.size.y / height);
@@ -911,18 +924,23 @@ namespace CQC.Game.Fracture
                     path[pointIndex] = new Vector2(point.x, point.y);
                 }
 
-                collider.SetPath(
-                    pathIndex,
+                collider.AddPath(
                     SimplifyClosedPath(path, simplificationTolerance));
             }
 
             if (sourceCollider != null)
             {
-                collider.sharedMaterial = sourceCollider.sharedMaterial;
-                collider.isTrigger = sourceCollider.isTrigger;
-                collider.usedByEffector = sourceCollider.usedByEffector;
+                collider.definition = sourceCollider.definition;
+                collider.definitionAsset = sourceCollider.definitionAsset;
+                collider.contactAsset = sourceCollider.contactAsset;
+                collider.materialAsset = sourceCollider.materialAsset;
+            }
+            else
+            {
+                collider.definition = PhysicsDefaults2D.ShapeDefinition;
             }
 
+            collider.ApplyGeometry();
             return collider;
         }
 
@@ -980,38 +998,51 @@ namespace CQC.Game.Fracture
             return Vector2.Distance(point, start + segment * amount);
         }
 
-        private Rigidbody2D CreateBody(
+        private PhysicsPose CreateBody(
             GameObject fragment,
-            Rigidbody2D source,
+            PhysicsPose source,
             int fragmentOpaquePixelCount,
             int sourceOpaquePixelCount)
         {
-            if (!createRigidbodies && source == null)
-                return null;
+            PhysicsPose pose = fragment.AddComponent<PhysicsPose>();
+            bool sourceIsMoving = source != null &&
+                source.activeDefinition.type != PhysicsBody.BodyType.Static;
+            if (!createRigidbodies && !sourceIsMoving)
+                return pose;
 
-            Rigidbody2D body = fragment.AddComponent<Rigidbody2D>();
-            if (source == null)
-                return body;
+            pose.definition = sourceIsMoving
+                ? CreateFragmentDefinition(source, fragmentOpaquePixelCount, sourceOpaquePixelCount)
+                : PhysicsDefaults2D.DynamicBodyDefinition;
+            pose.ApplyDefinition();
+            return pose;
+        }
 
-            body.bodyType = source.bodyType;
-            body.simulated = source.simulated;
-            body.useAutoMass = source.useAutoMass;
-            if (!source.useAutoMass)
+        private static PhysicsBodyDefinition CreateFragmentDefinition(
+            PhysicsPose source,
+            int fragmentOpaquePixelCount,
+            int sourceOpaquePixelCount)
+        {
+            PhysicsBodyDefinition definition = source.activeDefinition;
+            PhysicsBody sourceBody = source.body;
+            if (sourceBody.isValid)
             {
+                definition.linearVelocity = sourceBody.linearVelocity;
+                definition.angularVelocity = sourceBody.angularVelocity;
+            }
+
+            if ((definition.massOverride & PhysicsBody.MassOverride.Mass) != 0)
+            {
+                float sourceMass = sourceBody.isValid
+                    ? sourceBody.mass
+                    : definition.massConfiguration.mass;
                 float massRatio = fragmentOpaquePixelCount /
                     (float)Mathf.Max(1, sourceOpaquePixelCount);
-                body.mass = Mathf.Max(0.0001f, source.mass * massRatio);
+                PhysicsBody.MassConfiguration massConfiguration = definition.massConfiguration;
+                massConfiguration.mass = Mathf.Max(0.0001f, sourceMass * massRatio);
+                definition.massConfiguration = massConfiguration;
             }
-            body.gravityScale = source.gravityScale;
-            body.linearDamping = source.linearDamping;
-            body.angularDamping = source.angularDamping;
-            body.linearVelocity = source.linearVelocity;
-            body.angularVelocity = source.angularVelocity;
-            body.collisionDetectionMode = source.collisionDetectionMode;
-            body.sleepMode = source.sleepMode;
-            body.interpolation = source.interpolation;
-            body.constraints = source.constraints;
-            return body;
+
+            return definition;
         }
 
         private void ApplyFragmentBehaviours(GameObject fragment)
@@ -1034,24 +1065,11 @@ namespace CQC.Game.Fracture
             if (enableFragmentCollisions)
                 return;
 
-            for (int firstIndex = 0;
-                 firstIndex < fragments.Count;
-                 firstIndex++)
+            int siblingGroup = PhysicsContactGroups.CreateNoContactGroup();
+            foreach (GameObject fragment in fragments)
             {
-                Collider2D first =
-                    fragments[firstIndex].GetComponent<Collider2D>();
-                if (first == null || !first.enabled)
-                    continue;
-
-                for (int secondIndex = firstIndex + 1;
-                     secondIndex < fragments.Count;
-                     secondIndex++)
-                {
-                    Collider2D second =
-                        fragments[secondIndex].GetComponent<Collider2D>();
-                    if (second != null && second.enabled)
-                        Physics2D.IgnoreCollision(first, second, true);
-                }
+                foreach (PhysicsArea area in fragment.GetComponents<PhysicsArea>())
+                    PhysicsContactGroups.SetGroup(area, siblingGroup);
             }
         }
 
@@ -1119,25 +1137,28 @@ namespace CQC.Game.Fracture
             return result;
         }
 
-        private void ApplySeparationImpulse(
-            Rigidbody2D body,
+        private bool TryCreateSeparationImpulse(
+            PhysicsPose pose,
             Vector2 direction,
-            int pieceIndex)
+            int pieceIndex,
+            out PhysicsBody.BatchImpulse impulse)
         {
-            if (body == null ||
-                body.bodyType != RigidbodyType2D.Dynamic ||
+            impulse = default;
+            PhysicsBody body = pose != null ? pose.body : default;
+            if (!body.isValid ||
+                body.type != PhysicsBody.BodyType.Dynamic ||
                 SeparationImpulse <= 0f)
             {
-                return;
+                return false;
             }
 
+            impulse = new PhysicsBody.BatchImpulse(body);
             float impulseVariation = Mathf.Lerp(
                 1f - ScatterImpulseVariation,
                 1f + ScatterImpulseVariation,
                 PseudoRandom01(pieceIndex, 23));
-            body.AddForce(
-                direction * SeparationImpulse * impulseVariation,
-                ForceMode2D.Impulse);
+            impulse.ApplyLinearImpulseToCenter(
+                direction * SeparationImpulse * impulseVariation);
             if (AngularSeparationImpulse > 0f)
             {
                 float spinDirection = PseudoRandom01(pieceIndex, 131) < 0.5f
@@ -1147,10 +1168,11 @@ namespace CQC.Game.Fracture
                     0.65f,
                     1f,
                     PseudoRandom01(pieceIndex, 167));
-                body.AddTorque(
-                    spinDirection * AngularSeparationImpulse * spinVariation,
-                    ForceMode2D.Impulse);
+                impulse.ApplyAngularImpulse(
+                    spinDirection * AngularSeparationImpulse * spinVariation);
             }
+
+            return true;
         }
 
         private Vector2 CalculateSeparationDirection(
@@ -1202,12 +1224,17 @@ namespace CQC.Game.Fracture
             }
 
             spriteRenderer.enabled = false;
-            foreach (Collider2D collider in GetComponents<Collider2D>())
-                collider.enabled = false;
+            foreach (PhysicsArea area in GetComponents<PhysicsArea>())
+                area.enabled = false;
 
-            Rigidbody2D body = GetComponent<Rigidbody2D>();
-            if (body != null)
-                body.simulated = false;
+            PhysicsPose pose = GetComponent<PhysicsPose>();
+            if (pose != null)
+            {
+                PhysicsBodyDefinition definition = pose.definition;
+                definition.enabled = false;
+                pose.definition = definition;
+                pose.ApplyDefinition();
+            }
 
             enabled = false;
         }
