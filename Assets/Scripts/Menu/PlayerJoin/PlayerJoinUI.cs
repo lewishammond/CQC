@@ -11,7 +11,7 @@ namespace CQC.Game.Menu.PlayerJoin
 
         public event Action PlayerChanged;
         
-        internal bool HasValidPlayer => Player != null;
+        internal bool HasValidPlayer => Player != null && Player.InputUser.valid;
 
         public void Setup(SplitscreenCamera camera, IPlayer player)
         {

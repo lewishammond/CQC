@@ -15,8 +15,9 @@ MonoBehaviour:
   entries:
   - <ControllerName>k__BackingField: Keyboard and Mouse
     <GlyphSet>k__BackingField: 1
-    <GlyphPath>k__BackingField: 
-    <InputSystemLayouts>k__BackingField: []
+    <GlyphPath>k__BackingField: glyph:keyboard
+    <InputSystemLayouts>k__BackingField:
+    - Keyboard
   - <ControllerName>k__BackingField: Xbox
     <GlyphSet>k__BackingField: 2
     <GlyphPath>k__BackingField: glyph:controller_xboxseries

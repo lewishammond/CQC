@@ -894,11 +894,33 @@
                 },
                 {
                     "name": "",
+                    "id": "ab6b87e7-c2eb-4f35-98a8-2a0d402e4bb1",
+                    "path": "<Keyboard>/c",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "ChangeName",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "05c173ea-d5b4-4bf4-a347-9670f476b7dc",
                     "path": "<Gamepad>/rightShoulder",
                     "interactions": "",
                     "processors": "",
                     "groups": ";Gamepad",
+                    "action": "NextShip",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "bec2daa8-4a3e-4c29-b260-254295cca7ac",
+                    "path": "<Keyboard>/d",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
                     "action": "NextShip",
                     "isComposite": false,
                     "isPartOfComposite": false
@@ -916,8 +938,30 @@
                 },
                 {
                     "name": "",
+                    "id": "224b927e-b1e2-4a25-86d8-46911ce42157",
+                    "path": "<Keyboard>/a",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "PrevShip",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "8bd3c33c-4ffc-42be-afd4-744e7e387546",
                     "path": "<Gamepad>/buttonSouth",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Ready",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "dfa31d96-5c11-4bbb-87c4-247e74f8d87a",
+                    "path": "<Keyboard>/space",
                     "interactions": "",
                     "processors": "",
                     "groups": "",

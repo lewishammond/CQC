@@ -30,8 +30,19 @@ MonoBehaviour:
       items: []
   m_InputSystem:
     m_AccountByControllerId:
-      keys: 
-      values: []
+      keys: 2c000000i
+      values:
+      - m_PublicName: New User
+        m_PrivateName: New User
+        m_Picture: {fileID: 0}
+        Achievements:
+          m_Achievements: []
+        Saves:
+          m_SaveData:
+            keys: []
+            values: []
+        AttributeValues:
+          m_AttributeValues: []
   m_LocalSaveData:
     m_SaveData:
       keys: []

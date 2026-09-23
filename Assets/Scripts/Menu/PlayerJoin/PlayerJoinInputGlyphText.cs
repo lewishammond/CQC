@@ -22,8 +22,23 @@ namespace CQC.Game.Menu.PlayerJoin
         private PlayerJoinUI playerJoinUI;
 
         private void Awake() => playerJoinUI = GetComponentInParent<PlayerJoinUI>();
-        private void OnEnable() { ControlGlyphs.ControlsChanged += Refresh; Refresh(); }
-        private void OnDisable() => ControlGlyphs.ControlsChanged -= Refresh;
+        private void OnEnable()
+        {
+            if (playerJoinUI == null)
+                playerJoinUI = GetComponentInParent<PlayerJoinUI>();
+
+            ControlGlyphs.ControlsChanged += Refresh;
+            if (playerJoinUI != null)
+                playerJoinUI.PlayerChanged += Refresh;
+            Refresh();
+        }
+
+        private void OnDisable()
+        {
+            ControlGlyphs.ControlsChanged -= Refresh;
+            if (playerJoinUI != null)
+                playerJoinUI.PlayerChanged -= Refresh;
+        }
         private void OnValidate() => Refresh();
 
         public void Refresh()

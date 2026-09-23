@@ -272,6 +272,15 @@
       },
       "url": "https://packages.unity.com"
     },
+    "com.unity.inputsystem.simulator": {
+      "version": "file:com.unity.inputsystem.simulator",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {
+        "com.unity.inputsystem": "1.20.0",
+        "com.unity.modules.uielements": "1.0.0"
+      }
+    },
     "com.unity.localization": {
       "version": "1.5.12",
       "depth": 0,

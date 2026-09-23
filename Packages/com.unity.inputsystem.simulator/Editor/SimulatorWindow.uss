@@ -1,0 +1,129 @@
+.sim-root {
+    padding: 6px;
+}
+
+.sim-thumbnails {
+    flex-shrink: 0;
+}
+
+.sim-thumbnail {
+    width: 100px;
+    flex-shrink: 0;
+    margin: 3px;
+    padding: 3px;
+    align-items: center;
+    border-width: 2px;
+    border-color: rgb(110, 110, 110);
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, 0.04);
+}
+
+.sim-thumbnail:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.sim-thumbnail--selected {
+    border-color: rgb(230, 90, 30);
+}
+
+.sim-thumbnail--disconnected .sim-thumbnail-body {
+    opacity: 0.3;
+}
+
+.sim-thumbnail-body {
+    width: 90px;
+    height: 60px;
+}
+
+.sim-thumbnail-status {
+    font-size: 9px;
+    color: rgb(170, 170, 170);
+}
+
+.sim-toolbar {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    margin: 6px 0;
+}
+
+.sim-type-field {
+    min-width: 220px;
+}
+
+.sim-type-field .unity-label {
+    min-width: 40px;
+}
+
+.sim-device-label {
+    margin-left: 8px;
+    color: rgb(170, 170, 170);
+}
+
+.sim-stage-host {
+    flex-grow: 1;
+    min-height: 200px;
+    align-items: center;
+    justify-content: center;
+}
+
+.sim-stage {
+    position: relative;
+}
+
+.sim-stage-body {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.sim-widget {
+    border-width: 2px;
+    border-color: rgba(0, 0, 0, 0);
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.sim-shape-circle {
+    border-radius: 50%;
+}
+
+.sim-shape-pill {
+    border-radius: 50%;
+}
+
+.sim-shape-roundedrect {
+    border-radius: 18%;
+}
+
+.sim-widget-label {
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    padding: 0;
+    margin: 0;
+}
+
+.sim-stick-knob {
+    position: absolute;
+    border-radius: 50%;
+    border-width: 2px;
+}
+
+.sim-trigger {
+    justify-content: flex-end;
+    border-top-left-radius: 45%;
+    border-top-right-radius: 45%;
+    border-bottom-left-radius: 12%;
+    border-bottom-right-radius: 12%;
+}
+
+.sim-trigger-fill {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+}

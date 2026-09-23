@@ -35,17 +35,20 @@ namespace CQC.Game.UI.InputGlyphs
 
         public bool TryGetIcon(InputUser inputUser, out ControllerIconEntry entry)
         {
-            if (inputUser.valid)
+            if (!inputUser.valid)
             {
-                foreach (InputDevice device in inputUser.pairedDevices)
+                entry = null;
+                return false;
+            }
+
+            foreach (InputDevice device in inputUser.pairedDevices)
+            {
+                foreach (ControllerIconEntry candidate in entries)
                 {
-                    foreach (ControllerIconEntry candidate in entries)
+                    if (candidate.Matches(device))
                     {
-                        if (candidate.Matches(device))
-                        {
-                            entry = candidate;
-                            return true;
-                        }
+                        entry = candidate;
+                        return true;
                     }
                 }
             }

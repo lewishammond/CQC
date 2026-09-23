@@ -42,7 +42,7 @@ namespace CQC.Game.UI.InputGlyphs
                 ? controllerIcons != null && controllerIcons.TryGetIcon(previewControllerType, out icon)
                 : controllerIcons != null && controllerIcons.TryGetIcon(playerInput, out icon);
 
-            if (!found || icon.GlyphSet == InputGlyphSet.KeyboardMouse)
+            if (!found)
             {
                 image.enabled = false;
                 return;

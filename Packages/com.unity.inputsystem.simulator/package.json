@@ -1,0 +1,19 @@
+{
+  "name": "com.unity.inputsystem.simulator",
+  "displayName": "Input System Gamepad Simulator",
+  "version": "0.1.0-preview",
+  "unity": "6000.0",
+  "description": "Editor window that simulates up to 8 gamepads (PlayStation DualSense, Xbox, and Nintendo Switch Pro Controller) as real Input System devices.",
+  "keywords": [
+    "input",
+    "gamepad",
+    "simulator",
+    "dualsense",
+    "xbox",
+    "switch"
+  ],
+  "dependencies": {
+    "com.unity.inputsystem": "1.20.0",
+    "com.unity.modules.uielements": "1.0.0"
+  }
+}

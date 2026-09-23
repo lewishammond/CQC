@@ -43,7 +43,7 @@ namespace CQC.Game.Menu.PlayerJoin
                   && playerJoinUI.HasValidPlayer
                   && controllerIcons.TryGetIcon(playerJoinUI.Player.InputUser, out icon);
 
-            if (!found || icon.GlyphSet == InputGlyphSet.KeyboardMouse)
+            if (!found)
             {
                 image.enabled = false;
                 return;
