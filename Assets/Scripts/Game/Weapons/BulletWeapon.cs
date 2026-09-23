@@ -1,5 +1,5 @@
 using CQC.Game.Utils.ObjectPools;
-using System.Collections.Generic;
+using Unity.U2D.Physics;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 
@@ -19,16 +19,14 @@ namespace CQC.Game.Weapons
         private ITimer bulletTimer;
         private bool m_IsFiring;
         private bool m_IsPoolReady;
-        private Collider2D[] ownerColliders;
-        private readonly List<Collider2D> ownerColliderBuffer = new();
+        private PhysicsPose ownerPose;
+        private int ownerCollisionGroup;
 
         private void Awake()
         {
-            var ownerBody = GetComponentInParent<Rigidbody2D>();
-            var ownerRoot = ownerBody != null ? ownerBody.transform : transform.root;
-            ownerColliderBuffer.Clear();
-            ownerRoot.GetComponentsInChildren(true, ownerColliderBuffer);
-            ownerColliders = ownerColliderBuffer.ToArray();
+            ownerPose = GetComponentInParent<PhysicsPose>();
+            var ownerRoot = ownerPose != null ? ownerPose.transform : transform.root;
+            ownerCollisionGroup = BulletCollisionGroups.Assign(ownerRoot);
         }
 
         private void Start()
@@ -84,7 +82,8 @@ namespace CQC.Game.Weapons
                 return;
             }
 
-            bullet.StartFire(launchTransform, profile.BulletSpeed, profile.BulletLife, ownerColliders);
+            var owner = new BulletOwner(ownerPose != null ? ownerPose.body : default, ownerCollisionGroup);
+            bullet.StartFire(launchTransform, profile.BulletSpeed, profile.BulletLife, owner);
         }
 
         private void OnDrawGizmosSelected()

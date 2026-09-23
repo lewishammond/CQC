@@ -2,12 +2,24 @@ using NUnit.Framework;
 using Unity.Collections;
 using Unity.Jobs;
 using Unity.Mathematics;
+using Unity.U2D.Physics;
 using UnityEngine;
 
 namespace CQC.Game.Destruction.Tests
 {
     public class PixelColliderPathJobTests
     {
+        private static bool Overlaps(PhysicsArea area, Vector2 point)
+        {
+            foreach (PhysicsShape shape in area)
+            {
+                if (shape.OverlapPoint(point))
+                    return true;
+            }
+
+            return false;
+        }
+
         [Test]
         public void Schedule_AfterHoleJob_CreatesAPhysicsHole()
         {
@@ -91,32 +103,13 @@ namespace CQC.Game.Destruction.Tests
                 Assert.That(pathRanges[1].y, Is.EqualTo(4));
 
                 colliderObject = new GameObject("Pixel collider job test");
-                PolygonCollider2D collider =
-                    colliderObject.AddComponent<PolygonCollider2D>();
-                collider.pathCount = pathRanges.Length;
+                colliderObject.AddComponent<PhysicsPose>();
+                OutlineArea area = colliderObject.AddComponent<OutlineArea>();
+                area.SetPaths(colliderVertices, pathRanges);
+                area.ApplyGeometry();
 
-                for (int pathIndex = 0;
-                     pathIndex < pathRanges.Length;
-                     pathIndex++)
-                {
-                    int2 range = pathRanges[pathIndex];
-                    var path = new Vector2[range.y];
-
-                    for (int pointIndex = 0;
-                         pointIndex < range.y;
-                         pointIndex++)
-                    {
-                        float2 point = colliderVertices[range.x + pointIndex];
-                        path[pointIndex] = new Vector2(point.x, point.y);
-                    }
-
-                    collider.SetPath(pathIndex, path);
-                }
-
-                Physics2D.SyncTransforms();
-
-                Assert.That(collider.OverlapPoint(new Vector2(-0.4f, 0f)), Is.True);
-                Assert.That(collider.OverlapPoint(Vector2.zero), Is.False);
+                Assert.That(Overlaps(area, new Vector2(-0.4f, 0f)), Is.True);
+                Assert.That(Overlaps(area, Vector2.zero), Is.False);
             }
             finally
             {

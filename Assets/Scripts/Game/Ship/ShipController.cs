@@ -1,5 +1,6 @@
 using System;
 using Unity.Profiling;
+using Unity.U2D.Physics;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Profiling;
@@ -13,7 +14,7 @@ namespace CQC.Game.Ship
 
         [Header("Components")] 
         [SerializeField] ShipMovement shipMovement;
-        [SerializeField] private Rigidbody2D rb;
+        [SerializeField] private PhysicsPose pose;
 
         private Input lastInput;
         private struct Input

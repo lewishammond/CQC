@@ -513,7 +513,7 @@ namespace UnityEngine.UI.Extensions
         }
 
         [System.Obsolete("ModifyMesh(Mesh) is retained for compatibility with legacy UI effects.")]
-        public override void ModifyMesh(Mesh _mesh)
+        public void ModifyMesh(Mesh _mesh)
         {
 
             if (!IsActive())

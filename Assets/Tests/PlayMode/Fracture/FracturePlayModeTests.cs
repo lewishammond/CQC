@@ -4,6 +4,7 @@ using System.Reflection;
 using CQC.Game.Destruction;
 using NUnit.Framework;
 using Unity.Collections;
+using Unity.U2D.Physics;
 using UnityEngine;
 using UnityEngine.TestTools;
 
@@ -12,6 +13,21 @@ namespace CQC.Game.Fracture.Tests
     public sealed class FracturePlayModeTests
     {
         private readonly List<Object> m_Objects = new();
+
+        private static PhysicsPose AddDynamicPose(GameObject gameObject, float mass)
+        {
+            PhysicsPose pose = gameObject.AddComponent<PhysicsPose>();
+            PhysicsBodyDefinition definition = pose.definition;
+            definition.type = PhysicsBody.BodyType.Dynamic;
+            definition.gravityScale = 0f;
+            definition.massOverride = PhysicsBody.MassOverride.Mass;
+            PhysicsBody.MassConfiguration massConfiguration = definition.massConfiguration;
+            massConfiguration.mass = mass;
+            definition.massConfiguration = massConfiguration;
+            pose.definition = definition;
+            pose.ApplyDefinition();
+            return pose;
+        }
 
         [TearDown]
         public void TearDown()
@@ -36,10 +52,8 @@ namespace CQC.Game.Fracture.Tests
             var source = Track(new GameObject("Observable Thin-Neck Fracture"));
             SpriteRenderer renderer = source.AddComponent<SpriteRenderer>();
             renderer.sprite = sourceSprite;
-            source.AddComponent<PolygonCollider2D>();
-            Rigidbody2D sourceBody = source.AddComponent<Rigidbody2D>();
-            sourceBody.mass = 9f;
-            sourceBody.gravityScale = 0f;
+            PhysicsPose sourceBody = AddDynamicPose(source, 9f);
+            source.AddComponent<PhysicsAreaSprite>();
             var breakable = source.AddComponent<BreakableObject>();
             breakable.PieceCount = 3;
             breakable.CrackJaggedness = 1f;
@@ -89,18 +103,18 @@ namespace CQC.Game.Fracture.Tests
                 Assert.That(
                     fragment.GetComponent("RuntimeFractureFragment"),
                     Is.Null);
-                Assert.That(fragment.GetComponent<Rigidbody2D>(), Is.Not.Null);
+                Assert.That(fragment.GetComponent<PhysicsPose>(), Is.Not.Null);
                 Assert.That(
-                    fragment.GetComponent<Rigidbody2D>().linearVelocity.sqrMagnitude,
+                    fragment.GetComponent<PhysicsPose>().body.linearVelocity.sqrMagnitude,
                     Is.GreaterThan(0f));
                 Sprite fragmentSprite =
                     fragment.GetComponent<SpriteRenderer>().sprite;
                 Assert.That(fragmentSprite.texture.isReadable, Is.False);
                 Assert.That(fragmentSprite.texture.width, Is.LessThanOrEqualTo(width));
                 Assert.That(fragmentSprite.texture.height, Is.LessThanOrEqualTo(height));
-                PolygonCollider2D collider = fragment.GetComponent<PolygonCollider2D>();
+                OutlineArea collider = fragment.GetComponent<OutlineArea>();
                 Assert.That(collider, Is.Not.Null);
-                Assert.That(collider.pathCount, Is.GreaterThan(0));
+                Assert.That(collider.PathCount, Is.GreaterThan(0));
                 Assert.That(collider.enabled, Is.True);
             }
 
@@ -120,7 +134,7 @@ namespace CQC.Game.Fracture.Tests
             AssertFragmentMassesMatchPixelArea(
                 sourcePixels,
                 result.Fragments,
-                sourceBody.mass);
+                sourceBody.body.mass);
             AssertFragmentsScatterBeyondRadialPath(
                 source,
                 result.Fragments,
@@ -135,7 +149,7 @@ namespace CQC.Game.Fracture.Tests
             for (int i = 0; i < result.Fragments.Count; i++)
             {
                 GameObject fragment = result.Fragments[i];
-                Assert.That(fragment.GetComponent<Collider2D>().enabled, Is.False);
+                Assert.That(fragment.GetComponent<PhysicsArea>().enabled, Is.False);
                 Assert.That(
                     fragment.GetComponent<SpriteRenderer>().color.a,
                     Is.LessThan(1f).And.GreaterThan(0f));
@@ -160,9 +174,8 @@ namespace CQC.Game.Fracture.Tests
                 GameObject source = Track(new GameObject($"Batched Fracture {i}"));
                 source.transform.position = new Vector3(i * 3f, 0f, 0f);
                 source.AddComponent<SpriteRenderer>().sprite = sprite;
-                source.AddComponent<BoxCollider2D>();
-                Rigidbody2D body = source.AddComponent<Rigidbody2D>();
-                body.gravityScale = 0f;
+                AddDynamicPose(source, 1f);
+                source.AddComponent<PhysicsAreaPolygon>();
                 BreakableObject breakable = source.AddComponent<BreakableObject>();
                 breakable.PieceCount = 9;
                 breakable.DestroyOriginalObject = false;
@@ -210,8 +223,8 @@ namespace CQC.Game.Fracture.Tests
                 GameObject second = results[1].Fragments[i];
                 m_Objects.Add(first);
                 m_Objects.Add(second);
-                Vector2 firstVelocity = first.GetComponent<Rigidbody2D>().linearVelocity;
-                Vector2 secondVelocity = second.GetComponent<Rigidbody2D>().linearVelocity;
+                Vector2 firstVelocity = first.GetComponent<PhysicsPose>().body.linearVelocity;
+                Vector2 secondVelocity = second.GetComponent<PhysicsPose>().body.linearVelocity;
                 if (Vector2.Angle(firstVelocity, secondVelocity) > 1f ||
                     Mathf.Abs(firstVelocity.magnitude - secondVelocity.magnitude) > 0.01f)
                 {
@@ -226,7 +239,6 @@ namespace CQC.Game.Fracture.Tests
         }
 
         [UnityTest]
-        [Explicit("Unity 6000.6 PlayMode test execution currently hangs in this project; run manually after the runner issue is resolved.")]
         public IEnumerator PixelDestruction_OptInSeverDetectionInvokesCallback()
         {
             CreateCamera();
@@ -249,7 +261,8 @@ namespace CQC.Game.Fracture.Tests
             var target = Track(new GameObject("Observable Pixel Sever"));
             SpriteRenderer renderer = target.AddComponent<SpriteRenderer>();
             renderer.sprite = sprite;
-            target.AddComponent<BoxCollider2D>();
+            target.AddComponent<PhysicsPose>();
+            target.AddComponent<PhysicsAreaPolygon>();
             DestructionObject destruction = target.AddComponent<DestructionObject>();
             destruction.DetectSevering = true;
 
@@ -517,7 +530,7 @@ namespace CQC.Game.Fracture.Tests
 
                 float expectedMass = sourceMass * opaquePixelCount /
                     sourceOpaquePixelCount;
-                float actualMass = fragments[i].GetComponent<Rigidbody2D>().mass;
+                float actualMass = fragments[i].GetComponent<PhysicsPose>().body.mass;
                 Assert.That(actualMass, Is.EqualTo(expectedMass).Within(0.0001f));
                 fragmentMassTotal += actualMass;
                 minimumMass = Mathf.Min(minimumMass, actualMass);
@@ -543,7 +556,7 @@ namespace CQC.Game.Fracture.Tests
 
                 offCenterFragmentCount++;
                 Vector2 velocity = fragments[i]
-                    .GetComponent<Rigidbody2D>().linearVelocity;
+                    .GetComponent<PhysicsPose>().body.linearVelocity;
                 Assert.That(
                     Vector2.Angle(radialDirection, velocity),
                     Is.GreaterThanOrEqualTo(minimumAngle));

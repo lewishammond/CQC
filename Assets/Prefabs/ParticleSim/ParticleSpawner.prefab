@@ -44,12 +44,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 729b437effd54b13b12efe9e7dd180a7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.ParticleSim::CQC.Game.ParticleSim.Spawner
-  particlePrefab:
-    m_AssetGUID: 3b35eadf1c8800148ad47f6a6a0961a6
-    m_SubObjectName: 
-    m_SubObjectType: 
-    m_SubObjectGUID: 
-    m_EditorAssetChanged: 0
+  particlePrefab: {fileID: 7609198000133938056, guid: 3b35eadf1c8800148ad47f6a6a0961a6, type: 3}
   particleMaterial: {fileID: 2100000, guid: f9edddc4248a26441bdd1d7907f04d3a, type: 2}
   playOnEnable: 0
   loop: 1

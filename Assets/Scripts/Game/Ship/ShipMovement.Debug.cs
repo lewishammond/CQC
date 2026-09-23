@@ -65,7 +65,8 @@ namespace CQC.Game.Ship
             if (drawFlightAssistDebug)
             {
                 Gizmos.color = Color.cyan;
-                Gizmos.DrawLine(origin, origin + (Vector3)rb.linearVelocity * debugAssistVectorScale);
+                Vector2 linearVelocity = Body.isValid ? Body.linearVelocity : Vector2.zero;
+                Gizmos.DrawLine(origin, origin + (Vector3)linearVelocity * debugAssistVectorScale);
 
                 Gizmos.color = Color.magenta;
                 Gizmos.DrawLine(origin, origin + (Vector3)debugLinearAssistForce * debugAssistVectorScale);
@@ -80,7 +81,7 @@ namespace CQC.Game.Ship
                 origin + Vector3.up * (debugVectorLength + 0.25f),
                 $"Facing dot: {debugFacingDot:0.00}\nAssist: {debugAssistAmount:0.00}x\n" +
                 $"FA: {(m_FlightAssist ? "On" : "Off")}\n" +
-                $"Speed: {rb.linearVelocity.magnitude:0.00}  Angular: {rb.angularVelocity:0.00}");
+                $"Speed: {(Body.isValid ? Body.linearVelocity.magnitude : 0f):0.00}  Angular: {(Body.isValid ? Body.angularVelocity : 0f):0.00}");
 #endif
         }
     }

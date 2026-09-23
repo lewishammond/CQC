@@ -10,7 +10,6 @@ GameObject:
   m_Component:
   - component: {fileID: 2591833805644746281}
   - component: {fileID: 7609198000133938056}
-  - component: {fileID: 7808073545107336865}
   m_Layer: 0
   m_Name: SimulatedParticle
   m_TagString: Untagged
@@ -93,15 +92,3 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
---- !u!114 &7808073545107336865
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3278161664272606275}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b5468a73ef9edcc4c89488e7aef41336, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: CQC.Game.ParticleSim::CQC.Game.ParticleSim.SimulatedParticle

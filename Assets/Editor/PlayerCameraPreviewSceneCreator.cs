@@ -1,5 +1,6 @@
 using System.IO;
 using Unity.Cinemachine;
+using Unity.U2D.Physics;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -34,9 +35,14 @@ public static class PlayerCameraPreviewSceneCreator
         var ship = (GameObject)PrefabUtility.InstantiatePrefab(shipPrefab, testLevel);
         ship.name = "Preview Ship (Edit Position Here)";
         ship.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
-        var shipBody = ship.GetComponent<Rigidbody2D>();
-        if (shipBody != null)
-            shipBody.interpolation = RigidbodyInterpolation2D.Interpolate;
+        var shipPose = ship.GetComponent<PhysicsPose>();
+        if (shipPose != null)
+        {
+            var shipDefinition = shipPose.definition;
+            shipDefinition.transformWriteMode = PhysicsBody.TransformWriteMode.Interpolate;
+            shipPose.definition = shipDefinition;
+            shipPose.ApplyDefinition();
+        }
 
         var playerCamera = (GameObject)PrefabUtility.InstantiatePrefab(cameraPrefab, testLevel);
         playerCamera.name = "Player Camera (Edit This)";
@@ -63,7 +69,7 @@ public static class PlayerCameraPreviewSceneCreator
         cinemachineCamera.LookAt = ship.transform;
 
         // Position Composer derives its prediction from the tracking target's movement.  The
-        // ship is Rigidbody2D-driven, so this gives the camera a velocity-based look-ahead.
+        // ship is physics-driven, so this gives the camera a velocity-based look-ahead.
         var composer = virtualCamera.GetComponent<CinemachinePositionComposer>();
         if (composer == null)
             composer = virtualCamera.AddComponent<CinemachinePositionComposer>();

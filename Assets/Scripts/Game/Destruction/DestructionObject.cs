@@ -1,13 +1,23 @@
 using System;
+using CQC.Game.Physics;
 using Unity.Collections;
+using Unity.Profiling;
+using Unity.Scripting.LifecycleManagement;
+using Unity.U2D.Physics;
 using UnityEngine;
 using UnityEngine.Events;
 
 namespace CQC.Game.Destruction
 {
     [RequireComponent(typeof(SpriteRenderer))]
-    public partial class DestructionObject : MonoBehaviour
+    public partial class DestructionObject : MonoBehaviour, PhysicsAreaCallbacks.IContactCallback
     {
+        [NoAutoStaticsCleanup] private static readonly ProfilerMarker s_CompleteJobsMarker = new("DestructionObject.CompleteJobs");
+        [NoAutoStaticsCleanup] private static readonly ProfilerMarker s_ParticlesMarker = new("DestructionObject.EmitParticles");
+        [NoAutoStaticsCleanup] private static readonly ProfilerMarker s_SpriteMarker = new("DestructionObject.ReplaceSprite");
+        [NoAutoStaticsCleanup] private static readonly ProfilerMarker s_ColliderMarker = new("DestructionObject.ApplyColliderPaths");
+        [NoAutoStaticsCleanup] private static readonly ProfilerMarker s_ScheduleMarker = new("DestructionObject.ScheduleDestruction");
+
         [SerializeField] private SpriteRenderer spriteRenderer;
 
         [SerializeField, Min(0f)]
@@ -63,8 +73,10 @@ namespace CQC.Game.Destruction
             if (spriteRenderer == null)
                 spriteRenderer = GetComponent<SpriteRenderer>();
 
-            if (targetCollider == null)
-                targetCollider = GetComponent<Collider2D>();
+            if (targetArea == null)
+                targetArea = GetComponent<PhysicsArea>();
+
+            RouteContactCallbacks(targetArea);
 
             settings = DestructionObjectGlobalSettings.Instance.Settings;
 
@@ -84,30 +96,44 @@ namespace CQC.Game.Destruction
             DestroyRuntimeAssets();
         }
 
-        private void OnCollisionEnter2D(Collision2D collision)
+        public void OnContactBegin2D(PhysicsAreaCallbacks.ContactBeginEvent beginEvent)
         {
-            if (collision.contactCount == 0 ||
-                spriteRenderer == null ||
-                spriteRenderer.sprite == null)
+            if (spriteRenderer == null ||
+                spriteRenderer.sprite == null ||
+                !PhysicsContacts2D.TryGetFirstPoint(beginEvent.beginEvent, out Vector2 point, out Vector2 normalAToB))
             {
                 return;
             }
 
-            ContactPoint2D contact = collision.GetContact(0);
-            ScheduleDestruction(contact.point, contact.normal);
+            Vector2 normalIntoThis = IsOwnArea(beginEvent.areaA) ? -normalAToB : normalAToB;
+            using (s_ScheduleMarker.Auto())
+                ScheduleDestruction(point, normalIntoThis);
+        }
+
+        public void OnContactEnd2D(PhysicsAreaCallbacks.ContactEndEvent endEvent)
+        {
         }
 
         private void FixedUpdate()
         {
-            if (!CompleteScheduledDestruction())
-                return;
+            using (s_CompleteJobsMarker.Auto())
+            {
+                if (!CompleteScheduledDestruction())
+                    return;
+            }
 
             try
             {
                 bool wasSevered = UpdateOpaqueRegionCount();
-                EmitCollisionParticles();
-                ReplaceSprite(spriteRenderer.sprite, workingPixels);
-                ApplyColliderPaths();
+
+                using (s_ParticlesMarker.Auto())
+                    EmitCollisionParticles();
+
+                using (s_SpriteMarker.Auto())
+                    ReplaceSprite(spriteRenderer.sprite, workingPixels);
+
+                using (s_ColliderMarker.Auto())
+                    ApplyColliderPaths();
 
                 if (wasSevered)
                     NotifySevered();

@@ -1,10 +1,11 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using CQC.Game.Physics;
 using NUnit.Framework;
+using Unity.U2D.Physics;
 using UnityEngine;
 using UnityEngine.Pool;
-using UnityEngine.Tilemaps;
 using UnityEngine.TestTools;
 
 namespace CQC.Game.ParticleSim.Tests
@@ -13,8 +14,9 @@ namespace CQC.Game.ParticleSim.Tests
     {
         private readonly List<GameObject> m_CreatedObjects = new();
         private readonly List<Object> m_CreatedAssets = new();
+        private readonly List<PhysicsBody> m_CreatedBodies = new();
         private Spawner m_Spawner;
-        private IObjectPool<GameObject> m_ParticlePool;
+        private SpriteRenderer m_ParticlePrefab;
         private Sprite m_TestSprite;
 
         [SetUp]
@@ -29,8 +31,8 @@ namespace CQC.Game.ParticleSim.Tests
             m_TestSprite = Sprite.Create(texture, new Rect(0f, 0f, 1f, 1f), new Vector2(0.5f, 0.5f), 1f);
             m_CreatedAssets.Add(m_TestSprite);
             m_CreatedAssets.Add(texture);
-            m_ParticlePool = CreateParticlePool();
-            m_Spawner.SetParticlePool(m_ParticlePool);
+            m_ParticlePrefab = CreateParticlePrefab();
+            m_Spawner.ParticlePrefab = m_ParticlePrefab;
         }
 
         [TearDown]
@@ -51,6 +53,12 @@ namespace CQC.Game.ParticleSim.Tests
                     Object.DestroyImmediate(m_CreatedAssets[i]);
             }
             m_CreatedAssets.Clear();
+            foreach (var body in m_CreatedBodies)
+            {
+                if (body.isValid)
+                    body.Destroy();
+            }
+            m_CreatedBodies.Clear();
         }
 
         [UnityTest]
@@ -62,7 +70,6 @@ namespace CQC.Game.ParticleSim.Tests
             yield return new WaitForSeconds(0.15f);
 
             Assert.That(m_Spawner.ActiveParticleCount, Is.Zero);
-            Assert.That(m_ParticlePool.CountInactive, Is.GreaterThanOrEqualTo(1));
             Assert.That(ActiveParticles(), Is.Empty);
         }
 
@@ -87,19 +94,18 @@ namespace CQC.Game.ParticleSim.Tests
             yield return new WaitForSeconds(0.2f);
 
             var particle = ActiveParticles().Single();
-            Assert.That(particle.transform.position.x, Is.GreaterThan(0.1f));
-            Assert.That(Mathf.Abs(particle.transform.position.y), Is.LessThan(0.05f));
-            Assert.That(particle.transform.localScale.x, Is.InRange(0.25f, 0.95f));
-            Assert.That(particle.transform.position.z, Is.EqualTo(parameters.CenterPos.z).Within(0.001f),
+            Assert.That(particle.Position.x, Is.GreaterThan(0.1f));
+            Assert.That(Mathf.Abs(particle.Position.y), Is.LessThan(0.05f));
+            Assert.That(particle.Size, Is.InRange(0.25f, 0.95f));
+            Assert.That(particle.Position.z, Is.EqualTo(parameters.CenterPos.z).Within(0.001f),
                 "Lifetime must not move a 2D particle along the camera axis.");
-            Assert.That(particle.Renderer.color, Is.EqualTo(Color.white),
-                "Colour over life must be evaluated by the Shader Graph, not written per renderer each frame.");
-            Assert.That(particle.Renderer.sharedMaterial.shader.name,
+            var material = m_Spawner.RenderMaterial;
+            Assert.That(material.shader.name,
                 Is.EqualTo("Shader Graphs/CPU Particle SRP Batcher"));
-            Assert.That(particle.Renderer.sharedMaterial.GetColor("_ParticleStartColour"),
+            Assert.That(material.GetColor("_ParticleStartColour"),
                 Is.EqualTo(Color.red),
                 "A fresh burst's runtime start colour must reach the instanced render material.");
-            var colourLut = particle.Renderer.sharedMaterial.GetTexture("_ColourOverLifetime") as Texture2D;
+            var colourLut = material.GetTexture("_ColourOverLifetime") as Texture2D;
             Assert.That(colourLut, Is.Not.Null);
             var midpoint = colourLut.GetPixelBilinear(0.5f, 0.5f);
             Assert.That(midpoint.b, Is.GreaterThan(0.1f));
@@ -115,7 +121,7 @@ namespace CQC.Game.ParticleSim.Tests
             point.CenterPos = center;
             point.Shape = Spawner.SpawnShape.Point;
             m_Spawner.Spawn(point);
-            Assert.That(ActiveParticles().All(p => Vector2.Distance(p.transform.position, center) < 0.001f), Is.True);
+            Assert.That(ActiveParticles().All(p => Vector2.Distance(p.Position, center) < 0.001f), Is.True);
             m_Spawner.Stop(true);
 
             var circle = Params(count: 24, lifetime: 10f, speed: 0f);
@@ -124,7 +130,7 @@ namespace CQC.Game.ParticleSim.Tests
             circle.Radius = 2f;
             circle.FromEdge = true;
             m_Spawner.Spawn(circle);
-            Assert.That(ActiveParticles().All(p => Mathf.Abs(Vector2.Distance(p.transform.position, center) - 2f) < 0.001f), Is.True);
+            Assert.That(ActiveParticles().All(p => Mathf.Abs(Vector2.Distance(p.Position, center) - 2f) < 0.001f), Is.True);
             m_Spawner.Stop(true);
 
             var box = Params(count: 32, lifetime: 10f, speed: 0f);
@@ -135,7 +141,7 @@ namespace CQC.Game.ParticleSim.Tests
             m_Spawner.Spawn(box);
             Assert.That(ActiveParticles().All(p =>
             {
-                var local = (Vector2)(p.transform.position - center);
+                var local = (Vector2)(p.Position - center);
                 var inside = Mathf.Abs(local.x) <= 2.001f && Mathf.Abs(local.y) <= 1.001f;
                 var onEdge = Mathf.Abs(Mathf.Abs(local.x) - 2f) < 0.001f || Mathf.Abs(Mathf.Abs(local.y) - 1f) < 0.001f;
                 return inside && onEdge;
@@ -143,13 +149,11 @@ namespace CQC.Game.ParticleSim.Tests
         }
 
         [UnityTest]
-        public IEnumerator CollisionToggle_BouncesOffWorldCollider2D()
+        public IEnumerator CollisionToggle_BouncesOffWorldArea()
         {
-            var wall = Track(new GameObject("Particle Collision Wall"));
-            wall.transform.position = new Vector3(1f, 0f, 0f);
-            var collider = wall.AddComponent<BoxCollider2D>();
-            collider.size = new Vector2(0.1f, 10f);
-            Physics2D.SyncTransforms();
+            var wall = CreateArea<PhysicsAreaPolygon>("Particle Collision Wall", new Vector3(1f, 0f, 0f));
+            wall.geometry = PolygonGeometry.CreateBox(new Vector2(0.1f, 10f), 0f);
+            wall.ApplyGeometry();
 
             m_Spawner.ConfigureCollisions(true, ~0, 0.05f, 1f);
             var parameters = Params(lifetime: 1f, speed: 10f, size: 1f);
@@ -160,126 +164,70 @@ namespace CQC.Game.ParticleSim.Tests
             yield return new WaitForSeconds(0.3f);
 
             var particle = ActiveParticles().Single();
-            Assert.That(particle.transform.position.x, Is.LessThan(0.8f),
-                "The particle crossed the world collider instead of bouncing.");
+            Assert.That(particle.Position.x, Is.LessThan(0.8f),
+                "The particle crossed the world area instead of bouncing.");
         }
 
         [UnityTest]
-        public IEnumerator CollisionJobs_SupportCircleCapsuleAndEdgePhysicsShapes()
+        public IEnumerator CollisionJobs_SupportCircleCapsuleAndSegmentAreas()
         {
-            var circleObject = Track(new GameObject("Circle Collision Shape"));
-            circleObject.transform.position = new Vector3(1f, 0f, 0f);
-            var circle = circleObject.AddComponent<CircleCollider2D>();
-            circle.radius = 0.3f;
-            yield return AssertBouncesOff(circle, "CircleCollider2D");
+            var circle = CreateArea<PhysicsAreaCircle>("Circle Collision Shape", new Vector3(1f, 0f, 0f));
+            circle.geometry = CircleGeometry.Create(0.3f);
+            circle.ApplyGeometry();
+            yield return AssertBouncesOff(circle, "Physics Area Circle");
 
-            var capsuleObject = Track(new GameObject("Capsule Collision Shape"));
-            capsuleObject.transform.position = new Vector3(1f, 0f, 0f);
-            var capsule = capsuleObject.AddComponent<CapsuleCollider2D>();
-            capsule.size = new Vector2(0.2f, 2f);
-            capsule.direction = CapsuleDirection2D.Vertical;
-            yield return AssertBouncesOff(capsule, "CapsuleCollider2D");
+            var capsule = CreateArea<PhysicsAreaCapsule>("Capsule Collision Shape", new Vector3(1f, 0f, 0f));
+            capsule.geometry = CapsuleGeometry.Create(new Vector2(0f, -0.9f), new Vector2(0f, 0.9f), 0.1f);
+            capsule.ApplyGeometry();
+            yield return AssertBouncesOff(capsule, "Physics Area Capsule");
 
-            var edgeObject = Track(new GameObject("Edge Collision Shape"));
-            edgeObject.transform.position = new Vector3(1f, 0f, 0f);
-            var edge = edgeObject.AddComponent<EdgeCollider2D>();
-            edge.points = new[] { new Vector2(0f, -1f), new Vector2(0f, 1f) };
-            yield return AssertBouncesOff(edge, "EdgeCollider2D");
+            var segment = CreateArea<PhysicsAreaSegment>("Segment Collision Shape", new Vector3(1f, 0f, 0f));
+            segment.geometry = SegmentGeometry.Create(new Vector2(0f, -1f), new Vector2(0f, 1f));
+            segment.ApplyGeometry();
+            yield return AssertBouncesOff(segment, "Physics Area Segment");
         }
 
         [UnityTest]
-        public IEnumerator CollisionJobs_BounceOffConcavePolygonGeometry()
+        public IEnumerator CollisionJobs_BounceOffConcaveContourGeometry()
         {
-            var polygonObject = Track(new GameObject("Concave Polygon Collision Shape"));
-            polygonObject.transform.position = new Vector3(1f, 0f, 0f);
-            var polygon = polygonObject.AddComponent<PolygonCollider2D>();
-            polygon.points = new[]
+            var contour = CreateArea<PhysicsAreaContour>("Concave Contour Collision Shape", new Vector3(1f, 0f, 0f));
+            contour.geometry = new ContourGroupGeometry(new[]
             {
-                new Vector2(-0.1f, -1f), new Vector2(0.1f, -1f),
-                new Vector2(0.1f, -0.25f), new Vector2(0.45f, -0.25f),
-                new Vector2(0.45f, 0.25f), new Vector2(0.1f, 0.25f),
-                new Vector2(0.1f, 1f), new Vector2(-0.1f, 1f)
-            };
-            yield return AssertBouncesOff(polygon, "concave PolygonCollider2D");
-        }
-
-        [UnityTest]
-        public IEnumerator CollisionJobs_BounceOffCustomColliderWorldSpacePolygonGeometry()
-        {
-            var customObject = Track(new GameObject("Custom Collision Shape"));
-            var custom = customObject.AddComponent<CustomCollider2D>();
-            var customShapes = new PhysicsShapeGroup2D(1, 4);
-            // CustomCollider2D owns world-space PhysicsShape2D geometry. Unlike the
-            // component-backed collider types, its GameObject transform is not applied
-            // by GetShapes, so build this test wall at its intended world position.
-            customShapes.AddPolygon(new List<Vector2>
-            {
-                new(0.9f, -1f), new(1.1f, -1f), new(1.1f, 1f), new(0.9f, 1f)
+                new ContourGeometry(new[]
+                {
+                    new Vector2(-0.1f, -1f), new Vector2(0.1f, -1f),
+                    new Vector2(0.1f, -0.25f), new Vector2(0.45f, -0.25f),
+                    new Vector2(0.45f, 0.25f), new Vector2(0.1f, 0.25f),
+                    new Vector2(0.1f, 1f), new Vector2(-0.1f, 1f)
+                })
             });
-            custom.SetCustomShapes(customShapes);
-            yield return AssertBouncesOff(custom, "CustomCollider2D");
+            contour.ApplyGeometry();
+            yield return AssertBouncesOff(contour, "concave Physics Area Contour");
         }
 
         [UnityTest]
-        public IEnumerator CollisionJobs_BounceOffCompositeColliderGeometry()
+        public IEnumerator CollisionJobs_BounceOffScriptCreatedWorldSpaceShapes()
         {
-            var compositeObject = Track(new GameObject("Composite Collision Shape"));
-            compositeObject.transform.position = new Vector3(1f, 0f, 0f);
-            var body = compositeObject.AddComponent<Rigidbody2D>();
-            body.bodyType = RigidbodyType2D.Static;
-            var composite = compositeObject.AddComponent<CompositeCollider2D>();
-            var compositeSource = compositeObject.AddComponent<BoxCollider2D>();
-            compositeSource.size = new Vector2(0.2f, 2f);
-            compositeSource.compositeOperation = Collider2D.CompositeOperation.Merge;
-            composite.GenerateGeometry();
-            yield return AssertBouncesOff(composite, "CompositeCollider2D");
+            var body = PhysicsBody.Create(PhysicsStepper2D.World, PhysicsBodyDefinition.defaultDefinition);
+            m_CreatedBodies.Add(body);
+            var vertices = new[] { new Vector2(0.9f, -1f), new Vector2(1.1f, -1f), new Vector2(1.1f, 1f), new Vector2(0.9f, 1f) };
+            body.CreateShape(PolygonGeometry.Create(vertices, 0f), PhysicsShapeDefinition.defaultDefinition);
+            yield return AssertBouncesOff(null, "script-created PhysicsShape");
         }
 
         [UnityTest]
-        public IEnumerator CollisionJobs_BounceOffTilemapColliderGeometry()
+        public IEnumerator WorldQueries_SeeChangedAreaGeometryWithoutRefresh()
         {
-            var gridObject = Track(new GameObject("Tilemap Collision Grid", typeof(Grid)));
-            var tilemapObject = Track(new GameObject("Tilemap Collision Shape",
-                typeof(Tilemap), typeof(TilemapRenderer), typeof(TilemapCollider2D)));
-            tilemapObject.transform.SetParent(gridObject.transform);
-            tilemapObject.transform.position = new Vector3(0f, -0.5f, 0f);
-            var tilemap = tilemapObject.GetComponent<Tilemap>();
-            var tile = ScriptableObject.CreateInstance<Tile>();
-            tile.colliderType = Tile.ColliderType.Grid;
-            m_CreatedAssets.Add(tile);
-            tilemap.SetTile(new Vector3Int(1, 0, 0), tile);
-            var tilemapCollider = tilemapObject.GetComponent<TilemapCollider2D>();
-            tilemapCollider.ProcessTilemapChanges();
-            // TilemapCollider2D publishes its rebuilt physics geometry on the physics
-            // loop. Give it one fixed step before the particle snapshot is requested.
-            yield return new WaitForFixedUpdate();
-            yield return AssertBouncesOff(tilemapCollider, "TilemapCollider2D");
-        }
-
-        [UnityTest]
-        public IEnumerator CollisionSnapshot_RefreshesComplexGeometryOnFixedUpdate()
-        {
-            var polygonObject = Track(new GameObject("Changing Polygon Collision Shape"));
-            polygonObject.transform.position = new Vector3(4f, 0f, 0f);
-            var polygon = polygonObject.AddComponent<PolygonCollider2D>();
-            polygon.points = new[]
-            {
-                new Vector2(-0.1f, -0.1f), new Vector2(0.1f, -0.1f),
-                new Vector2(0.1f, 0.1f), new Vector2(-0.1f, 0.1f)
-            };
+            var polygon = CreateArea<PhysicsAreaPolygon>("Changing Polygon Collision Shape", new Vector3(4f, 0f, 0f));
+            polygon.geometry = PolygonGeometry.CreateBox(new Vector2(0.2f, 0.2f), 0f);
+            polygon.ApplyGeometry();
 
             m_Spawner.ConfigureCollisions(true, ~0, 0.05f, 1f);
-            m_Spawner.RefreshCollisionWorld();
+            yield return new WaitForFixedUpdate();
 
-            // Change both the transform and the polygon vertices after the initial
-            // snapshot. The next physics tick must rebuild the world-space geometry.
-            polygonObject.transform.position = new Vector3(1f, 0f, 0f);
-            polygon.points = new[]
-            {
-                new Vector2(-0.1f, -1f), new Vector2(0.1f, -1f),
-                new Vector2(0.1f, 1f), new Vector2(-0.1f, 1f)
-            };
-            Physics2D.SyncTransforms();
+            polygon.transform.position = new Vector3(1f, 0f, 0f);
+            polygon.geometry = PolygonGeometry.CreateBox(new Vector2(0.2f, 2f), 0f);
+            polygon.ApplyGeometry();
             yield return new WaitForFixedUpdate();
 
             var parameters = Params(lifetime: 1f, speed: 10f, size: 1f);
@@ -291,8 +239,8 @@ namespace CQC.Game.ParticleSim.Tests
             yield return new WaitForSeconds(0.3f);
 
             var particle = ActiveParticles().Single();
-            Assert.That(particle.transform.position.x, Is.LessThan(0.85f),
-                "The fixed-step snapshot did not pick up the polygon's changed transform and vertices.");
+            Assert.That(particle.Position.x, Is.LessThan(0.85f),
+                "The particle query did not see the area's changed transform and geometry.");
         }
 
         [UnityTest]
@@ -306,7 +254,7 @@ namespace CQC.Game.ParticleSim.Tests
                     var spawner = instance.AddComponent<Spawner>();
                     spawner.Stop(true);
                     spawner.SetPool(spawnerPool);
-                    spawner.SetParticlePool(m_ParticlePool);
+                    spawner.ParticlePrefab = m_ParticlePrefab;
                     instance.SetActive(false);
                     return instance;
                 },
@@ -325,45 +273,31 @@ namespace CQC.Game.ParticleSim.Tests
 
             Assert.That(pooledSpawnerObject.activeSelf, Is.False);
             Assert.That(spawnerPool.CountInactive, Is.EqualTo(1));
-            Assert.That(m_ParticlePool.CountInactive, Is.GreaterThanOrEqualTo(3));
+            Assert.That(pooledSpawner.ActiveParticleCount, Is.Zero);
         }
 
-        private IObjectPool<GameObject> CreateParticlePool()
+        private SpriteRenderer CreateParticlePrefab()
         {
-            IObjectPool<GameObject> pool = null;
-            pool = new ObjectPool<GameObject>(
-                () =>
-                {
-                    var instance = Track(new GameObject("Pooled Simulated Particle", typeof(SpriteRenderer), typeof(SimulatedParticle)));
-                    instance.GetComponent<SpriteRenderer>().sprite = m_TestSprite;
-                    instance.GetComponent<SimulatedParticle>().SetPool(pool);
-                    instance.SetActive(false);
-                    return instance;
-                },
-                instance => instance.SetActive(true),
-                instance => instance.SetActive(false),
-                Object.DestroyImmediate,
-                collectionCheck: true,
-                defaultCapacity: 32,
-                maxSize: 256);
-            return pool;
+            var particlePrefab = Track(new GameObject("Particle Prefab", typeof(SpriteRenderer)));
+            particlePrefab.SetActive(false);
+            var renderer = particlePrefab.GetComponent<SpriteRenderer>();
+            renderer.sprite = m_TestSprite;
+            return renderer;
         }
 
-        private IEnumerator AssertBouncesOff(Collider2D collider, string colliderName)
+        private T CreateArea<T>(string name, Vector3 position) where T : PhysicsArea
         {
-            Physics2D.SyncTransforms();
+            var areaObject = Track(new GameObject(name));
+            areaObject.transform.position = position;
+            areaObject.AddComponent<PhysicsPose>();
+            return areaObject.AddComponent<T>();
+        }
 
-            // New colliders publish their PhysicsShape2D geometry during the physics loop.
-            // Waiting for that publication before taking the particle snapshot removes a
-            // frame-order dependency between collider creation and the Burst collision job.
+        private IEnumerator AssertBouncesOff(PhysicsArea area, string areaName)
+        {
             yield return new WaitForFixedUpdate();
 
             m_Spawner.ConfigureCollisions(true, ~0, 0.05f, 1f);
-            m_Spawner.RefreshCollisionWorld();
-
-            // Refresh builds native world-space geometry asynchronously. Let the scheduled
-            // build complete before the particle's first simulation step.
-            yield return new WaitForFixedUpdate();
 
             var parameters = Params(lifetime: 2f, speed: 10f, size: 1f);
             parameters.Direction = Spawner.DirectionShape.Line;
@@ -380,19 +314,19 @@ namespace CQC.Game.ParticleSim.Tests
             yield return null;
 
             var particle = ActiveParticles().Single();
-            Assert.That(particle.transform.position.x, Is.LessThan(0.85f),
-                $"The particle crossed {colliderName} instead of bouncing from its extracted PhysicsShape2D geometry.");
+            Assert.That(particle.Position.x, Is.LessThan(0.85f),
+                $"The particle crossed {areaName} instead of bouncing from the physics world query.");
             m_Spawner.Stop(true);
-            collider.gameObject.SetActive(false);
+            if (area != null)
+                area.gameObject.SetActive(false);
             yield return null;
         }
 
-        private IEnumerable<SimulatedParticle> ActiveParticles()
+        private List<Spawner.ParticleSnapshot> ActiveParticles()
         {
-            return m_CreatedObjects
-                .Where(gameObject => gameObject && gameObject.activeSelf)
-                .Select(gameObject => gameObject.GetComponent<SimulatedParticle>())
-                .Where(particle => particle != null);
+            var particles = new List<Spawner.ParticleSnapshot>();
+            m_Spawner.GetActiveParticles(particles);
+            return particles;
         }
 
         private GameObject Track(GameObject gameObject)
