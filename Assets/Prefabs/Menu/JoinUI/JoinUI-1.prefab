@@ -2731,6 +2731,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 6695312865530117661}
     m_Modifications:
+    - target: {fileID: 6246663638157371530, guid: e44a6baaf90786f4c8741df8f5fead8b, type: 3}
+      propertyPath: m_text
+      value: 'Leave <sprite name="playstation_playstation_button_circle"> '
+      objectReference: {fileID: 0}
     - target: {fileID: 8003202888064597017, guid: e44a6baaf90786f4c8741df8f5fead8b, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5

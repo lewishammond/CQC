@@ -113,7 +113,8 @@ namespace CQC.Game.Menu.PlayerJoin
 
         private void OnDeviceChange(InputDevice device, InputDeviceChange change)
         {
-            if (change != InputDeviceChange.Disconnected || m_PlayerDatabase == null || m_PlayerDatabase.IsLocked)
+            if ((change != InputDeviceChange.Removed && change != InputDeviceChange.Disconnected) ||
+                m_PlayerDatabase == null || m_PlayerDatabase.IsLocked)
                 return;
 
             foreach (IPlayer player in m_RegisteredPlayers)
@@ -146,6 +147,12 @@ namespace CQC.Game.Menu.PlayerJoin
             foreach (InputDevice pairedDevice in player.InputUser.pairedDevices)
             {
                 if (pairedDevice == device)
+                    return true;
+            }
+
+            foreach (InputDevice lostDevice in player.InputUser.lostDevices)
+            {
+                if (lostDevice == device)
                     return true;
             }
 

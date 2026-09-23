@@ -5,7 +5,6 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.InputSystem.Users;
-using UnityEngine.SceneManagement;
 
 namespace CQC.Game.Menu.PlayerJoin.Tests
 {
@@ -18,18 +17,19 @@ namespace CQC.Game.Menu.PlayerJoin.Tests
         private InputActionReference m_JoinActionReference;
         private InputActionReference m_LeaveActionReference;
         private readonly System.Collections.Generic.List<InputDevice> m_Devices = new();
-        private Scene m_PreviousScene;
-        private Scene m_TestScene;
+        private LivePlayerDatabase m_PreviousDatabase;
 
         [SetUp]
         public void SetUp()
         {
-            m_PreviousScene = SceneManager.GetActiveScene();
-            m_TestScene = SceneManager.CreateScene(nameof(PlayerJoinAndLeaveMonitorTests));
-            SceneManager.SetActiveScene(m_TestScene);
+            FieldInfo instanceField = typeof(LivePlayerDatabase).GetField("Instance",
+                BindingFlags.Static | BindingFlags.NonPublic);
+            m_PreviousDatabase = (LivePlayerDatabase)instanceField.GetValue(null);
+            instanceField.SetValue(null, null);
 
             m_DatabaseObject = new GameObject("Player Database Test");
             m_Database = m_DatabaseObject.AddComponent<LivePlayerDatabase>();
+            instanceField.SetValue(null, m_Database);
 
             m_Actions = ScriptableObject.CreateInstance<InputActionAsset>();
             InputActionMap joinLeaveMap = m_Actions.AddActionMap("JoinLeave");
@@ -43,9 +43,25 @@ namespace CQC.Game.Menu.PlayerJoin.Tests
         public void TearDown()
         {
             if (m_MonitorObject != null)
+            {
+                foreach (PlayerJoinMonitor monitor in m_MonitorObject.GetComponents<PlayerJoinMonitor>())
+                    monitor.StopListening();
+                foreach (PlayerLeaveMonitor monitor in m_MonitorObject.GetComponents<PlayerLeaveMonitor>())
+                {
+                    monitor.StopListening();
+                    InvokeLifecycle(monitor, "OnDisable");
+                }
+                foreach (PlayerRegistar registar in m_MonitorObject.GetComponents<PlayerRegistar>())
+                    InvokeLifecycle(registar, "OnDisable");
+            }
+
+            if (m_MonitorObject != null)
                 Object.DestroyImmediate(m_MonitorObject);
             if (m_DatabaseObject != null)
                 Object.DestroyImmediate(m_DatabaseObject);
+
+            typeof(LivePlayerDatabase).GetField("Instance", BindingFlags.Static | BindingFlags.NonPublic)
+                .SetValue(null, m_PreviousDatabase);
 
             while (InputUser.all.Count > 0)
                 InputUser.all[0].UnpairDevicesAndRemoveUser();
@@ -57,10 +73,6 @@ namespace CQC.Game.Menu.PlayerJoin.Tests
             Object.DestroyImmediate(m_LeaveActionReference);
             Object.DestroyImmediate(m_Actions);
 
-            if (m_PreviousScene.IsValid() && m_PreviousScene.isLoaded)
-                SceneManager.SetActiveScene(m_PreviousScene);
-            if (m_TestScene.IsValid() && m_TestScene.isLoaded)
-                SceneManager.UnloadSceneAsync(m_TestScene);
         }
 
         [Test]
@@ -130,6 +142,8 @@ namespace CQC.Game.Menu.PlayerJoin.Tests
             RegisterPlayer(keyboard);
             PlayerLeaveMonitor monitor = CreateLeaveMonitor();
             monitor.gameObject.SetActive(false);
+            monitor.StopListening();
+            InvokeLifecycle(monitor, "OnDisable");
 
             Press(keyboard, Key.H);
             Release(keyboard);
@@ -164,6 +178,50 @@ namespace CQC.Game.Menu.PlayerJoin.Tests
             Assert.That(player.InputUser.valid, Is.False);
         }
 
+        [Test]
+        public void DeviceRemoval_RemovesPlayerWhenInputUserAlreadyMovedTheDeviceToLostDevices()
+        {
+            Keyboard keyboard = AddKeyboard();
+            IPlayer player = RegisterPlayer(keyboard);
+            PlayerLeaveMonitor monitor = CreateLeaveMonitor();
+            monitor.StartListening();
+
+            try
+            {
+                InputSystem.RemoveDevice(keyboard);
+                m_Devices.Remove(keyboard);
+
+                Assert.That(m_Database.PlayerCount, Is.Zero);
+                Assert.That(player.InputUser.valid, Is.False);
+            }
+            finally
+            {
+                monitor.StopListening();
+            }
+        }
+
+        [Test]
+        public void DeviceRemoval_RemovesPlayerWhenMonitorReceivesTheEventBeforeInputUser()
+        {
+            PlayerLeaveMonitor monitor = CreateLeaveMonitor();
+            monitor.StartListening();
+            Keyboard keyboard = AddKeyboard();
+            IPlayer player = RegisterPlayer(keyboard);
+
+            try
+            {
+                InputSystem.RemoveDevice(keyboard);
+                m_Devices.Remove(keyboard);
+
+                Assert.That(m_Database.PlayerCount, Is.Zero);
+                Assert.That(player.InputUser.valid, Is.False);
+            }
+            finally
+            {
+                monitor.StopListening();
+            }
+        }
+
         private void CreateJoinMonitorAndRegistrar()
         {
             m_MonitorObject = new GameObject("Player Monitors");
@@ -174,6 +232,8 @@ namespace CQC.Game.Menu.PlayerJoin.Tests
             PlayerRegistar registar = m_MonitorObject.AddComponent<PlayerRegistar>();
             SetField(registar, "monitor", joinMonitor);
             m_MonitorObject.SetActive(true);
+            InvokeLifecycle(registar, "OnEnable");
+            joinMonitor.StartListening();
         }
 
         private PlayerLeaveMonitor CreateLeaveMonitor()
@@ -191,6 +251,8 @@ namespace CQC.Game.Menu.PlayerJoin.Tests
             PlayerLeaveMonitor monitor = m_MonitorObject.AddComponent<PlayerLeaveMonitor>();
             SetField(monitor, "leaveAction", m_LeaveActionReference);
             m_MonitorObject.SetActive(true);
+            InvokeLifecycle(monitor, "OnEnable");
+            monitor.StartListening();
             return monitor;
         }
 
@@ -234,6 +296,14 @@ namespace CQC.Game.Menu.PlayerJoin.Tests
                 BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.That(field, Is.Not.Null, $"Could not find {fieldName} on {target.GetType().Name}.");
             field.SetValue(target, value);
+        }
+
+        private static void InvokeLifecycle(object target, string methodName)
+        {
+            MethodInfo method = target.GetType().GetMethod(methodName,
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null);
+            method.Invoke(target, null);
         }
     }
 }

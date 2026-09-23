@@ -5,6 +5,7 @@ using System.Reflection;
 using CQC.Game.Splitscreen;
 using CQC.Game.Splitscreen.Game.Splitscreen;
 using NUnit.Framework;
+using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -12,6 +13,7 @@ using UnityEngine.UI;
 
 namespace CQC.Game.Splitscreen.Tests
 {
+    [NoAutoStaticsCleanup]
     public sealed class SplitScreenUiScalingTests
     {
         private const string PlayerUiPrefabPath = "Assets/Prefabs/UI/SplitScreenPlayerUi.prefab";
@@ -323,6 +325,7 @@ namespace CQC.Game.Splitscreen.Tests
             }
         }
 
+        [NoAutoStaticsCleanup]
         private sealed class RectComparer : IEqualityComparer
         {
             public static readonly RectComparer Instance = new();

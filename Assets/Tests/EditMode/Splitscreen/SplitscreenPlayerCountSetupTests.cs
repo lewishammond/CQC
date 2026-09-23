@@ -5,11 +5,13 @@ using CQC.Game.Loading;
 using CQC.Game.Menu.PlayerJoin;
 using Game.Player;
 using NUnit.Framework;
+using Unity.Scripting.LifecycleManagement;
 using Unity.PlatformToolkit;
 using UnityEngine;
 
 namespace CQC.Game.Splitscreen.Tests
 {
+    [NoAutoStaticsCleanup]
     public sealed class SplitscreenPlayerCountSetupTests
     {
         private static readonly FieldInfo PlayerCountField = typeof(SplitscreenController)

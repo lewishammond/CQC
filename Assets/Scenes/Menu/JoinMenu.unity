@@ -591,6 +591,11 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 713063512}
   m_CullTransparentMesh: 1
+--- !u!1 &730075470 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5355469218763799539, guid: f13b4579443f4bc4989051cac00ef81f, type: 3}
+  m_PrefabInstance: {fileID: 6312486159600420096}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &739639626
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1507,12 +1512,45 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6328401013730230787, guid: f13b4579443f4bc4989051cac00ef81f, type: 3}
   m_PrefabInstance: {fileID: 6312486159600420096}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 730075470}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 41c56dc01c434f48b1c2c6be49a6e78b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.Splitscreen::CQC.Game.Splitscreen.SplitscreenController
+--- !u!114 &1630790008
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 730075470}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a194d223deaa46f29b405ff785e6bcca, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Menu.PlayerJoin::CQC.Game.Menu.PlayerJoin.PersistentJoinUiManager
+  playerUiTemplate: {fileID: 0}
+  hudScaleByPlayerCount:
+  - key: 1
+    value: 1
+  - key: 2
+    value: 1
+  - key: 3
+    value: 1
+  - key: 4
+    value: 1
+  - key: 5
+    value: 1
+  - key: 6
+    value: 1
+  - key: 7
+    value: 1
+  - key: 8
+    value: 1
+  hudPaddingByPlayerCount: []
+  hudPaddingByPlayerId: []
+  joinUiTemplate: {fileID: 2267678040521428605, guid: cd1cecb09a5e1c9478dbc191582ec7cb, type: 3}
 --- !u!1 &1760660974
 GameObject:
   m_ObjectHideFlags: 0
@@ -2293,10 +2331,18 @@ PrefabInstance:
       propertyPath: m_Name
       value: Split Screen Camera Controller
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    - target: {fileID: 6328401013730230787, guid: f13b4579443f4bc4989051cac00ef81f, type: 3}
+      propertyPath: playerUiManager
+      value: 
+      objectReference: {fileID: 1630790008}
+    m_RemovedComponents:
+    - {fileID: 1078202940231461745, guid: f13b4579443f4bc4989051cac00ef81f, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5355469218763799539, guid: f13b4579443f4bc4989051cac00ef81f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1630790008}
   m_SourcePrefab: {fileID: 100100000, guid: f13b4579443f4bc4989051cac00ef81f, type: 3}
 --- !u!114 &6910332448870228814
 MonoBehaviour:

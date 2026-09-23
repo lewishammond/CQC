@@ -1,12 +1,14 @@
 using System.Reflection;
 using CQC.Game.Splitscreen.Game.Splitscreen;
 using NUnit.Framework;
+using Unity.Scripting.LifecycleManagement;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace CQC.Game.Splitscreen.Tests
 {
+    [NoAutoStaticsCleanup]
     public sealed class SplitscreenCinemachineChannelTests
     {
         private static readonly FieldInfo CameraPrefabField = typeof(SplitscreenCameraManager)

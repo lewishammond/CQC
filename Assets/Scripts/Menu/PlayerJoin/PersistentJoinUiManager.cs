@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using CQC.Game.Splitscreen;
 using Game.Player;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -12,7 +14,7 @@ namespace CQC.Game.Menu.PlayerJoin
     {
         [SerializeField] private GameObject joinUiTemplate;
 
-        private readonly Dictionary<IPlayer, PlayerJoinUI> m_Views = new();
+        private readonly Dictionary<IPlayer, PlayerJoinUI> m_Views = new(PlayerReferenceComparer.Instance);
         private readonly List<IPlayer> m_OrderedPlayers = new();
         private readonly List<IPlayer> m_RemovedPlayers = new();
         private SplitscreenCamera[] m_Cameras;
@@ -28,6 +30,14 @@ namespace CQC.Game.Menu.PlayerJoin
                 throw new ArgumentNullException(nameof(cameras));
             if (players != null && players.Count != cameras.Length)
                 throw new ArgumentException("Each split-screen camera must have a player.", nameof(players));
+
+            const float yProgression = 100f;
+            for (int i = 0; i < cameras.Length; i++)
+            {
+                var splitscreenCamera = cameras[i];
+                splitscreenCamera.transform.position = new Vector3(splitscreenCamera.transform.position.x,
+                    yProgression * i, splitscreenCamera.transform.position.z);
+            }
 
             m_Cameras = cameras;
             if (players != null)
@@ -163,6 +173,16 @@ namespace CQC.Game.Menu.PlayerJoin
                 Destroy(viewObject);
             else
                 DestroyImmediate(viewObject);
+        }
+
+        [NoAutoStaticsCleanup]
+        private sealed class PlayerReferenceComparer : IEqualityComparer<IPlayer>
+        {
+            internal static readonly PlayerReferenceComparer Instance = new();
+
+            public bool Equals(IPlayer left, IPlayer right) => ReferenceEquals(left, right);
+
+            public int GetHashCode(IPlayer player) => RuntimeHelpers.GetHashCode(player);
         }
     }
 }

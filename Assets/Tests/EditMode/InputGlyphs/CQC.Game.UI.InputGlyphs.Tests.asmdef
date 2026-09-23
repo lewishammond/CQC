@@ -1,7 +1,8 @@
 {
   "name": "CQC.Game.UI.InputGlyphs.Tests",
   "references": [
-    "CQC.Game.UI.InputGlyphs"
+    "CQC.Game.UI.InputGlyphs",
+    "Unity.TextMeshPro"
   ],
   "includePlatforms": [
     "Editor"

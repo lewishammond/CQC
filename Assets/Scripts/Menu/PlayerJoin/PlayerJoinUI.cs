@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using CQC.Game.Splitscreen;
 using Game.Player;
 using UnityEngine;
@@ -24,17 +25,18 @@ namespace CQC.Game.Menu.PlayerJoin
         public void ConfigureJoinUi(SplitscreenCamera camera, IPlayer player, int playerCount,
             float hudScale, SplitScreenPlayerUiManager.HudPadding padding)
         {
-            var layouts = GetComponentsInChildren<SubJoinUI>(true);
-            SubJoinUI selectedLayout = null;
-
-            foreach (var layout in layouts)
+            var layouts = new List<SubJoinUI>();
+            foreach (var marker in GetComponentsInChildren<SubJoinUI>(true))
             {
-                if (selectedLayout == null ||
-                    (layout.PlayerCount >= playerCount &&
-                     (selectedLayout.PlayerCount < playerCount || layout.PlayerCount < selectedLayout.PlayerCount)) ||
-                    (selectedLayout.PlayerCount < playerCount && layout.PlayerCount > selectedLayout.PlayerCount))
-                    selectedLayout = layout;
+                var existingIndex = layouts.FindIndex(layout => layout.gameObject == marker.gameObject);
+                if (existingIndex < 0)
+                    layouts.Add(marker);
+                else if (marker.PlayerCount > layouts[existingIndex].PlayerCount)
+                    layouts[existingIndex] = marker;
             }
+
+            var layoutCount = playerCount == 1 ? 1 : playerCount == 2 ? 2 : 4;
+            var selectedLayout = layouts.Find(layout => layout.PlayerCount == layoutCount);
 
             if (selectedLayout == null)
             {
@@ -42,13 +44,23 @@ namespace CQC.Game.Menu.PlayerJoin
                 return;
             }
 
+      
             foreach (var layout in layouts)
+            {
+                layout.Configure(camera.WorldCamera, hudScale, padding);
                 layout.gameObject.SetActive(layout == selectedLayout);
-
-            selectedLayout.Configure(camera.WorldCamera, hudScale, padding);
+            }
 
             if (!ReferenceEquals(Player, player))
                 SetPlayer(player);
+
+            RefreshControllerGlyphs();
+        }
+
+        private void RefreshControllerGlyphs()
+        {
+            foreach (var controllerGlyph in GetComponentsInChildren<PlayerJoinControllerGlyphImage>(true))
+                controllerGlyph.Refresh();
         }
 
         protected override void OnPlayerSet(IPlayer player)
