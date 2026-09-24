@@ -31,7 +31,7 @@ namespace CQC.Game.UI.InputGlyphs
         {
             if (!catalog.TryGetTextGlyph(set, path, out string tag, out TMP_SpriteAsset spriteAsset))
             {
-                image.enabled = false;
+                Show(set, path);
                 return;
             }
 
@@ -39,7 +39,7 @@ namespace CQC.Game.UI.InputGlyphs
             int lastQuote = tag.LastIndexOf('"');
             if (firstQuote <= 0 || lastQuote <= firstQuote)
             {
-                image.enabled = false;
+                Show(set, path);
                 return;
             }
 
@@ -48,7 +48,7 @@ namespace CQC.Game.UI.InputGlyphs
             Texture2D texture = spriteAsset.spriteSheet as Texture2D;
             if (glyphIndex < 0 || texture == null)
             {
-                image.enabled = false;
+                Show(set, path);
                 return;
             }
 

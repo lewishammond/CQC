@@ -60,7 +60,7 @@ namespace CQC.Game.UI.InputGlyphs
             if (color == Color.white) return tag;
             // TMP sprites opt out of surrounding rich-text colours unless tint is enabled.
             int end = tag.LastIndexOf('>');
-            if (end >= 0) tag = tag.Insert(end, " tint=1");
+            tag = tag.Insert(end, " tint=1");
             return $"<color=#{ColorUtility.ToHtmlStringRGBA(color)}>{tag}</color>";
         }
     }

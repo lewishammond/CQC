@@ -1692,6 +1692,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.Menu.PlayerJoin::CQC.Game.Menu.PlayerJoin.PlayerLeaveMonitor
   leaveAction: {fileID: -876848644865468750, guid: 9493d8923cd790d49b16cd8c9e043744, type: 3}
+  disconnectGraceSeconds: 5
 --- !u!114 &1875102245
 MonoBehaviour:
   m_ObjectHideFlags: 0

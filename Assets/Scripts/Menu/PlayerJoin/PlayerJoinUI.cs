@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using CQC.Game.Splitscreen;
 using Game.Player;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Users;
 
 namespace CQC.Game.Menu.PlayerJoin
 {
@@ -11,8 +13,20 @@ namespace CQC.Game.Menu.PlayerJoin
         [SerializeField] private ShapesCircleCutout cutout;
 
         public event Action PlayerChanged;
+        public event Action<bool> DeviceConnectionChanged;
         
         internal bool HasValidPlayer => Player != null && Player.InputUser.valid;
+        public bool IsDeviceDisconnected => HasValidPlayer && Player.InputUser.lostDevices.Count > 0;
+
+        private void OnEnable()
+        {
+            InputUser.onChange += OnInputUserChange;
+        }
+
+        private void OnDisable()
+        {
+            InputUser.onChange -= OnInputUserChange;
+        }
 
         public void Setup(SplitscreenCamera camera, IPlayer player)
         {
@@ -66,6 +80,14 @@ namespace CQC.Game.Menu.PlayerJoin
         protected override void OnPlayerSet(IPlayer player)
         {
             PlayerChanged?.Invoke();
+            DeviceConnectionChanged?.Invoke(IsDeviceDisconnected);
+        }
+
+        private void OnInputUserChange(InputUser user, InputUserChange change, InputDevice device)
+        {
+            if ((change == InputUserChange.DeviceLost || change == InputUserChange.DeviceRegained) &&
+                HasValidPlayer && Player.InputUser.id == user.id)
+                DeviceConnectionChanged?.Invoke(IsDeviceDisconnected);
         }
     }
 }

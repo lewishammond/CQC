@@ -49,7 +49,12 @@ namespace CQC.Game.Menu.PlayerJoin
                 return;
             }
 
-            ShowRasterIcon(icon.GlyphSet, icon.GlyphPath);
+            // The DualSense silhouette is authored as a vector Sprite. Rendering it directly
+            // avoids the TMP atlas crop path that can select an unrelated/blank atlas region.
+            if (icon.GlyphSet == InputGlyphSet.PlayStation)
+                Show(icon.GlyphSet, icon.GlyphPath);
+            else
+                ShowRasterIcon(icon.GlyphSet, icon.GlyphPath);
         }
     }
 }

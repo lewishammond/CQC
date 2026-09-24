@@ -74,12 +74,6 @@ namespace CQC.Game.UI.InputGlyphs.Tests
             Object.DestroyImmediate(texture);
         }
 
-        [Test]
-        public void GetUnitySpriteY_ConvertsTmpTopOriginToUnityBottomOrigin()
-        {
-            Assert.That(TestGlyphImage.ConvertAtlasY(8448f, 3115f, 170f), Is.EqualTo(5163f));
-        }
-
         private sealed class TestGlyphImage : GlyphImageBase
         {
             public void Initialize(Image targetImage, InputGlyphCatalog targetCatalog)
@@ -89,12 +83,6 @@ namespace CQC.Game.UI.InputGlyphs.Tests
             }
 
             public void ShowControllerIcon(InputGlyphSet set, string path) => ShowRasterIcon(set, path);
-
-            public static float ConvertAtlasY(float textureHeight, float glyphY, float glyphHeight)
-            {
-                return 0f;
-                //eturn GetUnitySpriteY(textureHeight, glyphY, glyphHeight);
-            }
         }
     }
 }

@@ -2,14 +2,20 @@ using System.Collections.Generic;
 using Game.Player;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Users;
 
 namespace CQC.Game.Menu.PlayerJoin
 {
     internal sealed class PlayerLeaveMonitor : MonoBehaviour
     {
         [SerializeField] private InputActionReference leaveAction;
+        [Header("Controller Disconnect")]
+        [Tooltip("Seconds to keep a player's slot and JoinUI after their device is lost.")]
+        [SerializeField, Min(0f)] private float disconnectGraceSeconds = 10f;
 
         private readonly HashSet<IPlayer> m_RegisteredPlayers = new();
+        private readonly Dictionary<IPlayer, float> m_DisconnectDeadlines = new();
+        private readonly List<IPlayer> m_ExpiredPlayers = new();
         private IPlayerDatabase m_PlayerDatabase;
         private InputAction m_LeaveAction;
         private bool m_EnabledLeaveAction;
@@ -19,16 +25,18 @@ namespace CQC.Game.Menu.PlayerJoin
         {
             m_PlayerDatabase = IPlayerDatabase.Get();
             m_PlayerDatabase.PlayerAdded += OnPlayerAdded;
+            m_PlayerDatabase.PlayerRemoved += OnPlayerRemoved;
             m_PlayerDatabase.PlayersChanged += SynchronizeRegisteredPlayers;
             SynchronizeRegisteredPlayers();
         }
 
         private void OnDisable()
         {
-
+            StopListening();
             if (m_PlayerDatabase != null)
             {
                 m_PlayerDatabase.PlayerAdded -= OnPlayerAdded;
+                m_PlayerDatabase.PlayerRemoved -= OnPlayerRemoved;
                 m_PlayerDatabase.PlayersChanged -= SynchronizeRegisteredPlayers;
                 m_PlayerDatabase = null;
             }
@@ -36,13 +44,24 @@ namespace CQC.Game.Menu.PlayerJoin
             m_RegisteredPlayers.Clear();
         }
 
+        private void Update()
+        {
+            ProcessExpiredDisconnects(Time.unscaledTime);
+        }
+
         public void StartListening()
         {
             if (m_IsListening)
                 return;
 
-            InputSystem.onDeviceChange += OnDeviceChange;
+            InputUser.onChange += OnUserChange;
             m_IsListening = true;
+
+            foreach (IPlayer player in m_RegisteredPlayers)
+            {
+                if (player.InputUser.lostDevices.Count > 0)
+                    m_DisconnectDeadlines.TryAdd(player, Time.unscaledTime + disconnectGraceSeconds);
+            }
 
             if (leaveAction == null || leaveAction.action == null)
                 return;
@@ -61,7 +80,7 @@ namespace CQC.Game.Menu.PlayerJoin
             if (!m_IsListening)
                 return;
 
-            InputSystem.onDeviceChange -= OnDeviceChange;
+            InputUser.onChange -= OnUserChange;
             if (m_LeaveAction != null)
             {
                 m_LeaveAction.performed -= OnLeaveActionPerformed;
@@ -72,12 +91,19 @@ namespace CQC.Game.Menu.PlayerJoin
             m_LeaveAction = null;
             m_EnabledLeaveAction = false;
             m_IsListening = false;
+            m_DisconnectDeadlines.Clear();
         }
 
         private void OnPlayerAdded(IPlayer player)
         {
             if (player.InputUser.valid)
                 m_RegisteredPlayers.Add(player);
+        }
+
+        private void OnPlayerRemoved(IPlayer player)
+        {
+            m_RegisteredPlayers.Remove(player);
+            m_DisconnectDeadlines.Remove(player);
         }
 
         private void SynchronizeRegisteredPlayers()
@@ -111,20 +137,45 @@ namespace CQC.Game.Menu.PlayerJoin
             }
         }
 
-        private void OnDeviceChange(InputDevice device, InputDeviceChange change)
+        private void OnUserChange(InputUser user, InputUserChange change, InputDevice device)
         {
-            if ((change != InputDeviceChange.Removed && change != InputDeviceChange.Disconnected) ||
-                m_PlayerDatabase == null || m_PlayerDatabase.IsLocked)
+            if (!m_IsListening || m_PlayerDatabase == null ||
+                (change != InputUserChange.DeviceLost && change != InputUserChange.DeviceRegained))
                 return;
 
             foreach (IPlayer player in m_RegisteredPlayers)
             {
-                if (!PlayerOwnsDevice(player, device))
+                if (player.InputUser.id != user.id)
                     continue;
 
-                RemovePlayer(player);
+                if (change == InputUserChange.DeviceLost)
+                    m_DisconnectDeadlines.TryAdd(player, Time.unscaledTime + disconnectGraceSeconds);
+                else if (user.lostDevices.Count == 0)
+                    m_DisconnectDeadlines.Remove(player);
                 return;
             }
+        }
+
+        internal void ProcessExpiredDisconnects(float currentTime)
+        {
+            if (!m_IsListening || m_PlayerDatabase == null || m_PlayerDatabase.IsLocked)
+                return;
+
+            m_ExpiredPlayers.Clear();
+            foreach (var pending in m_DisconnectDeadlines)
+            {
+                if (currentTime >= pending.Value)
+                    m_ExpiredPlayers.Add(pending.Key);
+            }
+
+            foreach (IPlayer player in m_ExpiredPlayers)
+            {
+                if (m_DisconnectDeadlines.Remove(player) && m_RegisteredPlayers.Contains(player) &&
+                    player.InputUser.valid && player.InputUser.lostDevices.Count > 0)
+                    RemovePlayer(player);
+            }
+
+            m_ExpiredPlayers.Clear();
         }
 
         private void RemovePlayer(IPlayer player)

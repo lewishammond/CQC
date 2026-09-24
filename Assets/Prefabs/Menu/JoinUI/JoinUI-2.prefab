@@ -592,7 +592,8 @@ PrefabInstance:
       propertyPath: m_Spacing
       value: 48.3
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: -390251873703715966, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:

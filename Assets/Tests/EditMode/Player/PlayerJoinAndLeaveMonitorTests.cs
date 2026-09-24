@@ -166,59 +166,116 @@ namespace CQC.Game.Menu.PlayerJoin.Tests
         }
 
         [Test]
-        public void DeviceDisconnect_RemovesTheRegisteredPlayer()
+        public void DeviceRemoval_KeepsTheRegisteredPlayerDuringGracePeriod()
         {
             Keyboard keyboard = AddKeyboard();
             IPlayer player = RegisterPlayer(keyboard);
-            PlayerLeaveMonitor monitor = CreateLeaveMonitor();
+            CreateLeaveMonitor();
 
-            NotifyDeviceDisconnected(monitor, keyboard);
+            InputSystem.RemoveDevice(keyboard);
+            m_Devices.Remove(keyboard);
 
-            Assert.That(m_Database.PlayerCount, Is.Zero);
-            Assert.That(player.InputUser.valid, Is.False);
+            Assert.That(m_Database.PlayerCount, Is.EqualTo(1));
+            Assert.That(player.InputUser.valid, Is.True);
+            Assert.That(player.InputUser.lostDevices, Has.Member(keyboard));
         }
 
         [Test]
-        public void DeviceRemoval_RemovesPlayerWhenInputUserAlreadyMovedTheDeviceToLostDevices()
+        public void DeviceRemoval_RemovesOnlyTheAffectedPlayerAfterGracePeriod()
+        {
+            Keyboard firstKeyboard = AddKeyboard();
+            Keyboard secondKeyboard = AddKeyboard();
+            IPlayer firstPlayer = RegisterPlayer(firstKeyboard);
+            IPlayer secondPlayer = RegisterPlayer(secondKeyboard);
+            PlayerLeaveMonitor monitor = CreateLeaveMonitor();
+            SetField(monitor, "disconnectGraceSeconds", 1f);
+
+            InputSystem.RemoveDevice(secondKeyboard);
+            m_Devices.Remove(secondKeyboard);
+            monitor.ProcessExpiredDisconnects(Time.unscaledTime);
+            Assert.That(m_Database.PlayerCount, Is.EqualTo(2));
+
+            monitor.ProcessExpiredDisconnects(Time.unscaledTime + 2f);
+
+            Assert.That(m_Database.PlayerCount, Is.EqualTo(1));
+            Assert.That(m_Database.Players[0], Is.SameAs(firstPlayer));
+            Assert.That(firstPlayer.InputUser.valid, Is.True);
+            Assert.That(secondPlayer.InputUser.valid, Is.False);
+        }
+
+        [Test]
+        public void DeviceRegain_CancelsThePendingRemoval()
         {
             Keyboard keyboard = AddKeyboard();
             IPlayer player = RegisterPlayer(keyboard);
             PlayerLeaveMonitor monitor = CreateLeaveMonitor();
-            monitor.StartListening();
+
+            InputSystem.RemoveDevice(keyboard);
+            Assert.That(m_Database.PlayerCount, Is.EqualTo(1));
+            InputSystem.AddDevice(keyboard);
+            monitor.ProcessExpiredDisconnects(Time.unscaledTime + 20f);
+
+            Assert.That(m_Database.PlayerCount, Is.EqualTo(1));
+            Assert.That(player.InputUser.valid, Is.True);
+            Assert.That(player.InputUser.pairedDevices, Has.Member(keyboard));
+            Assert.That(player.InputUser.lostDevices.Count, Is.Zero);
+        }
+
+        [Test]
+        public void JoinUi_ReportsDeviceLossAndRegainForItsAssignedPlayer()
+        {
+            Keyboard keyboard = AddKeyboard();
+            IPlayer player = RegisterPlayer(keyboard);
+            var viewObject = new GameObject("Player Join UI Test");
+            var view = viewObject.AddComponent<PlayerJoinUI>();
+            InvokeLifecycle(view, "OnEnable");
+            view.SetPlayer(player);
 
             try
             {
                 InputSystem.RemoveDevice(keyboard);
-                m_Devices.Remove(keyboard);
+                Assert.That(view.IsDeviceDisconnected, Is.True);
 
-                Assert.That(m_Database.PlayerCount, Is.Zero);
-                Assert.That(player.InputUser.valid, Is.False);
+                InputSystem.AddDevice(keyboard);
+                Assert.That(view.IsDeviceDisconnected, Is.False);
             }
             finally
             {
-                monitor.StopListening();
+                InvokeLifecycle(view, "OnDisable");
+                Object.DestroyImmediate(viewObject);
             }
         }
 
         [Test]
-        public void DeviceRemoval_RemovesPlayerWhenMonitorReceivesTheEventBeforeInputUser()
+        public void JoinUi_DisconnectedGraphicShowsOnlyWhileDeviceIsLost()
         {
-            PlayerLeaveMonitor monitor = CreateLeaveMonitor();
-            monitor.StartListening();
             Keyboard keyboard = AddKeyboard();
             IPlayer player = RegisterPlayer(keyboard);
+            var viewObject = new GameObject("Player Join UI Test");
+            var view = viewObject.AddComponent<PlayerJoinUI>();
+            var graphicObject = new GameObject("Disconnected Graphic");
+            graphicObject.transform.SetParent(viewObject.transform);
+            var canvasGroup = graphicObject.AddComponent<CanvasGroup>();
+            var graphic = graphicObject.AddComponent<PlayerJoinDisconnectedGraphic>();
+            InvokeLifecycle(view, "OnEnable");
+            InvokeLifecycle(graphic, "OnEnable");
+            view.SetPlayer(player);
 
             try
             {
-                InputSystem.RemoveDevice(keyboard);
-                m_Devices.Remove(keyboard);
+                Assert.That(canvasGroup.alpha, Is.Zero);
 
-                Assert.That(m_Database.PlayerCount, Is.Zero);
-                Assert.That(player.InputUser.valid, Is.False);
+                InputSystem.RemoveDevice(keyboard);
+                Assert.That(canvasGroup.alpha, Is.EqualTo(1f));
+
+                InputSystem.AddDevice(keyboard);
+                Assert.That(canvasGroup.alpha, Is.Zero);
             }
             finally
             {
-                monitor.StopListening();
+                InvokeLifecycle(graphic, "OnDisable");
+                InvokeLifecycle(view, "OnDisable");
+                Object.DestroyImmediate(viewObject);
             }
         }
 
@@ -280,14 +337,6 @@ namespace CQC.Game.Menu.PlayerJoin.Tests
         {
             InputSystem.QueueStateEvent(keyboard, new KeyboardState());
             InputSystem.Update();
-        }
-
-        private static void NotifyDeviceDisconnected(PlayerLeaveMonitor monitor, InputDevice device)
-        {
-            MethodInfo method = typeof(PlayerLeaveMonitor).GetMethod("OnDeviceChange",
-                BindingFlags.Instance | BindingFlags.NonPublic);
-            Assert.That(method, Is.Not.Null, "Could not find the device-change handler.");
-            method.Invoke(monitor, new object[] { device, InputDeviceChange.Disconnected });
         }
 
         private static void SetField(object target, string fieldName, object value)
