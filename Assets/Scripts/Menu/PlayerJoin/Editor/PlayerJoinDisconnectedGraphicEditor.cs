@@ -12,6 +12,7 @@ namespace CQC.Game.Menu.PlayerJoin.EditorTools
 
         private Button m_PreviewButton;
         private SerializedProperty m_FlashInterval;
+        private SerializedProperty m_ControllerIcon;
         private double m_PreviewStartedAt;
         private float m_PreviousAlpha;
         private bool m_IsPreviewing;
@@ -19,9 +20,11 @@ namespace CQC.Game.Menu.PlayerJoin.EditorTools
         public override VisualElement CreateInspectorGUI()
         {
             m_FlashInterval = serializedObject.FindProperty("flashInterval");
+            m_ControllerIcon = serializedObject.FindProperty("controllerIcon");
 
             var root = new VisualElement();
             root.Add(new PropertyField(m_FlashInterval));
+            root.Add(new PropertyField(m_ControllerIcon));
 
             m_PreviewButton = new Button { text = PreviewLabel };
             m_PreviewButton.tooltip = "Hold the mouse button down to flash this graphic in the Editor.";
@@ -61,7 +64,7 @@ namespace CQC.Game.Menu.PlayerJoin.EditorTools
 
         private void BeginPreview()
         {
-            if (m_IsPreviewing || target is not PlayerJoinDisconnectedGraphic graphic)
+            if (m_IsPreviewing || target is not PlayerJoinDisconnectedGraphic graphic || graphic == null)
                 return;
 
             var canvasGroup = graphic.GetComponent<CanvasGroup>();
@@ -78,7 +81,7 @@ namespace CQC.Game.Menu.PlayerJoin.EditorTools
 
         private void UpdatePreview()
         {
-            if (target is not PlayerJoinDisconnectedGraphic graphic)
+            if (target is not PlayerJoinDisconnectedGraphic graphic || graphic == null)
             {
                 StopPreview();
                 return;
@@ -98,7 +101,7 @@ namespace CQC.Game.Menu.PlayerJoin.EditorTools
 
             m_IsPreviewing = false;
             EditorApplication.update -= UpdatePreview;
-            if (target is PlayerJoinDisconnectedGraphic graphic)
+            if (target is PlayerJoinDisconnectedGraphic graphic && graphic != null)
                 graphic.StopInspectorPreview(m_PreviousAlpha);
             if (m_PreviewButton != null)
                 m_PreviewButton.text = PreviewLabel;
