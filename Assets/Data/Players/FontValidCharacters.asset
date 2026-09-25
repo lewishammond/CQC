@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d8a40b944f44c2bb53d626fbcd2f6f7, type: 3}
+  m_Name: FontValidCharacters
+  m_EditorClassIdentifier: CQC.Game.Player.Names::CQC.Game.Player.Names.FontValidCharactersSet
+  fonts:
+  - {fileID: 11400000, guid: 41c4ab8934bcab34499d47111489a761, type: 2}
+  - {fileID: 11400000, guid: 85ac328806de1b24bba2e10b0f3e3a04, type: 2}
+  - {fileID: 11400000, guid: a7553a2fc206a3b4c9fa6ac35b94d4b2, type: 2}
+  - {fileID: 11400000, guid: 0730cff99c1fd74439029c603ed57c80, type: 2}
+  - {fileID: 11400000, guid: 577147c590ff7954f925fe38b6a2d429, type: 2}
+  - {fileID: 11400000, guid: ca0ee118d5d0a4647b9d72d1648770a7, type: 2}
+  - {fileID: 11400000, guid: 7856aaed4002b2f4993ba90e9ce48a25, type: 2}
+  mode: 0
+  characters: "ABCDEFGHIJKLMNOPQRSTUVWXYZ\xC0\xC1\xC2\xC3\xC4\xC5\xC6\xC7\xC8\xC9\xCA\xCB\xCC\xCD\xCE\xCF\xD0\xD1\xD2\xD3\xD4\xD5\xD6\xD8\xD9\xDA\xDB\xDC\xDD\xDE\u0100\u0102\u0104\u0106\u010C\u010E\u0110\u0112\u0116\u0118\u011A\u011E\u0122\u012A\u012E\u0130\u0136\u0139\u013B\u013D\u0141\u0143\u0145\u0147\u014C\u0150\u0152\u0154\u0156\u0158\u015A\u015E\u0160\u0162\u0164\u016A\u016E\u0170\u0172\u0178\u0179\u017B\u017D\u0218\u021A\u1E9E"

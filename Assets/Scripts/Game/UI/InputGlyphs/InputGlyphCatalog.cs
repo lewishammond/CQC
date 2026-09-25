@@ -21,27 +21,9 @@ namespace CQC.Game.UI.InputGlyphs
             out Sprite glyph
         )
         {
-            set = NormalizeSet(set);
-
-            foreach (var entry in entries)
-            {
-                if (entry.GlyphSet != set)
-                    continue;
-
-                if (!string.Equals(
-                        entry.ControlPath,
-                        path,
-                        StringComparison.OrdinalIgnoreCase))
-                {
-                    continue;
-                }
-
-                glyph = entry.Glyph;
-                return glyph != null;
-            }
-
-            glyph = null;
-            return false;
+            var entry = FindEntry(NormalizeSet(set), path, false);
+            glyph = entry?.Glyph;
+            return glyph != null;
         }
 
         public void ReplaceEntries(IEnumerable<GlyphEntry> glyphEntries)
@@ -55,30 +37,9 @@ namespace CQC.Game.UI.InputGlyphs
             out string tag
         )
         {
-            set = NormalizeSet(set);
-
-            foreach (var entry in entries)
-            {
-                if (entry.GlyphSet != set)
-                    continue;
-
-                if (!string.Equals(
-                        entry.ControlPath,
-                        path,
-                        StringComparison.OrdinalIgnoreCase))
-                {
-                    continue;
-                }
-
-                if (string.IsNullOrEmpty(entry.TmpSpriteName))
-                    continue;
-
-                tag = $"<sprite name=\"{entry.TmpSpriteName}\">";
-                return true;
-            }
-
-            tag = null;
-            return false;
+            var entry = FindEntry(NormalizeSet(set), path, true);
+            tag = entry == null ? null : $"<sprite name=\"{entry.TmpSpriteName}\">";
+            return entry != null;
         }
 
         public bool TryGetTextGlyph(
@@ -88,37 +49,77 @@ namespace CQC.Game.UI.InputGlyphs
             out TMP_SpriteAsset spriteAsset
         )
         {
-            set = NormalizeSet(set);
+            var entry = FindEntry(NormalizeSet(set), path, true, true);
+            tag = entry == null ? null : $"<sprite name=\"{entry.TmpSpriteName}\">";
+            spriteAsset = entry?.TmpSpriteAsset;
+            return entry != null;
+        }
 
+        // Axis bindings (e.g. <Gamepad>/dpad/y) have no catalog entry of their own; they use the
+        // "vertical"/"horizontal" glyphs, which the catalog stores under "glyph:<set>_<name>" paths.
+        private GlyphEntry FindEntry(InputGlyphSet set, string path, bool needSpriteName, bool needSpriteAsset = false)
+        {
+            return FindExact(set, path, needSpriteName, needSpriteAsset)
+                   ?? (TryGetAxisAlias(set, path, out var alias)
+                       ? FindExact(set, alias, needSpriteName, needSpriteAsset)
+                       : null);
+        }
+
+        private GlyphEntry FindExact(InputGlyphSet set, string path, bool needSpriteName, bool needSpriteAsset)
+        {
             foreach (var entry in entries)
             {
                 if (entry.GlyphSet != set)
                     continue;
 
-                if (!string.Equals(
-                        entry.ControlPath,
-                        path,
-                        StringComparison.OrdinalIgnoreCase))
-                {
-                    continue;
-                }
-
-                if (string.IsNullOrEmpty(entry.TmpSpriteName))
+                if (!string.Equals(entry.ControlPath, path, StringComparison.OrdinalIgnoreCase))
                     continue;
 
-                if (entry.TmpSpriteAsset == null)
+                if (needSpriteName && string.IsNullOrEmpty(entry.TmpSpriteName))
                     continue;
 
-                tag = $"<sprite name=\"{entry.TmpSpriteName}\">";
-                spriteAsset = entry.TmpSpriteAsset;
+                if (needSpriteAsset && entry.TmpSpriteAsset == null)
+                    continue;
 
-                return true;
+                return entry;
             }
 
-            tag = null;
-            spriteAsset = null;
+            return null;
+        }
 
-            return false;
+        private static bool TryGetAxisAlias(InputGlyphSet set, string path, out string alias)
+        {
+            alias = null;
+            if (string.IsNullOrEmpty(path))
+                return false;
+
+            string prefix = set switch
+            {
+                InputGlyphSet.Xbox => "xbox",
+                InputGlyphSet.PlayStation => "playstation",
+                InputGlyphSet.Switch or InputGlyphSet.Switch2 => "switch",
+                InputGlyphSet.SteamController => "steam",
+                InputGlyphSet.SteamDeck => "steamdeck",
+                _ => null
+            };
+            if (prefix == null)
+                return false;
+
+            string name = path.ToLowerInvariant() switch
+            {
+                "<gamepad>/dpad/y" => "dpad_vertical",
+                "<gamepad>/dpad/x" => "dpad_horizontal",
+                "<gamepad>/leftstick/y" => "stick_l_vertical",
+                "<gamepad>/leftstick/x" => "stick_l_horizontal",
+                "<gamepad>/rightstick/y" => "stick_r_vertical",
+                "<gamepad>/rightstick/x" => "stick_r_horizontal",
+                _ => null
+            };
+            if (name == null)
+                return false;
+
+            alias = $"glyph:{prefix}_{name}";
+            return true;
         }
 
         private static InputGlyphSet NormalizeSet(InputGlyphSet set)

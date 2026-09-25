@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using CQC.Game.UI.InputGlyphs;
 using TMPro;
@@ -17,12 +18,13 @@ namespace CQC.Game.Menu.PlayerJoin
         [SerializeField] private InputGlyphCatalog catalog;
         [TextArea]
         [SerializeField] private string template = "Press [Input:UI/Select] to start";
-        [SerializeField] private InputGlyphSet previewControllerType;
+        [SerializeField, SingleGlyphSet] private InputGlyphSet previewControllerType;
         [Tooltip("Label this glyph sits beside. The glyph is sized relative to it, like an inline glyph in a line of text.")]
         [SerializeField] private TMP_Text matchFontSizeOf;
         [Tooltip("Largest the glyph may grow, as a multiple of the label's font size. It also shrinks to fit its own rect, so a wide glyph cannot run into the label.")]
         [SerializeField, Min(1f)] private float maxGlyphScale = 2f;
 
+        private readonly List<string> paths = new();
         private PlayerJoinUI playerJoinUI;
 
         private void Awake() => playerJoinUI = GetComponentInParent<PlayerJoinUI>();
@@ -53,10 +55,10 @@ namespace CQC.Game.Menu.PlayerJoin
             text.text = Token.Replace(template, match =>
             {
                 string actionName = match.Groups["action"].Value;
-                if (!TryResolve(actionName, out GlyphRequest request)
-                    || !catalog.TryGetSpriteTag(request.Set, request.Path, out string tag))
+                if (!TryResolveAll(actionName, out InputGlyphSet set, paths)
+                    || !InputGlyphTextFormatter.TryBuildList(catalog, set, paths, out string tags))
                     return match.Value;
-                return ControlGlyphs.FormatTag(request.Set, tag);
+                return tags;
             });
 
             if (Token.IsMatch(template)
@@ -85,24 +87,31 @@ namespace CQC.Game.Menu.PlayerJoin
         private bool TryResolve(string actionName, out GlyphRequest request)
         {
             request = default;
+            if (!TryResolveAll(actionName, out InputGlyphSet set, paths))
+                return false;
+
+            request = new GlyphRequest(set, PlayerInputGlyphResolver.FirstSegment(paths[0]));
+            return true;
+        }
+
+        private bool TryResolveAll(string actionName, out InputGlyphSet set, List<string> results)
+        {
+            set = InputGlyphSet.None;
+            results.Clear();
             if (!Application.isPlaying && previewControllerType != InputGlyphSet.None)
             {
                 InputAction action = actions.FindAction(actionName);
                 if (action == null)
-                {
-                    request = default;
                     return false;
-                }
 
-                string path = PlayerInputGlyphResolver.GetControlPathForGlyphSet(
-                    action, previewControllerType);
-                request = new GlyphRequest(previewControllerType, path);
-                return !string.IsNullOrEmpty(path);
+                set = previewControllerType;
+                PlayerInputGlyphResolver.GetControlPathsForGlyphSet(action, set, results);
+                return results.Count > 0;
             }
 
             return playerJoinUI != null && playerJoinUI.HasValidPlayer
-                && PlayerInputGlyphResolver.TryResolve(playerJoinUI.Player.InputUser,
-                    actions, catalog, actionName, out request);
+                && PlayerInputGlyphResolver.TryResolveAll(playerJoinUI.Player.InputUser,
+                    actions, catalog, actionName, out set, results);
         }
     }
 }

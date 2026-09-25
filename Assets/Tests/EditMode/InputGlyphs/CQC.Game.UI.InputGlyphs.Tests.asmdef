@@ -2,7 +2,8 @@
   "name": "CQC.Game.UI.InputGlyphs.Tests",
   "references": [
     "CQC.Game.UI.InputGlyphs",
-    "Unity.TextMeshPro"
+    "Unity.TextMeshPro",
+    "Unity.InputSystem"
   ],
   "includePlatforms": [
     "Editor"

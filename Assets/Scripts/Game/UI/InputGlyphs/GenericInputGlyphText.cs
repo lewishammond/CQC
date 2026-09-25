@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text;
 using TMPro;
 using UnityEngine;
@@ -15,6 +16,10 @@ namespace CQC.Game.UI.InputGlyphs
         [SerializeField] private InputActionReference action;
         [SerializeField] private InputGlyphSet glyphSets = InputGlyphSet.KeyboardMouse | InputGlyphSet.Xbox | InputGlyphSet.PlayStation | InputGlyphSet.Switch;
         [SerializeField] private string separator = " / ";
+        [Tooltip("List every binding of each controller type (\"[A] or [B]\"). When off, only the first binding per type is shown.")]
+        [SerializeField] private bool showAllBindingsPerType = true;
+
+        private readonly List<string> paths = new();
 
         private void OnEnable()
         {
@@ -49,8 +54,19 @@ namespace CQC.Game.UI.InputGlyphs
             TMP_SpriteAsset spriteAsset = null;
             foreach (InputGlyphSet glyphSet in InputGlyphSets.Enumerate(sets))
             {
-                string path = PlayerInputGlyphResolver.GetControlPathForGlyphSet(action.action, glyphSet);
-                if (!catalog.TryGetTextGlyph(glyphSet, path, out string tag, out TMP_SpriteAsset glyphSpriteAsset))
+                PlayerInputGlyphResolver.GetControlPathsForGlyphSet(action.action, glyphSet, paths);
+                if (paths.Count == 0)
+                {
+                    continue;
+                }
+
+                if (!showAllBindingsPerType && paths.Count > 1)
+                {
+                    paths.RemoveRange(1, paths.Count - 1);
+                }
+
+                if (!catalog.TryGetTextGlyph(glyphSet, PlayerInputGlyphResolver.FirstSegment(paths[0]), out _, out TMP_SpriteAsset glyphSpriteAsset)
+                    || !InputGlyphTextFormatter.TryBuildList(catalog, glyphSet, paths, out string list))
                 {
                     continue;
                 }
@@ -62,7 +78,7 @@ namespace CQC.Game.UI.InputGlyphs
                     tags.Append(separator);
                 }
 
-                tags.Append(ControlGlyphs.FormatTag(glyphSet, tag));
+                tags.Append(list);
             }
 
             if (spriteAsset == null)

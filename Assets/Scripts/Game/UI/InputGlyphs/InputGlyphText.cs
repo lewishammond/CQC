@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Text;
 using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
@@ -13,7 +15,7 @@ namespace CQC.Game.UI.InputGlyphs
         [SerializeField] private InputGlyphCatalog catalog;
         [TextArea]
         [SerializeField] private string template = "Press [Input:UI/Select] to start";
-        [SerializeField] private InputGlyphSet previewControllerType;
+        [SerializeField, SingleGlyphSet] private InputGlyphSet previewControllerType;
 
         private void OnEnable()
         {
@@ -76,26 +78,103 @@ namespace CQC.Game.UI.InputGlyphs
             return catalog.TryGetTextGlyph(request.Set, request.Path, out _, out asset);
         }
 
+        private static readonly List<string> Paths = new();
+        private static readonly List<string> Tags = new();
+
         private static bool TryGetTag(string action, PlayerInput playerInput,
             InputGlyphCatalog catalog, InputGlyphSet preview, out string tag)
         {
             tag = null;
-            if (catalog == null || !TryResolve(action, playerInput, catalog,
-                    preview, out var request))
+            if (catalog == null || !TryResolveAll(action, playerInput, catalog,
+                    preview, out var set, Paths))
             {
                 return false;
             }
 
-            if (!catalog.TryGetSpriteTag(request.Set, request.Path, out tag)
-                && (request.Set == InputGlyphSet.GenericGamepad
-                    || !catalog.TryGetSpriteTag(InputGlyphSet.GenericGamepad,
-                        request.Path, out tag)))
+            return TryBuildList(catalog, set, Paths, out tag);
+        }
+
+        /// <summary>
+        /// Builds the sprite tags for every path of the glyph set, joined as "A", "A or B" or "A, B or C".
+        /// Paths without a glyph are skipped; returns false when none have one.
+        /// </summary>
+        public static bool TryBuildList(InputGlyphCatalog catalog, InputGlyphSet set,
+            List<string> paths, out string result)
+        {
+            result = null;
+            Tags.Clear();
+            foreach (var entry in paths)
             {
-                return false;
+                // A composite's parts (e.g. W|S) are shown side by side as one item.
+                var group = new StringBuilder();
+                var start = 0;
+                while (start <= entry.Length)
+                {
+                    var end = entry.IndexOf(PlayerInputGlyphResolver.GroupSeparator, start);
+                    if (end < 0)
+                        end = entry.Length;
+
+                    var path = entry.Substring(start, end - start);
+                    start = end + 1;
+                    if (!catalog.TryGetSpriteTag(set, path, out var tag)
+                        && (set == InputGlyphSet.GenericGamepad
+                            || !catalog.TryGetSpriteTag(InputGlyphSet.GenericGamepad,
+                                path, out tag)))
+                    {
+                        continue;
+                    }
+
+                    group.Append(ControlGlyphs.FormatTag(set, tag));
+                }
+
+                if (group.Length > 0)
+                    Tags.Add(group.ToString());
             }
 
-            tag = ControlGlyphs.FormatTag(request.Set, tag);
+            if (Tags.Count == 0)
+                return false;
+
+            result = JoinList(Tags);
             return true;
+        }
+
+        /// <summary>"A", "A or B", "A, B or C".</summary>
+        public static string JoinList(IReadOnlyList<string> items)
+        {
+            if (items.Count == 0)
+                return string.Empty;
+            if (items.Count == 1)
+                return items[0];
+
+            var sb = new StringBuilder();
+            for (var i = 0; i < items.Count - 1; i++)
+            {
+                if (i > 0)
+                    sb.Append(", ");
+                sb.Append(items[i]);
+            }
+
+            return sb.Append(" or ").Append(items[items.Count - 1]).ToString();
+        }
+
+        private static bool TryResolveAll(string name, PlayerInput input,
+            InputGlyphCatalog catalog, InputGlyphSet preview, out InputGlyphSet set,
+            List<string> paths)
+        {
+            if (preview == InputGlyphSet.None)
+            {
+                return PlayerInputGlyphResolver.TryResolveAll(input, catalog, name,
+                    out set, paths);
+            }
+
+            set = preview;
+            paths.Clear();
+            var action = input?.actions?.FindAction(name);
+            if (action == null)
+                return false;
+
+            PlayerInputGlyphResolver.GetControlPathsForGlyphSet(action, preview, paths);
+            return paths.Count > 0;
         }
 
         private static bool TryResolve(string name, PlayerInput input,

@@ -7,7 +7,7 @@ namespace CQC.Game.Menu.PlayerJoin
     public sealed class PlayerJoinControllerGlyphImage : GlyphImageBase
     {
         [SerializeField] private PlayerJoinUI playerJoinUI;
-        [SerializeField] private InputGlyphSet previewControllerType;
+        [SerializeField, SingleGlyphSet] private InputGlyphSet previewControllerType;
         [SerializeField] private ControllerIconCatalog controllerIcons;
 
         private void OnEnable()

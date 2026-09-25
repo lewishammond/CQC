@@ -1,7 +1,9 @@
 {
     "name": "CQC.Game.Player.Names",
     "rootNamespace": "CQC.Game.Player.Names",
-    "references": [],
+    "references": [
+        "Unity.TextMeshPro"
+    ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

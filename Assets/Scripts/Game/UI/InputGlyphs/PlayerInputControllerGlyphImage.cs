@@ -7,7 +7,7 @@ namespace CQC.Game.UI.InputGlyphs
     public sealed class PlayerInputControllerGlyphImage : GlyphImageBase
     {
         [SerializeField] private PlayerInput playerInput;
-        [SerializeField] private InputGlyphSet previewControllerType;
+        [SerializeField, SingleGlyphSet] private InputGlyphSet previewControllerType;
         [SerializeField] private ControllerIconCatalog controllerIcons;
 
         private void OnEnable()

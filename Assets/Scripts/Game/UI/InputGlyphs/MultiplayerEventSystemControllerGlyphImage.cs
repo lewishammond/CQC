@@ -9,7 +9,7 @@ namespace CQC.Game.UI.InputGlyphs
     public sealed class MultiplayerEventSystemControllerGlyphImage : GlyphImageBase
     {
         [SerializeField] private MultiplayerEventSystem eventSystem;
-        [SerializeField] private InputGlyphSet previewControllerType;
+        [SerializeField, SingleGlyphSet] private InputGlyphSet previewControllerType;
         [SerializeField] private ControllerIconCatalog controllerIcons;
 
         private PlayerInput playerInput;
