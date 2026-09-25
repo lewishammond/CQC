@@ -48,7 +48,7 @@ Use these when no player has joined yet, or when advertising compatible controls
 
 `PlayerInputGlyphText` and `GenericInputGlyphText` assign the generated TMP atlas directly to their `TMP_Text`. Templates should contain only the friendly input tokens (`[Input:UI/Select]` or `[input]`); the implementation emits the TMP sprite tags internally.
 
-The builder gives every glyph a cap-height baseline so a keycap aligns with adjacent text rather than sitting below it.
+The builder gives every glyph a cap-height baseline so a keycap aligns with adjacent text rather than sitting below it. Every glyph is rasterized at the same height (only the width follows the artwork's aspect ratio), so wide keycaps such as Space or Enter match the height of square buttons.
 
 ## Global control filter
 

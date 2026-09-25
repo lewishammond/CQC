@@ -1,3 +1,4 @@
+using CQC.Game.Utils.Shapes;
 using Shapes;
 using UnityEngine;
 
@@ -69,7 +70,7 @@ namespace CQC.Game.Loading {
         }
 
         public override void DrawPanelShapes(Rect rect, ImCanvasContext context) {
-            if (rect.width <= 0f || rect.height <= 0f)
+            if (rect.width <= 0f || rect.height <= 0f || ShapesOccluder.IsOccluded(transform as RectTransform))
                 return;
 
             Vector2 radii = GetRadii(rect);

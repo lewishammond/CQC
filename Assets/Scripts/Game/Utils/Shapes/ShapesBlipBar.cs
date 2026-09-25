@@ -60,7 +60,8 @@ namespace CQC.Game.Utils.Shapes {
         }
 
         public override void DrawPanelShapes(Rect rect, ImCanvasContext context) {
-            if (rect.width <= 0f || rect.height <= 0f || blipCount <= 0)
+            if (rect.width <= 0f || rect.height <= 0f || blipCount <= 0
+                || ShapesOccluder.IsOccluded(transform as RectTransform))
                 return;
 
             int active = Mathf.Clamp(activatedCount, 0, blipCount);
@@ -74,11 +75,13 @@ namespace CQC.Game.Utils.Shapes {
             float firstCenter = rect.xMin + width * 0.5f;
             float y = rect.center.y;
             float radius = Mathf.Min(size.x, size.y) * 0.25f;
-            Color activeBlipColor = EvaluateFillColor(active, blipCount);
+            var panel = transform as RectTransform;
+            Color activeBlipColor = ShapesDimmer.Apply(panel, EvaluateFillColor(active, blipCount));
+            Color inactiveBlipColor = ShapesDimmer.Apply(panel, inactiveColor);
 
             for (int index = 0; index < blipCount; index++) {
                 Vector2 center = new(firstCenter + step * index, y);
-                Color color = index < active ? activeBlipColor : inactiveColor;
+                Color color = index < active ? activeBlipColor : inactiveBlipColor;
                 DrawBlip(center, size, radius, color);
             }
         }

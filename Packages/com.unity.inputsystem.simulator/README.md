@@ -1,6 +1,6 @@
 # Input System Gamepad Simulator
 
-An Editor window that simulates up to 8 gamepads as real Input System devices.
+An Editor window that simulates up to 9 gamepads as real Input System devices.
 
 ## Open the window
 
@@ -8,7 +8,8 @@ Select **Window > Input Simulator**.
 
 ## Use the window
 
-1. Select a slot in the top row (Controller 1 to 8).
+1. Select a slot in the top row (Controller 1 to 9). A green dot means the slot is connected, a red dot means it is not.
+   Use the **Quick Connect** panel to connect or disconnect slots with a checkbox, or use **Connect All** and **Disconnect All**.
 2. Select the type: PlayStation DualSense, Xbox Controller, or Switch Pro Controller.
 3. Click **Connect**. The Input System adds the device. Game code, actions, and `PlayerInput` see it as a real gamepad.
 4. Use the controller view:
@@ -16,6 +17,7 @@ Select **Window > Input Simulator**.
    - Sticks: drag to move. The stick goes back to the centre on release. Right-click to latch the stick press (L3 or R3).
    - Triggers: drag down to pull. Right-click to latch at full.
 5. Click **Release All** to release all inputs of the slot. Click **Disconnect** to remove the device.
+6. Click **Join All** in the **Quick Connect** panel to press and release the south button (A or Cross) on every connected controller, which joins them to the game.
 
 ## Devices
 

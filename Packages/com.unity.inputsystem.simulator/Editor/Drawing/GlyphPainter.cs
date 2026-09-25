@@ -8,7 +8,7 @@ namespace Unity.GamepadSimulator.Editor
         public static void Draw(Painter2D painter, WidgetGlyph glyph, Rect rect, Color color)
         {
             var c = rect.center;
-            var r = Mathf.Min(rect.width, rect.height) * 0.28f;
+            var r = Mathf.Min(rect.width, rect.height) * 0.38f;
             painter.strokeColor = color;
             painter.fillColor = color;
             painter.lineWidth = Mathf.Max(1.5f, r * 0.22f);

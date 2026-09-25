@@ -13,6 +13,8 @@ namespace Unity.GamepadSimulator.Editor
 
         readonly List<ControllerThumbnail> m_Thumbnails = new List<ControllerThumbnail>();
         readonly List<WidgetElement> m_Widgets = new List<WidgetElement>();
+        readonly List<Toggle> m_QuickToggles = new List<Toggle>();
+        readonly List<ConnectionDot> m_QuickDots = new List<ConnectionDot>();
 
         PopupField<ControllerType> m_TypeField;
         Button m_ConnectButton;
@@ -46,6 +48,7 @@ namespace Unity.GamepadSimulator.Editor
                 thumbnails.Add(thumbnail);
             }
             rootVisualElement.Add(thumbnails);
+            rootVisualElement.Add(CreateQuickPanel());
 
             var toolbar = new VisualElement();
             toolbar.AddToClassList("sim-toolbar");
@@ -73,6 +76,65 @@ namespace Unity.GamepadSimulator.Editor
             m_StageHost.Add(m_Stage);
             rootVisualElement.Add(m_StageHost);
 
+            RebuildStage();
+        }
+
+        VisualElement CreateQuickPanel()
+        {
+            var panel = new VisualElement();
+            panel.AddToClassList("sim-quick-panel");
+            panel.Add(new Label("Quick Connect"));
+
+            m_QuickToggles.Clear();
+            m_QuickDots.Clear();
+            foreach (var controller in state.controllers)
+            {
+                var index = controller.index;
+                var slot = new VisualElement();
+                slot.AddToClassList("sim-quick-slot");
+
+                var dot = new ConnectionDot();
+                m_QuickDots.Add(dot);
+                slot.Add(dot);
+
+                var toggle = new Toggle($"{index + 1}");
+                toggle.tooltip = $"Connect or disconnect Controller {index + 1}";
+                toggle.RegisterValueChangedCallback(evt => SetConnected(index, evt.newValue));
+                m_QuickToggles.Add(toggle);
+                slot.Add(toggle);
+
+                panel.Add(slot);
+            }
+
+            panel.Add(new Button(() => SetAllConnected(true)) { text = "Connect All" });
+            panel.Add(new Button(() => SetAllConnected(false)) { text = "Disconnect All" });
+            panel.Add(new Button(() => { QuickJoin.Press(state.controllers); RebuildStage(); })
+            {
+                text = "Join All",
+                tooltip = "Press the south button (A or Cross) on every connected controller to join the game"
+            });
+            return panel;
+        }
+
+        void SetConnected(int index, bool connected)
+        {
+            var controller = state.controllers[index];
+            if (connected)
+                controller.Connect();
+            else
+                controller.Disconnect();
+            RebuildStage();
+        }
+
+        void SetAllConnected(bool connected)
+        {
+            foreach (var controller in state.controllers)
+            {
+                if (connected)
+                    controller.Connect();
+                else
+                    controller.Disconnect();
+            }
             RebuildStage();
         }
 
@@ -112,6 +174,13 @@ namespace Unity.GamepadSimulator.Editor
 
             for (var i = 0; i < m_Thumbnails.Count; i++)
                 m_Thumbnails[i].Refresh(i == state.selectedIndex);
+
+            for (var i = 0; i < m_QuickToggles.Count; i++)
+            {
+                var isConnected = state.controllers[i].device != null;
+                m_QuickToggles[i].SetValueWithoutNotify(isConnected);
+                m_QuickDots[i].SetConnected(isConnected);
+            }
 
             m_TypeField.SetValueWithoutNotify(controller.type);
             m_ConnectButton.text = device != null ? "Disconnect" : "Connect";
@@ -155,7 +224,7 @@ namespace Unity.GamepadSimulator.Editor
             var width = Mathf.Min(available.x, available.y * ControllerProfile.Aspect);
             m_Stage.style.width = width;
             m_Stage.style.height = width / ControllerProfile.Aspect;
-            m_Stage.style.fontSize = Mathf.Clamp(width * 0.022f, 7f, 16f);
+            m_Stage.style.fontSize = Mathf.Clamp(width * 0.03f, 9f, 22f);
         }
     }
 }

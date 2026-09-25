@@ -79,7 +79,8 @@ namespace Unity.GamepadSimulator.Editor
             new Color(0.95f, 0.55f, 0.1f),
             new Color(0.1f, 0.8f, 0.85f),
             new Color(0.95f, 0.85f, 0.15f),
-            new Color(0.6f, 0.3f, 0.9f)
+            new Color(0.6f, 0.3f, 0.9f),
+            new Color(0.65f, 0.9f, 0.2f)
         };
 
         static readonly Dictionary<ControllerType, ControllerProfile> s_Profiles = new Dictionary<ControllerType, ControllerProfile>();

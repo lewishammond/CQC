@@ -84,7 +84,7 @@ namespace Game.Player
             EnsureUnlocked();
             if (player == null)
                 throw new ArgumentNullException(nameof(player));
-            if (player.PlayerID is < 1 or > PlayerCapacity.Max)
+            if (player.PlayerID < 1 || player.PlayerID > PlayerCapacity.Max)
                 throw new ArgumentOutOfRangeException(nameof(player), player.PlayerID,
                     $"PlayerID must be between 1 and {PlayerCapacity.Max}.");
 

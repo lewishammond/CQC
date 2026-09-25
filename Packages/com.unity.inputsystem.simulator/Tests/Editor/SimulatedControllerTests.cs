@@ -52,7 +52,7 @@ namespace Unity.GamepadSimulator.Editor.Tests
         }
 
         [Test]
-        public void Connect_EightControllers_AddsEightDevices()
+        public void Connect_AllSlots_AddsOneDevicePerSlot()
         {
             var controllers = Enumerable.Range(0, SimulatorState.SlotCount)
                 .Select(i => new SimulatedController(i, k_AllTypes[i % k_AllTypes.Length]))
@@ -142,6 +142,29 @@ namespace Unity.GamepadSimulator.Editor.Tests
         public void GetHatValue_MapsDirections(bool up, bool right, bool down, bool left, int expected)
         {
             Assert.That(StateEventWriter.GetHatValue(up, right, down, left), Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void QuickJoin_PressesSouthButtonOnConnectedControllersThenReleases()
+        {
+            var controllers = new[]
+            {
+                new SimulatedController(0, ControllerType.DualSense),
+                new SimulatedController(1, ControllerType.Xbox),
+                new SimulatedController(2, ControllerType.SwitchPro),
+            };
+            controllers[0].Connect();
+            controllers[1].Connect();
+
+            Assert.That(QuickJoin.Press(controllers), Is.EqualTo(2));
+            InputSystem.Update();
+            Assert.That(((Gamepad)controllers[0].device).buttonSouth.isPressed, Is.True);
+            Assert.That(((Gamepad)controllers[1].device).buttonSouth.isPressed, Is.True);
+            Assert.That(controllers[2].device, Is.Null);
+
+            InputSystem.Update();
+            Assert.That(((Gamepad)controllers[0].device).buttonSouth.isPressed, Is.False);
+            Assert.That(((Gamepad)controllers[1].device).buttonSouth.isPressed, Is.False);
         }
 
         [Test]

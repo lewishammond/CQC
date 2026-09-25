@@ -7,7 +7,7 @@ namespace Unity.GamepadSimulator.Editor
 {
     public class SimulatorState : ScriptableSingleton<SimulatorState>
     {
-        public const int SlotCount = 8;
+        public const int SlotCount = 9;
 
         [SerializeField] SimulatedController[] m_Controllers;
         [SerializeField] int m_SelectedIndex;
@@ -17,7 +17,13 @@ namespace Unity.GamepadSimulator.Editor
             get
             {
                 if (m_Controllers == null || m_Controllers.Length != SlotCount)
-                    m_Controllers = Enumerable.Range(0, SlotCount).Select(i => new SimulatedController(i)).ToArray();
+                {
+                    // Keep existing slots when the slot count changes so connected devices are not orphaned.
+                    var previous = m_Controllers;
+                    m_Controllers = Enumerable.Range(0, SlotCount)
+                        .Select(i => previous != null && i < previous.Length ? previous[i] : new SimulatedController(i))
+                        .ToArray();
+                }
                 return m_Controllers;
             }
         }

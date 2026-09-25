@@ -19,6 +19,8 @@ namespace CQC.Game.UI.InputGlyphs.Editor
         private const string TextSpriteAssetPath = GeneratedRoot + "/ControllerGlyphsTMP.asset";
         private const int TileSize = 128;
         private const int HighQualityTileSize = 256;
+        // Mipmaps blend neighbouring texels at lower levels, so keep enough clear space for four mip levels.
+        private const int GlyphPadding = 16;
 
         [MenuItem("CQC/UI/Rebuild Input Glyph Catalog")]
         public static void Rebuild() => Rebuild(TileSize);
@@ -114,9 +116,35 @@ namespace CQC.Game.UI.InputGlyphs.Editor
         {
             Directory.CreateDirectory(GeneratedRoot);
             int columns = Mathf.CeilToInt(Mathf.Sqrt(sources.Count));
-            int rows = Mathf.CeilToInt(sources.Count / (float)columns);
-            int atlasWidth = columns * tileSize;
-            int atlasHeight = rows * tileSize;
+
+            // Every glyph is rasterized at the same height and only its width follows the aspect ratio,
+            // so wide keycaps (Space, Enter) match the height and baseline of square buttons in TMP text.
+            // Glyphs are shelf-packed left to right, with padding so bilinear sampling cannot bleed.
+            List<Sprite> sprites = new(sources.Count);
+            List<RectInt> glyphRects = new(sources.Count);
+            int rowWidth = columns * tileSize;
+            int atlasWidth = rowWidth;
+            int cursorX = 0;
+            int cursorY = 0;
+            foreach (GlyphSource source in sources)
+            {
+                Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(source.Path);
+                if (sprite == null) throw new InvalidOperationException($"Input glyph is not a Sprite: {source.Path}");
+
+                Vector2Int rasterSize = GetRasterSize(sprite, tileSize);
+                if (cursorX > 0 && cursorX + rasterSize.x > rowWidth)
+                {
+                    cursorX = 0;
+                    cursorY += tileSize + GlyphPadding;
+                }
+
+                sprites.Add(sprite);
+                glyphRects.Add(new RectInt(cursorX, cursorY, rasterSize.x, rasterSize.y));
+                cursorX += rasterSize.x + GlyphPadding;
+                atlasWidth = Mathf.Max(atlasWidth, cursorX - GlyphPadding);
+            }
+
+            int atlasHeight = cursorY + tileSize;
             int maxSupportedTextureSize = Mathf.Min(16384, SystemInfo.maxTextureSize);
             if (atlasWidth > maxSupportedTextureSize || atlasHeight > maxSupportedTextureSize)
             {
@@ -147,27 +175,19 @@ namespace CQC.Game.UI.InputGlyphs.Editor
 
             Material vectorMaterial = new Material(vectorShader);
             Material rasterMaterial = new Material(rasterShader);
-            List<RectInt> glyphRects = new(sources.Count);
             try
             {
                 for (int index = 0; index < sources.Count; index++)
                 {
-                    GlyphSource source = sources[index];
-                    Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(source.Path);
-                    if (sprite == null) throw new InvalidOperationException($"Input glyph is not a Sprite: {source.Path}");
-
-                    Material renderMaterial = source.IsVector ? vectorMaterial : rasterMaterial;
-                    Vector2Int rasterSize = GetRasterSize(sprite, tileSize);
+                    Material renderMaterial = sources[index].IsVector ? vectorMaterial : rasterMaterial;
+                    RectInt glyphRect = glyphRects[index];
                     Texture2D tile = VectorUtils.RenderSpriteToTexture2D(
-                        sprite,
-                        rasterSize.x,
-                        rasterSize.y,
+                        sprites[index],
+                        glyphRect.width,
+                        glyphRect.height,
                         renderMaterial,
                         4);
-                    int x = index % columns * tileSize + (tileSize - rasterSize.x) / 2;
-                    int y = index / columns * tileSize + (tileSize - rasterSize.y) / 2;
-                    atlas.SetPixels(x, y, rasterSize.x, rasterSize.y, tile.GetPixels());
-                    glyphRects.Add(new RectInt(x, y, rasterSize.x, rasterSize.y));
+                    atlas.SetPixels(glyphRect.x, glyphRect.y, glyphRect.width, glyphRect.height, tile.GetPixels());
                     UnityEngine.Object.DestroyImmediate(tile);
                 }
 
@@ -183,7 +203,16 @@ namespace CQC.Game.UI.InputGlyphs.Editor
             AssetDatabase.ImportAsset(TextAtlasPath, ImportAssetOptions.ForceUpdate);
             TextureImporter importer = (TextureImporter)AssetImporter.GetAtPath(TextAtlasPath);
             importer.textureType = TextureImporterType.Default;
-            importer.mipmapEnabled = false;
+            // TMP reads glyph rects from the sprite asset, not Unity sprites. Stale sprite rects from a
+            // previous, larger atlas make the reimport throw when the atlas layout changes.
+            importer.spriteImportMode = SpriteImportMode.None;
+            // Glyphs are drawn much smaller than their 128px tiles. Without mipmaps that minification aliases into hard,
+            // jagged edges, so generate Kaiser mipmaps and sample them trilinearly.
+            importer.mipmapEnabled = true;
+            importer.mipmapFilter = TextureImporterMipFilter.KaiserFilter;
+            importer.filterMode = FilterMode.Trilinear;
+            importer.anisoLevel = 4;
+            importer.wrapMode = TextureWrapMode.Clamp;
             importer.isReadable = false;
             importer.textureCompression = TextureImporterCompression.Uncompressed;
             // Glyph rects are authored in exact source pixels. Never let Unity resize an NPOT
@@ -246,9 +275,7 @@ namespace CQC.Game.UI.InputGlyphs.Editor
         private static Vector2Int GetRasterSize(Sprite sprite, int tileSize)
         {
             float aspect = sprite.rect.width / sprite.rect.height;
-            return aspect >= 1f
-                ? new Vector2Int(tileSize, Mathf.Max(1, Mathf.RoundToInt(tileSize / aspect)))
-                : new Vector2Int(Mathf.Max(1, Mathf.RoundToInt(tileSize * aspect)), tileSize);
+            return new Vector2Int(Mathf.Max(1, Mathf.RoundToInt(tileSize * aspect)), tileSize);
         }
 
         private static string MakeSpriteTag(InputGlyphSet set, string name) => $"{set}_{name}".ToLowerInvariant();

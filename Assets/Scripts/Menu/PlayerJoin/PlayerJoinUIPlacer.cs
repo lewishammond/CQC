@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using CQC.Game.Splitscreen;
+using Game.Player;
 using UnityEngine;
 
 namespace CQC.Game.Menu.PlayerJoin
@@ -25,7 +26,7 @@ namespace CQC.Game.Menu.PlayerJoin
         {
             SetAllOff();
 
-            if (count == 0)
+            if (count == 0 || count >= PlayerCount.Max || count is 3 or 5 or 7)
             {
                 return;
             }

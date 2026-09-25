@@ -81,10 +81,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 7709499757481392561}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 47.6, y: 0}
-  m_SizeDelta: {x: -88.920006, y: -10}
+  m_AnchorMin: {x: 0.29, y: 0.06}
+  m_AnchorMax: {x: 0.98, y: 0.94}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2858737010359964165
 CanvasRenderer:
@@ -141,8 +141,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 36
-  m_fontSizeBase: 36
+  m_fontSize: 30
+  m_fontSizeBase: 30
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -225,7 +225,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 320.4, y: 87.7}
+  m_SizeDelta: {x: 259, y: 59}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &57571888995443368
 CanvasRenderer:
@@ -265,6 +265,42 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!1 &6985480967960487216
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3194036154985462977}
+  m_Layer: 0
+  m_Name: MainUI
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &3194036154985462977
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6985480967960487216}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4634455061351639095}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &8354956931230217678
 GameObject:
   m_ObjectHideFlags: 0
@@ -299,10 +335,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 7709499757481392561}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -120.5, y: 0}
-  m_SizeDelta: {x: -245.39995, y: -10}
+  m_AnchorMin: {x: 0.04, y: 0.04}
+  m_AnchorMax: {x: 0.28, y: 0.96}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0.0000076293945, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2408438349271803981
 CanvasRenderer:
@@ -359,14 +395,14 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 65.75
+  m_fontSize: 53
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 2
-  m_HorizontalAlignment: 4
+  m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -399,7 +435,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: 4.999878, y: 0, z: -7.8069534, w: 0}
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -422,6 +458,7 @@ MonoBehaviour:
   catalog: {fileID: 11400000, guid: ca4c02d05bc87084e91079a0068f05f0, type: 2}
   template: '[Input:JoinUI/PrevShip]'
   previewControllerType: 2
+  matchFontSizeOf: {fileID: 4421512748742625510}
 --- !u!1001 &2615583609669642324
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -436,11 +473,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 165937907989145452, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_fontSize
-      value: 44.5
+      value: 66
       objectReference: {fileID: 0}
     - target: {fileID: 165937907989145452, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_fontSizeBase
-      value: 44.5
+      value: 66
       objectReference: {fileID: 0}
     - target: {fileID: 215267229055274105, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_AnchorMax.y
@@ -488,11 +525,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1862596185516279327, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_fontSize
-      value: 44.1
+      value: 66
       objectReference: {fileID: 0}
     - target: {fileID: 1862596185516279327, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_fontSizeBase
-      value: 44.1
+      value: 66
       objectReference: {fileID: 0}
     - target: {fileID: 1952762043505089486, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_AnchorMax.y
@@ -512,7 +549,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1990798929362329168, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: -67.9
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2382100156474171164, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_LocalPosition.z
@@ -520,15 +557,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2382100156474171164, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: -66.3
+      value: 90
       objectReference: {fileID: 0}
     - target: {fileID: 2382100156474171164, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -71.3
+      value: 30
       objectReference: {fileID: 0}
     - target: {fileID: 2849365801036359678, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_text
-      value: <sprite name="xbox_xbox_dpad_up"> to change
+      value: to change
       objectReference: {fileID: 0}
     - target: {fileID: 2905975717391595147, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: playerJoinUI
@@ -656,15 +693,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4277651651229063402, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_text
-      value: 'Leave <sprite name="playstation_playstation_button_circle"> '
+      value: Leave
       objectReference: {fileID: 0}
     - target: {fileID: 4277651651229063402, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_fontSize
-      value: 40.7
+      value: 50
       objectReference: {fileID: 0}
     - target: {fileID: 4277651651229063402, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_fontSizeBase
-      value: 40.7
+      value: 50
       objectReference: {fileID: 0}
     - target: {fileID: 4488928817059937555, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_IsActive
@@ -832,15 +869,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7189593875545459970, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_text
-      value: 'Ready <sprite name="playstation_playstation_button_cross"> '
+      value: Ready
       objectReference: {fileID: 0}
     - target: {fileID: 7189593875545459970, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_fontSize
-      value: 40.7
+      value: 50
       objectReference: {fileID: 0}
     - target: {fileID: 7189593875545459970, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_fontSizeBase
-      value: 40.7
+      value: 50
       objectReference: {fileID: 0}
     - target: {fileID: 7356028298606308292, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_AnchorMax.y
@@ -857,6 +894,14 @@ PrefabInstance:
     - target: {fileID: 7356028298606308292, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: -57.800003
+      objectReference: {fileID: 0}
+    - target: {fileID: 7644734925019447448, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 285
+      objectReference: {fileID: 0}
+    - target: {fileID: 7644734925019447448, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 62
       objectReference: {fileID: 0}
     - target: {fileID: 7710005526260580729, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_AnchorMax.y
@@ -889,6 +934,10 @@ PrefabInstance:
     - target: {fileID: 7812704617884865916, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: -50
+      objectReference: {fileID: 0}
+    - target: {fileID: 8430707434837694830, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8623120150837428260, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_AnchorMax.y
@@ -982,6 +1031,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 6744924755657427362}
     m_Modifications:
+    - target: {fileID: 40531039936174943, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 161761386304806180, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_margin.z
       value: 13.7033615
@@ -1001,6 +1054,14 @@ PrefabInstance:
     - target: {fileID: 168461795277225069, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 301107314136672649, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 62
+      objectReference: {fileID: 0}
+    - target: {fileID: 301107314136672649, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -157
       objectReference: {fileID: 0}
     - target: {fileID: 343754912957622376, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_AnchorMax.y
@@ -1056,7 +1117,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1007860604504630291, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_text
-      value: 'Ready <sprite name="playstation_playstation_button_cross"> '
+      value: Ready
       objectReference: {fileID: 0}
     - target: {fileID: 1343984458338671792, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_AnchorMax.y
@@ -1094,6 +1155,14 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1929178734180642943, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1999501035728965199, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
+      propertyPath: m_fontSize
+      value: 59
+      objectReference: {fileID: 0}
     - target: {fileID: 2386586641443524001, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -1216,11 +1285,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3833052027658796031, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 320.4
+      value: 259
       objectReference: {fileID: 0}
     - target: {fileID: 3833052027658796031, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 87.7
+      value: 59
       objectReference: {fileID: 0}
     - target: {fileID: 3833052027658796031, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_AnchoredPosition.x
@@ -1248,7 +1317,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4578920026471115399, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_Spacing
-      value: 541.7
+      value: 580
       objectReference: {fileID: 0}
     - target: {fileID: 4898713112896241212, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_Color.b
@@ -1276,7 +1345,11 @@ PrefabInstance:
       objectReference: {fileID: 2152177033735470204}
     - target: {fileID: 5309965450258861807, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_text
-      value: <sprite name="xbox_xbox_dpad_up"> to change
+      value: to change
+      objectReference: {fileID: 0}
+    - target: {fileID: 5309965450258861807, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
+      propertyPath: m_fontSize
+      value: 31
       objectReference: {fileID: 0}
     - target: {fileID: 5796645716410684418, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_IsActive
@@ -1284,15 +1357,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5829067038424517907, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_SizeDelta.x
-      value: -245.39995
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5829067038424517907, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 105
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6154019269944472059, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_text
-      value: 'Leave <sprite name="playstation_playstation_button_circle"> '
+      value: Leave
       objectReference: {fileID: 0}
     - target: {fileID: 6387585055024385491, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_Pivot.x
@@ -1414,6 +1487,14 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8405540558855295659, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: -142
+      objectReference: {fileID: 0}
+    - target: {fileID: 8405540558855295659, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -157
+      objectReference: {fileID: 0}
     - target: {fileID: 8440775753369481951, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -1436,15 +1517,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8638879576927235854, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_fontSize
-      value: 65.75
+      value: 53
       objectReference: {fileID: 0}
     - target: {fileID: 8638879576927235854, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_margin.x
-      value: 4.999878
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8638879576927235854, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_margin.z
-      value: -7.8069534
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8638879576927235854, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_enableAutoSizing
@@ -1474,10 +1555,21 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 8871449795888717755, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: -188.62001
+      objectReference: {fileID: 0}
+    - target: {fileID: 8871449795888717755, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 72.38999
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects:
     - {fileID: 2091114425871620684, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
     m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 8891362657374073656, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3194036154985462977}
     - targetCorrespondingSourceObject: {fileID: 8473872519225675636, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       insertIndex: 0
       addedObject: {fileID: 7709499757481392561}
@@ -1520,6 +1612,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: CQC.Game.Menu.PlayerJoin::CQC.Game.Menu.PlayerJoin.PlayerJoinDisconnectedGraphic
   flashInterval: 0.4
   controllerIcon: {fileID: 7729656876339990285}
+--- !u!224 &4634455061351639095 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 8891362657374073656, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
+  m_PrefabInstance: {fileID: 4266196824371780367}
+  m_PrefabAsset: {fileID: 0}
 --- !u!224 &5669377998314296443 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 8473872519225675636, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
@@ -1703,6 +1800,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: -50
       objectReference: {fileID: 0}
+    - target: {fileID: 2580657253708785565, guid: df7c3e245af56a34082907a0004e15be, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3148945714196237138, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_AnchorMax.y
       value: 1
@@ -1753,7 +1854,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3812618340804867057, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_text
-      value: 'Ready <sprite name="playstation_playstation_button_cross"> '
+      value: Ready
       objectReference: {fileID: 0}
     - target: {fileID: 4270530457620376463, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_AnchorMax.y
@@ -1771,6 +1872,14 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: -50
       objectReference: {fileID: 0}
+    - target: {fileID: 4411337746076450411, guid: df7c3e245af56a34082907a0004e15be, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 285
+      objectReference: {fileID: 0}
+    - target: {fileID: 4411337746076450411, guid: df7c3e245af56a34082907a0004e15be, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 62
+      objectReference: {fileID: 0}
     - target: {fileID: 4454276131371728778, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_AnchorMax.y
       value: 1
@@ -1802,6 +1911,10 @@ PrefabInstance:
     - target: {fileID: 4673754490542968704, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: -21.95
+      objectReference: {fileID: 0}
+    - target: {fileID: 4758122658202339417, guid: df7c3e245af56a34082907a0004e15be, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: -27.539978
       objectReference: {fileID: 0}
     - target: {fileID: 4893566382771381582, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_Name
@@ -1829,7 +1942,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5516637637591998627, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: -61.199997
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5690000141421132012, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_text
@@ -1957,11 +2070,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7814572343614318105, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_text
-      value: 'Leave <sprite name="playstation_playstation_button_circle"> '
+      value: Leave
       objectReference: {fileID: 0}
     - target: {fileID: 8116980483923712269, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_text
-      value: <sprite name="xbox_xbox_dpad_up"> to change
+      value: to change
       objectReference: {fileID: 0}
     - target: {fileID: 8858086031207016926, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_Sprite

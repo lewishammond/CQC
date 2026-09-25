@@ -30,6 +30,54 @@
     opacity: 0.3;
 }
 
+.sim-thumbnail-header {
+    flex-direction: row;
+    align-items: center;
+}
+
+.sim-dot {
+    width: 9px;
+    height: 9px;
+    margin-right: 4px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.sim-dot--connected {
+    background-color: rgb(60, 200, 80);
+}
+
+.sim-dot--disconnected {
+    background-color: rgb(220, 60, 60);
+}
+
+.sim-quick-panel {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    margin: 3px;
+    padding: 3px 6px;
+    border-radius: 3px;
+    background-color: rgba(255, 255, 255, 0.04);
+}
+
+.sim-quick-panel > .unity-label {
+    margin-right: 8px;
+    -unity-font-style: bold;
+}
+
+.sim-quick-slot {
+    flex-direction: row;
+    align-items: center;
+    margin-right: 8px;
+}
+
+.sim-quick-slot .unity-label {
+    min-width: 0;
+    margin-left: 0;
+}
+
 .sim-thumbnail-body {
     width: 90px;
     height: 60px;

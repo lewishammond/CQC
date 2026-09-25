@@ -35,6 +35,9 @@ namespace CQC.Game.Menu.PlayerJoin
 
             foreach (var account in signedInAccounts)
             {
+                if (playerDatabase.PlayerCount >= PlayerCount.Max)
+                    break;
+
                 if (getInputDevice(account) is { } device &&
                     !playerDatabase.Players.Any(player => player.Account == account))
                 {

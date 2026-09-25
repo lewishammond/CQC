@@ -31,7 +31,7 @@ namespace CQC.Game.Menu.PlayerJoin
             #endif
 
             IPlayerDatabase db = IPlayerDatabase.Get();
-            if (db.IsLocked)
+            if (db.IsLocked || db.PlayerCount >= PlayerCount.Max)
                 return;
 
             var inputUser = InputUser.CreateUserWithoutPairedDevices();

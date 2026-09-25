@@ -18,6 +18,10 @@ namespace CQC.Game.Menu.PlayerJoin
         [TextArea]
         [SerializeField] private string template = "Press [Input:UI/Select] to start";
         [SerializeField] private InputGlyphSet previewControllerType;
+        [Tooltip("Label this glyph sits beside. The glyph is sized relative to it, like an inline glyph in a line of text.")]
+        [SerializeField] private TMP_Text matchFontSizeOf;
+        [Tooltip("Largest the glyph may grow, as a multiple of the label's font size. It also shrinks to fit its own rect, so a wide glyph cannot run into the label.")]
+        [SerializeField, Min(1f)] private float maxGlyphScale = 2f;
 
         private PlayerJoinUI playerJoinUI;
 
@@ -59,6 +63,23 @@ namespace CQC.Game.Menu.PlayerJoin
                 && TryResolve(Token.Match(template).Groups["action"].Value, out GlyphRequest request)
                 && catalog.TryGetTextGlyph(request.Set, request.Path, out _, out TMP_SpriteAsset asset))
                 text.spriteAsset = asset;
+
+            MatchLabelFontSize();
+        }
+
+        // A sprite scales with the font size. Sizing the glyph to the label alone made it too small to read, and an
+        // unbounded size let wide glyphs (LB, RB) run into the label, so let it grow up to a multiple of the label
+        // size and auto-shrink to fit its own rect.
+        private void MatchLabelFontSize()
+        {
+            if (matchFontSizeOf == null)
+                return;
+
+            matchFontSizeOf.ForceMeshUpdate();
+            var labelSize = matchFontSizeOf.fontSize;
+            text.enableAutoSizing = true;
+            text.fontSizeMin = labelSize * 0.5f;
+            text.fontSizeMax = labelSize * maxGlyphScale;
         }
 
         private bool TryResolve(string actionName, out GlyphRequest request)

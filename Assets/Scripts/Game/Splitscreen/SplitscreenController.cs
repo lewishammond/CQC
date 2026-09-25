@@ -4,6 +4,7 @@ using CQC.Game.Splitscreen.Game.Splitscreen;
 using UnityEngine;
 
 using Game.Player;
+using PlayerCapacity = Game.Player.PlayerCount;
 
 namespace CQC.Game.Splitscreen
 {
@@ -21,7 +22,7 @@ namespace CQC.Game.Splitscreen
         [SerializeField] private SplitScreenCameraRects cameraRects;
         [SerializeField] private SplitScreenPlayerUiManager playerUiManager;
         [SerializeField] private RectTransform miniMapRt;
-        [SerializeField, Range(0,8)] private int playerCount;
+        [SerializeField, Range(0, PlayerCapacity.MaxSupported)] private int playerCount;
 
         private SplitscreenCamera[] cams;
         private SplitscreenCamera emptySlotCamera;
@@ -45,8 +46,9 @@ namespace CQC.Game.Splitscreen
 
         public void SetupForPlayers(int count)
         {
-            if (count is < 0 or > 8)
-                throw new ArgumentOutOfRangeException(nameof(count), count, "Player count must be between 0 and 8.");
+            if (count < 0 || count > PlayerCapacity.Max)
+                throw new ArgumentOutOfRangeException(nameof(count), count,
+                    $"Player count must be between 0 and {PlayerCapacity.Max} on this platform.");
 
             var playerCountChanged = playerCount != count;
             var requiresRefresh = playerCountChanged || cams == null || cams.Length != count;
