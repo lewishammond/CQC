@@ -10,12 +10,17 @@ namespace CQC.Game.Menu.PlayerJoin
         [SerializeField] private SplitscreenController splitscreenController;
         [SerializeField] private GameObject noPlayerScreen;
         [SerializeField] private GameObject startsPPVolume;
-        
+        [SerializeField] private JoinMenuScreenTransition screenTransition;
+
+        private bool m_PlayersChanged;
+
         private void OnEnable()
         {
             var playerDB = LivePlayerDatabase.GetOrCreate();
             playerDB.PlayerAdded += OnPlayerAdded;
             playerDB.PlayerRemoved += OnPlayerRemoved;
+            if (playerDB.PlayerCount > 0)
+                screenTransition?.BeginReveal();
             SetupForPlayers(playerDB);
         }
 
@@ -24,18 +29,28 @@ namespace CQC.Game.Menu.PlayerJoin
             var playerDB = LivePlayerDatabase.GetOrCreate();
             playerDB.PlayerAdded -= OnPlayerAdded;
             playerDB.PlayerRemoved -= OnPlayerRemoved;
+            m_PlayersChanged = false;
+        }
+
+        private void LateUpdate()
+        {
+            if (!m_PlayersChanged)
+                return;
+
+            m_PlayersChanged = false;
+            var playerDB = LivePlayerDatabase.GetOrCreate();
+            screenTransition?.BeginReveal();
+            SetupForPlayers(playerDB);
         }
 
         private void OnPlayerAdded(IPlayer player)
         {
-            var playerDB = LivePlayerDatabase.GetOrCreate();
-            SetupForPlayers(playerDB);
+            m_PlayersChanged = true;
         }
 
         private void OnPlayerRemoved(IPlayer player)
         {
-            splitscreenController.RemovePlayerAtIndex(player.PlayerID - 1);
-            noPlayerScreen.SetActive(splitscreenController.PlayerCount == 0);
+            m_PlayersChanged = true;
         }
 
         private void SetupForPlayers(IPlayerDatabase playerDatabase)

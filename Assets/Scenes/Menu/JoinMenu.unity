@@ -1744,6 +1744,7 @@ GameObject:
   - component: {fileID: 1917501587}
   - component: {fileID: 1917501586}
   - component: {fileID: 1917501588}
+  - component: {fileID: 1917501589}
   m_Layer: 0
   m_Name: ViewCreator
   m_TagString: Untagged
@@ -1766,6 +1767,7 @@ MonoBehaviour:
   splitscreenController: {fileID: 1630790000}
   noPlayerScreen: {fileID: 861104320}
   startsPPVolume: {fileID: 1217694173}
+  screenTransition: {fileID: 1917501589}
 --- !u!4 &1917501587
 Transform:
   m_ObjectHideFlags: 0
@@ -1800,6 +1802,19 @@ MonoBehaviour:
     value: {fileID: 713063512}
   - key: 2
     value: {fileID: 713063512}
+--- !u!114 &1917501589
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1917501585}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 507504f6240a16a47a7e75ae1bc21034, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Menu.PlayerJoin::CQC.Game.Menu.PlayerJoin.JoinMenuScreenTransition
+  duration: 0.45
 --- !u!1 &2064194668
 GameObject:
   m_ObjectHideFlags: 0
