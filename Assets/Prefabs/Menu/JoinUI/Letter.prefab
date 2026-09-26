@@ -149,6 +149,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8404715057987478285}
   - component: {fileID: 1553240447808767336}
+  - component: {fileID: 2842295196071776442}
   m_Layer: 0
   m_Name: Letter
   m_TagString: Untagged
@@ -205,6 +206,39 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!114 &2842295196071776442
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1415783511979693948}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b775da378bf14f86bc5ac1d3798da7d1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Menu.PlayerJoin.NameSelection::CQC.Game.Menu.PlayerJoin.NameSelection.LetterFlicker
+  letterText: {fileID: 4792761972641753335}
+  incomingText: {fileID: 0}
+  charactersReference: {fileID: 0}
+  input: {fileID: 0}
+  duration: 0.12
+  ease: 9
+  radiusScale: 1
+  shade: 1
+  clipPadding: 0
+  referenceChar: 72
+  upArrow: {fileID: 2352434016311114601}
+  downArrow: {fileID: 408380752249530148}
+  outlineColor: {r: 0.45, g: 0.95, b: 0.85, a: 1}
+  outlineThickness: 8
+  outlineDuration: 0.3
+  outlineEase: 6
+  repeatDelay: 0.4
+  repeatInterval: 0.15
+  minRepeatInterval: 0.04
+  repeatAcceleration: 1
+  deadzone: 0.5
 --- !u!1 &5007401514138030888
 GameObject:
   m_ObjectHideFlags: 0
