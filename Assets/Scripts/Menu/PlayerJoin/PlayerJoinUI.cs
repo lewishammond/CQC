@@ -4,6 +4,7 @@ using CQC.Game.Splitscreen;
 using Game.Player;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Utilities;
 using UnityEngine.InputSystem.Users;
 
 namespace CQC.Game.Menu.PlayerJoin
@@ -11,6 +12,9 @@ namespace CQC.Game.Menu.PlayerJoin
     public class PlayerJoinUI : SplitscreenPlayerUI, IPlayerJoinUISetup
     {
         [SerializeField] private ShapesCircleCutout cutout;
+        [SerializeField] private PlayerInput playerInput;
+
+        private readonly List<InputDevice> unpairScratch = new();
 
         public event Action PlayerChanged;
         public event Action<bool> DeviceConnectionChanged;
@@ -21,11 +25,69 @@ namespace CQC.Game.Menu.PlayerJoin
         private void OnEnable()
         {
             InputUser.onChange += OnInputUserChange;
+            AssignInputUser();
+        }
+
+        private void Start()
+        {
+            // PlayerInput may enable after this component, so try again once everything is enabled.
+            AssignInputUser();
+        }
+
+        /// <summary>
+        /// Restricts this UI's PlayerInput to the devices of the player that owns it. PlayerInput creates its own
+        /// InputUser and by default pairs every available device, so its user is re-paired to match the player's user.
+        /// </summary>
+        private void AssignInputUser()
+        {
+            if (playerInput == null && !TryGetComponent(out playerInput))
+                return;
+
+            if (!HasValidPlayer || !playerInput.isActiveAndEnabled || !playerInput.user.valid)
+                return;
+
+            var user = playerInput.user;
+            var playerDevices = Player.InputUser.pairedDevices;
+
+            // Auto-switching would pair devices from other players with this user.
+            playerInput.neverAutoSwitchControlSchemes = true;
+
+            unpairScratch.Clear();
+            foreach (var device in user.pairedDevices)
+            {
+                if (!ContainsDevice(playerDevices, device))
+                    unpairScratch.Add(device);
+            }
+
+            foreach (var device in unpairScratch)
+                user.UnpairDevice(device);
+
+            foreach (var device in playerDevices)
+            {
+                if (!ContainsDevice(user.pairedDevices, device))
+                    InputUser.PerformPairingWithDevice(device, user);
+            }
+
+            var devices = playerDevices.ToArray();
+            var scheme = InputControlScheme.FindControlSchemeForDevices(devices, playerInput.actions.controlSchemes);
+            if (scheme.HasValue && playerInput.currentControlScheme != scheme.Value.name)
+                playerInput.SwitchCurrentControlScheme(scheme.Value.name, devices);
         }
 
         private void OnDisable()
         {
             InputUser.onChange -= OnInputUserChange;
+        }
+
+        private static bool ContainsDevice(ReadOnlyArray<InputDevice> devices, InputDevice device)
+        {
+            foreach (var candidate in devices)
+            {
+                if (candidate == device)
+                    return true;
+            }
+
+            return false;
         }
 
         public void Setup(SplitscreenCamera camera, IPlayer player)
@@ -79,6 +141,7 @@ namespace CQC.Game.Menu.PlayerJoin
 
         protected override void OnPlayerSet(IPlayer player)
         {
+            AssignInputUser();
             PlayerChanged?.Invoke();
             DeviceConnectionChanged?.Invoke(IsDeviceDisconnected);
         }
@@ -87,7 +150,11 @@ namespace CQC.Game.Menu.PlayerJoin
         {
             if ((change == InputUserChange.DeviceLost || change == InputUserChange.DeviceRegained) &&
                 HasValidPlayer && Player.InputUser.id == user.id)
+            {
+                if (change == InputUserChange.DeviceRegained)
+                    AssignInputUser();
                 DeviceConnectionChanged?.Invoke(IsDeviceDisconnected);
+            }
         }
     }
 }
