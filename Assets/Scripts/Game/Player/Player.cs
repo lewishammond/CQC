@@ -9,6 +9,7 @@ namespace Game.Player
 {
     public interface IPlayer
     {
+        event Action PlayerInfoUpdated;
         int PlayerID { get; }
         InputUser InputUser { get; }
         IAccount Account { get; }
@@ -35,6 +36,8 @@ namespace Game.Player
             m_PilotName = string.Empty;
         }
 
+        public event Action PlayerInfoUpdated;
+
         public int PlayerID { get; private set; }
 
         private readonly IAccount m_Account;
@@ -47,7 +50,11 @@ namespace Game.Player
         public string PilotName
         {
             get => m_PilotName;
-            set => m_PilotName = value ?? string.Empty;
+            set
+            {
+                m_PilotName = value ?? string.Empty;
+                PlayerInfoUpdated?.Invoke();
+            }
         }
 
         public GameObject SpawnedShip { get; set; }
@@ -55,6 +62,7 @@ namespace Game.Player
         void IPlayer.SetPlayerID(int playerID)
         {
             PlayerID = playerID;
+            PlayerInfoUpdated?.Invoke();
         }
 
         public bool Equals(Player other)

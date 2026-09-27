@@ -57,6 +57,8 @@ namespace CQC.Game.Loading.Editor
                 PlayerID = playerID;
             }
 
+            public event Action PlayerInfoUpdated;
+
             public int PlayerID { get; private set; }
             public UnityEngine.InputSystem.Users.InputUser InputUser => default;
             public IAccount Account { get; }
@@ -66,6 +68,7 @@ namespace CQC.Game.Loading.Editor
             void IPlayer.SetPlayerID(int playerID)
             {
                 PlayerID = playerID;
+                PlayerInfoUpdated?.Invoke();
             }
         }
 

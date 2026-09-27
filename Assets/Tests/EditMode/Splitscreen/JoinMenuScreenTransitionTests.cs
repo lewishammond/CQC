@@ -1,11 +1,13 @@
 using System.Reflection;
 using CQC.Game.Menu.PlayerJoin;
 using NUnit.Framework;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace CQC.Game.Splitscreen.Tests
 {
+    [NoAutoStaticsCleanup]
     public sealed class JoinMenuScreenTransitionTests
     {
         private static readonly MethodInfo PopulateMesh = typeof(JoinMenuWipeGraphic)
@@ -50,12 +52,12 @@ namespace CQC.Game.Splitscreen.Tests
             try
             {
                 transition.BeginReveal();
-                var first = Object.FindFirstObjectByType<JoinMenuWipeGraphic>();
+                var first = Object.FindAnyObjectByType<JoinMenuWipeGraphic>();
                 Assert.That(first, Is.Not.Null);
                 first.SetProgress(1f);
 
                 transition.BeginReveal();
-                var second = Object.FindFirstObjectByType<JoinMenuWipeGraphic>();
+                var second = Object.FindAnyObjectByType<JoinMenuWipeGraphic>();
                 Assert.That(second, Is.SameAs(first));
                 Assert.That(second.enabled, Is.True);
 

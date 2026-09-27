@@ -116,6 +116,28 @@ namespace CQC.Game.Player.Tests
         }
 
         [Test]
+        public void RemovePlayer_RaisesPlayerInfoUpdatedOnSurvivorsWithChangedIds()
+        {
+            var first = new TestPlayer(1);
+            var removed = new TestPlayer(2);
+            var third = new TestPlayer(3);
+
+            m_Database.AddPlayer(first);
+            m_Database.AddPlayer(removed);
+            m_Database.AddPlayer(third);
+
+            var firstUpdated = false;
+            var thirdUpdated = false;
+            first.PlayerInfoUpdated += () => firstUpdated = true;
+            third.PlayerInfoUpdated += () => thirdUpdated = true;
+
+            m_Database.RemovePlayer(removed);
+
+            Assert.That(firstUpdated, Is.False);
+            Assert.That(thirdUpdated, Is.True);
+        }
+
+        [Test]
         public void RemovePlayer_RejectsDifferentPlayerWithSameId()
         {
             m_Database.AddPlayer(new TestPlayer(1));
@@ -189,6 +211,8 @@ namespace CQC.Game.Player.Tests
                 PlayerID = playerID;
             }
 
+            public event Action PlayerInfoUpdated;
+
             public int PlayerID { get; private set; }
             public UnityEngine.InputSystem.Users.InputUser InputUser => default;
             public IAccount Account { get; }
@@ -198,6 +222,7 @@ namespace CQC.Game.Player.Tests
             public void SetPlayerID(int playerID)
             {
                 PlayerID = playerID;
+                PlayerInfoUpdated?.Invoke();
             }
         }
     }

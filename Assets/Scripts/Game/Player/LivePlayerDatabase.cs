@@ -234,7 +234,8 @@ namespace Game.Player
             for (int index = 0; index < m_OrderedPlayers.Count; index++)
             {
                 IPlayer player = m_OrderedPlayers[index];
-                player.SetPlayerID(index + 1);
+                if (player.PlayerID != index + 1)
+                    player.SetPlayerID(index + 1);
                 m_Players.Add(player.PlayerID, player);
             }
         }

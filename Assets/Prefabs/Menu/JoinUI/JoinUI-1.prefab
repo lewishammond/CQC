@@ -1961,6 +1961,7 @@ GameObject:
   - component: {fileID: 8334927470907599808}
   - component: {fileID: 1195841185670254064}
   - component: {fileID: 6363162129237186396}
+  - component: {fileID: 2583118605941592372}
   m_Layer: 0
   m_Name: PlayerID
   m_TagString: Untagged
@@ -2089,6 +2090,20 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &2583118605941592372
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5188314387043726248}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fa181d7618e68de4abd46634ea9ef0dc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Menu.PlayerJoin::CQC.Game.Menu.PlayerJoin.PlayerIdText
+  beforeLetter: P
+  idText: {fileID: 6363162129237186396}
 --- !u!1 &5439692784091985028
 GameObject:
   m_ObjectHideFlags: 0

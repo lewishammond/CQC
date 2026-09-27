@@ -231,6 +231,8 @@ namespace CQC.Game.Splitscreen.Tests
                 PlayerID = playerID;
             }
 
+            public event Action PlayerInfoUpdated;
+
             public int PlayerID { get; private set; }
             public UnityEngine.InputSystem.Users.InputUser InputUser => default;
             public IAccount Account { get; }
@@ -240,6 +242,7 @@ namespace CQC.Game.Splitscreen.Tests
             public void SetPlayerID(int playerID)
             {
                 PlayerID = playerID;
+                PlayerInfoUpdated?.Invoke();
             }
         }
     }
