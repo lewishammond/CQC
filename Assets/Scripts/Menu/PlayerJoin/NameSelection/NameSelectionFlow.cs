@@ -41,6 +41,17 @@ namespace CQC.Game.Menu.PlayerJoin.NameSelection
 
         public bool IsOpen => active != null;
 
+        public void SetDisplayedName(string name)
+        {
+            committed = name;
+            if (active != null)
+            {
+                editing = committed.ToCharArray();
+                editingIndex = 0;
+                active.Apply(committed, editingIndex);
+            }
+        }
+
         private void OnEnable()
         {
             if (input == null)
