@@ -79,6 +79,20 @@ namespace CQC.Game.Menu.PlayerJoin.NameSelection
 
         public char CurrentChar => currentChar;
 
+        /// <summary>Raised when input rolls this slot to a new character (not by <see cref="SetChar"/>).</summary>
+        public event Action<char> CharChanged;
+
+        /// <summary>Shows <paramref name="c"/> immediately without rolling. Needs the slot to have awoken.</summary>
+        public void SetChar(char c)
+        {
+            CompleteRoll();
+            currentChar = c;
+            letterText.text = c.ToString();
+            letterFit = FitScale(letterText, c);
+            SetOnDrum(letterText, 0f);
+            HideIncoming();
+        }
+
         private void Awake()
         {
             if (input == null)
@@ -210,6 +224,7 @@ namespace CQC.Game.Menu.PlayerJoin.NameSelection
             }
 
             currentChar = nextChar;
+            CharChanged?.Invoke(nextChar);
             incomingText.text = nextChar.ToString();
             incomingFit = FitScale(incomingText, nextChar);
 

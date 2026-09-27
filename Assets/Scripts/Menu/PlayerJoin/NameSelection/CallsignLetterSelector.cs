@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -22,20 +23,38 @@ namespace CQC.Game.Menu.PlayerJoin.NameSelection
         [SerializeField, Min(0f)] private float repeatDelay = 0.4f;
         [SerializeField, Min(0.01f)] private float repeatInterval = 0.15f;
 
+        [Tooltip("The object that is toggled to open/close this name selection. Defaults to this object's parent (Name).")]
+        [SerializeField] private GameObject panelRoot;
+
         private InputAction navigate;
         private int selectedIndex;
         private int heldSign;
         private float nextRepeatTime;
         private bool started;
 
+        public GameObject PanelRoot => panelRoot != null ? panelRoot : transform.parent.gameObject;
+
+        /// <summary>Raised when input moves the selection to another letter.</summary>
+        public event Action<int> SelectionChanged;
+
+        /// <summary>Raised when input rolls a letter (index, new character).</summary>
+        public event Action<int, char> LetterChanged;
+
         private void Awake()
         {
             if (input == null)
                 input = GetComponentInParent<PlayerInput>();
-            navigate = input.actions["Navigate"];
+            // Map-qualified: the UI map also has a Navigate action, which a bare name would resolve to first.
+            navigate = input.actions["NameUI/Navigate"];
 
             if (letters == null || letters.Length == 0)
                 letters = GetComponentsInChildren<LetterFlicker>(true);
+
+            for (var i = 0; i < letters.Length; i++)
+            {
+                var index = i;
+                letters[i].CharChanged += c => LetterChanged?.Invoke(index, c);
+            }
         }
 
         private void Start()
@@ -74,6 +93,28 @@ namespace CQC.Game.Menu.PlayerJoin.NameSelection
             }
         }
 
+        /// <summary>The callsign currently shown, read left to right.</summary>
+        public string GetCallsign()
+        {
+            var chars = new char[letters.Length];
+            for (var i = 0; i < letters.Length; i++)
+                chars[i] = letters[i].CurrentChar;
+            return new string(chars);
+        }
+
+        /// <summary>
+        /// Shows <paramref name="callsign"/> and selects the letter at <paramref name="index"/> without raising events,
+        /// so another layout's state can be mirrored. Needs the selector to have awoken (panel activated).
+        /// </summary>
+        public void Apply(string callsign, int index)
+        {
+            for (var i = 0; i < letters.Length && i < callsign.Length; i++)
+                letters[i].SetChar(callsign[i]);
+
+            selectedIndex = Mathf.Clamp(index, 0, letters.Length - 1);
+            ApplySelection();
+        }
+
         private void Move(int sign)
         {
             var next = Mathf.Clamp(selectedIndex + sign, 0, letters.Length - 1);
@@ -82,6 +123,7 @@ namespace CQC.Game.Menu.PlayerJoin.NameSelection
 
             selectedIndex = next;
             ApplySelection();
+            SelectionChanged?.Invoke(selectedIndex);
         }
 
         private void ApplySelection()

@@ -10,6 +10,8 @@ GameObject:
   m_Component:
   - component: {fileID: 6744924755657427362}
   - component: {fileID: 2152177033735470204}
+  - component: {fileID: 2380145261563419842}
+  - component: {fileID: 1506456652719074341}
   m_Layer: 0
   m_Name: JoinUI
   m_TagString: Untagged
@@ -48,6 +50,59 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.Menu.PlayerJoin::CQC.Game.Menu.PlayerJoin.PlayerJoinUI
   cutout: {fileID: 0}
+  playerInput: {fileID: 0}
+--- !u!114 &2380145261563419842
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2267678040521428605}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62899f850307741f2a39c98a8b639597, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.PlayerInput
+  m_Actions: {fileID: -944628639613478452, guid: 9493d8923cd790d49b16cd8c9e043744, type: 3}
+  m_NotificationBehavior: 0
+  m_UIInputModule: {fileID: 0}
+  m_DeviceLostEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  m_DeviceRegainedEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  m_ControlsChangedEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  m_ActionEvents: []
+  m_NeverAutoSwitchControlSchemes: 0
+  m_DefaultControlScheme: 
+  m_DefaultActionMap: JoinUI
+  m_SplitScreenIndex: -1
+  m_Camera: {fileID: 0}
+--- !u!114 &1506456652719074341
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2267678040521428605}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f8a1c5d9e2b4a7c8d6e0b1f4a9c7e25, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Menu.PlayerJoin.NameSelection::CQC.Game.Menu.PlayerJoin.NameSelection.NameSelectionFlow
+  input: {fileID: 0}
+  onOpened:
+    m_PersistentCalls:
+      m_Calls: []
+  onConfirmed:
+    m_PersistentCalls:
+      m_Calls: []
+  onExited:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &5193545601691209725
 GameObject:
   m_ObjectHideFlags: 0
@@ -368,7 +423,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite name="xbox_xbox_lb">
+  m_text: '[Input:JoinUI/PrevShip]'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: a7553a2fc206a3b4c9fa6ac35b94d4b2, type: 2}
   m_sharedMaterial: {fileID: 7522138957899604798, guid: a7553a2fc206a3b4c9fa6ac35b94d4b2, type: 2}
@@ -399,8 +454,8 @@ MonoBehaviour:
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMin: 15
+  m_fontSizeMax: 60
   m_fontStyle: 2
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -459,6 +514,7 @@ MonoBehaviour:
   template: '[Input:JoinUI/PrevShip]'
   previewControllerType: 2
   matchFontSizeOf: {fileID: 4421512748742625510}
+  maxGlyphScale: 2
 --- !u!1001 &2615583609669642324
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -467,9 +523,13 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 6744924755657427362}
     m_Modifications:
+    - target: {fileID: 67671291494563545, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
+      propertyPath: m_text
+      value: '[Input:JoinUI/Ready]'
+      objectReference: {fileID: 0}
     - target: {fileID: 165937907989145452, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_text
-      value: <sprite name="xbox_xbox_lb">
+      value: '[Input:JoinUI/PrevShip]'
       objectReference: {fileID: 0}
     - target: {fileID: 165937907989145452, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_fontSize
@@ -521,7 +581,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1862596185516279327, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_text
-      value: <sprite name="xbox_xbox_rb">
+      value: '[Input:JoinUI/NextShip]'
       objectReference: {fileID: 0}
     - target: {fileID: 1862596185516279327, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_fontSize
@@ -577,7 +637,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3159651688451710382, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_Enabled
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3297070298458199853, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_Sprite
@@ -707,6 +767,10 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 4591385768449224138, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
+      propertyPath: m_text
+      value: "Change Letter [Input:NameUI/ChangeLetter] / Navigate [Input:NameUI/Navigate] \nConfirm [Input:NameUI/Confirm] / Exit [Input:NameUI/Exit]"
+      objectReference: {fileID: 0}
     - target: {fileID: 4681717105523461964, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_AnchorMax.y
       value: 1
@@ -802,6 +866,10 @@ PrefabInstance:
     - target: {fileID: 6329059864849428649, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: -21.95
+      objectReference: {fileID: 0}
+    - target: {fileID: 6371395712456813361, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
+      propertyPath: m_text
+      value: '[Input:JoinLeave/Leave]'
       objectReference: {fileID: 0}
     - target: {fileID: 6514206642923788689, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_AnchorMax.y
@@ -938,6 +1006,10 @@ PrefabInstance:
     - target: {fileID: 8430707434837694830, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_IsActive
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8468339539999156062, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
+      propertyPath: m_text
+      value: '[Input:JoinUI/ChangeName]'
       objectReference: {fileID: 0}
     - target: {fileID: 8623120150837428260, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_AnchorMax.y
@@ -1160,6 +1232,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1999501035728965199, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
+      propertyPath: m_text
+      value: '[Input:JoinUI/ChangeName]'
+      objectReference: {fileID: 0}
+    - target: {fileID: 1999501035728965199, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_fontSize
       value: 59
       objectReference: {fileID: 0}
@@ -1299,6 +1375,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3914064360334590496, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
+      propertyPath: m_text
+      value: '[Input:JoinLeave/Leave]'
+      objectReference: {fileID: 0}
     - target: {fileID: 4174665343293577656, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -1314,6 +1394,10 @@ PrefabInstance:
     - target: {fileID: 4174665343293577656, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4312514712095649434, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
+      propertyPath: m_GridColumns
+      value: 50
       objectReference: {fileID: 0}
     - target: {fileID: 4578920026471115399, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_Spacing
@@ -1337,7 +1421,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5035978831392765119, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_Enabled
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5075042124259696538, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: playerJoinUI
@@ -1349,7 +1433,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5309965450258861807, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_fontSize
-      value: 31
+      value: 43
       objectReference: {fileID: 0}
     - target: {fileID: 5796645716410684418, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_IsActive
@@ -1362,6 +1446,10 @@ PrefabInstance:
     - target: {fileID: 5829067038424517907, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_AnchoredPosition.x
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5876585564070659291, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
+      propertyPath: m_text
+      value: "Change Letter [Input:NameUI/ChangeLetter] / Navigate [Input:NameUI/Navigate] \nConfirm [Input:NameUI/Confirm] / Exit [Input:NameUI/Exit]"
       objectReference: {fileID: 0}
     - target: {fileID: 6154019269944472059, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_text
@@ -1487,6 +1575,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7983290900093310920, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
+      propertyPath: m_text
+      value: '[Input:JoinUI/Ready]'
+      objectReference: {fileID: 0}
     - target: {fileID: 8405540558855295659, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_AnchoredPosition.x
       value: -142
@@ -1513,7 +1605,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8638879576927235854, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_text
-      value: <sprite name="xbox_xbox_rb">
+      value: '[Input:JoinUI/NextShip]'
       objectReference: {fileID: 0}
     - target: {fileID: 8638879576927235854, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_fontSize
@@ -1704,6 +1796,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: -24.45
       objectReference: {fileID: 0}
+    - target: {fileID: 1100016317983446466, guid: df7c3e245af56a34082907a0004e15be, type: 3}
+      propertyPath: m_text
+      value: '[Input:JoinLeave/Leave]'
+      objectReference: {fileID: 0}
     - target: {fileID: 1504749583569072382, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_AnchorMax.y
       value: 1
@@ -1799,6 +1895,10 @@ PrefabInstance:
     - target: {fileID: 2343226064899915479, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: -50
+      objectReference: {fileID: 0}
+    - target: {fileID: 2497844497806612909, guid: df7c3e245af56a34082907a0004e15be, type: 3}
+      propertyPath: m_text
+      value: '[Input:JoinUI/ChangeName]'
       objectReference: {fileID: 0}
     - target: {fileID: 2580657253708785565, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_IsActive
@@ -1946,11 +2046,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5690000141421132012, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_text
-      value: <sprite name="xbox_xbox_rb">
+      value: '[Input:JoinUI/NextShip]'
       objectReference: {fileID: 0}
     - target: {fileID: 6152535025122335135, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_text
-      value: <sprite name="xbox_xbox_lb">
+      value: '[Input:JoinUI/PrevShip]'
       objectReference: {fileID: 0}
     - target: {fileID: 6184424979371225738, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_AnchorMax.y
@@ -1967,6 +2067,10 @@ PrefabInstance:
     - target: {fileID: 6184424979371225738, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: -24.45
+      objectReference: {fileID: 0}
+    - target: {fileID: 6332024833938833450, guid: df7c3e245af56a34082907a0004e15be, type: 3}
+      propertyPath: m_text
+      value: '[Input:JoinUI/Ready]'
       objectReference: {fileID: 0}
     - target: {fileID: 6963319904558055181, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_AnchorMax.y
@@ -2064,6 +2168,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7536867024049607481, guid: df7c3e245af56a34082907a0004e15be, type: 3}
+      propertyPath: m_text
+      value: "Change Letter [Input:NameUI/ChangeLetter] / Navigate [Input:NameUI/Navigate] \nConfirm [Input:NameUI/Confirm] / Exit [Input:NameUI/Exit]"
+      objectReference: {fileID: 0}
     - target: {fileID: 7594288734510056416, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_IsActive
       value: 1
@@ -2098,7 +2206,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9004635054924014429, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_Enabled
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 9186125132717836408, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: playerJoinUI
