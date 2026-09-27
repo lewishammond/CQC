@@ -15,6 +15,8 @@ namespace CQC.Game.Menu.PlayerJoin
         [SerializeField] private PlayerInput playerInput;
 
         private readonly List<InputDevice> unpairScratch = new();
+        private List<SubJoinUI> layoutCache;
+        private List<PlayerJoinControllerGlyphImage> controllerGlyphCache;
 
         public event Action PlayerChanged;
         public event Action<bool> DeviceConnectionChanged;
@@ -25,6 +27,18 @@ namespace CQC.Game.Menu.PlayerJoin
         private void OnEnable()
         {
             InputUser.onChange += OnInputUserChange;
+            // PlayerInput may not have acquired its InputUser yet, so the owner re-syncs through
+            // SyncInputUser once the whole view is active.
+            AssignInputUser(logWarnings: false);
+        }
+
+        /// <summary>
+        /// Re-pairs this view's PlayerInput with its player's devices. A pooled view is re-enabled for a
+        /// different player, and its own OnEnable can run before PlayerInput has a valid InputUser, so the
+        /// owner calls this once the whole view is active.
+        /// </summary>
+        internal void SyncInputUser()
+        {
             AssignInputUser();
         }
 
@@ -33,7 +47,7 @@ namespace CQC.Game.Menu.PlayerJoin
         /// is created already paired to those devices (see PersistentJoinUiManager.CreateView), so this only
         /// needs to re-sync when the player's own devices change later (e.g. a lost device is regained).
         /// </summary>
-        private void AssignInputUser()
+        private void AssignInputUser(bool logWarnings = true)
         {
             if (playerInput == null && !TryGetComponent(out playerInput))
                 return;
@@ -43,7 +57,8 @@ namespace CQC.Game.Menu.PlayerJoin
 
             if (!playerInput.user.valid)
             {
-                Debug.LogWarning("JoinUI PlayerInput has no valid InputUser to sync with its player.", this);
+                if (logWarnings)
+                    Debug.LogWarning("JoinUI PlayerInput has no valid InputUser to sync with its player.", this);
                 return;
             }
 
@@ -101,18 +116,18 @@ namespace CQC.Game.Menu.PlayerJoin
         public void ConfigureJoinUi(SplitscreenCamera camera, IPlayer player, int playerCount,
             float hudScale, SplitScreenPlayerUiManager.HudPadding padding)
         {
-            var layouts = new List<SubJoinUI>();
-            foreach (var marker in GetComponentsInChildren<SubJoinUI>(true))
-            {
-                var existingIndex = layouts.FindIndex(layout => layout.gameObject == marker.gameObject);
-                if (existingIndex < 0)
-                    layouts.Add(marker);
-                else if (marker.PlayerCount > layouts[existingIndex].PlayerCount)
-                    layouts[existingIndex] = marker;
-            }
-
+            var layouts = GetLayouts();
             var layoutCount = playerCount == 1 ? 1 : playerCount == 2 ? 2 : 4;
-            var selectedLayout = layouts.Find(layout => layout.PlayerCount == layoutCount);
+
+            SubJoinUI selectedLayout = null;
+            foreach (var layout in layouts)
+            {
+                if (layout.PlayerCount == layoutCount)
+                {
+                    selectedLayout = layout;
+                    break;
+                }
+            }
 
             if (selectedLayout == null)
             {
@@ -120,7 +135,6 @@ namespace CQC.Game.Menu.PlayerJoin
                 return;
             }
 
-      
             foreach (var layout in layouts)
             {
                 layout.Configure(camera.WorldCamera, hudScale, padding);
@@ -133,9 +147,34 @@ namespace CQC.Game.Menu.PlayerJoin
             RefreshControllerGlyphs();
         }
 
+        /// <summary>
+        /// The layout markers never change after the view is built, so they are cached: configuring
+        /// every view again on each join would otherwise allocate a component array per view per join.
+        /// </summary>
+        private List<SubJoinUI> GetLayouts()
+        {
+            if (layoutCache != null)
+                return layoutCache;
+
+            layoutCache = new List<SubJoinUI>();
+            foreach (var marker in GetComponentsInChildren<SubJoinUI>(true))
+            {
+                var existingIndex = layoutCache.FindIndex(layout => layout.gameObject == marker.gameObject);
+                if (existingIndex < 0)
+                    layoutCache.Add(marker);
+                else if (marker.PlayerCount > layoutCache[existingIndex].PlayerCount)
+                    layoutCache[existingIndex] = marker;
+            }
+
+            return layoutCache;
+        }
+
         private void RefreshControllerGlyphs()
         {
-            foreach (var controllerGlyph in GetComponentsInChildren<PlayerJoinControllerGlyphImage>(true))
+            controllerGlyphCache ??= new List<PlayerJoinControllerGlyphImage>(
+                GetComponentsInChildren<PlayerJoinControllerGlyphImage>(true));
+
+            foreach (var controllerGlyph in controllerGlyphCache)
                 controllerGlyph.Refresh();
         }
 

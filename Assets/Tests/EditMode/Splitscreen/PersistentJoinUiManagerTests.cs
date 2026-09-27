@@ -95,7 +95,8 @@ namespace CQC.Game.Splitscreen.Tests
 
                 Assert.That(GetUi(manager, p1), Is.SameAs(p1Ui));
                 Assert.That(GetUi(manager, p3), Is.SameAs(p3Ui));
-                Assert.That(p2Ui == null, Is.True);
+                Assert.That(p2Ui == null, Is.False, "A leaving player's view is pooled, not destroyed.");
+                Assert.That(p2Ui.gameObject.activeSelf, Is.False);
                 Assert.That(GetUi(manager, p2), Is.Null);
 
                 var p3Layout = p3Ui.transform.Find("Layout 2");
@@ -112,8 +113,9 @@ namespace CQC.Game.Splitscreen.Tests
                 SetupMethod.Invoke(manager, new object[] { joinedCameras, new[] { p1, p3, p4 } });
                 Assert.That(GetUi(manager, p1), Is.SameAs(p1Ui));
                 Assert.That(GetUi(manager, p3), Is.SameAs(p3Ui));
-                Assert.That(GetUi(manager, p4), Is.Not.Null);
-                Assert.That(GetUi(manager, p4), Is.Not.SameAs(p2Ui));
+                Assert.That(GetUi(manager, p4), Is.SameAs(p2Ui),
+                    "A joining player reuses the most recently pooled view.");
+                Assert.That(p2Ui.gameObject.activeSelf, Is.True);
                 Assert.That(p3Ui.transform.Find("Layout 4").gameObject.activeSelf, Is.True);
             }
             finally

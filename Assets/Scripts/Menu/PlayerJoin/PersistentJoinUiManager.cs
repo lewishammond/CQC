@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using CQC.Game.Splitscreen;
@@ -8,6 +9,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
+using PlayerCapacity = Game.Player.PlayerCount;
+
 namespace CQC.Game.Menu.PlayerJoin
 {
     /// <summary>Keeps each player's JoinUI instance while split-screen viewports are rebuilt.</summary>
@@ -15,12 +18,24 @@ namespace CQC.Game.Menu.PlayerJoin
     {
         [SerializeField] private GameObject joinUiTemplate;
 
+        [Tooltip("Views built the first time the manager is set up. Instantiating a JoinUI is expensive, " +
+                 "so pre-spawning every supported slot means joining a player only shows a pooled view.")]
+        [SerializeField, Range(0, PlayerCapacity.MaxSupported)]
+        private int prewarmViewCount = PlayerCapacity.MaxSupported;
+
         private readonly Dictionary<IPlayer, PlayerJoinUI> m_Views = new(PlayerReferenceComparer.Instance);
         private readonly List<IPlayer> m_OrderedPlayers = new();
         private readonly List<IPlayer> m_RemovedPlayers = new();
+
+        // A player who leaves returns their view to the pool instead of destroying it, so the next
+        // join reuses an already built view rather than instantiating one mid-frame.
+        private readonly List<PlayerJoinUI> m_FreeViews = new();
+        private readonly List<PlayerJoinUI> m_ShownViews = new();
+        private readonly List<InputActionAsset> m_OwnedActions = new();
         private SplitscreenCamera[] m_Cameras;
         private GameObject m_ViewTemplate;
         private InputActionAsset m_ViewTemplateActions;
+        private bool m_HasPrewarmed;
 
         protected override void OnUIFlagsChanged()
         {
@@ -34,6 +49,8 @@ namespace CQC.Game.Menu.PlayerJoin
                 throw new ArgumentNullException(nameof(cameras));
             if (players != null && players.Count != cameras.Length)
                 throw new ArgumentException("Each split-screen camera must have a player.", nameof(players));
+
+            BeginPrewarm();
 
             const float yProgression = 100f;
             for (int i = 0; i < cameras.Length; i++)
@@ -94,15 +111,22 @@ namespace CQC.Game.Menu.PlayerJoin
                     DestroyView(view.gameObject);
             }
 
-            m_Views.Clear();
-            m_OrderedPlayers.Clear();
-            if (m_ViewTemplateActions != null)
+            foreach (var view in m_FreeViews)
             {
-                if (Application.isPlaying)
-                    Destroy(m_ViewTemplateActions);
-                else
-                    DestroyImmediate(m_ViewTemplateActions);
+                if (view != null)
+                    DestroyView(view.gameObject);
             }
+
+            m_Views.Clear();
+            m_FreeViews.Clear();
+            m_OrderedPlayers.Clear();
+
+            foreach (var actions in m_OwnedActions)
+                DestroyPooledObject(actions);
+            m_OwnedActions.Clear();
+
+            if (m_ViewTemplateActions != null)
+                DestroyPooledObject(m_ViewTemplateActions);
             base.OnDestroy();
         }
 
@@ -122,10 +146,11 @@ namespace CQC.Game.Menu.PlayerJoin
             {
                 var view = m_Views[player];
                 if (view != null)
-                    DestroyView(view.gameObject);
+                    ReleaseView(view);
                 m_Views.Remove(player);
             }
 
+            m_ShownViews.Clear();
             m_OrderedPlayers.Clear();
             for (var playerIndex = 0; playerIndex < players.Count; playerIndex++)
             {
@@ -134,22 +159,91 @@ namespace CQC.Game.Menu.PlayerJoin
                     throw new ArgumentException("Split-screen players cannot be null.", nameof(players));
 
                 m_OrderedPlayers.Add(player);
-                if (!m_Views.TryGetValue(player, out var view) || view == null)
+                var isNewView = !m_Views.TryGetValue(player, out var view) || view == null;
+                if (isNewView)
                 {
-                    view = CreateView(player);
+                    view = TakeView();
                     if (view == null)
                         continue;
                     m_Views[player] = view;
                 }
 
                 view.name = $"Player {player.PlayerID} HUD";
+                // A pooled view is still disabled here, so its layout and player are set before it shows.
                 view.ConfigureJoinUi(m_Cameras[playerIndex], player, players.Count,
                     GetHudScaleForPlayerCount(players.Count),
                     GetHudPaddingForPlayer(players.Count, playerIndex + 1));
+
+                if (isNewView)
+                    m_ShownViews.Add(view);
+            }
+
+            foreach (var view in m_ShownViews)
+            {
+                view.gameObject.SetActive(true);
+                // PlayerInput only has a valid InputUser once the whole view is active.
+                view.SyncInputUser();
+            }
+
+            m_ShownViews.Clear();
+        }
+
+        private void Start()
+        {
+            // Building the pool here keeps it off the join path: Start runs before any LateUpdate,
+            // so the first join finds views already waiting.
+            BeginPrewarm();
+        }
+
+        /// <summary>
+        /// Fills the pool one view per frame. Instantiating a JoinUI costs a few milliseconds
+        /// (TextMeshPro constructors and prefab deserialization), so building all of them in one
+        /// call would only move the spike from the join to the scene's first frame.
+        /// </summary>
+        private void BeginPrewarm()
+        {
+            // Edit Mode has no coroutines and no frames to spread the work over.
+            if (m_HasPrewarmed || prewarmViewCount <= 0 || !Application.isPlaying)
+                return;
+
+            m_HasPrewarmed = true;
+            StartCoroutine(PrewarmOverFrames());
+        }
+
+        private IEnumerator PrewarmOverFrames()
+        {
+            while (m_FreeViews.Count < prewarmViewCount)
+            {
+                var view = CreateView();
+                if (view == null)
+                    yield break;
+
+                m_FreeViews.Add(view);
+                yield return null;
             }
         }
 
-        private PlayerJoinUI CreateView(IPlayer player)
+        private PlayerJoinUI TakeView()
+        {
+            while (m_FreeViews.Count > 0)
+            {
+                var lastIndex = m_FreeViews.Count - 1;
+                var pooled = m_FreeViews[lastIndex];
+                m_FreeViews.RemoveAt(lastIndex);
+                if (pooled != null)
+                    return pooled;
+            }
+
+            return CreateView();
+        }
+
+        private void ReleaseView(PlayerJoinUI view)
+        {
+            view.gameObject.SetActive(false);
+            m_FreeViews.Add(view);
+        }
+
+        private PlayerJoinUI CreateView()
         {
             if (joinUiTemplate == null || !joinUiTemplate.TryGetComponent<PlayerJoinUI>(out _))
             {
@@ -157,33 +251,37 @@ namespace CQC.Game.Menu.PlayerJoin
                 return null;
             }
 
-            GameObject viewObject;
-            if (player.InputUser.valid && player.InputUser.pairedDevices.Count > 0)
-            {
-                // Pairs the view's own PlayerInput to only this player's devices from the moment it enables,
-                // so its actions never react to another player's device.
-                var input = PlayerInput.Instantiate(GetViewTemplate(), controlScheme: null,
-                    pairWithDevices: player.InputUser.pairedDevices.ToArray());
-                viewObject = input.gameObject;
-            }
-            else
-            {
-                viewObject = Instantiate(joinUiTemplate);
-            }
-
+            // The template is inactive, so the clone starts disabled and nothing on it reacts to input
+            // until the view is assigned a player and shown.
+            var viewObject = Instantiate(GetViewTemplate());
+            viewObject.SetActive(false);
             SceneManager.MoveGameObjectToScene(viewObject, gameObject.scene);
-            var view = viewObject.GetComponent<PlayerJoinUI>();
+
+            if (viewObject.TryGetComponent<PlayerInput>(out var input))
+            {
+                // Each view needs its own actions asset: pairing one shared asset to a player's devices
+                // restricts it to those devices and hides every other device from the other views.
+                if (input.actions != null)
+                {
+                    var actions = Instantiate(input.actions);
+                    actions.name = input.actions.name;
+                    input.actions = actions;
+                    m_OwnedActions.Add(actions);
+                }
+
+                // Auto-switching would pair devices from other players with this view's user.
+                input.neverAutoSwitchControlSchemes = true;
+            }
 
             ApplyCurrentUIFlagsTo(viewObject);
 
-            return view;
+            return viewObject.GetComponent<PlayerJoinUI>();
         }
 
         /// <summary>
-        /// PlayerInput only copies its actions when another active PlayerInput already uses them, so the first
-        /// view would run on the project-wide asset. Pairing it to its player then restricts that shared asset to
-        /// the player's devices, which hides every other device from the join action. Views are made from an
-        /// inactive copy of the prefab that has its own actions asset instead.
+        /// PlayerInput only copies its actions when another active PlayerInput already uses them, so views are
+        /// made from an inactive copy of the prefab that has its own actions asset, and each view then clones
+        /// that asset again for itself.
         /// </summary>
         private GameObject GetViewTemplate()
         {
@@ -194,8 +292,11 @@ namespace CQC.Game.Menu.PlayerJoin
             holder.SetActive(false);
             holder.transform.SetParent(transform, false);
             m_ViewTemplate = Instantiate(joinUiTemplate, holder.transform);
+            m_ViewTemplate.SetActive(false);
 
-            var input = m_ViewTemplate.GetComponent<PlayerInput>();
+            if (!m_ViewTemplate.TryGetComponent<PlayerInput>(out var input))
+                return m_ViewTemplate;
+
             var shared = input.actions;
             if (shared != null)
             {
@@ -232,10 +333,18 @@ namespace CQC.Game.Menu.PlayerJoin
         private static void DestroyView(GameObject viewObject)
         {
             viewObject.SetActive(false);
+            DestroyPooledObject(viewObject);
+        }
+
+        private static void DestroyPooledObject(UnityEngine.Object target)
+        {
+            if (target == null)
+                return;
+
             if (Application.isPlaying)
-                Destroy(viewObject);
+                Destroy(target);
             else
-                DestroyImmediate(viewObject);
+                DestroyImmediate(target);
         }
 
         [NoAutoStaticsCleanup]

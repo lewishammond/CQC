@@ -20,6 +20,9 @@ namespace CQC.Game.Splitscreen.Tests
         private static readonly FieldInfo UseCinemachineField = typeof(SplitscreenCameraManager)
             .GetField("useCinemachine", BindingFlags.Instance | BindingFlags.NonPublic);
 
+        private static readonly FieldInfo PrewarmCountField = typeof(SplitscreenCameraManager)
+            .GetField("prewarmCount", BindingFlags.Instance | BindingFlags.NonPublic);
+
         private static readonly FieldInfo CinemachineCameraField = typeof(SplitscreenCMCamera)
             .GetField("cinemachineCamera", BindingFlags.Instance | BindingFlags.NonPublic);
 
@@ -42,6 +45,7 @@ namespace CQC.Game.Splitscreen.Tests
                 var manager = managerObject.AddComponent<SplitscreenCameraManager>();
                 CameraPrefabField.SetValue(manager, outputCameraPrefab);
                 CinemachineCameraPrefabField.SetValue(manager, cinemachineCameraPrefab);
+                PrewarmCountField.SetValue(manager, 0);
 
                 manager.CreateCameras(2);
 
@@ -91,6 +95,7 @@ namespace CQC.Game.Splitscreen.Tests
                 var manager = managerObject.AddComponent<SplitscreenCameraManager>();
                 CameraPrefabField.SetValue(manager, outputCameraPrefab);
                 UseCinemachineField.SetValue(manager, false);
+                PrewarmCountField.SetValue(manager, 0);
 
                 manager.CreateCameras(2);
 
@@ -131,6 +136,47 @@ namespace CQC.Game.Splitscreen.Tests
                     Assert.That(manager.GetCameraForPlayer(playerIndex, out var camera), Is.True);
                     Assert.That(camera.gameObject.scene, Is.EqualTo(managerScene));
                 }
+            }
+            finally
+            {
+                Object.DestroyImmediate(managerObject);
+                Object.DestroyImmediate(outputCameraPrefab);
+                EditorSceneManager.ClosePreviewScene(managerScene);
+            }
+        }
+
+        [Test]
+        public void CreateCameras_ReusesPooledCamerasInsteadOfRecreatingThem()
+        {
+            var managerScene = EditorSceneManager.NewPreviewScene();
+            var managerObject = new GameObject("Split-screen Camera Manager");
+            var outputCameraPrefab = CreateOutputCameraPrefab(typeof(SplitscreenCamera), false);
+
+            SceneManager.MoveGameObjectToScene(managerObject, managerScene);
+
+            try
+            {
+                var manager = managerObject.AddComponent<SplitscreenCameraManager>();
+                CameraPrefabField.SetValue(manager, outputCameraPrefab);
+                UseCinemachineField.SetValue(manager, false);
+                PrewarmCountField.SetValue(manager, 4);
+
+                manager.CreateCameras(2);
+                Assert.That(manager.GetCameraForPlayer(0, out var firstCamera), Is.True);
+                Assert.That(manager.GetCameraForPlayer(1, out var secondCamera), Is.True);
+
+                manager.CreateCameras(1);
+                Assert.That(manager.GetCameraForPlayer(1, out _), Is.False,
+                    "A camera beyond the player count must not be handed out.");
+                Assert.That(secondCamera.gameObject.activeSelf, Is.False,
+                    "A pooled camera must be hidden rather than destroyed.");
+
+                manager.CreateCameras(3);
+                Assert.That(manager.GetCameraForPlayer(0, out var rejoinedFirst), Is.True);
+                Assert.That(manager.GetCameraForPlayer(1, out var rejoinedSecond), Is.True);
+                Assert.That(rejoinedFirst, Is.SameAs(firstCamera));
+                Assert.That(rejoinedSecond, Is.SameAs(secondCamera));
+                Assert.That(rejoinedSecond.gameObject.activeSelf, Is.True);
             }
             finally
             {

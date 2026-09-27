@@ -1,6 +1,10 @@
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Unity.Cinemachine;
+
+using PlayerCapacity = Game.Player.PlayerCount;
 
 namespace CQC.Game.Splitscreen.Game.Splitscreen
 {
@@ -10,26 +14,100 @@ namespace CQC.Game.Splitscreen.Game.Splitscreen
         [SerializeField] private bool useCinemachine = true;
         [SerializeField] private GameObject cinemachineCameraPrefab;
 
-        private SplitscreenCamera[] m_Cameras;
+        [Tooltip("Cameras to build the first time cameras are requested. Creating a Camera (and its " +
+                 "Cinemachine camera) is expensive, so pre-spawning every supported slot keeps joining " +
+                 "a player free of an instantiation spike.")]
+        [SerializeField, Range(0, PlayerCapacity.MaxSupported)]
+        private int prewarmCount = PlayerCapacity.MaxSupported;
+
+        // Cameras are pooled rather than recreated: a join or leave only toggles which pooled
+        // cameras are active, so no Camera is instantiated or destroyed mid-session.
+        private readonly List<SplitscreenCamera> m_Pool = new();
         private SplitscreenCamera m_EmptyCamera;
+        private int m_ActiveCount;
+        private bool m_HasPrewarmed;
+
+        private void Start()
+        {
+            // Building the pool here keeps camera creation off the join path: Start runs before any
+            // LateUpdate, so a join finds the cameras it needs already built.
+            BeginPrewarm();
+        }
+
+        /// <summary>
+        /// Fills the pool one camera per frame. A Camera (with its Cinemachine camera) costs a couple
+        /// of milliseconds to instantiate, so building them in one call would only move the spike from
+        /// the join to the scene's first frame.
+        /// </summary>
+        private void BeginPrewarm()
+        {
+            // Edit Mode has no coroutines and no frames to spread the work over.
+            if (m_HasPrewarmed || prewarmCount <= 0 || !Application.isPlaying)
+                return;
+
+            m_HasPrewarmed = true;
+            StartCoroutine(PrewarmOverFrames());
+        }
+
+        private IEnumerator PrewarmOverFrames()
+        {
+            while (m_Pool.Count < prewarmCount)
+            {
+                GrowPool(m_Pool.Count + 1);
+                yield return null;
+            }
+        }
 
         public void CreateCameras(int count)
         {
-            if (m_Cameras != null)
-                ClearCameras();
+            BeginPrewarm();
+            GrowPool(count);
+
+            for (var index = 0; index < m_Pool.Count; index++)
+                SetCameraActive(m_Pool[index], index < count);
+
+            // An odd player count re-enables this through GetCameraForEmptySlot. Hiding it here keeps
+            // a pooled empty slot from rendering over a layout that no longer has a spare viewport.
+            SetCameraActive(m_EmptyCamera, false);
+
+            m_ActiveCount = count;
+        }
+
+        private void GrowPool(int count)
+        {
+            if (count <= m_Pool.Count)
+                return;
 
             var destinationScene = GetDestinationScene();
-            m_Cameras = new SplitscreenCamera[count];
 
-            for (int i = 0; i < count; i++)
+            for (var index = m_Pool.Count; index < count; index++)
             {
                 var cameraObject = Instantiate(cameraPrefab);
+                cameraObject.SetActive(false);
                 SceneManager.MoveGameObjectToScene(cameraObject, destinationScene);
-                cameraObject.name = $"SplitScreen Camera {i}";
-                m_Cameras[i] = cameraObject.GetComponent<SplitscreenCamera>();
+                cameraObject.name = $"SplitScreen Camera {index}";
+                var camera = cameraObject.GetComponent<SplitscreenCamera>();
+                m_Pool.Add(camera);
 
                 if (useCinemachine)
-                    CreateCinemachineCamera(cameraObject, m_Cameras[i], i, destinationScene);
+                    CreateCinemachineCamera(cameraObject, camera, index, destinationScene);
+            }
+        }
+
+        private static void SetCameraActive(SplitscreenCamera camera, bool active)
+        {
+            if (camera == null)
+                return;
+
+            if (camera.gameObject.activeSelf != active)
+                camera.gameObject.SetActive(active);
+
+            if (camera is SplitscreenCMCamera cinemachineSplitScreenCamera &&
+                cinemachineSplitScreenCamera.CinemachineCamera != null)
+            {
+                var cinemachineObject = cinemachineSplitScreenCamera.CinemachineCamera.gameObject;
+                if (cinemachineObject.activeSelf != active)
+                    cinemachineObject.SetActive(active);
             }
         }
 
@@ -49,6 +127,7 @@ namespace CQC.Game.Splitscreen.Game.Splitscreen
                 throw new System.InvalidOperationException("A Player Cinemachine Camera prefab is required when Cinemachine is enabled.");
 
             var cinemachineObject = Instantiate(cinemachineCameraPrefab);
+            cinemachineObject.SetActive(false);
             SceneManager.MoveGameObjectToScene(cinemachineObject, destinationScene);
             cinemachineObject.name = $"Player {playerIndex} Cinemachine Camera";
             var cinemachineCamera = cinemachineObject.GetComponent<CinemachineCamera>();
@@ -78,13 +157,13 @@ namespace CQC.Game.Splitscreen.Game.Splitscreen
 
         public bool GetCameraForPlayer(int playerIndex, out SplitscreenCamera camera)
         {
-            if (playerIndex < 0 || playerIndex >= m_Cameras.Length)
+            if (playerIndex < 0 || playerIndex >= m_ActiveCount || playerIndex >= m_Pool.Count)
             {
                 camera = null;
                 return false;
             }
 
-            camera = m_Cameras[playerIndex];
+            camera = m_Pool[playerIndex];
             return true;
         }
 
@@ -98,6 +177,7 @@ namespace CQC.Game.Splitscreen.Game.Splitscreen
                 m_EmptyCamera = cameraObject.GetComponent<SplitscreenCamera>();
             }
 
+            SetCameraActive(m_EmptyCamera, true);
             camera = m_EmptyCamera;
         }
 
@@ -115,17 +195,19 @@ namespace CQC.Game.Splitscreen.Game.Splitscreen
 
         public void ClearCameras()
         {
-            for (var index = 0; index < m_Cameras.Length; index++)
+            foreach (var camera in m_Pool)
             {
-                var cam = m_Cameras[index];
-                if (cam != null)
-                {
-                    if (cam is SplitscreenCMCamera cinemachineCamera && cinemachineCamera.CinemachineCamera != null)
-                        Destroy(cinemachineCamera.CinemachineCamera.gameObject);
-                    Destroy(cam.gameObject);
-                }
-                m_Cameras[index] = null;
+                if (camera == null)
+                    continue;
+
+                if (camera is SplitscreenCMCamera cinemachineCamera && cinemachineCamera.CinemachineCamera != null)
+                    Destroy(cinemachineCamera.CinemachineCamera.gameObject);
+                Destroy(camera.gameObject);
             }
+
+            m_Pool.Clear();
+            m_ActiveCount = 0;
+            m_HasPrewarmed = false;
 
             if (m_EmptyCamera != null)
             {
