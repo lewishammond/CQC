@@ -59,7 +59,7 @@ namespace CQC.Game.Menu.PlayerJoin
                     unpairScratch.Add(device);
             }
 
-            foreach (var device in unpairScratch)
+            foreach (var device in unpairScratch)                                             
                 user.UnpairDevice(device);
 
             foreach (var device in playerDevices)

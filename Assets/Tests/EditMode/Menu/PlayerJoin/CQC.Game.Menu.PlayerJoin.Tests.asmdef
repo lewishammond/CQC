@@ -1,0 +1,31 @@
+{
+  "name": "CQC.Game.Menu.PlayerJoin.Tests",
+  "rootNamespace": "CQC.Game.Menu.PlayerJoin.Tests",
+  "references": [
+    "CQC.Game.Player",
+    "CQC.Game.Menu.PlayerJoin",
+    "CQC.Game.Menu.PlayerJoin.NameSelection",
+    "CQC.Game.Player.Names",
+    "CQC.Game.Splitscreen",
+    "Unity.InputSystem",
+    "UnityEngine.TestRunner",
+    "UnityEditor.TestRunner",
+    "Unity.PlatformToolkit",
+    "TextMeshPro"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

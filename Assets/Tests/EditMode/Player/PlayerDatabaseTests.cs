@@ -192,6 +192,7 @@ namespace CQC.Game.Player.Tests
             public int PlayerID { get; private set; }
             public UnityEngine.InputSystem.Users.InputUser InputUser => default;
             public IAccount Account { get; }
+            public string PilotName { get; set; }
             public GameObject SpawnedShip { get; set; }
 
             public void SetPlayerID(int playerID)

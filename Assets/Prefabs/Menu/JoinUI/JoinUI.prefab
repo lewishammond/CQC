@@ -515,6 +515,7 @@ MonoBehaviour:
   previewControllerType: 2
   matchFontSizeOf: {fileID: 4421512748742625510}
   maxGlyphScale: 2
+  glyphSizePercent: 100
 --- !u!1001 &2615583609669642324
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -769,7 +770,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4591385768449224138, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_text
-      value: "Change Letter <sprite name=\"xbox_xbox_dpad_vertical\"> or <sprite name=\"xbox_xbox_stick_l_vertical\"> / Navigate <sprite name=\"xbox_xbox_dpad_horizontal\"> or <sprite name=\"xbox_xbox_stick_l_horizontal\"> \nConfirm <sprite name=\"xbox_xbox_button_a\"> / Exit <sprite name=\"xbox_xbox_button_b\">"
+      value: "Change Letter <size=140%><sprite name=\"xbox_xbox_dpad_vertical\"> or <sprite name=\"xbox_xbox_stick_l_vertical\"></size> / Navigate <size=140%><sprite name=\"xbox_xbox_dpad_horizontal\"> or <sprite name=\"xbox_xbox_stick_l_horizontal\"></size> \nConfirm <size=140%><sprite name=\"xbox_xbox_button_a\"></size> / Exit <size=140%><sprite name=\"xbox_xbox_button_b\"></size>"
       objectReference: {fileID: 0}
     - target: {fileID: 4681717105523461964, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_AnchorMax.y
@@ -987,6 +988,14 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: -21.95
       objectReference: {fileID: 0}
+    - target: {fileID: 7752003103652285324, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
+      propertyPath: nameText
+      value: 
+      objectReference: {fileID: 1219323462282266518}
+    - target: {fileID: 7752003103652285324, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
+      propertyPath: nameSelection
+      value: 
+      objectReference: {fileID: 1506456652719074341}
     - target: {fileID: 7812704617884865916, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_AnchorMax.y
       value: 1
@@ -1054,6 +1063,17 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 4623429250035361273}
   m_SourcePrefab: {fileID: 100100000, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
+--- !u!114 &1219323462282266518 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3794145615753195458, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
+  m_PrefabInstance: {fileID: 2615583609669642324}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!224 &1356458443448126614 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 3935988479707538626, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
@@ -1151,6 +1171,14 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 409431367693525661, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
+      propertyPath: nameText
+      value: 
+      objectReference: {fileID: 7037193643931377116}
+    - target: {fileID: 409431367693525661, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
+      propertyPath: nameSelection
+      value: 
+      objectReference: {fileID: 1506456652719074341}
     - target: {fileID: 589952496119284437, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -1553,7 +1581,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5876585564070659291, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_text
-      value: "Change Letter <sprite name=\"xbox_xbox_dpad_vertical\"> or <sprite name=\"xbox_xbox_stick_l_vertical\"> / Navigate <sprite name=\"xbox_xbox_dpad_horizontal\"> or <sprite name=\"xbox_xbox_stick_l_horizontal\"> \nConfirm <sprite name=\"xbox_xbox_button_a\"> / Exit <sprite name=\"xbox_xbox_button_b\">"
+      value: "Change Letter <size=140%><sprite name=\"xbox_xbox_dpad_vertical\"> or <sprite name=\"xbox_xbox_stick_l_vertical\"></size> / Navigate <size=140%><sprite name=\"xbox_xbox_dpad_horizontal\"> or <sprite name=\"xbox_xbox_stick_l_horizontal\"></size> \nConfirm <size=140%><sprite name=\"xbox_xbox_button_a\"></size> / Exit <size=140%><sprite name=\"xbox_xbox_button_b\"></size>"
       objectReference: {fileID: 0}
     - target: {fileID: 6154019269944472059, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_text
@@ -1926,6 +1954,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 8473872519225675636, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
   m_PrefabInstance: {fileID: 4266196824371780367}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7037193643931377116 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6529569911126017747, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
+  m_PrefabInstance: {fileID: 4266196824371780367}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!224 &7174746215153063644 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6387585055024385491, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
@@ -2184,6 +2223,14 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: -50
       objectReference: {fileID: 0}
+    - target: {fileID: 4376109501079467391, guid: df7c3e245af56a34082907a0004e15be, type: 3}
+      propertyPath: nameText
+      value: 
+      objectReference: {fileID: 2488566222170908932}
+    - target: {fileID: 4376109501079467391, guid: df7c3e245af56a34082907a0004e15be, type: 3}
+      propertyPath: nameSelection
+      value: 
+      objectReference: {fileID: 1506456652719074341}
     - target: {fileID: 4411337746076450411, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_SizeDelta.x
       value: 285
@@ -2382,7 +2429,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7536867024049607481, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_text
-      value: "Change Letter <sprite name=\"xbox_xbox_dpad_vertical\"> or <sprite name=\"xbox_xbox_stick_l_vertical\"> / Navigate <sprite name=\"xbox_xbox_dpad_horizontal\"> or <sprite name=\"xbox_xbox_stick_l_horizontal\"> \nConfirm <sprite name=\"xbox_xbox_button_a\"> / Exit <sprite name=\"xbox_xbox_button_b\">"
+      value: "Change Letter <size=140%><sprite name=\"xbox_xbox_dpad_vertical\"> or <sprite name=\"xbox_xbox_stick_l_vertical\"></size> / Navigate <size=140%><sprite name=\"xbox_xbox_dpad_horizontal\"> or <sprite name=\"xbox_xbox_stick_l_horizontal\"></size> \nConfirm <size=140%><sprite name=\"xbox_xbox_button_a\"></size> / Exit <size=140%><sprite name=\"xbox_xbox_button_b\"></size>"
       objectReference: {fileID: 0}
     - target: {fileID: 7594288734510056416, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_IsActive
@@ -2440,6 +2487,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 7039342876267469361, guid: df7c3e245af56a34082907a0004e15be, type: 3}
   m_PrefabInstance: {fileID: 4684059419019671605}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &2488566222170908932 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7172042820569862449, guid: df7c3e245af56a34082907a0004e15be, type: 3}
+  m_PrefabInstance: {fileID: 4684059419019671605}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1 &2910814541871086549 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 7594288734510056416, guid: df7c3e245af56a34082907a0004e15be, type: 3}

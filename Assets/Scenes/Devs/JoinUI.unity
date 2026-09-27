@@ -193,7 +193,7 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
---- !u!213 &104184284
+--- !u!213 &881620087
 Sprite:
   serializedVersion: 2
   m_ObjectHideFlags: 0
@@ -444,7 +444,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!213 &1607282189
+--- !u!213 &1420570636
 Sprite:
   serializedVersion: 2
   m_ObjectHideFlags: 0
@@ -802,7 +802,7 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
---- !u!213 &1989869719
+--- !u!213 &1739255730
 Sprite:
   serializedVersion: 2
   m_ObjectHideFlags: 0
@@ -1249,7 +1249,7 @@ PrefabInstance:
     - target: {fileID: 1122870851202577914, guid: cd1cecb09a5e1c9478dbc191582ec7cb, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 104184284}
+      objectReference: {fileID: 1739255730}
     - target: {fileID: 1435254053553166396, guid: cd1cecb09a5e1c9478dbc191582ec7cb, type: 3}
       propertyPath: m_Camera
       value: 
@@ -1345,7 +1345,7 @@ PrefabInstance:
     - target: {fileID: 4465315623651236712, guid: cd1cecb09a5e1c9478dbc191582ec7cb, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 1607282189}
+      objectReference: {fileID: 881620087}
     - target: {fileID: 4607692786378355559, guid: cd1cecb09a5e1c9478dbc191582ec7cb, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -1441,7 +1441,7 @@ PrefabInstance:
     - target: {fileID: 9140046064330026928, guid: cd1cecb09a5e1c9478dbc191582ec7cb, type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 1989869719}
+      objectReference: {fileID: 1420570636}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

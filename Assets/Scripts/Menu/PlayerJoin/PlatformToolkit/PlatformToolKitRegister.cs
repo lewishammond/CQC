@@ -5,7 +5,7 @@ namespace CQC.Game.Menu.PlayerJoin
 {
     public class PlatformToolKitRegister : MonoBehaviour
     {
-        private static bool ShouldUsePT => PlatformToolkit.Capabilities.InputOwnership;
+        private static bool ShouldUsePT => PlatformToolkit.Capabilities != null && PlatformToolkit.Capabilities.InputOwnership;
 
         public void StartListening()
         {

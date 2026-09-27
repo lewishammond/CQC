@@ -1819,6 +1819,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.Menu.PlayerJoin::CQC.Game.Menu.PlayerJoin.PlayerRegistar
   monitor: {fileID: 1875102245}
+  defaultNames: {fileID: 11400000, guid: eeb3c939eb474144ea1380f79d614a08, type: 2}
 --- !u!114 &1875102244
 MonoBehaviour:
   m_ObjectHideFlags: 0

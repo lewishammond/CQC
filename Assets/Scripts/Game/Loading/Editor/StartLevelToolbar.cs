@@ -60,6 +60,7 @@ namespace CQC.Game.Loading.Editor
             public int PlayerID { get; private set; }
             public UnityEngine.InputSystem.Users.InputUser InputUser => default;
             public IAccount Account { get; }
+            public string PilotName { get; set; }
             public GameObject SpawnedShip { get; set; }
 
             void IPlayer.SetPlayerID(int playerID)

@@ -172,6 +172,7 @@ GameObject:
   - component: {fileID: 5137589756701533464}
   - component: {fileID: 5325026981142646130}
   - component: {fileID: 6529569911126017747}
+  - component: {fileID: 409431367693525661}
   m_Layer: 0
   m_Name: Callsign
   m_TagString: Untagged
@@ -300,6 +301,20 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &409431367693525661
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1064201267494266531}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 624655e93a0c41c7a4cb681cfc18230e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Menu.PlayerJoin.NameSelection::CQC.Game.Menu.PlayerJoin.NameSelection.NameUpdater
+  nameText: {fileID: 0}
+  nameSelection: {fileID: 0}
 --- !u!1 &1302319983937947037
 GameObject:
   m_ObjectHideFlags: 0

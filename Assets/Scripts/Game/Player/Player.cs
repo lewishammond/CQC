@@ -12,6 +12,7 @@ namespace Game.Player
         int PlayerID { get; }
         InputUser InputUser { get; }
         IAccount Account { get; }
+        string PilotName { get; set; }
         void SetPlayerID(int playerID);
         int PlayerIndex => PlayerID - 1;
         GameObject SpawnedShip { get; set; }
@@ -23,6 +24,7 @@ namespace Game.Player
         {
             PlayerID = id;
             this.m_InputUser = inputUser;
+            m_PilotName = string.Empty;
         }
 
         public Player(int id, InputUser inputUser, IAccount account)
@@ -30,17 +32,24 @@ namespace Game.Player
             PlayerID = id;
             this.m_InputUser = inputUser;
             m_Account = account;
+            m_PilotName = string.Empty;
         }
 
         public int PlayerID { get; private set; }
-        
+
         private readonly IAccount m_Account;
         public IAccount Account => m_Account;
 
         private readonly InputUser m_InputUser;
         public InputUser InputUser => m_InputUser;
-        
-        
+
+        private string m_PilotName;
+        public string PilotName
+        {
+            get => m_PilotName;
+            set => m_PilotName = value ?? string.Empty;
+        }
+
         public GameObject SpawnedShip { get; set; }
 
         void IPlayer.SetPlayerID(int playerID)
