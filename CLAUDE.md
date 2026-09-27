@@ -21,7 +21,9 @@ CQC is a **top-down space game** built in Unity `6000.7.0b1` (URP, Input System,
 - Editor tooling: `unity-editor-tools`
 - Tests: `unity-testing`
 - Performance: `unity-performance`
-- Builds/Addressables/platforms: `unity-platforms`, `unity:unity-cli`, `unity:unity-package-management`
+- Builds/Addressables/platforms: `unity-platforms`, `unity-cli`, `unity:unity-package-management`
+
+**Always use the project-local `unity-cli` skill (`.claude/skills/unity-cli`), never the plugin's `unity:unity-cli`.** The local copy runs forked on Haiku to save usage.
 - Audio: `unity-audio`, `unity:optimize-audio`
 
 ## Layout
