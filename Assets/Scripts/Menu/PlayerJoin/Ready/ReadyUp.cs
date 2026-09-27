@@ -67,7 +67,9 @@ namespace CQC.Game.Menu.PlayerJoin
             if (readyManager.IsReady(player))
                 return;
 
-            Debug.Log($"[ReadyUp] Player {player.PlayerID} pressed Ready.");
+            #if CQC_DEBUG_PLAYER_READY && EXT_DEBUG_ENABLE
+            extDebug.Notifications.DN.Notify(this, $"Player {player.PlayerID} pressed Ready.", 1f);
+            #endif
             readyManager.SetReady(player, true);
         }
 

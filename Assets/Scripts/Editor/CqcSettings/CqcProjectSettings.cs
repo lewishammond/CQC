@@ -8,12 +8,14 @@ internal sealed class CqcProjectSettings : ScriptableSingleton<CqcProjectSetting
     internal const string ExternalDebugSymbol = "EXT_DEBUG_ENABLE";
     internal const string LevelMenuDebugSymbol = "CQC_DEBUG_ALLOW_LVL_MENU";
     internal const string SplitScreenDebugSymbol = "CQC_DEBUG_ALLOW_SPLITCAM_DEBUG";
+    internal const string PlayerReadyDebugSymbol = "CQC_DEBUG_PLAYER_READY";
 
     [SerializeField] private List<string> customSymbols = new()
     {
         ExternalDebugSymbol,
         LevelMenuDebugSymbol,
-        SplitScreenDebugSymbol
+        SplitScreenDebugSymbol,
+        PlayerReadyDebugSymbol
     };
 
     internal IEnumerable<string> CustomSymbols => customSymbols.Where(IsValidSymbol);

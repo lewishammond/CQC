@@ -402,7 +402,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5035978831392765119, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_Enabled
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5137589756701533464, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_SizeDelta.x
@@ -566,7 +566,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7815915570563059325, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_text
-      value: <sprite name="xbox_xbox_lb">
+      value: '[Input:JoinUI/PrevShip]'
       objectReference: {fileID: 0}
     - target: {fileID: 7815915570563059325, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_fontSize
@@ -694,7 +694,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8638879576927235854, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_text
-      value: <sprite name="xbox_xbox_rb">
+      value: '[Input:JoinUI/NextShip]'
       objectReference: {fileID: 0}
     - target: {fileID: 8638879576927235854, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_fontSize

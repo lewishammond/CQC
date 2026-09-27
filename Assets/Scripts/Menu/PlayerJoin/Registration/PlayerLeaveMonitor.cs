@@ -138,7 +138,10 @@ namespace CQC.Game.Menu.PlayerJoin
                 // checks live state rather than relying solely on the retroactive ConsumeLeave flag below.
                 if (readyManager != null && readyManager.IsNameUiOpen(player))
                 {
-                    Debug.Log($"[PlayerLeaveMonitor] Leave suppressed for Player {player.PlayerID}: name selection UI is open.");
+                    #if CQC_DEBUG_PLAYER_READY && EXT_DEBUG_ENABLE
+                    extDebug.Notifications.DN.Notify(this,
+                        $"Leave suppressed for Player {player.PlayerID}: name selection UI is open.", 1f);
+                    #endif
                     return;
                 }
 
@@ -146,13 +149,19 @@ namespace CQC.Game.Menu.PlayerJoin
                 // already handled elsewhere this frame (e.g. the name UI's Exit) is left alone entirely.
                 if (readyManager != null && readyManager.WasLeaveConsumed(player))
                 {
-                    Debug.Log($"[PlayerLeaveMonitor] Leave ignored for Player {player.PlayerID}: already consumed this frame.");
+                    #if CQC_DEBUG_PLAYER_READY && EXT_DEBUG_ENABLE
+                    extDebug.Notifications.DN.Notify(this,
+                        $"Leave ignored for Player {player.PlayerID}: already consumed this frame.", 1f);
+                    #endif
                     return;
                 }
 
                 if (readyManager != null && readyManager.IsReady(player))
                 {
-                    Debug.Log($"[PlayerLeaveMonitor] Leave un-readies Player {player.PlayerID} instead of removing them.");
+                    #if CQC_DEBUG_PLAYER_READY && EXT_DEBUG_ENABLE
+                    extDebug.Notifications.DN.Notify(this,
+                        $"Leave un-readies Player {player.PlayerID} instead of removing them.", 1f);
+                    #endif
                     readyManager.SetReady(player, false);
                     return;
                 }

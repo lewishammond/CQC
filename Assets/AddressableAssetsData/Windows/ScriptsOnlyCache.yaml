@@ -7,6 +7,7 @@ ScriptsOnlyBuild:
     - CQC.Game.Destruction.DestructionObject
     - CQC.Game.Destruction.DestructionObjectGlobalSettings
     - CQC.Game.Destruction.DestructionObjectSettings
+    - CQC.Game.Destruction.OutlineArea
     CQC.Game.Fracture.dll:
     - CQC.Game.Fracture.BreakableObject
     - CQC.Game.Fracture.FractureExplosionCreator
@@ -16,10 +17,7 @@ ScriptsOnlyBuild:
     CQC.Game.Maps.dll:
     - CQC.Game.Maps.Map
     - CQC.Game.Maps.MapVariant
-    CQC.Game.Menu.PlayerJoin.dll:
-    - CQC.Game.Menu.PlayerJoin.PlayerJoinMonitor
     CQC.Game.ParticleSim.dll:
-    - CQC.Game.ParticleSim.SimulatedParticle
     - CQC.Game.ParticleSim.Spawner
     CQC.Game.Ship.dll:
     - CQC.Game.Ship.Engine
@@ -35,7 +33,7 @@ ScriptsOnlyBuild:
     - CQC.Game.Splitscreen.Game.Splitscreen.SplitscreenCameraManager
     - CQC.Game.Splitscreen.Game.Splitscreen.SplitscreenDivider
     - CQC.Game.Splitscreen.SplitScreenPlayerUiManager
-    - CQC.Game.Splitscreen.SplitscreenCamera
+    - CQC.Game.Splitscreen.SplitscreenCMCamera
     - CQC.Game.Splitscreen.SplitscreenController
     CQC.Game.UI.Player.Health.dll:
     - CQC.Game.UI.Player.Health.HealthUI
@@ -69,12 +67,17 @@ ScriptsOnlyBuild:
     - UnityEngine.Rendering.Universal.Bloom
     - UnityEngine.Rendering.Universal.ColorAdjustments
     - UnityEngine.Rendering.Universal.LensDistortion
+    - UnityEngine.Rendering.Universal.MotionBlur
     - UnityEngine.Rendering.Universal.Tonemapping
     - UnityEngine.Rendering.Universal.UniversalAdditionalCameraData
     - UnityEngine.Rendering.Universal.WhiteBalance
     Unity.TextMeshPro.dll:
     - TMPro.TMP_FontAsset
     - TMPro.TextMeshProUGUI
+    Unity.U2D.Physics.dll:
+    - Unity.U2D.Physics.PhysicsAreaCapsule
+    - Unity.U2D.Physics.PhysicsAreaPolygon
+    - Unity.U2D.Physics.PhysicsPose
     UnityEngine.UI.dll:
     - UnityEngine.UI.CanvasScaler
     - UnityEngine.UI.GraphicRaycaster
@@ -129,10 +132,13 @@ ScriptsOnlyBuild:
     - UnityEngine.Rendering.MinFloatParameter
     - UnityEngine.Rendering.TextureParameter
     - UnityEngine.Rendering.Vector2Parameter
+    - UnityEngine.Rendering.VolumeSceneObjectReference
     Unity.RenderPipelines.Universal.Runtime:
     - UnityEngine.Rendering.Universal.BloomFilterModeParameter
     - UnityEngine.Rendering.Universal.DownscaleParameter
     - UnityEngine.Rendering.Universal.HDRACESPresetParameter
+    - UnityEngine.Rendering.Universal.MotionBlurModeParameter
+    - UnityEngine.Rendering.Universal.MotionBlurQualityParameter
     - UnityEngine.Rendering.Universal.NeutralRangeReductionModeParameter
     - UnityEngine.Rendering.Universal.TemporalAA/Settings
     - UnityEngine.Rendering.Universal.TonemappingModeParameter
@@ -144,20 +150,44 @@ ScriptsOnlyBuild:
     - TMPro.TMP_FontFeatureTable
     - TMPro.TMP_FontWeightPair
     - TMPro.VertexGradient
+    Unity.U2D.Physics:
+    - Unity.U2D.Physics.PhysicsArea/ContactBeginUnityEvent
+    - Unity.U2D.Physics.PhysicsArea/ContactEndUnityEvent
+    - Unity.U2D.Physics.PhysicsArea/TriggerBeginUnityEvent
+    - Unity.U2D.Physics.PhysicsArea/TriggerEndUnityEvent
+    - Unity.U2D.Physics.PhysicsCompoundTransform
+    - Unity.U2D.Physics.PhysicsPose/BodyUpdateUnityEvent
     UnityEngine.CoreModule:
     - Unity.Loading.LoadableObjectId
     - Unity.Loading.LoadableSceneId
     - UnityEngine.Color
     - UnityEngine.Color32
     - UnityEngine.DictionarySerialization/SerializedKeyValue`2
+    - UnityEngine.EntityId
     - UnityEngine.Events.PersistentCallGroup
     - UnityEngine.Events.UnityEvent
     - UnityEngine.LayerMask
     - UnityEngine.Rect
     - UnityEngine.RectOffset
     - UnityEngine.Vector2
+    - UnityEngine.Vector2Int
     - UnityEngine.Vector3
+    - UnityEngine.Vector3Int
     - UnityEngine.Vector4
+    UnityEngine.PhysicsCore2DModule:
+    - Unity.U2D.Physics.CapsuleGeometry
+    - Unity.U2D.Physics.PhysicsBody/MassConfiguration
+    - Unity.U2D.Physics.PhysicsBodyDefinition
+    - Unity.U2D.Physics.PhysicsMask
+    - Unity.U2D.Physics.PhysicsRotate
+    - Unity.U2D.Physics.PhysicsShape/ContactFilter
+    - Unity.U2D.Physics.PhysicsShape/MoverData
+    - Unity.U2D.Physics.PhysicsShape/ShapeArray
+    - Unity.U2D.Physics.PhysicsShape/SurfaceMaterial
+    - Unity.U2D.Physics.PhysicsShapeDefinition
+    - Unity.U2D.Physics.PhysicsTransform
+    - Unity.U2D.Physics.PhysicsUserData
+    - Unity.U2D.Physics.PolygonGeometry
     UnityEngine.TextCoreFontEngineModule:
     - UnityEngine.TextCore.FaceInfo
     - UnityEngine.TextCore.Glyph
@@ -170,5 +200,5 @@ ScriptsOnlyBuild:
   scriptHashData: []
   platform: 19
   scenePathNames: []
-  nativeClasses: 0000000012000000820000001c0000001b00000059000000d50000001500000001000000040000000200000019000000d40000007200000008000000a7dd287c89fa5f0430000000350000003c00000032000000de000000e0000000df00000031000000730000008531b47a8531c47a14000000090000009d0000000300000051000000b400000068000000c400000040000000380000003d0000002100000017000000540000004800000002010000i
+  nativeClasses: 0000000012000000820000001500000004000000020000000100000019000000d40000007200000008000000a7dd287c89fa5f041c0000001b00000030000000e0000000de000000df00000073000000310000008531b47a8531c47ad50000001400000051000000b40000000900000003000000680000009d000000c40000001700000021000000400000003800000054000000480000000201000059000000i
   playerPath: 

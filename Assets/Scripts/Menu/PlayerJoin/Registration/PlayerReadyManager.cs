@@ -74,7 +74,10 @@ namespace CQC.Game.Menu.PlayerJoin
 
             if (!ready && AllReady)
             {
-                Debug.Log($"[PlayerReadyManager] Player {player.PlayerID} tried to un-ready while all players are ready; ignored.");
+                #if CQC_DEBUG_PLAYER_READY && EXT_DEBUG_ENABLE
+                extDebug.Notifications.DN.Notify(this,
+                    $"Player {player.PlayerID} tried to un-ready while all players are ready; ignored.", 1f);
+                #endif
                 return;
             }
 
@@ -82,13 +85,18 @@ namespace CQC.Game.Menu.PlayerJoin
             if (!changed)
                 return;
 
-            Debug.Log($"[PlayerReadyManager] Player {player.PlayerID} is now {(ready ? "READY" : "NOT READY")}. ({ReadyCount}/{m_PlayerDatabase?.PlayerCount ?? 0} ready)");
+            #if CQC_DEBUG_PLAYER_READY && EXT_DEBUG_ENABLE
+            extDebug.Notifications.DN.Notify(this,
+                $"Player {player.PlayerID} is now {(ready ? "READY" : "NOT READY")}. ({ReadyCount}/{m_PlayerDatabase?.PlayerCount ?? 0} ready)", 1f);
+            #endif
 
             ReadyChanged?.Invoke(player, ready);
 
             if (ready && AllReady)
             {
-                Debug.Log("[PlayerReadyManager] All players ready.");
+                #if CQC_DEBUG_PLAYER_READY && EXT_DEBUG_ENABLE
+                extDebug.Notifications.DN.Notify(this, "All players ready.", 2f);
+                #endif
                 onAllReady?.Invoke();
             }
         }
