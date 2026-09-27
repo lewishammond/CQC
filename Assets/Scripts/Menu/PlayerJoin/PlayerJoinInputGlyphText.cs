@@ -23,6 +23,8 @@ namespace CQC.Game.Menu.PlayerJoin
         [SerializeField] private TMP_Text matchFontSizeOf;
         [Tooltip("Largest the glyph may grow, as a multiple of the label's font size. It also shrinks to fit its own rect, so a wide glyph cannot run into the label.")]
         [SerializeField, Min(1f)] private float maxGlyphScale = 2f;
+        [Tooltip("Size of inline glyph sprites as a percentage of the surrounding text's font size. Sprites otherwise read smaller than the text's cap height.")]
+        [SerializeField, Range(50f, 250f)] private float glyphSizePercent = 100f;
 
         private readonly List<string> paths = new();
         private PlayerJoinUI playerJoinUI;
@@ -58,6 +60,8 @@ namespace CQC.Game.Menu.PlayerJoin
                 if (!TryResolveAll(actionName, out InputGlyphSet set, paths)
                     || !InputGlyphTextFormatter.TryBuildList(catalog, set, paths, out string tags))
                     return match.Value;
+                if (!Mathf.Approximately(glyphSizePercent, 100f))
+                    tags = $"<size={glyphSizePercent}%>{tags}</size>";
                 return tags;
             });
 

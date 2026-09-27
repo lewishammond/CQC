@@ -91,6 +91,8 @@ namespace CQC.Game.Menu.PlayerJoin.NameSelection
             selector.Apply(committed, editingIndex);
 
             input.SwitchCurrentActionMap(NameMap);
+            // ChangeName (D-pad Up) is also a ChangeLetter press; don't let it roll the first letter.
+            selector.ConsumeCurrentInput();
 
             Opened?.Invoke();
             onOpened?.Invoke();
@@ -155,6 +157,7 @@ namespace CQC.Game.Menu.PlayerJoin.NameSelection
 
             Show(next);
             next.Apply(new string(editing), editingIndex);
+            next.ConsumeCurrentInput();
         }
 
         private void OnLetterChanged(int index, char c)

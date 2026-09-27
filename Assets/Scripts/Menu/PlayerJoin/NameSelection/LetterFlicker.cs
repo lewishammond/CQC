@@ -62,6 +62,7 @@ namespace CQC.Game.Menu.PlayerJoin.NameSelection
         private Color downArrowColor = Color.white;
 
         private InputAction changeLetter;
+        private bool waitForRelease;
         private int heldSign;
         private float nextRepeatTime;
         private float currentInterval;
@@ -136,6 +137,7 @@ namespace CQC.Game.Menu.PlayerJoin.NameSelection
         private void OnDisable()
         {
             heldSign = 0;
+            waitForRelease = false;
             CompleteRoll();
             KillOutline(ref upOutline, upArrow);
             KillOutline(ref downOutline, downArrow);
@@ -177,10 +179,26 @@ namespace CQC.Game.Menu.PlayerJoin.NameSelection
             nextRepeatTime = Time.unscaledTime + repeatDelay;
         }
 
+        /// <summary>
+        /// Ignores ChangeLetter until its controls are released, so the press that opened the panel doesn't roll the letter.
+        /// </summary>
+        public void WaitForRelease()
+        {
+            waitForRelease = true;
+            heldSign = 0;
+        }
+
         private void Update()
         {
             if (!isSelected)
                 return;
+
+            if (waitForRelease)
+            {
+                if (AnyBoundControlHeld())
+                    return;
+                waitForRelease = false;
+            }
 
             var value = changeLetter.ReadValue<float>();
             var sign = Mathf.Abs(value) >= deadzone ? (int)Mathf.Sign(value) : 0;
@@ -204,6 +222,18 @@ namespace CQC.Game.Menu.PlayerJoin.NameSelection
                 MoveLetter(sign > 0 ? Direction.Up : Direction.Down, Mathf.Min(duration, currentInterval * 0.9f));
                 currentInterval = Mathf.Max(minRepeatInterval, currentInterval * repeatAcceleration);
             }
+        }
+
+        // Reads device state directly: right after the action map is enabled, the action's own value lags a frame.
+        private bool AnyBoundControlHeld()
+        {
+            foreach (var control in changeLetter.controls)
+            {
+                if (control.EvaluateMagnitude() >= deadzone)
+                    return true;
+            }
+
+            return false;
         }
 
         private void MoveLetter(Direction dir, float rollDuration)

@@ -514,8 +514,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -263.4}
-  m_SizeDelta: {x: 661.3, y: 102.09999}
+  m_AnchoredPosition: {x: 0, y: -270}
+  m_SizeDelta: {x: 900, y: 140}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5862957324927347973
 CanvasRenderer:
@@ -1008,6 +1008,7 @@ MonoBehaviour:
   previewControllerType: 2
   matchFontSizeOf: {fileID: 161761386304806180}
   maxGlyphScale: 2
+  glyphSizePercent: 100
 --- !u!1 &2091114425871620684
 GameObject:
   m_ObjectHideFlags: 0
@@ -1245,6 +1246,7 @@ MonoBehaviour:
   previewControllerType: 2
   matchFontSizeOf: {fileID: 1514447744893605002}
   maxGlyphScale: 2
+  glyphSizePercent: 100
 --- !u!1 &2737791282829251754
 GameObject:
   m_ObjectHideFlags: 0
@@ -1462,8 +1464,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -5.619995, y: 0}
-  m_SizeDelta: {x: 11.239961, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4454402544016388781
 CanvasRenderer:
@@ -1577,7 +1579,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 13, y: 11.25}
+  m_AnchoredPosition: {x: 0, y: 11.25}
   m_SizeDelta: {x: 831.6, y: 400.3}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1807960646548428430
@@ -2091,6 +2093,7 @@ MonoBehaviour:
   previewControllerType: 2
   matchFontSizeOf: {fileID: 0}
   maxGlyphScale: 2
+  glyphSizePercent: 100
 --- !u!1 &5610482333036867739
 GameObject:
   m_ObjectHideFlags: 0
@@ -3377,6 +3380,7 @@ MonoBehaviour:
   previewControllerType: 2
   matchFontSizeOf: {fileID: 5309965450258861807}
   maxGlyphScale: 2
+  glyphSizePercent: 100
 --- !u!1 &8146006327532552831
 GameObject:
   m_ObjectHideFlags: 0
@@ -3444,7 +3448,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Change Letter <sprite name=\"xbox_xbox_dpad_vertical\"> or <sprite name=\"xbox_xbox_stick_l_vertical\"> / Navigate <sprite name=\"xbox_xbox_dpad_horizontal\"> or <sprite name=\"xbox_xbox_stick_l_horizontal\"> \nConfirm <sprite name=\"xbox_xbox_button_a\"> / Exit <sprite name=\"xbox_xbox_button_b\">"
+  m_text: "Change Letter <size=140%><sprite name=\"xbox_xbox_dpad_vertical\"> or <sprite name=\"xbox_xbox_stick_l_vertical\"></size> / Navigate <size=140%><sprite name=\"xbox_xbox_dpad_horizontal\"> or <sprite name=\"xbox_xbox_stick_l_horizontal\"></size> \nConfirm <size=140%><sprite name=\"xbox_xbox_button_a\"></size> / Exit <size=140%><sprite name=\"xbox_xbox_button_b\"></size>"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: a7553a2fc206a3b4c9fa6ac35b94d4b2, type: 2}
   m_sharedMaterial: {fileID: 7522138957899604798, guid: a7553a2fc206a3b4c9fa6ac35b94d4b2, type: 2}
@@ -3475,8 +3479,8 @@ MonoBehaviour:
   m_fontSizeBase: 37
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 17.1
-  m_fontSizeMax: 68.4
+  m_fontSizeMin: 28
+  m_fontSizeMax: 90
   m_fontStyle: 0
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -3534,8 +3538,9 @@ MonoBehaviour:
   catalog: {fileID: 11400000, guid: ca4c02d05bc87084e91079a0068f05f0, type: 2}
   template: "Change Letter [Input:NameUI/ChangeLetter] / Navigate [Input:NameUI/Navigate] \nConfirm [Input:NameUI/Confirm] / Exit [Input:NameUI/Exit]"
   previewControllerType: 2
-  matchFontSizeOf: {fileID: 5876585564070659291}
+  matchFontSizeOf: {fileID: 0}
   maxGlyphScale: 2
+  glyphSizePercent: 140
 --- !u!1 &8734699792525379791
 GameObject:
   m_ObjectHideFlags: 0
@@ -3571,8 +3576,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 266.1}
-  m_SizeDelta: {x: 661.3, y: 102.1}
+  m_AnchoredPosition: {x: 0, y: 280.05002}
+  m_SizeDelta: {x: 750, y: 130}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1432320259639659564
 CanvasRenderer:
@@ -3634,7 +3639,7 @@ MonoBehaviour:
   m_fontWeight: 400
   m_enableAutoSizing: 1
   m_fontSizeMin: 18.5
-  m_fontSizeMax: 74
+  m_fontSizeMax: 100
   m_fontStyle: 16
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512

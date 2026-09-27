@@ -71,6 +71,12 @@ namespace CQC.Game.Menu.PlayerJoin.NameSelection
                 ApplySelection();
         }
 
+        /// <summary>
+        /// Makes the selected letter ignore ChangeLetter until released, consuming the press that opened this panel
+        /// (JoinUI/ChangeName is D-pad Up, which ChangeLetter also reads).
+        /// </summary>
+        public void ConsumeCurrentInput() => letters[selectedIndex].WaitForRelease();
+
         private void Update()
         {
             var value = navigate.ReadValue<float>();
