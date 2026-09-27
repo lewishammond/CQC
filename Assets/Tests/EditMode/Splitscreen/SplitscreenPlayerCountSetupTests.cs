@@ -26,11 +26,17 @@ namespace CQC.Game.Splitscreen.Tests
         private static readonly FieldInfo NoPlayerScreenField = typeof(PlayerJoinViewCreator)
             .GetField("noPlayerScreen", BindingFlags.Instance | BindingFlags.NonPublic);
 
+        private static readonly FieldInfo StartsPPVolumeField = typeof(PlayerJoinViewCreator)
+            .GetField("startsPPVolume", BindingFlags.Instance | BindingFlags.NonPublic);
+
         private static readonly MethodInfo JoinViewOnEnableMethod = typeof(PlayerJoinViewCreator)
             .GetMethod("OnEnable", BindingFlags.Instance | BindingFlags.NonPublic);
 
         private static readonly MethodInfo JoinViewOnDisableMethod = typeof(PlayerJoinViewCreator)
             .GetMethod("OnDisable", BindingFlags.Instance | BindingFlags.NonPublic);
+
+        private static readonly MethodInfo JoinViewLateUpdateMethod = typeof(PlayerJoinViewCreator)
+            .GetMethod("LateUpdate", BindingFlags.Instance | BindingFlags.NonPublic);
 
         private static readonly FieldInfo LivePlayerDatabaseInstanceField = typeof(LivePlayerDatabase)
             .GetField("Instance", BindingFlags.Static | BindingFlags.NonPublic);
@@ -174,6 +180,7 @@ namespace CQC.Game.Splitscreen.Tests
             var controllerObject = new GameObject("Inactive Splitscreen Controller Test");
             var creatorObject = new GameObject("Inactive Player Join View Creator Test");
             var noPlayerScreen = new GameObject("No Players Screen Test");
+            var startsPPVolume = new GameObject("Starts PP Volume Test");
             var databaseObject = new GameObject("Player Database Test");
             controllerObject.SetActive(false);
             creatorObject.SetActive(false);
@@ -190,14 +197,18 @@ namespace CQC.Game.Splitscreen.Tests
 
                 JoinViewSplitscreenField.SetValue(creator, controller);
                 NoPlayerScreenField.SetValue(creator, noPlayerScreen);
+                StartsPPVolumeField.SetValue(creator, startsPPVolume);
                 JoinViewOnEnableMethod.Invoke(creator, null);
 
                 Assert.That(noPlayerScreen.activeSelf, Is.False);
+                Assert.That(startsPPVolume.activeSelf, Is.False);
 
                 database.RemovePlayer(player);
+                JoinViewLateUpdateMethod.Invoke(creator, null);
 
                 Assert.That(controller.PlayerCount, Is.Zero);
                 Assert.That(noPlayerScreen.activeSelf, Is.True);
+                Assert.That(startsPPVolume.activeSelf, Is.True);
             }
             finally
             {
@@ -208,6 +219,7 @@ namespace CQC.Game.Splitscreen.Tests
                 UnityEngine.Object.DestroyImmediate(creatorObject);
                 UnityEngine.Object.DestroyImmediate(databaseObject);
                 UnityEngine.Object.DestroyImmediate(noPlayerScreen);
+                UnityEngine.Object.DestroyImmediate(startsPPVolume);
                 UnityEngine.Object.DestroyImmediate(controllerObject);
             }
         }

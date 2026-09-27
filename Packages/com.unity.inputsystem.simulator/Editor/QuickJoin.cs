@@ -26,13 +26,22 @@ namespace Unity.GamepadSimulator.Editor
             }
 
             if (s_Pending.Count > 0)
-                InputSystem.onAfterUpdate += Release;
+                InputSystem.onAfterUpdate += ScheduleRelease;
             return s_Pending.Count;
+        }
+
+        // Queuing the release from onAfterUpdate lands it in the same update it was queued in on some runtimes
+        // (e.g. the test runtime), losing the release event entirely. Deferring one more step, to the start of the
+        // next update, guarantees the release is queued before that update processes its events.
+        static void ScheduleRelease()
+        {
+            InputSystem.onAfterUpdate -= ScheduleRelease;
+            InputSystem.onBeforeUpdate += Release;
         }
 
         static void Release()
         {
-            InputSystem.onAfterUpdate -= Release;
+            InputSystem.onBeforeUpdate -= Release;
 
             foreach (var controller in s_Pending)
                 controller.SetValue(k_JoinButton, 0f);

@@ -8,7 +8,7 @@ using UnityEngine.InputSystem.Users;
 
 namespace CQC.Game.Menu.PlayerJoin.Tests
 {
-    public sealed class PlayerJoinAndLeaveMonitorTests
+    public sealed class PlayerJoinAndLeaveMonitorTests : InputTestFixture
     {
         private GameObject m_DatabaseObject;
         private LivePlayerDatabase m_Database;
@@ -19,9 +19,10 @@ namespace CQC.Game.Menu.PlayerJoin.Tests
         private readonly System.Collections.Generic.List<InputDevice> m_Devices = new();
         private LivePlayerDatabase m_PreviousDatabase;
 
-        [SetUp]
-        public void SetUp()
+        public override void Setup()
         {
+            base.Setup();
+
             FieldInfo instanceField = typeof(LivePlayerDatabase).GetField("Instance",
                 BindingFlags.Static | BindingFlags.NonPublic);
             m_PreviousDatabase = (LivePlayerDatabase)instanceField.GetValue(null);
@@ -34,13 +35,12 @@ namespace CQC.Game.Menu.PlayerJoin.Tests
             m_Actions = ScriptableObject.CreateInstance<InputActionAsset>();
             InputActionMap joinLeaveMap = m_Actions.AddActionMap("JoinLeave");
             InputAction joinAction = joinLeaveMap.AddAction("Join", InputActionType.Button, "<Keyboard>/h");
-            InputAction leaveAction = joinLeaveMap.AddAction("Leave", InputActionType.Button, "<Keyboard>/h");
+            InputAction leaveAction = joinLeaveMap.AddAction("Leave", InputActionType.Button, "<Keyboard>/j");
             m_JoinActionReference = InputActionReference.Create(joinAction);
             m_LeaveActionReference = InputActionReference.Create(leaveAction);
         }
 
-        [TearDown]
-        public void TearDown()
+        public override void TearDown()
         {
             if (m_MonitorObject != null)
             {
@@ -73,6 +73,7 @@ namespace CQC.Game.Menu.PlayerJoin.Tests
             Object.DestroyImmediate(m_LeaveActionReference);
             Object.DestroyImmediate(m_Actions);
 
+            base.TearDown();
         }
 
         [Test]
@@ -100,7 +101,7 @@ namespace CQC.Game.Menu.PlayerJoin.Tests
             Release(keyboard);
             IPlayer player = m_Database.Players[0];
 
-            Press(keyboard, Key.H);
+            Press(keyboard, Key.J);
             Release(keyboard);
 
             Assert.That(m_Database.PlayerCount, Is.Zero);
@@ -115,7 +116,7 @@ namespace CQC.Game.Menu.PlayerJoin.Tests
             RegisterPlayer(playerKeyboard);
             CreateLeaveMonitor();
 
-            Press(otherKeyboard, Key.H);
+            Press(otherKeyboard, Key.J);
             Release(otherKeyboard);
 
             Assert.That(m_Database.PlayerCount, Is.EqualTo(1));
@@ -128,7 +129,7 @@ namespace CQC.Game.Menu.PlayerJoin.Tests
             IPlayer player = RegisterPlayer(keyboard);
             CreateLeaveMonitor();
 
-            Press(keyboard, Key.H);
+            Press(keyboard, Key.J);
             Release(keyboard);
 
             Assert.That(m_Database.PlayerCount, Is.Zero);
@@ -145,7 +146,7 @@ namespace CQC.Game.Menu.PlayerJoin.Tests
             monitor.StopListening();
             InvokeLifecycle(monitor, "OnDisable");
 
-            Press(keyboard, Key.H);
+            Press(keyboard, Key.J);
             Release(keyboard);
 
             Assert.That(m_Database.PlayerCount, Is.EqualTo(1));
@@ -159,7 +160,7 @@ namespace CQC.Game.Menu.PlayerJoin.Tests
             CreateLeaveMonitor();
             m_Database.Lock();
 
-            Press(keyboard, Key.H);
+            Press(keyboard, Key.J);
             Release(keyboard);
 
             Assert.That(m_Database.PlayerCount, Is.EqualTo(1));

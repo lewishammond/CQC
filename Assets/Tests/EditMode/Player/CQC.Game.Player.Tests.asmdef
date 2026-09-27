@@ -9,7 +9,8 @@
     "UnityEngine.TestRunner",
     "UnityEditor.TestRunner",
     "Unity.PlatformToolkit",
-    "CQC.Game.Menu.PlayerJoin.PT"
+    "CQC.Game.Menu.PlayerJoin.PT",
+    "Unity.InputSystem.TestFramework"
   ],
   "includePlatforms": [
     "Editor"
