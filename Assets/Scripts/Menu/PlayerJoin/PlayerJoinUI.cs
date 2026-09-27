@@ -28,29 +28,29 @@ namespace CQC.Game.Menu.PlayerJoin
             AssignInputUser();
         }
 
-        private void Start()
-        {
-            // PlayerInput may enable after this component, so try again once everything is enabled.
-            AssignInputUser();
-        }
-
         /// <summary>
-        /// Restricts this UI's PlayerInput to the devices of the player that owns it. PlayerInput creates its own
-        /// InputUser and by default pairs every available device, so its user is re-paired to match the player's user.
+        /// Keeps this UI's PlayerInput paired to the devices of the player that owns it. The view's PlayerInput
+        /// is created already paired to those devices (see PersistentJoinUiManager.CreateView), so this only
+        /// needs to re-sync when the player's own devices change later (e.g. a lost device is regained).
         /// </summary>
         private void AssignInputUser()
         {
             if (playerInput == null && !TryGetComponent(out playerInput))
                 return;
 
-            if (!HasValidPlayer || !playerInput.isActiveAndEnabled || !playerInput.user.valid)
+            if (!HasValidPlayer || !playerInput.isActiveAndEnabled)
                 return;
+
+            if (!playerInput.user.valid)
+            {
+                Debug.LogWarning("JoinUI PlayerInput has no valid InputUser to sync with its player.", this);
+                return;
+            }
 
             var user = playerInput.user;
             var playerDevices = Player.InputUser.pairedDevices;
 
             // Auto-switching would pair devices from other players with this user.
-            playerInput.neverAutoSwitchControlSchemes = true;
 
             unpairScratch.Clear();
             foreach (var device in user.pairedDevices)

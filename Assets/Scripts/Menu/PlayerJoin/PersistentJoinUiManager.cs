@@ -5,6 +5,7 @@ using CQC.Game.Splitscreen;
 using Game.Player;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 namespace CQC.Game.Menu.PlayerJoin
@@ -18,6 +19,9 @@ namespace CQC.Game.Menu.PlayerJoin
         private readonly List<IPlayer> m_OrderedPlayers = new();
         private readonly List<IPlayer> m_RemovedPlayers = new();
         private SplitscreenCamera[] m_Cameras;
+        private GameObject m_ViewTemplate;
+        private InputActionAsset m_ViewTemplateActions;
+
         protected override void OnUIFlagsChanged()
         {
             foreach (var view in m_Views.Values)
@@ -92,6 +96,13 @@ namespace CQC.Game.Menu.PlayerJoin
 
             m_Views.Clear();
             m_OrderedPlayers.Clear();
+            if (m_ViewTemplateActions != null)
+            {
+                if (Application.isPlaying)
+                    Destroy(m_ViewTemplateActions);
+                else
+                    DestroyImmediate(m_ViewTemplateActions);
+            }
             base.OnDestroy();
         }
 
@@ -146,13 +157,65 @@ namespace CQC.Game.Menu.PlayerJoin
                 return null;
             }
 
-            var viewObject = Instantiate(joinUiTemplate);
+            GameObject viewObject;
+            if (player.InputUser.valid && player.InputUser.pairedDevices.Count > 0)
+            {
+                // Pairs the view's own PlayerInput to only this player's devices from the moment it enables,
+                // so its actions never react to another player's device.
+                var input = PlayerInput.Instantiate(GetViewTemplate(), controlScheme: null,
+                    pairWithDevices: player.InputUser.pairedDevices.ToArray());
+                viewObject = input.gameObject;
+            }
+            else
+            {
+                viewObject = Instantiate(joinUiTemplate);
+            }
+
             SceneManager.MoveGameObjectToScene(viewObject, gameObject.scene);
             var view = viewObject.GetComponent<PlayerJoinUI>();
 
             ApplyCurrentUIFlagsTo(viewObject);
 
             return view;
+        }
+
+        /// <summary>
+        /// PlayerInput only copies its actions when another active PlayerInput already uses them, so the first
+        /// view would run on the project-wide asset. Pairing it to its player then restricts that shared asset to
+        /// the player's devices, which hides every other device from the join action. Views are made from an
+        /// inactive copy of the prefab that has its own actions asset instead.
+        /// </summary>
+        private GameObject GetViewTemplate()
+        {
+            if (m_ViewTemplate != null)
+                return m_ViewTemplate;
+
+            var holder = new GameObject("JoinUI Template");
+            holder.SetActive(false);
+            holder.transform.SetParent(transform, false);
+            m_ViewTemplate = Instantiate(joinUiTemplate, holder.transform);
+
+            var input = m_ViewTemplate.GetComponent<PlayerInput>();
+            var shared = input.actions;
+            if (shared != null)
+            {
+                m_ViewTemplateActions = Instantiate(shared);
+                m_ViewTemplateActions.name = shared.name;
+
+                // The setter disables the asset it replaces; keep the shared asset's maps as they were.
+                var enabledMaps = new List<InputActionMap>();
+                foreach (var map in shared.actionMaps)
+                {
+                    if (map.enabled)
+                        enabledMaps.Add(map);
+                }
+
+                input.actions = m_ViewTemplateActions;
+                foreach (var map in enabledMaps)
+                    map.Enable();
+            }
+
+            return m_ViewTemplate;
         }
 
         private static bool ContainsPlayer(IReadOnlyList<IPlayer> players, IPlayer candidate)

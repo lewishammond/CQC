@@ -1,6 +1,6 @@
 using UnityEngine;
 using System.IO;
-using Unity.Cli.Common;
+using Unity.Pipeline.Commands;
 
 public static class ScreenshotCaptureCommands
 {
