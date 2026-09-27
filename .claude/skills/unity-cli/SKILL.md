@@ -9,6 +9,62 @@ context: fork
 
 # Unity CLI
 
+## If this is getting hard
+
+This skill runs on Haiku to keep routine CLI calls cheap. If a task stalls — repeated failures on
+the same command, unclear next steps after several tool calls, or the turn count climbing without
+progress — **stop and hand it back to the main agent** rather than continuing to thrash. Say
+plainly what was tried and what's still failing; the main agent should then re-run the task itself
+(or re-invoke this skill) on Sonnet instead of retrying blindly on Haiku.
+
+## Running tests with the Editor open — use `run_tests`, not `unity test`
+
+**Never tell the user to close their Unity Editor to run tests.** `unity test` genuinely refuses while
+the project is open (`The project at "…" is already open in a running Editor (PID …). Close it and run
+the command again.`) — but that is not the route to take here. **This project's live Editor exposes a
+`run_tests` Pipeline command**, which runs the Editor's own Test Runner in-process, with the Editor
+open, in seconds:
+
+```bash
+unity status --format json                    # confirm a connected Editor (state "ready")
+unity command run_tests --mode editor --filter PlayerReadyManagerTests --filter_type testName --timeout 120 --format json
+unity command run_tests --mode playmode --format json     # whole PlayMode suite
+```
+
+- `mode` is `editor` | `playmode` | `all`; `filter_type` is `testName` | `assembly` | `category`;
+  `filter` is a case-insensitive partial match. `async_tests` returns immediately — poll `test_status`,
+  and `cancel_tests` aborts a run. `list_tests` enumerates without running.
+- **Pass parameters as flags** (`--mode editor`), never as a JSON blob positional argument — a JSON
+  string is swallowed as the first parameter's value and fails with `Invalid mode '{...}'`.
+- **Do not pass `--caller` / `--skill` to `unity command <name>`.** Despite the general guidance below,
+  a named command validates its own parameter list and rejects them (`run_tests has no parameter --caller`).
+- Results come back as a `Summary` (Total/Passed/Failed) plus per-test `FullName`, `Status`, `Message`
+  and `StackTrace` under `data.result`.
+
+**The Editor runs the last compiled assembly, not the file on disk.** After editing a script outside
+the Editor, its test run can silently execute the *previous* build — the tell is stack-trace line
+numbers that don't match the edited file. Force the import and wait for the compile before trusting a
+result:
+
+```bash
+unity command eval --code 'UnityEditor.AssetDatabase.ImportAsset("Assets/Path/To/File.cs", UnityEditor.ImportAssetOptions.ForceUpdate); UnityEditor.AssetDatabase.Refresh(); return "done";' --format json
+unity command recompile --format json          # then poll:
+unity command recompile_status --format json   # proceed only once it reports a completed/failed state
+```
+
+If the compile never leaves `triggered`, the Editor is not picking the change up — say so and let the
+user focus the Editor window (which forces its refresh) rather than repeatedly re-running the suite.
+
+**`eval` is the fastest way to diagnose a failing Edit Mode test**, because it reaches the same live
+domain: construct the objects, read private fields via reflection, and `return` a string (a
+`Debug.Log` does *not* come back in the result — only the returned value does).
+
+> **Edit Mode does not run the Unity lifecycle.** `AddComponent<T>()` in an Edit Mode test (or in
+> `eval`) does **not** call `Awake`/`OnEnable`, so anything a component initializes there is still
+> null. Invoke them by hand in the test (reflection for a private `OnEnable`), which is what this
+> codebase's own MonoBehaviour tests do. A component whose state looks unset in a passing-but-wrong
+> test is almost always this.
+
 ## Drive a running Unity Editor (if one is open)
 
 **If a Unity Editor is open on this machine, this CLI can control it live** — create and modify GameObjects, edit scenes and assets, inspect the hierarchy, and run arbitrary C# — through the project's **Pipeline** package (`com.unity.pipeline`). This runs entirely on your local machine, in your own user account, against your own open Editor: it is not remote access and grants no privilege you don't already have at your own terminal. When an Editor is available, drive it instead of hand-editing scene or asset files.

@@ -153,6 +153,33 @@ namespace CQC.Game.Menu.PlayerJoin.Tests
         }
 
         [Test]
+        public void LeaveAction_SuppressedWhilePlayerHasNameUiOpen()
+        {
+            Keyboard keyboard = AddKeyboard();
+            IPlayer player = RegisterPlayer(keyboard);
+            PlayerLeaveMonitor monitor = CreateLeaveMonitor();
+            PlayerReadyManager readyManager = m_MonitorObject.AddComponent<PlayerReadyManager>();
+            InvokeLifecycle(readyManager, "OnEnable");
+            SetField(monitor, "readyManager", readyManager);
+            readyManager.SetNameUiOpen(player, true);
+
+            Press(keyboard, Key.J);
+            Release(keyboard);
+
+            Assert.That(m_Database.PlayerCount, Is.EqualTo(1), "Leave should be suppressed while the name UI is open.");
+            Assert.That(player.InputUser.valid, Is.True);
+
+            readyManager.SetNameUiOpen(player, false);
+
+            Press(keyboard, Key.J);
+            Release(keyboard);
+
+            Assert.That(m_Database.PlayerCount, Is.Zero, "Leave should work again once the name UI is closed.");
+
+            InvokeLifecycle(readyManager, "OnDisable");
+        }
+
+        [Test]
         public void LeaveAction_DoesNothingWhileTheDatabaseIsLocked()
         {
             Keyboard keyboard = AddKeyboard();

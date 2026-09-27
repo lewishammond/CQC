@@ -9,6 +9,7 @@ namespace CQC.Game.Menu.PlayerJoin
     internal sealed class PlayerLeaveMonitor : MonoBehaviour
     {
         [SerializeField] private InputActionReference leaveAction;
+        [SerializeField] private PlayerReadyManager readyManager;
         [Header("Controller Disconnect")]
         [Tooltip("Seconds to keep a player's slot and JoinUI after their device is lost.")]
         [SerializeField, Min(0f)] private float disconnectGraceSeconds = 10f;
@@ -131,6 +132,30 @@ namespace CQC.Game.Menu.PlayerJoin
             {
                 if (!PlayerOwnsDevice(player, context.control.device))
                     continue;
+
+                // The name UI's Exit action shares a binding with this Leave action (e.g. gamepad East /
+                // keyboard N), and InputAction callback order between the two isn't guaranteed - so this
+                // checks live state rather than relying solely on the retroactive ConsumeLeave flag below.
+                if (readyManager != null && readyManager.IsNameUiOpen(player))
+                {
+                    Debug.Log($"[PlayerLeaveMonitor] Leave suppressed for Player {player.PlayerID}: name selection UI is open.");
+                    return;
+                }
+
+                // A ready player un-readies instead of leaving outright; a player whose Leave input was
+                // already handled elsewhere this frame (e.g. the name UI's Exit) is left alone entirely.
+                if (readyManager != null && readyManager.WasLeaveConsumed(player))
+                {
+                    Debug.Log($"[PlayerLeaveMonitor] Leave ignored for Player {player.PlayerID}: already consumed this frame.");
+                    return;
+                }
+
+                if (readyManager != null && readyManager.IsReady(player))
+                {
+                    Debug.Log($"[PlayerLeaveMonitor] Leave un-readies Player {player.PlayerID} instead of removing them.");
+                    readyManager.SetReady(player, false);
+                    return;
+                }
 
                 RemovePlayer(player);
                 return;

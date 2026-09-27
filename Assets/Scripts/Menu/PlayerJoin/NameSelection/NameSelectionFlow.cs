@@ -1,4 +1,5 @@
 using System;
+using Game.Player;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
@@ -17,6 +18,8 @@ namespace CQC.Game.Menu.PlayerJoin.NameSelection
         private const string NameMap = "NameUI";
 
         [SerializeField] private PlayerInput input;
+        [Tooltip("Reports this player's open/closed name UI state so PlayerLeaveMonitor doesn't remove them while it's open.")]
+        [SerializeField] private PlayerReadyManager readyManager;
 
         [Header("Events")]
         public UnityEvent onOpened;
@@ -56,6 +59,11 @@ namespace CQC.Game.Menu.PlayerJoin.NameSelection
         {
             if (input == null)
                 input = GetComponentInParent<PlayerInput>();
+            // JoinUI views are instantiated at runtime (PersistentJoinUiManager.CreateView), so this prefab
+            // can't hold a serialized reference to the scene's manager and it isn't an ancestor of this
+            // component either - it has to be found in the scene, same as ReadyUp does.
+            if (readyManager == null)
+                readyManager = FindAnyObjectByType<PlayerReadyManager>();
 
             // Looked up here, not in Awake: PlayerInput may swap in its own copy of the actions when it enables.
             changeName = input.actions[JoinMap + "/ChangeName"];
@@ -72,6 +80,11 @@ namespace CQC.Game.Menu.PlayerJoin.NameSelection
             changeName.performed -= OnChangeName;
             confirm.performed -= OnConfirm;
             exit.performed -= OnExit;
+
+            // Belt-and-braces: if this is disabled while open (e.g. the player is being removed for another
+            // reason), make sure the reported state doesn't get stuck open.
+            if (active != null)
+                SetNameUiOpenState(false);
         }
 
         private void LateUpdate()
@@ -128,9 +141,28 @@ namespace CQC.Game.Menu.PlayerJoin.NameSelection
             if (active == null)
                 return;
 
+            // Exit shares a binding with the global Leave action. Stamp the guard BEFORE closing, because
+            // closing clears the name-UI-open state: if the Leave callback runs after this one, that state
+            // is gone and this stamp is the only thing keeping the player from being removed.
+            ConsumeLeave();
+
             Close();
             Exited?.Invoke();
             onExited?.Invoke();
+        }
+
+        /// <summary>
+        /// Marks this player's Leave input as already handled this frame, so PlayerLeaveMonitor's global
+        /// Leave action doesn't also remove them. Independent of callback order, and of any other component.
+        /// </summary>
+        private void ConsumeLeave()
+        {
+            if (readyManager == null)
+                return;
+
+            var joinUi = GetComponentInParent<PlayerJoinUI>();
+            if (joinUi != null && joinUi.Player != null)
+                readyManager.ConsumeLeave(joinUi.Player);
         }
 
         private void Show(CallsignLetterSelector selector)
@@ -139,6 +171,7 @@ namespace CQC.Game.Menu.PlayerJoin.NameSelection
             active.PanelRoot.SetActive(true);
             active.LetterChanged += OnLetterChanged;
             active.SelectionChanged += OnSelectionChanged;
+            SetNameUiOpenState(true);
         }
 
         private void Hide()
@@ -148,6 +181,24 @@ namespace CQC.Game.Menu.PlayerJoin.NameSelection
             // Also closes a panel in a hidden layout, so it isn't already open when that layout returns.
             active.PanelRoot.SetActive(false);
             active = null;
+            SetNameUiOpenState(false);
+        }
+
+        /// <summary>
+        /// Reports this player's name UI open/closed state into PlayerReadyManager, in the Registration
+        /// assembly, which PlayerLeaveMonitor consults before removing a player - since PlayerLeaveMonitor
+        /// (also in Registration) cannot reference this type directly without an asmdef cycle.
+        /// </summary>
+        private void SetNameUiOpenState(bool open)
+        {
+            if (readyManager == null)
+                return;
+
+            var joinUi = GetComponentInParent<PlayerJoinUI>();
+            if (joinUi == null || joinUi.Player == null)
+                return;
+
+            readyManager.SetNameUiOpen(joinUi.Player, open);
         }
 
         private void Close()

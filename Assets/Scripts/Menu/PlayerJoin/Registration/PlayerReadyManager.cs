@@ -1,0 +1,150 @@
+using System.Collections.Generic;
+using Game.Player;
+using UnityEngine;
+using UnityEngine.Events;
+
+namespace CQC.Game.Menu.PlayerJoin
+{
+    /// <summary>
+    /// Tracks which joined players have readied up. Sits next to PlayerLeaveMonitor: readying a player
+    /// suppresses the leave/quit action (see PlayerLeaveMonitor.OnLeaveActionPerformed) so pressing the
+    /// same button un-readies instead of leaving, mirroring NameSelectionFlow's Exit-not-Leave behaviour.
+    /// </summary>
+    public sealed class PlayerReadyManager : MonoBehaviour
+    {
+        private readonly HashSet<IPlayer> m_ReadyPlayers = new();
+        private readonly Dictionary<IPlayer, int> m_LeaveConsumedFrame = new();
+        private readonly HashSet<IPlayer> m_NameUiOpenPlayers = new();
+        private IPlayerDatabase m_PlayerDatabase;
+
+        public event System.Action<IPlayer, bool> ReadyChanged;
+        public UnityEvent onAllReady;
+
+        public int ReadyCount => m_ReadyPlayers.Count;
+
+        /// <summary>True once every currently-joined player is ready (requires at least one player).</summary>
+        public bool AllReady
+        {
+            get
+            {
+                if (m_PlayerDatabase == null || m_PlayerDatabase.PlayerCount == 0)
+                    return false;
+
+                foreach (IPlayer player in m_PlayerDatabase.Players)
+                {
+                    if (!m_ReadyPlayers.Contains(player))
+                        return false;
+                }
+
+                return true;
+            }
+        }
+
+        private void OnEnable()
+        {
+            m_PlayerDatabase = IPlayerDatabase.Get();
+            m_PlayerDatabase.PlayerRemoved += OnPlayerRemoved;
+            m_PlayerDatabase.PlayersChanged += SynchronizeReadyPlayers;
+        }
+
+        private void OnDisable()
+        {
+            if (m_PlayerDatabase != null)
+            {
+                m_PlayerDatabase.PlayerRemoved -= OnPlayerRemoved;
+                m_PlayerDatabase.PlayersChanged -= SynchronizeReadyPlayers;
+                m_PlayerDatabase = null;
+            }
+
+            m_ReadyPlayers.Clear();
+            m_LeaveConsumedFrame.Clear();
+            m_NameUiOpenPlayers.Clear();
+        }
+
+        public bool IsReady(IPlayer player) => player != null && m_ReadyPlayers.Contains(player);
+
+        /// <summary>
+        /// Sets a player's ready state. Ignored if the request would un-ready a player while every
+        /// player is already ready (see plan: "when all players are ready no player can press UnReady").
+        /// </summary>
+        public void SetReady(IPlayer player, bool ready)
+        {
+            if (player == null)
+                return;
+
+            if (!ready && AllReady)
+            {
+                Debug.Log($"[PlayerReadyManager] Player {player.PlayerID} tried to un-ready while all players are ready; ignored.");
+                return;
+            }
+
+            bool changed = ready ? m_ReadyPlayers.Add(player) : m_ReadyPlayers.Remove(player);
+            if (!changed)
+                return;
+
+            Debug.Log($"[PlayerReadyManager] Player {player.PlayerID} is now {(ready ? "READY" : "NOT READY")}. ({ReadyCount}/{m_PlayerDatabase?.PlayerCount ?? 0} ready)");
+
+            ReadyChanged?.Invoke(player, ready);
+
+            if (ready && AllReady)
+            {
+                Debug.Log("[PlayerReadyManager] All players ready.");
+                onAllReady?.Invoke();
+            }
+        }
+
+        /// <summary>
+        /// Marks that this player's leave/exit input was already handled this frame (e.g. un-readying,
+        /// or exiting the name UI) so PlayerLeaveMonitor's shared Leave action doesn't also remove them.
+        /// </summary>
+        public void ConsumeLeave(IPlayer player)
+        {
+            if (player == null)
+                return;
+
+            m_LeaveConsumedFrame[player] = Time.frameCount;
+        }
+
+        public bool WasLeaveConsumed(IPlayer player)
+        {
+            return player != null &&
+                   m_LeaveConsumedFrame.TryGetValue(player, out int frame) &&
+                   frame == Time.frameCount;
+        }
+
+        /// <summary>
+        /// Reports whether a player's name selection UI is currently open. NameSelectionFlow (in the
+        /// NameSelection assembly, which references this one) reports its open/closed state here so
+        /// PlayerLeaveMonitor - which cannot reference NameSelectionFlow directly without creating an
+        /// asmdef cycle - can query live state instead of relying on the retroactive ConsumeLeave flag.
+        /// </summary>
+        public void SetNameUiOpen(IPlayer player, bool open)
+        {
+            if (player == null)
+                return;
+
+            if (open)
+                m_NameUiOpenPlayers.Add(player);
+            else
+                m_NameUiOpenPlayers.Remove(player);
+        }
+
+        public bool IsNameUiOpen(IPlayer player) => player != null && m_NameUiOpenPlayers.Contains(player);
+
+        private void OnPlayerRemoved(IPlayer player)
+        {
+            m_ReadyPlayers.Remove(player);
+            m_LeaveConsumedFrame.Remove(player);
+            m_NameUiOpenPlayers.Remove(player);
+        }
+
+        private void SynchronizeReadyPlayers()
+        {
+            if (m_PlayerDatabase == null)
+                return;
+
+            m_ReadyPlayers.RemoveWhere(player => !m_PlayerDatabase.DoesPlayerExist(player));
+            m_NameUiOpenPlayers.RemoveWhere(player => !m_PlayerDatabase.DoesPlayerExist(player));
+        }
+    }
+}

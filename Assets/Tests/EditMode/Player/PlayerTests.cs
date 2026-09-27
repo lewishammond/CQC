@@ -1,6 +1,7 @@
 using Game.Player;
 using NUnit.Framework;
 using UnityEngine.InputSystem.Users;
+using PlayerClass = Game.Player.Player;
 
 namespace CQC.Game.Player.Tests
 {
@@ -9,7 +10,7 @@ namespace CQC.Game.Player.Tests
         [Test]
         public void SetPlayerID_RaisesPlayerInfoUpdated()
         {
-            IPlayer player = new Game.Player.Player(1, default(InputUser));
+            IPlayer player = new PlayerClass(1, default(InputUser));
             var raised = false;
             player.PlayerInfoUpdated += () => raised = true;
 
@@ -22,7 +23,7 @@ namespace CQC.Game.Player.Tests
         [Test]
         public void PilotName_Set_RaisesPlayerInfoUpdated()
         {
-            IPlayer player = new Game.Player.Player(1, default(InputUser));
+            IPlayer player = new PlayerClass(1, default(InputUser));
             var raised = false;
             player.PlayerInfoUpdated += () => raised = true;
 
