@@ -75,3 +75,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0da65af0c40ade540ad3de4c8fcc4e2b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp-Editor::CqcBuildProfileDefinesSettings
+--- !u!114 &5385527757868190170
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 15013, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEditor.dll::UnityEditor.Build.Profile.BuildDestinationSettings
+  m_BuildPath: G:/Games/CQC/Build/WinDebug
