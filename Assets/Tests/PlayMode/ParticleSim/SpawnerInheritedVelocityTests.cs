@@ -106,13 +106,22 @@ namespace CQC.Game.ParticleSim.Tests
                 }
             });
 
-            yield return new WaitForSeconds(0.3f);
+            var startTime = Time.time;
+            var furthestX = 0f;
+            var finalX = 0f;
+            while (Time.time - startTime < 0.3f)
+            {
+                yield return null;
+                finalX = ActiveParticles().Single().Position.x;
+                furthestX = Mathf.Max(furthestX, finalX);
+            }
 
-            var particle = ActiveParticles().Single();
-            Assert.That(particle.Position.x, Is.GreaterThan(1.2f),
+            Assert.That(furthestX, Is.GreaterThan(1.2f),
                 "The particle must pass through its own ignored owner hull at x=1.");
-            Assert.That(particle.Position.x, Is.LessThan(1.9f),
-                "The particle must still bounce off the other hull at x=2 instead of crossing it.");
+            Assert.That(furthestX, Is.LessThan(2.05f),
+                "The particle must not cross the other hull at x=2.");
+            Assert.That(finalX, Is.LessThan(furthestX - 0.2f),
+                "The particle must travel back after bouncing off the other hull.");
         }
 
         private GameObject CreateWall(string name, Vector3 position)
