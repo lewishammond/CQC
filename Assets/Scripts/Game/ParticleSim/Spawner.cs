@@ -64,6 +64,22 @@ namespace CQC.Game.ParticleSim
             public float WorldDirectionAngle;
         }
 
+        /// <summary>
+        /// One particle with fully explicit spawn state, for callers (e.g. a Burst job shaping
+        /// continuous engine exhaust) that compute every particle's motion themselves instead of
+        /// using the Spawner's own randomized area/direction/speed ranges.
+        /// </summary>
+        [Serializable]
+        public struct ParticleEmission
+        {
+            public Vector2 Position;
+            public Vector2 Velocity;
+            public Vector2 InheritedVelocity;
+            public float Lifetime;
+            public float Size;
+            public Color StartColour;
+        }
+
         [Header("Particle")]
         [SerializeField, Tooltip("The particle prefab. Its SpriteRenderer supplies the sprite for all particles.")]
         private SpriteRenderer particlePrefab;
@@ -95,7 +111,7 @@ namespace CQC.Game.ParticleSim
         [SerializeField] private AnimationCurve speedOverLifetime = AnimationCurve.Linear(0f, 1f, 1f, 1f);
         [SerializeField] private AnimationCurve sizeOverLifetime = AnimationCurve.Linear(0f, 1f, 1f, 0f);
         [SerializeField] private AnimationCurve alphaOverLifetime = AnimationCurve.Linear(0f, 1f, 1f, 0f);
-        [SerializeField] private Gradient colourOverLifetime = new();
+        [SerializeField, GradientUsage(true)] private Gradient colourOverLifetime = new();
 
         [Header("2D Collisions")]
         [SerializeField] private bool enableCollisions;
@@ -208,6 +224,11 @@ namespace CQC.Game.ParticleSim
             }
         }
         internal int CollisionMaskValue => collisionMask.value;
+        /// <summary>
+        /// A body whose own shapes this spawner's particles never register a collision against
+        /// (e.g. the ship a flame's exhaust is attached to). Default (invalid) excludes nothing.
+        /// </summary>
+        public PhysicsBody IgnoredBody { get; set; }
         public float ParticleRadius { get => particleRadius; set => particleRadius = Mathf.Max(0.001f, value); }
         public float Bounciness { get => bounciness; set => bounciness = Mathf.Max(0f, value); }
         public float CollisionSkin { get => collisionSkin; set => collisionSkin = Mathf.Max(0f, value); }
@@ -398,6 +419,63 @@ namespace CQC.Game.ParticleSim
             }
         }
 
+        /// <summary>
+        /// Emits particles with fully explicit per-particle motion, size, lifetime and colour, and
+        /// no randomization of its own. Intended for a caller (e.g. <c>Engine</c>) that shapes every
+        /// particle itself, typically in a Burst job, for continuous attached emission such as an
+        /// engine flame that must track a moving/rotating parent without per-frame allocations.
+        /// </summary>
+        public void Emit(ReadOnlySpan<ParticleEmission> particles)
+        {
+            if (particles.Length == 0)
+                return;
+            if (particlePrefab == null)
+                throw new InvalidOperationException("No particle prefab is assigned.");
+
+            if (m_ParticleCount == 0)
+                SetRenderStartColour(particles[0].StartColour);
+
+            CompleteSimulation();
+            EnsureParticleCapacity(m_ParticleCount + particles.Length);
+            EnsureRuntimeMaterial();
+
+            if (m_RenderSprite == null)
+                EnsureRenderResources(particlePrefab);
+
+            var depth = transform.position.z;
+            for (var i = 0; i < particles.Length; i++)
+            {
+                var particle = particles[i];
+                var speed = particle.Velocity.magnitude;
+                var direction = speed > 0.000001f ? particle.Velocity / speed : Vector2.zero;
+                var position = new Vector3(particle.Position.x, particle.Position.y, depth);
+                var index = m_ParticleCount;
+                m_States[index] = new ParticleState
+                {
+                    Position = position,
+                    Size = particle.Size,
+                    Direction = direction,
+                    StartSpeed = speed,
+                    InheritedVelocity = particle.InheritedVelocity,
+                    Age = 0f,
+                    Lifetime = Mathf.Max(0.001f, particle.Lifetime),
+                    StartSize = particle.Size,
+                    StartRotation = 0f,
+                    AngularVelocity = 0f,
+                    Alive = 1
+                };
+                m_RenderData[index] = new ParticleRenderData
+                {
+                    objectToWorld = Matrix4x4.TRS(position, Quaternion.identity,
+                        new Vector3(particle.Size, particle.Size, 1f)),
+                    _ParticleStartColour = particle.StartColour,
+                    _ParticleAge = 0f
+                };
+
+                m_ParticleCount++;
+            }
+        }
+
         private void SetRenderStartColour(Color particleStartColour)
         {
             EnsureRuntimeMaterial();
@@ -540,14 +618,13 @@ namespace CQC.Game.ParticleSim
                     PhysicsMask.All,
                     new PhysicsMask(collisionMask),
                     PhysicsWorld.IgnoreFilter.IgnoreTriggerShapes),
+                IgnoredBody = IgnoredBody,
                 ParticleRadius = particleRadius,
                 Bounciness = bounciness,
                 CollisionSkin = collisionSkin
             };
             m_SimulationHandle = job.Schedule(m_ParticleCount, 64);
             m_JobScheduled = true;
-            
-            
         }
 
         private void CompleteSimulation()
@@ -663,7 +740,9 @@ namespace CQC.Game.ParticleSim
 
             colourOverLifetime ??= CreateWhiteGradient();
             EnsureRuntimeMaterial();
-            var colourPixels = new Color32[k_CurveSamples];
+            // HDR-capable: colourOverLifetime keys may exceed 1 (e.g. a white-hot flame core) for
+            // Bloom to pick up. Color, not Color32, keeps that range intact into the RGBAHalf LUT.
+            var colourPixels = new Color[k_CurveSamples];
             for (var i = 0; i < k_CurveSamples; i++)
             {
                 var time = (float)i / (k_CurveSamples - 1);
@@ -673,7 +752,7 @@ namespace CQC.Game.ParticleSim
                 colour.a *= alphaOverLifetime?.Evaluate(time) ?? 1f;
                 colourPixels[i] = colour;
             }
-            m_ColourOverLifetimeTexture.SetPixels32(colourPixels);
+            m_ColourOverLifetimeTexture.SetPixels(colourPixels);
             m_ColourOverLifetimeTexture.Apply(false, false);
             m_CurvesDirty = false;
         }
@@ -698,7 +777,7 @@ namespace CQC.Game.ParticleSim
                 hideFlags = HideFlags.HideAndDontSave
             };
             m_RuntimeParticleMaterial.enableInstancing = true;
-            m_ColourOverLifetimeTexture = new Texture2D(k_CurveSamples, 1, TextureFormat.RGBA32, false, true)
+            m_ColourOverLifetimeTexture = new Texture2D(k_CurveSamples, 1, TextureFormat.RGBAHalf, false, true)
             {
                 name = $"{name} Colour Over Lifetime",
                 filterMode = FilterMode.Bilinear,
@@ -852,6 +931,9 @@ namespace CQC.Game.ParticleSim
             public float Size;
             public Vector2 Direction;
             public float StartSpeed;
+            // Added on top of Direction * StartSpeed, but not scaled by SpeedOverLifetime. Used to
+            // carry a moving emitter's velocity (e.g. a flying ship) without it decaying with age.
+            public Vector2 InheritedVelocity;
             public float Age;
             public float Lifetime;
             public float StartSize;
@@ -879,6 +961,7 @@ namespace CQC.Game.ParticleSim
             public NativeArray<ParticleRenderData> RenderData;
             [ReadOnly] public PhysicsWorld World;
             public PhysicsQuery.QueryFilter CollisionFilter;
+            public PhysicsBody IgnoredBody;
             public bool EnableCollisions;
             public float ParticleRadius;
             public float Bounciness;
@@ -904,8 +987,10 @@ namespace CQC.Game.ParticleSim
 
                 var speedMultiplier = Sample(SpeedSamples, normalizedAge);
                 var currentSpeed = state.StartSpeed * speedMultiplier;
-                position.x += state.Direction.x * currentSpeed * DeltaTime;
-                position.y += state.Direction.y * currentSpeed * DeltaTime;
+                // InheritedVelocity (e.g. a moving ship) is added on top, not scaled by the speed
+                // curve, so a decelerating/fading particle still keeps travelling with its emitter.
+                position.x += state.Direction.x * currentSpeed * DeltaTime + state.InheritedVelocity.x * DeltaTime;
+                position.y += state.Direction.y * currentSpeed * DeltaTime + state.InheritedVelocity.y * DeltaTime;
                 var currentSize = state.StartSize * Sample(SizeSamples, normalizedAge);
 
                 if (EnableCollisions)
@@ -939,6 +1024,7 @@ namespace CQC.Game.ParticleSim
 
                 state.Direction = Vector2.Reflect(state.Direction, hitNormal).normalized;
                 state.StartSpeed *= Bounciness;
+                state.InheritedVelocity = Vector2.Reflect(state.InheritedVelocity, hitNormal) * Bounciness;
                 var impact = previous + displacement * earliest;
                 var remainingDistance = distance * (1f - earliest) * Bounciness;
                 current = impact + hitNormal * CollisionSkin + state.Direction * remainingDistance;
@@ -946,13 +1032,32 @@ namespace CQC.Game.ParticleSim
 
             private bool TryCast(Vector2 start, Vector2 displacement, float radius, out float fraction, out Vector2 normal)
             {
+                // IgnoredBody (e.g. the ship a flame is attached to) needs every hit along the
+                // cast, sorted nearest-first, so the closest one that isn't the ignored body can be
+                // picked. With no ignored body the cheaper Closest mode is used, unchanged.
+                var mode = IgnoredBody.isValid ? PhysicsQuery.WorldCastMode.AllSorted : PhysicsQuery.WorldCastMode.Closest;
                 var hits = radius > 0f
                     ? World.CastGeometry(new CircleGeometry { center = start, radius = radius }, displacement,
-                        CollisionFilter, PhysicsQuery.WorldCastMode.Closest, Allocator.Temp)
+                        CollisionFilter, mode, Allocator.Temp)
                     : World.CastRay(new PhysicsQuery.CastRayInput { origin = start, translation = displacement },
-                        CollisionFilter, PhysicsQuery.WorldCastMode.Closest, Allocator.Temp);
+                        CollisionFilter, mode, Allocator.Temp);
 
-                var hit = hits.Length > 0 ? hits[0] : default;
+                var hit = default(PhysicsQuery.WorldCastResult);
+                if (IgnoredBody.isValid)
+                {
+                    for (var i = 0; i < hits.Length; i++)
+                    {
+                        if (hits[i].shape.body == IgnoredBody)
+                            continue;
+                        hit = hits[i];
+                        break;
+                    }
+                }
+                else if (hits.Length > 0)
+                {
+                    hit = hits[0];
+                }
+
                 if (hits.IsCreated)
                     hits.Dispose();
 

@@ -113,3 +113,8 @@ InitTestScene*.unity*
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
 steam_appid.txt
+
+# VFX AI bridge job queue (Assets/VFXAI is the tool itself; these are its runtime scratch folders)
+/VFXAI_Jobs/
+/VFXAI_Results/
+/VFXAI_Reports/

@@ -3,19 +3,35 @@ name: unity-cli
 description: Use when interacting with Unity CLI from the terminal, or to control a running/connected Unity Editor from the command line — create or modify GameObjects, edit scenes and assets, inspect the hierarchy, and run C# in a live Editor instead of hand-editing scene or asset files. Also install, upgrade or uninstall editors, create, list or open projects, manage modules, manage licenses, check auth status, read logs, browse Unity releases, build/test projects, configure the Unity MCP server for AI agents, or run any other Unity CLI operation. For a guided idea-to-running-project flow for a brand-new game, use the new-unity-project skill instead.
 allowed-tools:
   - Bash
-model: haiku
+model: sonnet
 context: fork
 ---
 
 # Unity CLI
 
+## Model policy
+
+This skill defaults to **Sonnet**: most of what it's used for — driving a live Editor, editing
+scenes/prefabs/assets, diagnosing a failing test, authoring anything non-trivial (a VFX graph, a
+multi-step Editor script) — needs real judgment and visual/result verification, not just command
+recall, and Haiku was thrashing on that. The Skill tool always runs this skill's frontmatter model,
+with no per-call override, so the choice is made here, once, for every invocation.
+
+**Reach for Haiku only when the task genuinely looks trivial before you start** — a single
+already-known-good CLI command (`unity status`, one `unity editors --installed`, reading a log), a
+one-line `eval` with an obviously safe, already-verified expression, or repeating something this
+exact skill already did successfully earlier in the conversation. For those, invoke the `Agent`
+tool directly with this skill's instructions as the prompt, `subagent_type: general-purpose`, and
+`model: "haiku"`, instead of going through the `Skill` tool. If there's any doubt, default to
+Sonnet — a wrong guess costs a redo, which is more expensive than just starting on Sonnet.
+
 ## If this is getting hard
 
-This skill runs on Haiku to keep routine CLI calls cheap. If a task stalls — repeated failures on
-the same command, unclear next steps after several tool calls, or the turn count climbing without
-progress — **stop and hand it back to the main agent** rather than continuing to thrash. Say
-plainly what was tried and what's still failing; the main agent should then re-run the task itself
-(or re-invoke this skill) on Sonnet instead of retrying blindly on Haiku.
+If a task stalls even on Sonnet — repeated failures on the same command, unclear next steps after
+several tool calls, or the turn count climbing without progress — **stop and hand it back to the
+main agent** rather than continuing to thrash. Say plainly what was tried and what's still failing;
+the main agent can then take over directly (it runs on at least this model already) or re-invoke
+this skill after changing the approach.
 
 ## Running tests with the Editor open — use `run_tests`, not `unity test`
 

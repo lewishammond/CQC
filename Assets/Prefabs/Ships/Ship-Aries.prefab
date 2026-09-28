@@ -9,7 +9,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4519768913449392199}
-  - component: {fileID: 1565938704872165072}
   - component: {fileID: 7364391676484353175}
   m_Layer: 0
   m_Name: Weapons2
@@ -33,18 +32,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 4646874411223901887}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 90}
---- !u!114 &1565938704872165072
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2737945790178878918}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8307c499b7f24c4c850bd0c42de6a384, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: CQC.Game.Ship::Game.Ship.Engine
 --- !u!114 &7364391676484353175
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -65,6 +52,250 @@ MonoBehaviour:
     m_SubObjectType: 
     m_SubObjectGUID: 
     m_EditorAssetChanged: 0
+--- !u!1 &3321965817308144805
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1493366764964822863}
+  - component: {fileID: 4748400428071425670}
+  - component: {fileID: 8133210704126643294}
+  m_Layer: 0
+  m_Name: EngineFlame
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1493366764964822863
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3321965817308144805}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: -0.45, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6849652155294076254}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4748400428071425670
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3321965817308144805}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8307c499b7f24c4c850bd0c42de6a384, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Ship::CQC.Game.Ship.Engine
+  emitShape: 0
+  nozzleSizePixels: {x: 6, y: 1}
+  streamCount: 3
+  sideStreamLength: 0.55
+  streamSpreadDegrees: 10
+  minFlameLengthPixels: 8
+  maxFlameLengthPixels: 48
+  pixelsPerUnit: 100
+  baseLifetimeSeconds: 0.18
+  taperExponent: 1.4
+  lengthJitter: 0.25
+  speedJitter: 0.15
+  lateralJitterDegrees: 4
+  particleSizePixelsRange: {x: 1, y: 2}
+  flameColour:
+    serializedVersion: 2
+    key0: {r: 1, g: 1, b: 1, a: 1}
+    key1: {r: 1, g: 0.85, b: 0.3, a: 1}
+    key2: {r: 1, g: 0.45, b: 0.1, a: 0}
+    key3: {r: 0.6, g: 0.1, b: 0.05, a: 0}
+    key4: {r: 0, g: 0, b: 0, a: 0}
+    key5: {r: 0, g: 0, b: 0, a: 0}
+    key6: {r: 0, g: 0, b: 0, a: 0}
+    key7: {r: 0, g: 0, b: 0, a: 0}
+    ctime0: 0
+    ctime1: 22937
+    ctime2: 49151
+    ctime3: 65535
+    ctime4: 0
+    ctime5: 0
+    ctime6: 0
+    ctime7: 0
+    atime0: 0
+    atime1: 45875
+    atime2: 65535
+    atime3: 0
+    atime4: 0
+    atime5: 0
+    atime6: 0
+    atime7: 0
+    m_Mode: 0
+    m_ColorSpace: -1
+    m_NumColorKeys: 4
+    m_NumAlphaKeys: 3
+  idleIntensity: 1
+  maxIntensity: 2.5
+  idleEmissionRate: 40
+  maxEmissionRate: 400
+  inheritVelocity: 1
+  collide: 1
+  collisionMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  particleRadius: 0.02
+  bounciness: 0.15
+  ignoreOwnerHull: 1
+  throttleResponse: 12
+--- !u!114 &8133210704126643294
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3321965817308144805}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 729b437effd54b13b12efe9e7dd180a7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.ParticleSim::CQC.Game.ParticleSim.Spawner
+  particlePrefab: {fileID: 3394183711439919984, guid: 96de38671d7754f40abfefd4f352e043, type: 3}
+  particleMaterial: {fileID: 0}
+  playOnEnable: 0
+  loop: 0
+  duration: 5
+  emissionRate: 30
+  burstCount: 0
+  spawnShape: 0
+  spawnRadius: 0.25
+  spawnBoxSize: {x: 1, y: 1}
+  spawnFromEdge: 0
+  directionShape: 0
+  directionAngle: 0
+  coneAngle: 45
+  speed: {x: 1, y: 4}
+  lifetime: {x: 0.5, y: 2}
+  size: {x: 0.1, y: 0.35}
+  startColour: {r: 1, g: 1, b: 1, a: 1}
+  rotation: {x: 0, y: 360}
+  angularVelocity: {x: -180, y: 180}
+  speedOverLifetime:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  sizeOverLifetime:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: -1
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: -1
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  alphaOverLifetime:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: -1
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: -1
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  colourOverLifetime:
+    serializedVersion: 2
+    key0: {r: 1, g: 1, b: 1, a: 1}
+    key1: {r: 1, g: 1, b: 1, a: 1}
+    key2: {r: 0, g: 0, b: 0, a: 0}
+    key3: {r: 0, g: 0, b: 0, a: 0}
+    key4: {r: 0, g: 0, b: 0, a: 0}
+    key5: {r: 0, g: 0, b: 0, a: 0}
+    key6: {r: 0, g: 0, b: 0, a: 0}
+    key7: {r: 0, g: 0, b: 0, a: 0}
+    ctime0: 0
+    ctime1: 65535
+    ctime2: 0
+    ctime3: 0
+    ctime4: 0
+    ctime5: 0
+    ctime6: 0
+    ctime7: 0
+    atime0: 0
+    atime1: 65535
+    atime2: 0
+    atime3: 0
+    atime4: 0
+    atime5: 0
+    atime6: 0
+    atime7: 0
+    m_Mode: 0
+    m_ColorSpace: -1
+    m_NumColorKeys: 2
+    m_NumAlphaKeys: 2
+  enableCollisions: 0
+  collisionMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  particleRadius: 0.05
+  bounciness: 0.75
+  collisionSkin: 0.001
+  collisionWorldRefreshInterval: 0.5
 --- !u!1 &4711039200781080188
 GameObject:
   m_ObjectHideFlags: 0
@@ -409,7 +640,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 494433317256788168}
-  - component: {fileID: 482539258044144375}
   - component: {fileID: 8451803382120784336}
   m_Layer: 0
   m_Name: Weapons1
@@ -433,18 +663,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 4646874411223901887}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &482539258044144375
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8042623626853704580}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8307c499b7f24c4c850bd0c42de6a384, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: CQC.Game.Ship::Game.Ship.Engine
 --- !u!114 &8451803382120784336
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -501,6 +719,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 4646874411223901887}
+  - {fileID: 1493366764964822863}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &9198180150989161380
