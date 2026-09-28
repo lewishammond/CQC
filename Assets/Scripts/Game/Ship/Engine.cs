@@ -160,7 +160,7 @@ namespace CQC.Game.Ship
             m_Spawner.ConfigureVisuals(
                 AnimationCurve.Linear(0f, 1f, 1f, 1f),
                 AnimationCurve.EaseInOut(0f, 1f, 1f, 0.25f),
-                new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(0.7f, 1f), new Keyframe(1f, 0f)),
+                AnimationCurve.Linear(0f, 1f, 1f, 1f),
                 flameColour);
             m_Spawner.ConfigureCollisions(collide, collisionMask, particleRadius, bounciness);
             m_Spawner.IgnoredBody = ignoreOwnerHull && m_OwnerPose != null ? m_OwnerPose.body : default;

@@ -408,7 +408,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8307c499b7f24c4c850bd0c42de6a384, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.Ship::CQC.Game.Ship.Engine
-  emitShape: 1
+  emitShape: 0
   nozzleSizePixels: {x: 8, y: 2}
   streamCount: 3
   sideStreamLength: 0.55

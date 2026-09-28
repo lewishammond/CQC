@@ -125,6 +125,7 @@ namespace CQC.Game.ParticleSim
         private NativeArray<ParticleState> m_States;
         private NativeArray<float> m_SpeedSamples;
         private NativeArray<float> m_SizeSamples;
+        private NativeArray<Color> m_ColourSamples;
         private NativeArray<ParticleRenderData> m_RenderData;
         private Material m_RuntimeParticleMaterial;
         private Texture2D m_ColourOverLifetimeTexture;
@@ -443,6 +444,7 @@ namespace CQC.Game.ParticleSim
                 EnsureRenderResources(particlePrefab);
 
             var depth = transform.position.z;
+            var initialColour = colourOverLifetime.Evaluate(0f) * (alphaOverLifetime?.Evaluate(0f) ?? 1f);
             for (var i = 0; i < particles.Length; i++)
             {
                 var particle = particles[i];
@@ -468,8 +470,8 @@ namespace CQC.Game.ParticleSim
                 {
                     objectToWorld = Matrix4x4.TRS(position, Quaternion.identity,
                         new Vector3(particle.Size, particle.Size, 1f)),
-                    _ParticleStartColour = particle.StartColour,
-                    _ParticleAge = 0f
+                    spriteColor = particle.StartColour * initialColour,
+                    StartColour = particle.StartColour
                 };
 
                 m_ParticleCount++;
@@ -558,6 +560,8 @@ namespace CQC.Game.ParticleSim
             if (m_RenderSprite == null)
                 EnsureRenderResources(particlePrefab);
 
+            var initialColour = particleStartColour * colourOverLifetime.Evaluate(0f) *
+                (alphaOverLifetime?.Evaluate(0f) ?? 1f);
             for (var i = 0; i < count; i++)
             {
                 var randomOffset = RandomSpawnOffset(areaShape, radius, boxSize, fromEdge);
@@ -591,8 +595,8 @@ namespace CQC.Game.ParticleSim
                     objectToWorld = Matrix4x4.TRS(position,
                         Quaternion.Euler(0f, 0f, m_States[index].StartRotation),
                         new Vector3(startSize, startSize, 1f)),
-                    _ParticleStartColour = particleStartColour,
-                    _ParticleAge = 0f
+                    spriteColor = initialColour,
+                    StartColour = particleStartColour
                 };
 
                 m_ParticleCount++;
@@ -611,6 +615,7 @@ namespace CQC.Game.ParticleSim
                 States = m_States,
                 SpeedSamples = m_SpeedSamples,
                 SizeSamples = m_SizeSamples,
+                ColourSamples = m_ColourSamples,
                 RenderData = m_RenderData,
                 EnableCollisions = enableCollisions,
                 World = PhysicsStepper2D.World,
@@ -702,6 +707,7 @@ namespace CQC.Game.ParticleSim
         {
             m_SpeedSamples = new NativeArray<float>(k_CurveSamples, Allocator.Persistent);
             m_SizeSamples = new NativeArray<float>(k_CurveSamples, Allocator.Persistent);
+            m_ColourSamples = new NativeArray<Color>(k_CurveSamples, Allocator.Persistent);
         }
 
         private void EnsureRenderResources(SpriteRenderer sourceRenderer)
@@ -751,6 +757,7 @@ namespace CQC.Game.ParticleSim
                 var colour = colourOverLifetime.Evaluate(time);
                 colour.a *= alphaOverLifetime?.Evaluate(time) ?? 1f;
                 colourPixels[i] = colour;
+                m_ColourSamples[i] = colour;
             }
             m_ColourOverLifetimeTexture.SetPixels(colourPixels);
             m_ColourOverLifetimeTexture.Apply(false, false);
@@ -762,20 +769,17 @@ namespace CQC.Game.ParticleSim
             if (m_RuntimeParticleMaterial != null && m_ColourOverLifetimeTexture != null)
                 return;
 
-            var source = particleMaterial;
-            if (source == null)
-            {
-                var shader = Shader.Find("Shader Graphs/CPU Particle SRP Batcher");
-                if (shader == null)
-                    throw new InvalidOperationException("The CPU Particle SRP Batcher Shader Graph could not be found.");
-                source = new Material(shader);
-            }
+            var shader = particleMaterial != null
+                ? particleMaterial.shader
+                : Shader.Find("Universal Render Pipeline/2D/Sprite-Unlit-Default");
+            if (shader == null)
+                throw new InvalidOperationException("The URP Sprite-Unlit-Default shader could not be found.");
 
-            m_RuntimeParticleMaterial = new Material(source)
-            {
-                name = $"{source.name} ({name} Runtime)",
-                hideFlags = HideFlags.HideAndDontSave
-            };
+            m_RuntimeParticleMaterial = particleMaterial != null
+                ? new Material(particleMaterial)
+                : new Material(shader);
+            m_RuntimeParticleMaterial.name = $"{(particleMaterial != null ? particleMaterial.name : shader.name)} ({name} Runtime)";
+            m_RuntimeParticleMaterial.hideFlags = HideFlags.HideAndDontSave;
             m_RuntimeParticleMaterial.enableInstancing = true;
             m_ColourOverLifetimeTexture = new Texture2D(k_CurveSamples, 1, TextureFormat.RGBAHalf, false, true)
             {
@@ -899,6 +903,7 @@ namespace CQC.Game.ParticleSim
             DisposeIfCreated(ref m_States);
             DisposeIfCreated(ref m_SpeedSamples);
             DisposeIfCreated(ref m_SizeSamples);
+            DisposeIfCreated(ref m_ColourSamples);
             DisposeIfCreated(ref m_RenderData);
             if (m_RuntimeParticleMaterial != null)
                 Destroy(m_RuntimeParticleMaterial);
@@ -945,10 +950,11 @@ namespace CQC.Game.ParticleSim
         [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
         private struct ParticleRenderData
         {
-            // Names are consumed by Graphics.RenderSpriteInstanced and the Shader Graph.
+            // RenderSpriteInstanced reads spriteColor for each sprite. The start colour is retained
+            // here for the simulation job; Unity ignores other custom instance-data fields.
             public Matrix4x4 objectToWorld;
-            public Vector4 _ParticleStartColour;
-            public float _ParticleAge;
+            public Color spriteColor;
+            public Color StartColour;
         }
 
         [BurstCompile(OptimizeFor = OptimizeFor.Performance, FloatMode = FloatMode.Fast, FloatPrecision = FloatPrecision.Low)]
@@ -958,6 +964,7 @@ namespace CQC.Game.ParticleSim
             public NativeArray<ParticleState> States;
             [ReadOnly] public NativeArray<float> SpeedSamples;
             [ReadOnly] public NativeArray<float> SizeSamples;
+            [ReadOnly] public NativeArray<Color> ColourSamples;
             public NativeArray<ParticleRenderData> RenderData;
             [ReadOnly] public PhysicsWorld World;
             public PhysicsQuery.QueryFilter CollisionFilter;
@@ -1007,7 +1014,11 @@ namespace CQC.Game.ParticleSim
                 var renderData = RenderData[index];
                 renderData.objectToWorld = Matrix4x4.TRS(position, rotation,
                     new Vector3(currentSize, currentSize, 1f));
-                renderData._ParticleAge = normalizedAge;
+                var colour = SampleColour(ColourSamples, normalizedAge);
+                var startColour = renderData.StartColour;
+                renderData.spriteColor = new Color(
+                    startColour.r * colour.r, startColour.g * colour.g,
+                    startColour.b * colour.b, startColour.a * colour.a);
                 RenderData[index] = renderData;
                 States[index] = state;
             }
@@ -1074,6 +1085,21 @@ namespace CQC.Game.ParticleSim
                 if (upper >= samples.Length)
                     upper = samples.Length - 1;
                 return samples[lower] + (samples[upper] - samples[lower]) * (scaled - lower);
+            }
+
+            private static Color SampleColour(NativeArray<Color> samples, float time)
+            {
+                var scaled = Clamp01(time) * (samples.Length - 1);
+                var lower = (int)scaled;
+                var upper = lower + 1;
+                if (upper >= samples.Length)
+                    upper = samples.Length - 1;
+                var a = samples[lower];
+                var b = samples[upper];
+                var t = scaled - lower;
+                return new Color(
+                    a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t,
+                    a.b + (b.b - a.b) * t, a.a + (b.a - a.a) * t);
             }
 
             private static float Clamp01(float value)

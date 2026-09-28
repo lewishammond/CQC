@@ -89,7 +89,7 @@ namespace CQC.Game.ParticleSim.Tests
             var parameters = Params(lifetime: 0.5f, speed: 2f, size: 1f);
             parameters.Direction = Spawner.DirectionShape.Line;
             parameters.DirectionAngle = 0f;
-            m_Spawner.Spawn(parameters, Color.red);
+            m_Spawner.Spawn(parameters, Color.white);
 
             yield return new WaitForSeconds(0.2f);
 
@@ -101,15 +101,20 @@ namespace CQC.Game.ParticleSim.Tests
                 "Lifetime must not move a 2D particle along the camera axis.");
             var material = m_Spawner.RenderMaterial;
             Assert.That(material.shader.name,
-                Is.EqualTo("Shader Graphs/CPU Particle SRP Batcher"));
-            Assert.That(material.GetColor("_ParticleStartColour"),
-                Is.EqualTo(Color.red),
-                "A fresh burst's runtime start colour must reach the instanced render material.");
-            var colourLut = material.GetTexture("_ColourOverLifetime") as Texture2D;
-            Assert.That(colourLut, Is.Not.Null);
-            var midpoint = colourLut.GetPixelBilinear(0.5f, 0.5f);
-            Assert.That(midpoint.b, Is.GreaterThan(0.1f));
-            Assert.That(midpoint.a, Is.InRange(0.25f, 0.75f));
+                Is.EqualTo("Universal Render Pipeline/2D/Sprite-Unlit-Default"));
+            var renderData = typeof(Spawner).GetField("m_RenderData",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                ?.GetValue(m_Spawner);
+            Assert.That(renderData, Is.Not.Null);
+            var firstParticle = renderData.GetType().GetProperty("Item")
+                ?.GetValue(renderData, new object[] { 0 });
+            Assert.That(firstParticle, Is.Not.Null);
+            var spriteColour = (Color)firstParticle.GetType().GetField("spriteColor")
+                ?.GetValue(firstParticle);
+            Assert.That(spriteColour.r, Is.GreaterThan(0.1f));
+            Assert.That(spriteColour.b, Is.GreaterThan(0.1f),
+                "The gradient must reach Unity's per-sprite colour field.");
+            Assert.That(spriteColour.a, Is.InRange(0.25f, 0.75f));
         }
 
         [Test]
