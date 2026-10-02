@@ -6,6 +6,7 @@ using CQC.Game.GameModes;
 using CQC.Game.Maps;
 using Game.Player;
 using extDebug.Menu;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.SceneManagement;
@@ -13,6 +14,7 @@ using UnityEngine.SceneManagement;
 namespace CQC.Game.Loading
 {
     [DefaultExecutionOrder(-10000)]
+    [AutoStaticsCleanup]
     internal sealed class StartLevelDebugMenu : MonoBehaviour
     {
         private const string GameModeLabel = "GameMode";

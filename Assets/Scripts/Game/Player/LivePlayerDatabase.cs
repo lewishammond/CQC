@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Unity.PlatformToolkit;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Users;
@@ -36,6 +37,7 @@ namespace Game.Player
         }
     }
 
+    [AutoStaticsCleanup]
     public class LivePlayerDatabase : MonoBehaviour, IPlayerDatabase
     {
         internal static LivePlayerDatabase Instance;

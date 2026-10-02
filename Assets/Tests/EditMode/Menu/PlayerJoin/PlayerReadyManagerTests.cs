@@ -2,10 +2,12 @@ using System.Reflection;
 using Game.Player;
 using NUnit.Framework;
 using Unity.PlatformToolkit;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace CQC.Game.Menu.PlayerJoin.Tests
 {
+    [NoAutoStaticsCleanup]
     public sealed class PlayerReadyManagerTests
     {
         private static readonly FieldInfo s_InstanceField =
@@ -206,7 +208,11 @@ namespace CQC.Game.Menu.PlayerJoin.Tests
             public GameObject SpawnedShip { get; set; }
             public global::CQC.Game.ShipDefinition.IShipDefinition SelectedShip { get; set; }
 
-            public event System.Action PlayerInfoUpdated;
+            public event System.Action PlayerInfoUpdated
+            {
+                add { }
+                remove { }
+            }
 
             public void SetPlayerID(int playerID)
             {

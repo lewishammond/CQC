@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -9,6 +10,7 @@ namespace CQC.Game.Menu.PlayerJoin
     /// only translate, so the outline keeps the sprite's corner radius and hugs the box at an even thickness.
     /// </summary>
     [RequireComponent(typeof(Graphic))]
+    [NoAutoStaticsCleanup]
     public sealed class ButtonPromptOutlineEffect : BaseMeshEffect
     {
         private static readonly float[] Layers = { 1f, 0.6f, 0.25f, 0f };

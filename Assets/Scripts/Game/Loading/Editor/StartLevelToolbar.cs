@@ -6,6 +6,7 @@ using CQC.Game.GameModes;
 using CQC.Game.Maps;
 using Game.Player;
 using Unity.PlatformToolkit;
+using Unity.Scripting.LifecycleManagement;
 using ShipDatabaseAsset = CQC.Game.ShipDefinition.ShipDatabase;
 using ShipDefinitionAsset = CQC.Game.ShipDefinition.ShipDefinition;
 using UnityEditor;
@@ -18,6 +19,7 @@ using UnityEngine.SceneManagement;
 namespace CQC.Game.Loading.Editor
 {
     [InitializeOnLoad]
+    [NoAutoStaticsCleanup]
     internal static class StartLevelToolbar
     {
         private const string ToolbarPath = "CQC/Start Level";
@@ -83,7 +85,11 @@ namespace CQC.Game.Loading.Editor
             public IReadOnlyList<IPlayer> Players => m_Players;
             public event Action PlayersChanged;
             public event Action<IPlayer> PlayerAdded;
-            public event Action<IPlayer> PlayerRemoved;
+            public event Action<IPlayer> PlayerRemoved
+            {
+                add { }
+                remove { }
+            }
 
             public IPlayer RegisterPlayer(UnityEngine.InputSystem.Users.InputUser inputUser)
             {
