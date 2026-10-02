@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 2380145261563419842}
   - component: {fileID: 1506456652719074341}
   - component: {fileID: 2601556897179031124}
+  - component: {fileID: 9003395381832779458}
   m_Layer: 0
   m_Name: JoinUI
   m_TagString: Untagged
@@ -121,6 +122,23 @@ MonoBehaviour:
   playerJoinUI: {fileID: 2152177033735470204}
   nameSelectionFlow: {fileID: 1506456652719074341}
   readyManager: {fileID: 0}
+--- !u!114 &9003395381832779458
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2267678040521428605}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 61089dadec5d03e44901744a238ff32a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Menu.PlayerJoin.ShipBrowse::CQC.Game.Menu.PlayerJoin.ShipBrowse.ShipBrowseFlow
+  roster: {fileID: 11400000, guid: 08c44f06028e4c648a48834ca91715a3, type: 2}
+  input: {fileID: 2380145261563419842}
+  onSelectionChanged:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &5193545601691209725
 GameObject:
   m_ObjectHideFlags: 0
@@ -1369,6 +1387,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3212076085752953650, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
+      propertyPath: prevName
+      value: 
+      objectReference: {fileID: 4421512748742625510}
     - target: {fileID: 3311401407550514972, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -1547,7 +1569,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4312514712095649434, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_GridColumns
-      value: 79
+      value: 50
       objectReference: {fileID: 0}
     - target: {fileID: 4578920026471115399, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_Spacing

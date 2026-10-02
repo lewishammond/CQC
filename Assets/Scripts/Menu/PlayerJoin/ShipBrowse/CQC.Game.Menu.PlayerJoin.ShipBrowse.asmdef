@@ -1,0 +1,26 @@
+{
+  "name": "CQC.Game.Menu.PlayerJoin.ShipBrowse",
+  "rootNamespace": "CQC.Game.Menu.PlayerJoin.ShipBrowse",
+  "references": [
+    "GUID:31874a76c9105eb4f95526ba0d4c7b0e",
+    "GUID:24e922ffde38413eae3dfb774cbb662a",
+    "GUID:841af68b90e643aeb5f7617e719884cf",
+    "GUID:ddf550be3dd3b264c979d58b19cb1a82",
+    "CQC.Game.Splitscreen",
+    "Unity.InputSystem",
+    "Unity.TextMeshPro",
+    "Unity.Addressables",
+    "Unity.ResourceManager",
+    "UnityEngine.UI",
+    "ShapesRuntime"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

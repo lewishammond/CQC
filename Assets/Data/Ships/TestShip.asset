@@ -13,11 +13,18 @@ MonoBehaviour:
   m_Name: TestShip
   m_EditorClassIdentifier: CQC.Game.ShipDefinition::CQC.Game.ShipDefinition.ShipDefinition
   previewSpriteRef:
-    m_AssetGUID: 
-    m_SubObjectName: 
-    m_SubObjectType: 
+    m_AssetGUID: f2322c3ac6910c64f85f9e6362cad7d1
+    m_SubObjectName: SpaceShip
+    m_SubObjectType: UnityEngine.Sprite, UnityEngine.CoreModule, Version=0.0.0.0, Culture=neutral, PublicKeyToken=null
     m_SubObjectGUID: 
     m_EditorAssetChanged: 0
+  displayName: Aries
+  stats:
+    speed: 7
+    agility: 6
+    damage: 5
+    fireRate: 6
+    hp: 4
   shipGameObject:
     m_AssetGUID: 8503a3a1488150242a769ea59ab9208c
     m_SubObjectName: 

@@ -1,0 +1,25 @@
+{
+  "name": "CQC.Game.Menu.PlayerJoin.ShipBrowse.Tests",
+  "rootNamespace": "CQC.Game.Menu.PlayerJoin.ShipBrowse.Tests",
+  "references": [
+    "CQC.Game.Menu.PlayerJoin.ShipBrowse",
+    "CQC.Game.ShipDefinition",
+    "UnityEngine.TestRunner",
+    "UnityEditor.TestRunner"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

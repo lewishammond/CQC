@@ -29,7 +29,7 @@ namespace CQC.Game.Menu.PlayerJoin
             InputUser.onChange += OnInputUserChange;
             // PlayerInput may not have acquired its InputUser yet, so the owner re-syncs through
             // SyncInputUser once the whole view is active.
-            AssignInputUser(logWarnings: false);
+            AssignInputUser();
         }
 
         /// <summary>
@@ -47,7 +47,7 @@ namespace CQC.Game.Menu.PlayerJoin
         /// is created already paired to those devices (see PersistentJoinUiManager.CreateView), so this only
         /// needs to re-sync when the player's own devices change later (e.g. a lost device is regained).
         /// </summary>
-        private void AssignInputUser(bool logWarnings = true)
+        private void AssignInputUser()
         {
             if (playerInput == null && !TryGetComponent(out playerInput))
                 return;
@@ -57,8 +57,12 @@ namespace CQC.Game.Menu.PlayerJoin
 
             if (!playerInput.user.valid)
             {
-                if (logWarnings)
-                    Debug.LogWarning("JoinUI PlayerInput has no valid InputUser to sync with its player.", this);
+                // Without a user, PlayerInput never restricts its actions to anyone's devices, so every view would
+                // react to every player's controller. Each view has its own actions asset (see
+                // PersistentJoinUiManager.CreateView), so restrict that asset to this player's devices directly.
+                var paired = Player.InputUser.pairedDevices;
+                if (playerInput.actions != null && paired.Count > 0)
+                    playerInput.actions.devices = paired.ToArray();
                 return;
             }
 

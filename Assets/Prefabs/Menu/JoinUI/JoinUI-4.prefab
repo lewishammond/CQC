@@ -170,7 +170,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2849365801036359678, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_fontSize
-      value: 52
+      value: 42.1
       objectReference: {fileID: 0}
     - target: {fileID: 3159651688451710382, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_Sprite
@@ -638,11 +638,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8468339539999156062, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_fontSizeMax
-      value: 104
+      value: 84.2
       objectReference: {fileID: 0}
     - target: {fileID: 8468339539999156062, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_fontSizeMin
-      value: 26
+      value: 21.05
       objectReference: {fileID: 0}
     - target: {fileID: 8523839644032367400, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_fontSize

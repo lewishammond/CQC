@@ -250,11 +250,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2729546701966047162, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 300
+      value: 256
       objectReference: {fileID: 0}
     - target: {fileID: 2729546701966047162, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 300
+      value: 256
       objectReference: {fileID: 0}
     - target: {fileID: 3175250413089892858, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_SizeDelta.x
@@ -427,6 +427,14 @@ PrefabInstance:
     - target: {fileID: 5378583711203882700, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: cutoutRadius
       value: 26.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5380935901068967143, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 532.48
+      objectReference: {fileID: 0}
+    - target: {fileID: 5380935901068967143, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 532.48
       objectReference: {fileID: 0}
     - target: {fileID: 5829067038424517907, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_AnchoredPosition.x
