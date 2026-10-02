@@ -1,5 +1,6 @@
 using System;
 using CQC.Game.ShipDefinition;
+using Game.Player;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
@@ -22,6 +23,7 @@ namespace CQC.Game.Menu.PlayerJoin.ShipBrowse
 
         [SerializeField] private ShipRoster roster;
         [SerializeField] private PlayerInput input;
+        [SerializeField] private PlayerReadyManager readyManager;
 
         [Header("Events")]
         public UnityEvent<ShipDefinition> onSelectionChanged;
@@ -42,6 +44,8 @@ namespace CQC.Game.Menu.PlayerJoin.ShipBrowse
         {
             if (input == null)
                 input = GetComponentInParent<PlayerInput>();
+            if (readyManager == null)
+                readyManager = FindAnyObjectByType<PlayerReadyManager>();
 
             cursor = new ShipRosterCursor(roster != null ? roster.Count : 0);
 
@@ -56,6 +60,9 @@ namespace CQC.Game.Menu.PlayerJoin.ShipBrowse
             joinUi = GetComponentInParent<PlayerJoinUI>();
             if (joinUi != null)
                 joinUi.PlayerChanged += OnPlayerChanged;
+
+            if (readyManager != null)
+                readyManager.ReadyChanged += OnReadyChanged;
         }
 
         private void OnDisable()
@@ -65,6 +72,9 @@ namespace CQC.Game.Menu.PlayerJoin.ShipBrowse
 
             if (joinUi != null)
                 joinUi.PlayerChanged -= OnPlayerChanged;
+
+            if (readyManager != null)
+                readyManager.ReadyChanged -= OnReadyChanged;
 
             joinUi = null;
             activeView = null;
@@ -87,12 +97,34 @@ namespace CQC.Game.Menu.PlayerJoin.ShipBrowse
         private void HandleNextShip(InputAction.CallbackContext context) => Select(cursor.Next());
         private void HandlePrevShip(InputAction.CallbackContext context) => Select(cursor.Prev());
 
+        // Views are pooled, so start from the ship the newly bound player already owns (if any), not the last
+        // player's selection.
         private void OnPlayerChanged()
         {
-            cursor = new ShipRosterCursor(cursor.Count);
+            var owned = roster != null && joinUi != null && joinUi.Player != null
+                ? roster.IndexOf(joinUi.Player.SelectedShip)
+                : -1;
+            cursor = new ShipRosterCursor(cursor.Count, Mathf.Max(owned, 0));
+
             if (activeView != null)
                 activeView.Show(roster, cursor, instant: true);
             RaiseSelectionChanged();
+        }
+
+        // Readying up locks in the shown ship; un-readying clears it.
+        private void OnReadyChanged(IPlayer player, bool ready)
+        {
+            if (joinUi == null || !ReferenceEquals(joinUi.Player, player))
+                return;
+
+            player.SelectedShip = ready ? SelectedShip : null;
+
+            #if CQC_DEBUG_PLAYER_READY && EXT_DEBUG_ENABLE
+            var shipName = player.SelectedShip is ShipDefinition ship ? ship.DisplayName : "none";
+            extDebug.Notifications.DN.Notify(this,
+                ready ? $"Player {player.PlayerID} locked in ship {shipName}." : $"Player {player.PlayerID} ship cleared.",
+                1f);
+            #endif
         }
 
         private void Select(ShipRosterCursor next)
@@ -100,11 +132,18 @@ namespace CQC.Game.Menu.PlayerJoin.ShipBrowse
             if (roster == null || roster.Count < 2)
                 return;
 
+            // The choice is locked in while ready, so the recorded ship can't diverge from the shown one.
+            if (IsReady())
+                return;
+
             cursor = next;
             if (activeView != null)
                 activeView.Show(roster, cursor, instant: false);
             RaiseSelectionChanged();
         }
+
+        private bool IsReady() =>
+            readyManager != null && joinUi != null && joinUi.Player != null && readyManager.IsReady(joinUi.Player);
 
         private void RaiseSelectionChanged()
         {

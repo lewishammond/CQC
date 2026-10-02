@@ -94,6 +94,7 @@ GameObject:
   - component: {fileID: 3833052027658796031}
   - component: {fileID: 6549974470089421095}
   - component: {fileID: 8170604190528479848}
+  - component: {fileID: 8170604190528479849}
   m_Layer: 0
   m_Name: ShipNextLeft
   m_TagString: Untagged
@@ -1175,6 +1176,7 @@ GameObject:
   - component: {fileID: 1343984458338671792}
   - component: {fileID: 5392731636025880693}
   - component: {fileID: 8827796597721344071}
+  - component: {fileID: 8827796597721344072}
   m_Layer: 0
   m_Name: ShipPrevRight
   m_TagString: Untagged
@@ -5797,3 +5799,33 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 5915886547245682307, guid: 6945a596d3a0dce4e842ba1e797e269f, type: 3}
   m_PrefabInstance: {fileID: 8548426104846718566}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &8170604190528479849
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 725725682554592774}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c1e7a9b3d2f4e6a8b0c1d2e3f4a5b6c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  background: {fileID: 8170604190528479848}
+  outlineColor: {r: 1, g: 1, b: 1, a: 1}
+  outlineSize: 4
+--- !u!114 &8827796597721344072
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2091114425871620684}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c1e7a9b3d2f4e6a8b0c1d2e3f4a5b6c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  background: {fileID: 8827796597721344071}
+  outlineColor: {r: 1, g: 1, b: 1, a: 1}
+  outlineSize: 4

@@ -326,6 +326,7 @@ GameObject:
   - component: {fileID: 8003202888064597017}
   - component: {fileID: 4860664787493654273}
   - component: {fileID: 7569783141149074469}
+  - component: {fileID: 7569783141149074470}
   m_Layer: 0
   m_Name: ButtonPrompt
   m_TagString: Untagged
@@ -393,3 +394,18 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &7569783141149074470
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8444769205187253709}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c1e7a9b3d2f4e6a8b0c1d2e3f4a5b6c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  background: {fileID: 7569783141149074469}
+  outlineColor: {r: 1, g: 1, b: 1, a: 1}
+  outlineSize: 4

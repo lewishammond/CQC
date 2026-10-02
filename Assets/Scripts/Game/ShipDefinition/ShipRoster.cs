@@ -20,6 +20,9 @@ namespace CQC.Game.ShipDefinition
         public ShipDefinition this[int index] => ships[index];
         public IReadOnlyList<ShipDefinition> Ships => ships;
 
+        /// <summary>Index of the ship in the roster, or -1 when it isn't in it (or is null).</summary>
+        public int IndexOf(IShipDefinition ship) => ship is ShipDefinition definition ? ships.IndexOf(definition) : -1;
+
         /// <summary>Wraps any index (including negatives) into [0, count). Returns 0 for an empty roster.</summary>
         public static int Wrap(int index, int count)
         {

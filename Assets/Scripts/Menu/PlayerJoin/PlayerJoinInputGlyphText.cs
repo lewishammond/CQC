@@ -1,9 +1,11 @@
+using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using CQC.Game.UI.InputGlyphs;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
 
 namespace CQC.Game.Menu.PlayerJoin
 {
@@ -76,6 +78,47 @@ namespace CQC.Game.Menu.PlayerJoin
         // A sprite scales with the font size. Sizing the glyph to the label alone made it too small to read, and an
         // unbounded size let wide glyphs (LB, RB) run into the label, so let it grow up to a multiple of the label
         // size and auto-shrink to fit its own rect.
+        /// <summary>True while any control shown by this glyph is held on one of this view's player's own devices.</summary>
+        public bool IsShownControlPressed()
+        {
+            if (!Application.isPlaying || playerJoinUI == null || !playerJoinUI.HasValidPlayer)
+                return false;
+
+            foreach (string entry in paths)
+            {
+                int start = 0;
+                while (start <= entry.Length)
+                {
+                    int end = entry.IndexOf(PlayerInputGlyphResolver.GroupSeparator, start);
+                    if (end < 0)
+                        end = entry.Length;
+
+                    if (IsPathPressed(entry.AsSpan(start, end - start)))
+                        return true;
+                    start = end + 1;
+                }
+            }
+
+            return false;
+        }
+
+        private bool IsPathPressed(ReadOnlySpan<char> path)
+        {
+            // "<Keyboard>/a" -> "a": the device is already known, so look the control up relative to it.
+            int slash = path.IndexOf('/');
+            if (slash < 0)
+                return false;
+
+            string relative = path.Slice(slash + 1).ToString();
+            foreach (InputDevice device in playerJoinUI.Player.InputUser.pairedDevices)
+            {
+                if (device.TryGetChildControl<ButtonControl>(relative)?.isPressed == true)
+                    return true;
+            }
+
+            return false;
+        }
+
         private void MatchLabelFontSize()
         {
             if (matchFontSizeOf == null)

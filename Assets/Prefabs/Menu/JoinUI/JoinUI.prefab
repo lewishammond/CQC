@@ -289,6 +289,7 @@ GameObject:
   - component: {fileID: 7709499757481392561}
   - component: {fileID: 57571888995443368}
   - component: {fileID: 9172772787376471273}
+  - component: {fileID: 9172772787376471274}
   m_Layer: 0
   m_Name: ShipNextLeft
   m_TagString: Untagged
@@ -2574,3 +2575,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: CQC.Game.Menu.PlayerJoin::CQC.Game.Menu.PlayerJoin.PlayerJoinDisconnectedGraphic
   flashInterval: 0.4
   controllerIcon: {fileID: 2910814541871086549}
+--- !u!114 &9172772787376471274
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6688565320076759266}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c1e7a9b3d2f4e6a8b0c1d2e3f4a5b6c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  background: {fileID: 9172772787376471273}
+  outlineColor: {r: 1, g: 1, b: 1, a: 1}
+  outlineSize: 4

@@ -64,6 +64,7 @@ namespace CQC.Game.Loading.Editor
             public IAccount Account { get; }
             public string PilotName { get; set; }
             public GameObject SpawnedShip { get; set; }
+            public global::CQC.Game.ShipDefinition.IShipDefinition SelectedShip { get; set; }
 
             void IPlayer.SetPlayerID(int playerID)
             {

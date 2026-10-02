@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using CQC.Game.ShipDefinition;
 using JetBrains.Annotations;
 using Unity.PlatformToolkit;
 using UnityEngine;
@@ -17,6 +18,9 @@ namespace Game.Player
         void SetPlayerID(int playerID);
         int PlayerIndex => PlayerID - 1;
         GameObject SpawnedShip { get; set; }
+
+        /// <summary>The ship the player locked in by readying up in the join menu; null while not ready.</summary>
+        IShipDefinition SelectedShip { get; set; }
     }
 
     public class Player : IPlayer, IEquatable<Player>
@@ -58,6 +62,8 @@ namespace Game.Player
         }
 
         public GameObject SpawnedShip { get; set; }
+
+        public IShipDefinition SelectedShip { get; set; }
 
         void IPlayer.SetPlayerID(int playerID)
         {

@@ -70,16 +70,16 @@ namespace CQC.Game.Menu.PlayerJoin.NameSelection
             confirm = input.actions[NameMap + "/Confirm"];
             exit = input.actions[NameMap + "/Exit"];
 
-            changeName.performed += OnChangeName;
-            confirm.performed += OnConfirm;
-            exit.performed += OnExit;
+            changeName.performed += HandleChangeName;
+            confirm.performed += HandleConfirm;
+            exit.performed += HandleExit;
         }
 
         private void OnDisable()
         {
-            changeName.performed -= OnChangeName;
-            confirm.performed -= OnConfirm;
-            exit.performed -= OnExit;
+            changeName.performed -= HandleChangeName;
+            confirm.performed -= HandleConfirm;
+            exit.performed -= HandleExit;
 
             // Belt-and-braces: if this is disabled while open (e.g. the player is being removed for another
             // reason), make sure the reported state doesn't get stuck open.
@@ -94,14 +94,22 @@ namespace CQC.Game.Menu.PlayerJoin.NameSelection
                 MoveToActiveLayout();
         }
 
-        private void OnChangeName(InputAction.CallbackContext context) => Open();
-        private void OnConfirm(InputAction.CallbackContext context) => Confirm();
-        private void OnExit(InputAction.CallbackContext context) => Exit();
+        private void HandleChangeName(InputAction.CallbackContext context) => Open();
+        private void HandleConfirm(InputAction.CallbackContext context) => Confirm();
+        private void HandleExit(InputAction.CallbackContext context) => Exit();
 
         public void Open()
         {
             if (active != null)
                 return;
+
+            // Ready players are locked in; they must un-ready before renaming.
+            if (readyManager != null)
+            {
+                var joinUi = GetComponentInParent<PlayerJoinUI>();
+                if (joinUi != null && readyManager.IsReady(joinUi.Player))
+                    return;
+            }
 
             var selector = FindActiveSelector();
             if (selector == null)
