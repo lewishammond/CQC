@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Game.Player;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.Serialization;
 
 namespace CQC.Game.Menu.PlayerJoin
 {
@@ -18,7 +19,11 @@ namespace CQC.Game.Menu.PlayerJoin
         private IPlayerDatabase m_PlayerDatabase;
 
         public event System.Action<IPlayer, bool> ReadyChanged;
-        public UnityEvent onAllReady;
+        /// <summary>Raised when every joined player becomes ready; the ready countdown starts here.</summary>
+        [FormerlySerializedAs("onAllReady")]
+        public UnityEvent OnEveryoneReady;
+        /// <summary>Raised when the ready countdown finishes and the game can load.</summary>
+        public UnityEvent OnReadyToLoad;
 
         public int ReadyCount => m_ReadyPlayers.Count;
 
@@ -97,9 +102,12 @@ namespace CQC.Game.Menu.PlayerJoin
                 #if CQC_DEBUG_PLAYER_READY && EXT_DEBUG_ENABLE
                 extDebug.Notifications.DN.Notify(this, "All players ready.", 2f);
                 #endif
-                onAllReady?.Invoke();
+                OnEveryoneReady?.Invoke();
             }
         }
+
+        /// <summary>Called by the ready countdown once it finishes.</summary>
+        public void NotifyReadyToLoad() => OnReadyToLoad?.Invoke();
 
         /// <summary>
         /// Marks that this player's leave/exit input was already handled this frame (e.g. un-readying,

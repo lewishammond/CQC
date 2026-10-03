@@ -15,7 +15,7 @@ namespace CQC.Game.Loading
 {
     [DefaultExecutionOrder(-10000)]
     [AutoStaticsCleanup]
-    internal sealed class StartLevelDebugMenu : MonoBehaviour
+    internal sealed partial class StartLevelDebugMenu : MonoBehaviour
     {
         private const string GameModeLabel = "GameMode";
         private const string LoadingSceneName = "LoadingScene";

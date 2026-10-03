@@ -38,7 +38,7 @@ namespace Game.Player
     }
 
     [AutoStaticsCleanup]
-    public class LivePlayerDatabase : MonoBehaviour, IPlayerDatabase
+    public partial class LivePlayerDatabase : MonoBehaviour, IPlayerDatabase
     {
         internal static LivePlayerDatabase Instance;
 

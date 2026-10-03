@@ -181,6 +181,10 @@ PrefabInstance:
       value: 26.6
       objectReference: {fileID: 0}
     - target: {fileID: 1999501035728965199, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
+      propertyPath: m_text
+      value: <sprite name="xbox_xbox_dpad_up">
+      objectReference: {fileID: 0}
+    - target: {fileID: 1999501035728965199, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_fontSize
       value: 76
       objectReference: {fileID: 0}
@@ -361,6 +365,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3914064360334590496, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
+      propertyPath: m_text
+      value: <sprite name="playstation_playstation_button_circle">
+      objectReference: {fileID: 0}
+    - target: {fileID: 3914064360334590496, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_fontSize
       value: 78
       objectReference: {fileID: 0}
@@ -402,7 +410,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5035978831392765119, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_Enabled
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5137589756701533464, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_SizeDelta.x
@@ -440,6 +448,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.x
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5876585564070659291, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
+      propertyPath: m_text
+      value: "Change Letter <size=140%><sprite name=\"xbox_xbox_dpad_vertical\"> or <sprite name=\"xbox_xbox_stick_l_vertical\"></size> / Navigate <size=140%><sprite name=\"xbox_xbox_dpad_horizontal\"> or <sprite name=\"xbox_xbox_stick_l_horizontal\"></size> \nConfirm <size=140%><sprite name=\"xbox_xbox_button_a\"></size> / Exit <size=140%><sprite name=\"xbox_xbox_button_b\"></size>"
+      objectReference: {fileID: 0}
     - target: {fileID: 6154019269944472059, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_text
       value: Leave
@@ -451,6 +463,10 @@ PrefabInstance:
     - target: {fileID: 6154019269944472059, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_fontSizeBase
       value: 50
+      objectReference: {fileID: 0}
+    - target: {fileID: 6247973859961087645, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
+      propertyPath: m_text
+      value: <sprite name="playstation_playstation_button_circle">
       objectReference: {fileID: 0}
     - target: {fileID: 6363162129237186396, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_fontSize
@@ -574,7 +590,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7815915570563059325, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_text
-      value: '[Input:JoinUI/PrevShip]'
+      value: <sprite name="xbox_xbox_lb">
       objectReference: {fileID: 0}
     - target: {fileID: 7815915570563059325, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_fontSize
@@ -615,6 +631,10 @@ PrefabInstance:
     - target: {fileID: 7838227146403390824, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7983290900093310920, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
+      propertyPath: m_text
+      value: <sprite name="playstation_playstation_button_cross">
       objectReference: {fileID: 0}
     - target: {fileID: 7983290900093310920, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_fontSize
@@ -702,7 +722,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8638879576927235854, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_text
-      value: '[Input:JoinUI/NextShip]'
+      value: <sprite name="xbox_xbox_rb">
       objectReference: {fileID: 0}
     - target: {fileID: 8638879576927235854, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_fontSize

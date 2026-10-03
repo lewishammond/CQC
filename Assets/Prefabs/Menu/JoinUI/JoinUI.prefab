@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 2380145261563419842}
   - component: {fileID: 1506456652719074341}
   - component: {fileID: 2601556897179031124}
+  - component: {fileID: 7340112233445566771}
   - component: {fileID: 9003395381832779458}
   m_Layer: 0
   m_Name: JoinUI
@@ -122,6 +123,20 @@ MonoBehaviour:
   playerJoinUI: {fileID: 2152177033735470204}
   nameSelectionFlow: {fileID: 1506456652719074341}
   readyManager: {fileID: 0}
+--- !u!114 &7340112233445566771
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2267678040521428605}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59adea1938ab4367a67758f3e628e6fb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Menu.PlayerJoin.Ready::CQC.Game.Menu.PlayerJoin.ReadyOverlayView
+  playerJoinUI: {fileID: 2152177033735470204}
+  readyManager: {fileID: 0}
 --- !u!114 &9003395381832779458
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -136,6 +151,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CQC.Game.Menu.PlayerJoin.ShipBrowse::CQC.Game.Menu.PlayerJoin.ShipBrowse.ShipBrowseFlow
   roster: {fileID: 11400000, guid: 08c44f06028e4c648a48834ca91715a3, type: 2}
   input: {fileID: 2380145261563419842}
+  readyManager: {fileID: 0}
   onSelectionChanged:
     m_PersistentCalls:
       m_Calls: []
@@ -357,6 +373,21 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &9172772787376471274
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6688565320076759266}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c1e7a9b3d2f4e6a8b0c1d2e3f4a5b6c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  background: {fileID: 9172772787376471273}
+  outlineColor: {r: 1, g: 1, b: 1, a: 1}
+  outlineSize: 4
 --- !u!1 &6985480967960487216
 GameObject:
   m_ObjectHideFlags: 0
@@ -460,7 +491,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: '[Input:JoinUI/PrevShip]'
+  m_text: <sprite name="xbox_xbox_lb">
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: a7553a2fc206a3b4c9fa6ac35b94d4b2, type: 2}
   m_sharedMaterial: {fileID: 7522138957899604798, guid: a7553a2fc206a3b4c9fa6ac35b94d4b2, type: 2}
@@ -563,11 +594,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 67671291494563545, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_text
-      value: '[Input:JoinUI/Ready]'
+      value: <sprite name="playstation_playstation_button_cross">
       objectReference: {fileID: 0}
     - target: {fileID: 165937907989145452, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_text
-      value: '[Input:JoinUI/PrevShip]'
+      value: <sprite name="xbox_xbox_lb">
       objectReference: {fileID: 0}
     - target: {fileID: 165937907989145452, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_fontSize
@@ -619,7 +650,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1862596185516279327, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_text
-      value: '[Input:JoinUI/NextShip]'
+      value: <sprite name="xbox_xbox_rb">
       objectReference: {fileID: 0}
     - target: {fileID: 1862596185516279327, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_fontSize
@@ -675,7 +706,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3159651688451710382, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_Enabled
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3297070298458199853, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_Sprite
@@ -789,6 +820,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: -50
       objectReference: {fileID: 0}
+    - target: {fileID: 4075600946884104076, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
+      propertyPath: m_text
+      value: <sprite name="playstation_playstation_button_circle">
+      objectReference: {fileID: 0}
     - target: {fileID: 4277651651229063402, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_text
       value: Leave
@@ -807,7 +842,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4591385768449224138, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_text
-      value: "Change Letter [Input:NameUI/ChangeLetter] / Navigate [Input:NameUI/Navigate] \nConfirm [Input:NameUI/Confirm] / Exit [Input:NameUI/Exit]"
+      value: "Change Letter <size=140%><sprite name=\"xbox_xbox_dpad_vertical\"> or <sprite name=\"xbox_xbox_stick_l_vertical\"></size> / Navigate <size=140%><sprite name=\"xbox_xbox_dpad_horizontal\"> or <sprite name=\"xbox_xbox_stick_l_horizontal\"></size> \nConfirm <size=140%><sprite name=\"xbox_xbox_button_a\"></size> / Exit <size=140%><sprite name=\"xbox_xbox_button_b\"></size>"
       objectReference: {fileID: 0}
     - target: {fileID: 4681717105523461964, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_AnchorMax.y
@@ -907,7 +942,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6371395712456813361, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_text
-      value: '[Input:JoinLeave/Leave]'
+      value: <sprite name="playstation_playstation_button_circle">
       objectReference: {fileID: 0}
     - target: {fileID: 6514206642923788689, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_AnchorMax.y
@@ -1055,7 +1090,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8468339539999156062, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_text
-      value: '[Input:JoinUI/ChangeName]'
+      value: <sprite name="xbox_xbox_dpad_up">
       objectReference: {fileID: 0}
     - target: {fileID: 8623120150837428260, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_AnchorMax.y
@@ -1334,7 +1369,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1999501035728965199, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_text
-      value: '[Input:JoinUI/ChangeName]'
+      value: <sprite name="xbox_xbox_dpad_up">
       objectReference: {fileID: 0}
     - target: {fileID: 1999501035728965199, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_fontSize
@@ -1550,7 +1585,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3914064360334590496, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_text
-      value: '[Input:JoinLeave/Leave]'
+      value: <sprite name="playstation_playstation_button_circle">
       objectReference: {fileID: 0}
     - target: {fileID: 4174665343293577656, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_AnchorMax.y
@@ -1594,7 +1629,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5035978831392765119, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_Enabled
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5075042124259696538, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: playerJoinUI
@@ -1622,11 +1657,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5876585564070659291, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_text
-      value: "Change Letter [Input:NameUI/ChangeLetter] / Navigate [Input:NameUI/Navigate] \nConfirm [Input:NameUI/Confirm] / Exit [Input:NameUI/Exit]"
+      value: "Change Letter <size=140%><sprite name=\"xbox_xbox_dpad_vertical\"> or <sprite name=\"xbox_xbox_stick_l_vertical\"></size> / Navigate <size=140%><sprite name=\"xbox_xbox_dpad_horizontal\"> or <sprite name=\"xbox_xbox_stick_l_horizontal\"></size> \nConfirm <size=140%><sprite name=\"xbox_xbox_button_a\"></size> / Exit <size=140%><sprite name=\"xbox_xbox_button_b\"></size>"
       objectReference: {fileID: 0}
     - target: {fileID: 6154019269944472059, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_text
       value: Leave
+      objectReference: {fileID: 0}
+    - target: {fileID: 6247973859961087645, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
+      propertyPath: m_text
+      value: <sprite name="playstation_playstation_button_circle">
       objectReference: {fileID: 0}
     - target: {fileID: 6387585055024385491, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_Pivot.x
@@ -1830,7 +1869,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7983290900093310920, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_text
-      value: '[Input:JoinUI/Ready]'
+      value: <sprite name="playstation_playstation_button_cross">
       objectReference: {fileID: 0}
     - target: {fileID: 8146006327532552831, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_Name
@@ -1862,7 +1901,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8638879576927235854, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_text
-      value: '[Input:JoinUI/NextShip]'
+      value: <sprite name="xbox_xbox_rb">
       objectReference: {fileID: 0}
     - target: {fileID: 8638879576927235854, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_fontSize
@@ -2090,7 +2129,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1100016317983446466, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_text
-      value: '[Input:JoinLeave/Leave]'
+      value: <sprite name="playstation_playstation_button_circle">
       objectReference: {fileID: 0}
     - target: {fileID: 1504749583569072382, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_AnchorMax.y
@@ -2190,7 +2229,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2497844497806612909, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_text
-      value: '[Input:JoinUI/ChangeName]'
+      value: <sprite name="xbox_xbox_dpad_up">
       objectReference: {fileID: 0}
     - target: {fileID: 2580657253708785565, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_IsActive
@@ -2346,11 +2385,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5690000141421132012, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_text
-      value: '[Input:JoinUI/NextShip]'
+      value: <sprite name="xbox_xbox_rb">
       objectReference: {fileID: 0}
     - target: {fileID: 6152535025122335135, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_text
-      value: '[Input:JoinUI/PrevShip]'
+      value: <sprite name="xbox_xbox_lb">
       objectReference: {fileID: 0}
     - target: {fileID: 6184424979371225738, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_AnchorMax.y
@@ -2370,7 +2409,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6332024833938833450, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_text
-      value: '[Input:JoinUI/Ready]'
+      value: <sprite name="playstation_playstation_button_cross">
       objectReference: {fileID: 0}
     - target: {fileID: 6963319904558055181, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_AnchorMax.y
@@ -2470,7 +2509,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7536867024049607481, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_text
-      value: "Change Letter [Input:NameUI/ChangeLetter] / Navigate [Input:NameUI/Navigate] \nConfirm [Input:NameUI/Confirm] / Exit [Input:NameUI/Exit]"
+      value: "Change Letter <size=140%><sprite name=\"xbox_xbox_dpad_vertical\"> or <sprite name=\"xbox_xbox_stick_l_vertical\"></size> / Navigate <size=140%><sprite name=\"xbox_xbox_dpad_horizontal\"> or <sprite name=\"xbox_xbox_stick_l_horizontal\"></size> \nConfirm <size=140%><sprite name=\"xbox_xbox_button_a\"></size> / Exit <size=140%><sprite name=\"xbox_xbox_button_b\"></size>"
       objectReference: {fileID: 0}
     - target: {fileID: 7594288734510056416, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_IsActive
@@ -2479,6 +2518,10 @@ PrefabInstance:
     - target: {fileID: 7814572343614318105, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_text
       value: Leave
+      objectReference: {fileID: 0}
+    - target: {fileID: 8043645333485646207, guid: df7c3e245af56a34082907a0004e15be, type: 3}
+      propertyPath: m_text
+      value: <sprite name="playstation_playstation_button_circle">
       objectReference: {fileID: 0}
     - target: {fileID: 8116980483923712269, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_text
@@ -2506,7 +2549,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9004635054924014429, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_Enabled
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 9186125132717836408, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: playerJoinUI
@@ -2575,18 +2618,3 @@ MonoBehaviour:
   m_EditorClassIdentifier: CQC.Game.Menu.PlayerJoin::CQC.Game.Menu.PlayerJoin.PlayerJoinDisconnectedGraphic
   flashInterval: 0.4
   controllerIcon: {fileID: 2910814541871086549}
---- !u!114 &9172772787376471274
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6688565320076759266}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5c1e7a9b3d2f4e6a8b0c1d2e3f4a5b6c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  background: {fileID: 9172772787376471273}
-  outlineColor: {r: 1, g: 1, b: 1, a: 1}
-  outlineSize: 4
