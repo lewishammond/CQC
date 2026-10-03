@@ -25,7 +25,7 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BackTexture:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: 8808b46564f43e34facd06aae55b3d21, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MainTex:
@@ -33,7 +33,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _MaskTexture:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: 644f02c6065f7104ea2492b497e13194, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - unity_Lightmaps:
@@ -53,24 +53,24 @@ Material:
     - _AlphaClip: 0.5
     - _BACKANIMSTYLE: 0
     - _BackColorOffset: 0
-    - _BackColorStretch: 0
+    - _BackColorStretch: 1
     - _BackRotation: 0
-    - _BackScale: 1
-    - _BackgroundInMaskOpacity: 0
+    - _BackScale: 1.0546875
+    - _BackgroundInMaskOpacity: 0.55
     - _ColorMask: 15
-    - _Cutoff: 0
-    - _GradRotation: 3.05
-    - _GradientInMaskOpacity: 0
+    - _Cutoff: 0.9
+    - _GradRotation: 0
+    - _GradientInMaskOpacity: 1
     - _GradientInMaskPos: 0
     - _GradientOffset: 0
-    - _GradientOpacity: 0.5
-    - _GradientStretch: 0
+    - _GradientOpacity: 0.35
+    - _GradientStretch: 1
     - _INVERTMASK: 0
     - _MaskRotation: 0
     - _MaskRotationSpeed: 0
-    - _MaskScale: 1
+    - _MaskScale: 0.7
     - _RotateGradientMask: 0
-    - _Smooth: 0
+    - _Smooth: 0.3
     - _Stencil: 0
     - _StencilComp: 8
     - _StencilOp: 0
@@ -81,16 +81,16 @@ Material:
     - _USE_GRAPHIC_ALPHA: 0
     - _USE_LOCAL_UV_FOR_GRADIENT: 0
     m_Colors:
-    - _BackColor1: {r: 0.8416184, g: 0.392946, b: 0.9622641, a: 1}
-    - _BackColor2: {r: 0.3024895, g: 0.1673011, b: 0.8221024, a: 1}
+    - _BackColor1: {r: 0.01410723, g: 0.01410723, b: 0.04947457, a: 1}
+    - _BackColor2: {r: 0.008791965, g: 0.029728675, b: 0.054235518, a: 1}
     - _Back_MoveSpeed: {r: 0, g: 0, b: 0, a: 0}
     - _ClipRect: {r: 0, g: 0, b: 0, a: 0}
-    - _GradientColor1: {r: 0.1731932, g: 0.5598041, b: 0.9245282, a: 1}
-    - _GradientColor2: {r: 0.3234267, g: 0.2054147, b: 0.832884, a: 1}
-    - _GradientColor3: {r: 0.1731932, g: 0.5598041, b: 0.9245282, a: 1}
-    - _GradientColor4: {r: 0.3234267, g: 0.2054147, b: 0.832884, a: 1}
-    - _MaskColor1: {r: 0.8382749, g: 0.8382749, b: 0.8382749, a: 1}
-    - _MaskColor2: {r: 0.671159, g: 0.671159, b: 0.671159, a: 1}
-    - _MaskSpeed: {r: 0, g: 0, b: 0, a: 0}
+    - _GradientColor1: {r: 0.002731743, g: 0.002731743, b: 0.0047769533, a: 1}
+    - _GradientColor2: {r: 0.002731743, g: 0.002731743, b: 0.0047769533, a: 1}
+    - _GradientColor3: {r: 0.0056053917, g: 0.013520197, b: 0.024412595, a: 1}
+    - _GradientColor4: {r: 0.0056053917, g: 0.013520197, b: 0.024412595, a: 1}
+    - _MaskColor1: {r: 0.002731743, g: 0.002731743, b: 0.0047769533, a: 1}
+    - _MaskColor2: {r: 0.0041984175, g: 0.007591857, b: 0.013570986, a: 1}
+    - _MaskSpeed: {r: 0.015, g: 0.009, b: 0, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
