@@ -3,7 +3,9 @@
   "rootNamespace": "CQC.Game.GameModes.Editor",
   "references": [
     "CQC.Game.GameModes",
-    "CQC.Game.Maps"
+    "CQC.Game.Maps",
+    "CQC.Game.Animation",
+    "CQC.Game.Animation.Editor"
   ],
   "includePlatforms": [
     "Editor"

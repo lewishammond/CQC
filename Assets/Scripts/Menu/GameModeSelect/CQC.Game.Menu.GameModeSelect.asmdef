@@ -1,19 +1,20 @@
 {
-    "name": "CQC.Game.Menu.GameModeSelect",
-    "rootNamespace": "CQC.Game.Menu.GameModeSelect",
-    "references": [
-        "Unity.ugui",
-        "Unity.TextMeshPro",
-        "CQC.Game.ShipDefinition",
-        "CQC.Game.GameModes"
-    ],
-    "includePlatforms": [],
-    "excludePlatforms": [],
-    "allowUnsafeCode": false,
-    "overrideReferences": false,
-    "precompiledReferences": [],
-    "autoReferenced": true,
-    "defineConstraints": [],
-    "versionDefines": [],
-    "noEngineReferences": false
+  "name": "CQC.Game.Menu.GameModeSelect",
+  "rootNamespace": "CQC.Game.Menu.GameModeSelect",
+  "references": [
+    "Unity.ugui",
+    "Unity.TextMeshPro",
+    "CQC.Game.ShipDefinition",
+    "CQC.Game.GameModes",
+    "CQC.Game.Animation"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
 }

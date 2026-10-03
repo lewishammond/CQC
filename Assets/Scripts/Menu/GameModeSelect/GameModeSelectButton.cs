@@ -48,6 +48,9 @@ namespace CQC.Game.Menu.GameModeSelect
 
         public UnityEvent OnClick => onClick;
 
+        /// <summary>Raised when the button is highlighted by pointer or selected by navigation.</summary>
+        public event Action<GameModeSelectButton> Focused;
+
         internal GameModeDescription GameMode { get => gameMode; set => gameMode = value; }
 
         public StateColors Idle { get => idle; set { idle = value; Refresh(); } }
@@ -74,6 +77,18 @@ namespace CQC.Game.Menu.GameModeSelect
 
         public void OnSubmit(BaseEventData eventData) => Press();
 
+        public override void OnSelect(BaseEventData eventData)
+        {
+            base.OnSelect(eventData);
+            Focused?.Invoke(this);
+        }
+
+        public override void OnPointerEnter(PointerEventData eventData)
+        {
+            base.OnPointerEnter(eventData);
+            Focused?.Invoke(this);
+        }
+
         private void Press()
         {
             if (!IsActive() || !IsInteractable())
@@ -97,7 +112,7 @@ namespace CQC.Game.Menu.GameModeSelect
             StateColors colors = state switch {
                 SelectionState.Highlighted => highlighted,
                 SelectionState.Pressed => selected,
-                SelectionState.Selected => selected,
+                SelectionState.Selected => highlighted,
                 SelectionState.Disabled => disabled,
                 _ => idle
             };

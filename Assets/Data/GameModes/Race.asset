@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CQC.Game.GameModes::CQC.Game.GameModes.GameModeDescription
   implementation: {fileID: 0}
   <Icon>k__BackingField: {fileID: 21300000, guid: f12784c1ffa58de47850f0103dd353a9, type: 3}
+  <Animation>k__BackingField: {fileID: 11400000, guid: 6c10556f8ad95bb47896b38071ec53f3, type: 2}
   <Name>k__BackingField: Race
   <Description>k__BackingField: First across the line wins.
   <ShortName>k__BackingField: RC
@@ -21,5 +22,11 @@ MonoBehaviour:
   <UIMode>k__BackingField: 0
   <MinPlayers>k__BackingField: 1
   <MaxPlayers>k__BackingField: 4
-  <InRelease>k__BackingField: 1
+  <WinCondition>k__BackingField: First across the finish line wins
+  details:
+  - label: Score
+    value: Position
+  - label: Combat
+    value: On
+  <InRelease>k__BackingField: 0
   allowedMaps: []

@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CQC.Game.GameModes::CQC.Game.GameModes.GameModeDescription
   implementation: {fileID: 0}
   <Icon>k__BackingField: {fileID: 21300000, guid: 83b7c2cb554f59a44a220b8dc92e92ea, type: 3}
+  <Animation>k__BackingField: {fileID: 11400000, guid: f21e6fbc0c193574087931f9fe5cdd29, type: 2}
   <Name>k__BackingField: Team Deathmatch
   <Description>k__BackingField: Team up and out-frag the opposition.
   <ShortName>k__BackingField: TDM
@@ -21,5 +22,11 @@ MonoBehaviour:
   <UIMode>k__BackingField: 0
   <MinPlayers>k__BackingField: 2
   <MaxPlayers>k__BackingField: 4
-  <InRelease>k__BackingField: 1
+  <WinCondition>k__BackingField: Team with the most kills wins
+  details:
+  - label: Score
+    value: Kills
+  - label: Lives
+    value: Unlimited
+  <InRelease>k__BackingField: 0
   allowedMaps: []

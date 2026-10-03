@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CQC.Game.Animation;
 using CQC.Game.Maps;
 using UnityEngine;
 
@@ -14,6 +15,8 @@ namespace CQC.Game.GameModes
         
         [field: Header("Description")]
         [field: SerializeField] public Sprite Icon { get; private set; }
+        [field: SerializeField, Tooltip("Looping banner that explains how the mode works. Empty for no animation.")]
+        public SpriteAnimation Animation { get; private set; }
         [field: SerializeField] public string Name { get; private set; } = "Placeholder Name";
         [field: SerializeField, TextArea] public string Description { get; private set; } = "Placeholder Description";
         [field: SerializeField] public string ShortName { get; private set; } = "PD";
@@ -23,6 +26,24 @@ namespace CQC.Game.GameModes
         [field: SerializeField] public IGameModeDescription.UIFlags UIMode { get; private set; }
         [field: SerializeField, Range(1, 4)] public int MinPlayers { get; private set; } = 1;
         [field: SerializeField, Range(1, 4)] public int MaxPlayers { get; private set; } = 4;
+        [field: SerializeField, Tooltip("Short line shown in the mode details, e.g. \"Most kills wins\".")]
+        public string WinCondition { get; private set; } = "Placeholder Win Condition";
+        [SerializeField, Tooltip("Mode-specific facts shown next to Players and Format, e.g. Score: Kills, Lives: 3. The details panel shows the first two.")]
+        private DetailEntry[] details = Array.Empty<DetailEntry>();
+        public IReadOnlyList<DetailEntry> Details => details;
+
+        [Serializable]
+        public struct DetailEntry
+        {
+            public string label;
+            public string value;
+
+            public DetailEntry(string label, string value)
+            {
+                this.label = label;
+                this.value = value;
+            }
+        }
 
         [field: Header("Release Type")]
         [field: SerializeField]

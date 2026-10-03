@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Threading;
 using CQC.Game.GameModes;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace CQC.Game.Menu.GameModeSelect
@@ -11,6 +12,7 @@ namespace CQC.Game.Menu.GameModeSelect
         [SerializeField] private GameModeDatabase db;
         [SerializeField] private GameObject buttonPrefab;
         [SerializeField] private Transform Transform;
+        [SerializeField, Tooltip("Shows the highlighted mode. Optional.")] private GameModeDetailsPanel details;
 
         private readonly List<GameModeDescription> m_SortedModes = new();
         private readonly List<GameModeSelectButton> m_Buttons = new();
@@ -59,12 +61,38 @@ namespace CQC.Game.Menu.GameModeSelect
 
             await Awaitable.NextFrameAsync(token);
 
-            for (int i = 0; i < instances.Length; i++)
-                m_Buttons.Add(SetupButton(instances[i], m_SortedModes[i]));
+            for (int i = 0; i < instances.Length; i++) {
+                var button = SetupButton(instances[i], m_SortedModes[i]);
+                button.Focused += OnButtonFocused;
+                m_Buttons.Add(button);
+            }
 
             // Async-spawned children don't dirty the parent's layout, so they keep a stale (off-screen) pose until rebuilt.
             if (Transform is RectTransform rect)
                 LayoutRebuilder.ForceRebuildLayoutImmediate(rect);
+
+            SelectFirstAvailable();
+        }
+
+        private void OnButtonFocused(GameModeSelectButton button)
+        {
+            if (details != null)
+                details.Show(button.GameMode);
+        }
+
+        // Gamepad/keyboard navigation needs an initial selection; the sorted order puts available modes first.
+        private void SelectFirstAvailable()
+        {
+            var es = EventSystem.current;
+            if (es == null)
+                return;
+
+            foreach (var button in m_Buttons) {
+                if (button != null && button.IsInteractable()) {
+                    es.SetSelectedGameObject(button.gameObject);
+                    return;
+                }
+            }
         }
 
         private static GameModeSelectButton SetupButton(GameObject instance, GameModeDescription mode)

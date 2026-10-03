@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CQC.Game.GameModes::CQC.Game.GameModes.GameModeDescription
   implementation: {fileID: 0}
   <Icon>k__BackingField: {fileID: 21300000, guid: 057dc968afdd492469bcfcd7b5145bed, type: 3}
+  <Animation>k__BackingField: {fileID: 11400000, guid: a08f511e585c7af41b436cade363571f, type: 2}
   <Name>k__BackingField: Money Heist
   <Description>k__BackingField: Grab the loot and keep it.
   <ShortName>k__BackingField: MH
@@ -21,5 +22,11 @@ MonoBehaviour:
   <UIMode>k__BackingField: 0
   <MinPlayers>k__BackingField: 2
   <MaxPlayers>k__BackingField: 4
-  <InRelease>k__BackingField: 1
+  <WinCondition>k__BackingField: Most loot held at the end wins
+  details:
+  - label: Score
+    value: Loot Held
+  - label: Lives
+    value: Unlimited
+  <InRelease>k__BackingField: 0
   allowedMaps: []

@@ -1,0 +1,19 @@
+{
+  "name": "CQC.Game.Animation.Editor",
+  "rootNamespace": "CQC.Game.Animation.Editor",
+  "references": [
+    "CQC.Game.Animation",
+    "Unity.2D.Sprite.Editor"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
