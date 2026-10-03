@@ -21,13 +21,14 @@ namespace CQC.Game.ShipDefinition
                 EditorGUILayout.Space();
                 EditorGUILayout.LabelField("Ships in database", EditorStyles.boldLabel);
 
-                foreach (var ship in database.Ships)
+                foreach (var ship in database.AllShips)
                 {
                     if (ship == null)
                         continue;
 
                     var index = IndexOf(shipsProp, ship);
-                    var inRoster = EditorGUILayout.ToggleLeft(ship.DisplayName, index >= 0);
+                    var label = ship.IncludeInDemo ? ship.DisplayName : $"{ship.DisplayName}  (not in Demo)";
+                    var inRoster = EditorGUILayout.ToggleLeft(label, index >= 0);
                     if (inRoster == (index >= 0))
                         continue;
 

@@ -1,0 +1,464 @@
+/* Content Databases window. Colours are translucent so they sit on both the dark and light editor skins. */
+
+.cdb {
+    flex-grow: 1;
+    --cdb-accent: rgb(58, 160, 255);
+    --cdb-accent-soft: rgba(58, 160, 255, 0.16);
+    --cdb-surface: rgba(255, 255, 255, 0.035);
+    --cdb-surface-hover: rgba(255, 255, 255, 0.07);
+    --cdb-border: rgba(0, 0, 0, 0.35);
+    --cdb-muted: rgba(160, 160, 160, 0.9);
+}
+
+/* ---------- banner ---------- */
+
+.cdb-banner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 10px;
+    background-color: rgba(230, 160, 40, 0.22);
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(230, 160, 40, 0.6);
+}
+
+/* ---------- toolbar ---------- */
+
+.cdb-toolbar {
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 10px;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--cdb-border);
+    background-color: rgba(0, 0, 0, 0.12);
+}
+
+.cdb-tabs {
+    flex-direction: row;
+    padding: 2px;
+    margin-right: 10px;
+    border-radius: 6px;
+    background-color: rgba(0, 0, 0, 0.25);
+}
+
+.cdb-tab {
+    margin: 0;
+    padding: 4px 14px;
+    border-width: 0;
+    border-radius: 4px;
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--cdb-muted);
+    -unity-font-style: bold;
+}
+
+.cdb-tab:hover {
+    color: rgb(220, 220, 220);
+}
+
+.cdb-tab--active {
+    background-color: var(--cdb-accent);
+    color: rgb(255, 255, 255);
+}
+
+.cdb-tab--active:hover {
+    color: rgb(255, 255, 255);
+}
+
+.cdb-database {
+    width: 200px;
+    margin-right: 8px;
+}
+
+.cdb-search {
+    flex-grow: 1;
+    flex-shrink: 1;
+    width: auto;
+    min-width: 80px;
+    margin-right: 8px;
+}
+
+.cdb-primary {
+    padding: 4px 12px;
+    border-width: 0;
+    border-radius: 4px;
+    background-color: var(--cdb-accent);
+    color: rgb(255, 255, 255);
+    -unity-font-style: bold;
+}
+
+.cdb-primary:hover {
+    background-color: rgb(90, 178, 255);
+}
+
+.cdb-primary:disabled {
+    opacity: 0.4;
+}
+
+/* ---------- panes ---------- */
+
+.cdb-split {
+    flex-grow: 1;
+}
+
+.cdb-left {
+    flex-grow: 1;
+    min-width: 280px;
+    border-right-width: 1px;
+    border-right-color: var(--cdb-border);
+}
+
+.cdb-list {
+    flex-grow: 1;
+    padding: 6px;
+}
+
+.cdb-footer {
+    flex-direction: row;
+    align-items: center;
+    padding: 6px 8px;
+    border-top-width: 1px;
+    border-top-color: var(--cdb-border);
+    background-color: rgba(0, 0, 0, 0.12);
+}
+
+.cdb-count {
+    flex-grow: 1;
+    color: var(--cdb-muted);
+}
+
+.cdb-add {
+    flex-grow: 1;
+    margin: 0;
+}
+
+.cdb-add > .unity-label {
+    min-width: 80px;
+    color: var(--cdb-muted);
+}
+
+/* ---------- cards ---------- */
+
+.cdb-card {
+    flex-direction: row;
+    align-items: center;
+    height: 64px;
+    padding: 8px;
+    border-width: 1px;
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: 6px;
+    background-color: var(--cdb-surface);
+}
+
+.cdb-card:hover {
+    background-color: var(--cdb-surface-hover);
+}
+
+/* ListView owns selection; restyle its rows so the card itself shows the highlight. */
+.cdb-list .unity-collection-view__item {
+    background-color: rgba(0, 0, 0, 0);
+    padding: 0 0 4px 0;
+}
+
+.cdb-list .unity-collection-view__item--selected .cdb-card {
+    background-color: var(--cdb-accent-soft);
+    border-color: var(--cdb-accent);
+}
+
+.cdb-list .unity-list-view__reorderable-handle {
+    display: none;
+}
+
+.cdb-thumb {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    margin-right: 10px;
+    border-radius: 4px;
+    background-color: rgba(0, 0, 0, 0.3);
+    -unity-background-scale-mode: scale-to-fit;
+    align-items: center;
+    justify-content: center;
+}
+
+.cdb-thumb-missing {
+    color: var(--cdb-muted);
+    font-size: 18px;
+}
+
+.cdb-thumb-text {
+    -unity-font-style: bold;
+    font-size: 14px;
+    color: var(--cdb-accent);
+}
+
+.cdb-card-body {
+    flex-grow: 1;
+    flex-shrink: 1;
+    overflow: hidden;
+}
+
+.cdb-card-header {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 5px;
+}
+
+.cdb-title {
+    flex-grow: 1;
+    flex-shrink: 1;
+    -unity-font-style: bold;
+    font-size: 13px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.cdb-subtitle {
+    color: var(--cdb-muted);
+    font-size: 11px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cdb-badge {
+    margin-left: 4px;
+    padding: 1px 6px;
+    border-width: 1px;
+    border-radius: 8px;
+    border-color: rgba(160, 160, 160, 0.35);
+    color: var(--cdb-muted);
+    font-size: 9px;
+    -unity-font-style: bold;
+    opacity: 0.55;
+}
+
+.cdb-badge:hover {
+    opacity: 1;
+}
+
+.cdb-badge--on {
+    opacity: 1;
+    border-color: rgba(80, 200, 120, 0.8);
+    background-color: rgba(80, 200, 120, 0.18);
+    color: rgb(110, 220, 145);
+}
+
+.cdb-remove {
+    width: 18px;
+    height: 18px;
+    margin: 0 0 0 6px;
+    padding: 0;
+    border-width: 0;
+    border-radius: 9px;
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--cdb-muted);
+    font-size: 10px;
+    opacity: 0;
+}
+
+.cdb-card:hover .cdb-remove {
+    opacity: 1;
+}
+
+.cdb-remove:hover {
+    background-color: rgba(230, 80, 80, 0.3);
+    color: rgb(255, 150, 150);
+}
+
+.cdb-warning {
+    margin-left: 4px;
+    color: rgb(240, 180, 60);
+    font-size: 12px;
+}
+
+.cdb-warning-box {
+    margin: 0 0 6px 0;
+}
+
+/* ---------- filter chips ---------- */
+
+.cdb-chips {
+    flex-direction: row;
+    align-items: center;
+    padding: 6px 6px 2px 6px;
+}
+
+.cdb-chip {
+    margin: 0 4px 0 0;
+    padding: 2px 10px;
+    border-width: 1px;
+    border-radius: 10px;
+    border-color: rgba(160, 160, 160, 0.3);
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--cdb-muted);
+    font-size: 11px;
+}
+
+.cdb-chip:hover {
+    background-color: var(--cdb-surface-hover);
+}
+
+.cdb-chip--active,
+.cdb-chip--active:hover {
+    border-color: var(--cdb-accent);
+    background-color: var(--cdb-accent-soft);
+    color: rgb(150, 205, 255);
+}
+
+.cdb-reorder-hint {
+    flex-grow: 1;
+    -unity-text-align: middle-right;
+    color: var(--cdb-muted);
+    font-size: 10px;
+    -unity-font-style: italic;
+}
+
+/* ---------- unlisted assets ---------- */
+
+.cdb-unlisted {
+    margin: 0 6px 4px 6px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    background-color: rgba(230, 160, 40, 0.08);
+    max-height: 160px;
+}
+
+.cdb-unlisted > Toggle {
+    color: rgb(230, 175, 80);
+    -unity-font-style: bold;
+}
+
+.cdb-unlisted-row {
+    flex-direction: row;
+    align-items: center;
+    padding: 2px 0;
+}
+
+.cdb-unlisted-name {
+    flex-grow: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cdb-unlisted-name:hover {
+    color: var(--cdb-accent);
+}
+
+.cdb-small {
+    padding: 1px 8px;
+    font-size: 10px;
+}
+
+.cdb-left--drop {
+    background-color: var(--cdb-accent-soft);
+    border-color: var(--cdb-accent);
+    border-width: 2px;
+}
+
+/* ---------- stats (one line) ---------- */
+
+.cdb-stats {
+    flex-direction: row;
+}
+
+.cdb-stat {
+    flex-grow: 1;
+    flex-basis: 0;
+    flex-direction: row;
+    align-items: center;
+    margin-right: 6px;
+}
+
+.cdb-stat-label {
+    width: 26px;
+    color: var(--cdb-muted);
+    font-size: 9px;
+    -unity-font-style: bold;
+}
+
+.cdb-stat-track {
+    flex-grow: 1;
+    height: 4px;
+    border-radius: 2px;
+    background-color: rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+}
+
+.cdb-stat-fill {
+    height: 100%;
+    border-radius: 2px;
+    background-color: var(--cdb-accent);
+}
+
+/* ---------- detail ---------- */
+
+.cdb-detail {
+    flex-grow: 1;
+}
+
+.cdb-detail > .unity-scroll-view__content-viewport > .unity-scroll-view__content-container {
+    padding: 12px;
+}
+
+.cdb-detail-header {
+    flex-direction: row;
+    align-items: center;
+    padding-bottom: 12px;
+    margin-bottom: 8px;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--cdb-border);
+}
+
+.cdb-preview {
+    width: 96px;
+    height: 96px;
+    margin-right: 14px;
+    border-radius: 6px;
+    background-color: rgba(0, 0, 0, 0.3);
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.cdb-detail-titles {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.cdb-detail-title {
+    font-size: 18px;
+    -unity-font-style: bold;
+    margin-bottom: 2px;
+}
+
+.cdb-actions {
+    flex-direction: row;
+    margin-top: 6px;
+}
+
+.cdb-actions > Button {
+    margin-left: 0;
+    margin-right: 4px;
+}
+
+.cdb-inspector {
+    padding: 0;
+}
+
+/* ---------- empty states ---------- */
+
+.cdb-hint {
+    margin: 24px 12px;
+    color: var(--cdb-muted);
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+
+.cdb-empty {
+    align-items: center;
+    margin-top: 40px;
+}
+
+.cdb-empty #title {
+    margin-bottom: 10px;
+    color: var(--cdb-muted);
+}

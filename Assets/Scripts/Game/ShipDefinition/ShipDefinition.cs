@@ -27,10 +27,28 @@ namespace CQC.Game.ShipDefinition
         [SerializeField] private AssetReferenceGameObject shipGameObject;
         [SerializeField, HideInInspector] private ShipMovementProfile shipMovement;
 
+        [Header("Release")]
+        [Tooltip("When off, this ship and its content are stripped from Demo builds (CQC_DEMO).")]
+        [SerializeField] private bool includeInDemo = true;
+
 
         public AssetReferenceGameObject ShipGameObject => shipGameObject;
         public AssetReferenceShipPreview PreviewSprite => previewSpriteRef;
         public string DisplayName => string.IsNullOrWhiteSpace(displayName) ? name : displayName;
         public ShipDisplayStats Stats => stats;
+        public bool IncludeInDemo => includeInDemo;
+
+        /// <summary>False for ships excluded from the Demo when running a Demo build.</summary>
+        public bool IsAvailableInCurrentRelease
+        {
+            get
+            {
+#if CQC_DEMO
+                return includeInDemo;
+#else
+                return true;
+#endif
+            }
+        }
     }
 }

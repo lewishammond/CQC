@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using CQC.Game.Maps;
 using UnityEngine;
@@ -27,6 +27,26 @@ namespace CQC.Game.GameModes
         [field: SerializeField]
         public IGameModeDescription.AllowInReleaseFlags InRelease { get; private set; } =
             IGameModeDescription.AllowInReleaseFlags.FullGame | IGameModeDescription.AllowInReleaseFlags.Development;
+
+        /// <summary>The release this build is: Demo (CQC_DEMO), Development (editor/dev builds) or FullGame.</summary>
+        public static IGameModeDescription.AllowInReleaseFlags CurrentRelease
+        {
+            get
+            {
+#if CQC_DEMO
+                return IGameModeDescription.AllowInReleaseFlags.Demo;
+#elif UNITY_EDITOR || DEVELOPMENT_BUILD
+                return IGameModeDescription.AllowInReleaseFlags.Development;
+#else
+                return IGameModeDescription.AllowInReleaseFlags.FullGame;
+#endif
+            }
+        }
+
+        public bool IsAvailableInCurrentRelease => (InRelease & CurrentRelease) != 0;
+
+        /// <summary>Why the mode can't be played in this build (e.g. "Not available in Demo"), or null when it can.</summary>
+        public string UnavailableReason => IsAvailableInCurrentRelease ? null : $"Not available in {CurrentRelease}";
 
         [Header("Maps")]
         [SerializeField] private MapSelection[] allowedMaps = Array.Empty<MapSelection>();

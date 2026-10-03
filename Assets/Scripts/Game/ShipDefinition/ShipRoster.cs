@@ -15,13 +15,19 @@ namespace CQC.Game.ShipDefinition
         [SerializeField] private ShipDatabase database;
         [SerializeField] private List<ShipDefinition> ships = new();
 
+        // Ships available in the current release; Demo builds drop non-demo ships.
+        private List<ShipDefinition> available;
+
         public ShipDatabase Database => database;
-        public int Count => ships.Count;
-        public ShipDefinition this[int index] => ships[index];
-        public IReadOnlyList<ShipDefinition> Ships => ships;
+        public int Count => Available.Count;
+        public ShipDefinition this[int index] => Available[index];
+        public IReadOnlyList<ShipDefinition> Ships => Available;
+
+        private List<ShipDefinition> Available
+            => available ??= ships.FindAll(ship => ship != null && ship.IsAvailableInCurrentRelease);
 
         /// <summary>Index of the ship in the roster, or -1 when it isn't in it (or is null).</summary>
-        public int IndexOf(IShipDefinition ship) => ship is ShipDefinition definition ? ships.IndexOf(definition) : -1;
+        public int IndexOf(IShipDefinition ship) => ship is ShipDefinition definition ? Available.IndexOf(definition) : -1;
 
         /// <summary>Wraps any index (including negatives) into [0, count). Returns 0 for an empty roster.</summary>
         public static int Wrap(int index, int count)
@@ -32,12 +38,15 @@ namespace CQC.Game.ShipDefinition
             return ((index % count) + count) % count;
         }
 
+        private void OnEnable() => available = null;
+
         private void OnValidate()
         {
+            available = null;
             var seen = new HashSet<ShipDefinition>();
             ships.RemoveAll(ship => ship == null
                                     || !seen.Add(ship)
-                                    || (database != null && !database.Ships.Contains(ship)));
+                                    || (database != null && !database.AllShips.Contains(ship)));
         }
     }
 }

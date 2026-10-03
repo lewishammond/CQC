@@ -1,0 +1,22 @@
+{
+  "name": "CQC.Editor.DemoBuild",
+  "rootNamespace": "CQC.Editor.DemoBuild",
+  "references": [
+    "CQC.Game.ShipDefinition",
+    "CQC.Game.GameModes",
+    "CQC.Game.Maps",
+    "Unity.Addressables",
+    "Unity.Addressables.Editor"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

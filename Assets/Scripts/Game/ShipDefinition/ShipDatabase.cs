@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace CQC.Game.ShipDefinition
@@ -8,6 +8,20 @@ namespace CQC.Game.ShipDefinition
     {
         [SerializeField] private List<ShipDefinition> ships = new();
 
-        public IReadOnlyList<ShipDefinition> Ships => ships;
+        /// <summary>Every ship in the database, including ones not available in the current release.</summary>
+        public IReadOnlyList<ShipDefinition> AllShips => ships;
+
+        /// <summary>Ships available in the current release (Demo builds hide non-demo ships).</summary>
+        public IReadOnlyList<ShipDefinition> Ships
+        {
+            get
+            {
+#if CQC_DEMO
+                return ships.FindAll(ship => ship != null && ship.IsAvailableInCurrentRelease);
+#else
+                return ships;
+#endif
+            }
+        }
     }
 }
