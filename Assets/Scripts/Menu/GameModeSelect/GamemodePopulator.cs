@@ -1,0 +1,84 @@
+using System.Collections.Generic;
+using System.Threading;
+using CQC.Game.GameModes;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace CQC.Game.Menu.GameModeSelect
+{
+    public class GamemodePopulator : MonoBehaviour
+    {
+        [SerializeField] private GameModeDatabase db;
+        [SerializeField] private GameObject buttonPrefab;
+        [SerializeField] private Transform Transform;
+
+        private readonly List<GameModeDescription> m_SortedModes = new();
+        private readonly List<GameModeSelectButton> m_Buttons = new();
+        private CancellationTokenSource m_Cts;
+
+        private void OnEnable()
+        {
+            GameModeUtil.GetAllSortedByAvailability(db, m_SortedModes);
+
+            m_Cts = new CancellationTokenSource();
+            _ = PopulateAsync(m_Cts.Token);
+        }
+
+        private void OnDisable()
+        {
+            m_Cts?.Cancel();
+            m_Cts?.Dispose();
+            m_Cts = null;
+
+            foreach (var button in m_Buttons) {
+                if (button != null)
+                    Destroy(button.gameObject);
+            }
+            m_Buttons.Clear();
+        }
+
+        // One batched InstantiateAsync spreads the cost over frames; Result is in spawn order, so it matches the sorted modes.
+        private async Awaitable PopulateAsync(CancellationToken token)
+        {
+            await Awaitable.MainThreadAsync();
+            int count = m_SortedModes.Count;
+            if (count == 0)
+                return;
+
+            var op = InstantiateAsync(buttonPrefab, count, Transform);
+            await op;
+
+            var instances = op.Result;
+            if (token.IsCancellationRequested) {
+                if (instances != null) {
+                    foreach (var instance in instances)
+                        Destroy(instance);
+                }
+                return;
+            }
+
+            await Awaitable.NextFrameAsync(token);
+
+            for (int i = 0; i < instances.Length; i++)
+                m_Buttons.Add(SetupButton(instances[i], m_SortedModes[i]));
+
+            // Async-spawned children don't dirty the parent's layout, so they keep a stale (off-screen) pose until rebuilt.
+            if (Transform is RectTransform rect)
+                LayoutRebuilder.ForceRebuildLayoutImmediate(rect);
+        }
+
+        private static GameModeSelectButton SetupButton(GameObject instance, GameModeDescription mode)
+        {
+            var rect = (RectTransform)instance.transform;
+            rect.anchoredPosition3D = Vector3.zero;
+            rect.localRotation = Quaternion.identity;
+            rect.localScale = Vector3.one;
+
+            var button = instance.GetComponent<GameModeSelectButton>();
+            button.GameMode = mode;
+            button.SetContent(mode.Name, mode.Icon);
+            button.interactable = mode.IsAvailableInCurrentRelease;
+            return button;
+        }
+    }
+}

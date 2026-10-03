@@ -12,7 +12,7 @@ Material:
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
-  - _BACKANIMSTYLE_SCROLL
+  - _BACKANIMSTYLE_ROTATE
   m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
@@ -51,7 +51,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _AlphaClip: 0.5
-    - _BACKANIMSTYLE: 0
+    - _BACKANIMSTYLE: 1
     - _BackColorOffset: 0
     - _BackColorStretch: 1
     - _BackRotation: 0
@@ -81,8 +81,8 @@ Material:
     - _USE_GRAPHIC_ALPHA: 0
     - _USE_LOCAL_UV_FOR_GRADIENT: 0
     m_Colors:
-    - _BackColor1: {r: 0.01410723, g: 0.01410723, b: 0.04947457, a: 1}
-    - _BackColor2: {r: 0.008791965, g: 0.029728675, b: 0.054235518, a: 1}
+    - _BackColor1: {r: 0.0046536503, g: 0.0046536503, b: 0.016320521, a: 1}
+    - _BackColor2: {r: 0.0043959827, g: 0.014864338, b: 0.027117759, a: 1}
     - _Back_MoveSpeed: {r: 0, g: 0, b: 0, a: 0}
     - _ClipRect: {r: 0, g: 0, b: 0, a: 0}
     - _GradientColor1: {r: 0.002731743, g: 0.002731743, b: 0.0047769533, a: 1}

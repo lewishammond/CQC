@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cbf677b226dd4c80b6663bed44336c46, type: 3}
+  m_Name: Race
+  m_EditorClassIdentifier: CQC.Game.GameModes::CQC.Game.GameModes.GameModeDescription
+  implementation: {fileID: 0}
+  <Icon>k__BackingField: {fileID: 21300000, guid: f12784c1ffa58de47850f0103dd353a9, type: 3}
+  <Name>k__BackingField: Race
+  <Description>k__BackingField: First across the line wins.
+  <ShortName>k__BackingField: RC
+  <ModeFlags>k__BackingField: 0
+  <UIMode>k__BackingField: 0
+  <MinPlayers>k__BackingField: 1
+  <MaxPlayers>k__BackingField: 4
+  <InRelease>k__BackingField: 1
+  allowedMaps: []

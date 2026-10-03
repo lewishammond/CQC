@@ -13,6 +13,7 @@ namespace CQC.Game.GameModes
         public IGameModeImplementation Implementation => implementation;
         
         [field: Header("Description")]
+        [field: SerializeField] public Sprite Icon { get; private set; }
         [field: SerializeField] public string Name { get; private set; } = "Placeholder Name";
         [field: SerializeField, TextArea] public string Description { get; private set; } = "Placeholder Description";
         [field: SerializeField] public string ShortName { get; private set; } = "PD";
