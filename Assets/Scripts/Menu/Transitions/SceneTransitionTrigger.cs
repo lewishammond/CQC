@@ -10,10 +10,13 @@ namespace CQC.Game.Menu.Transitions
         [SerializeField, Tooltip("Scene to load next. Must be in the active Build Profile scene list.")]
         private SceneReference nextScene;
 
+        [SerializeField, Tooltip("Material for the wipe curtain, e.g. the menu background material. Empty keeps the default.")]
+        private Material curtainMaterial;
+
         public SceneReference NextScene { get => nextScene; set => nextScene = value; }
 
         public void Trigger() => TryTrigger();
 
-        public bool TryTrigger() => SceneTransitioner.Instance.TryTransitionTo(nextScene);
+        public bool TryTrigger() => SceneTransitioner.Instance.TryTransitionTo(nextScene, curtainMaterial);
     }
 }

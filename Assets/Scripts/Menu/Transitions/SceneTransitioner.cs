@@ -23,6 +23,7 @@ namespace CQC.Game.Menu.Transitions
         private static SceneTransitioner s_Instance;
 
         private SceneWipeGraphic m_Wipe;
+        private SceneWipeGraphic m_Edge;
         private bool m_Busy;
 
         public static bool IsTransitioning => s_Instance != null && s_Instance.m_Busy;
@@ -45,10 +46,14 @@ namespace CQC.Game.Menu.Transitions
         /// Starts a transition. Addressable scenes load through Addressables, others through the build scene list.
         /// Returns false if one is already running or the scene is not loadable.
         /// </summary>
-        public bool TryTransitionTo(SceneReference scene)
+        public bool TryTransitionTo(SceneReference scene, Material curtainMaterial = null)
         {
             if (m_Busy)
                 return false;
+
+            // Kept between transitions; null leaves the previous (or default UI) material in place.
+            if (curtainMaterial != null)
+                m_Wipe.material = curtainMaterial;
 
             if (scene == null) {
                 Debug.LogError("[SceneTransitioner] No scene reference supplied.", this);
@@ -90,6 +95,7 @@ namespace CQC.Game.Menu.Transitions
                 }
 
                 m_Wipe.gameObject.SetActive(true);
+                m_Edge.gameObject.SetActive(true);
                 await AnimateAsync(true, CoverDuration);
 
                 while (!loader.IsReady)
@@ -116,8 +122,10 @@ namespace CQC.Game.Menu.Transitions
                 await AnimateAsync(false, RevealDuration);
             } catch (OperationCanceledException) {
             } finally {
-                if (m_Wipe != null)
+                if (m_Wipe != null) {
                     m_Wipe.gameObject.SetActive(false);
+                    m_Edge.gameObject.SetActive(false);
+                }
                 m_Busy = false;
             }
         }
@@ -174,10 +182,16 @@ namespace CQC.Game.Menu.Transitions
         {
             var token = destroyCancellationToken;
             for (float elapsed = 0f; elapsed < duration; elapsed += Time.unscaledDeltaTime) {
-                m_Wipe.SetState(covering, elapsed / duration);
+                SetWipe(covering, elapsed / duration);
                 await Awaitable.NextFrameAsync(token);
             }
-            m_Wipe.SetState(covering, 1f);
+            SetWipe(covering, 1f);
+        }
+
+        private void SetWipe(bool covering, float progress)
+        {
+            m_Wipe.SetState(covering, progress);
+            m_Edge.SetState(covering, progress);
         }
 
         private static SceneTransitioner Create()
@@ -189,20 +203,32 @@ namespace CQC.Game.Menu.Transitions
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 32000;
 
-            var wipeObject = new GameObject("Stepped Wipe", typeof(RectTransform), typeof(CanvasRenderer), typeof(SceneWipeGraphic));
-            wipeObject.transform.SetParent(root.transform, false);
-            var rect = (RectTransform)wipeObject.transform;
+            var curtain = CreateLayer(root.transform, "Stepped Wipe", SceneWipeGraphic.Layer.Curtain);
+            var edge = CreateLayer(root.transform, "Stepped Wipe Edge", SceneWipeGraphic.Layer.Edge);
+
+            var transitioner = root.AddComponent<SceneTransitioner>();
+            transitioner.m_Wipe = curtain;
+            transitioner.m_Edge = edge;
+            // Swallows clicks on the outgoing and incoming menus while visible.
+            curtain.raycastTarget = true;
+            edge.raycastTarget = false;
+            curtain.gameObject.SetActive(false);
+            edge.gameObject.SetActive(false);
+            return transitioner;
+        }
+
+        private static SceneWipeGraphic CreateLayer(Transform parent, string name, SceneWipeGraphic.Layer layer)
+        {
+            var layerObject = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(SceneWipeGraphic));
+            layerObject.transform.SetParent(parent, false);
+            var rect = (RectTransform)layerObject.transform;
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
-
-            var transitioner = root.AddComponent<SceneTransitioner>();
-            transitioner.m_Wipe = wipeObject.GetComponent<SceneWipeGraphic>();
-            // Swallows clicks on the outgoing and incoming menus while visible.
-            transitioner.m_Wipe.raycastTarget = true;
-            wipeObject.SetActive(false);
-            return transitioner;
+            var graphic = layerObject.GetComponent<SceneWipeGraphic>();
+            graphic.DrawLayer = layer;
+            return graphic;
         }
     }
 }

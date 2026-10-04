@@ -4601,6 +4601,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2066311398}
   - component: {fileID: 2066311399}
+  - component: {fileID: 2066311400}
   m_Layer: 0
   m_Name: Transision
   m_TagString: Untagged
@@ -4636,8 +4637,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.Menu.Transitions::CQC.Game.Menu.Transitions.SceneTransitionTrigger
   nextScene:
-    asset: {fileID: 0}
-    guid: 00000000000000000000000000000000
+    asset: {fileID: 102900000, guid: 893f07b346e77884a96a9a4767fcf796, type: 3}
+    guid: 893f07b346e77884a96a9a4767fcf796
+  curtainMaterial: {fileID: 2100000, guid: 7594164e48db84643afb9e3412ea4149, type: 2}
+--- !u!114 &2066311400
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2066311397}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f90a1b59c88d4add99521e12ea86155b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Menu.GameModeSelect::CQC.Game.Menu.GameModeSelect.GameModeMenuProgress
+  populator: {fileID: 1267156267}
+  next: {fileID: 2066311399}
 --- !u!1 &2106560650
 GameObject:
   m_ObjectHideFlags: 0
