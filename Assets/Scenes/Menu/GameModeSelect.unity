@@ -154,10 +154,10 @@ RectTransform:
   - {fileID: 9100011}
   m_Father: {fileID: 931636058}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 750}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 285.24997, y: -448}
+  m_SizeDelta: {x: 570.49994, y: 750}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &9100003
 MonoBehaviour:
@@ -724,10 +724,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 931636058}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 33}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 285.24997, y: -862.5}
+  m_SizeDelta: {x: 570.49994, y: 33}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &430802156
 GameObject:
@@ -2830,6 +2830,9 @@ MonoBehaviour:
   buttonPrefab: {fileID: 2070464104235119539, guid: 81a0b05b3f9beb9478b285dbffa0293d, type: 3}
   Transform: {fileID: 9100011}
   details: {fileID: 2018430666}
+  onGameModeSubmitted:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &1271117033
 GameObject:
   m_ObjectHideFlags: 0
@@ -3730,10 +3733,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 931636058}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 50}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 285.24997, y: -25}
+  m_SizeDelta: {x: 570.49994, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1711572987
 MonoBehaviour:

@@ -638,6 +638,17 @@ namespace CQC.Game.Loading.Editor
             EditorApplication.isPlaying = true;
         }
 
+        private static void StoreInStartupInfo(GameLoadingParams configuration)
+        {
+            GameStartupInfo.SetGameMode(configuration.GameModeDescription);
+            GameStartupInfo.SetMap(configuration.Map);
+            foreach (var player in configuration.Players)
+            {
+                if (configuration.GetShipForPlayer(player, out var ship))
+                    GameStartupInfo.SetShipForPlayer(player, ship);
+            }
+        }
+
         private static string FindGameModePath(IGameModeDescription description)
         {
             return FindGameModes().FirstOrDefault(mode => mode.Description == (GameModeDescription)description)?.AssetPath ?? string.Empty;
@@ -658,7 +669,11 @@ namespace CQC.Game.Loading.Editor
                 var configuration = GetSelectedConfiguration();
                 var coordinator = UnityEngine.Object.FindAnyObjectByType<GameStartupCoordinator>(FindObjectsInactive.Include);
                 if (configuration != null && coordinator != null)
-                    coordinator.LoadLevel(configuration);
+                {
+                    StoreInStartupInfo(configuration);
+                    // The coordinator's Start may already have run with nothing pending; this call covers that order.
+                    coordinator.TryLoadFromStartupInfo();
+                }
                 else if (configuration != null)
                     EditorApplication.isPlaying = false;
 

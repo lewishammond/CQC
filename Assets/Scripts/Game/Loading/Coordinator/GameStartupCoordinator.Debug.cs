@@ -43,26 +43,8 @@ namespace CQC.Game.Loading
 #if CQC_DEBUG_LOADING && EXT_DEBUG_ENABLE && CQC_DEBUG_ALLOW_LVL_MENU
 namespace CQC.Game.Loading
 {
-    [Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
     public sealed partial class GameStartupCoordinator
     {
-        private static GameLoadingParams s_PendingLoadingParams;
-
-        internal static void SetPendingLoadingParams(GameLoadingParams loadingParams)
-        {
-            s_PendingLoadingParams = loadingParams;
-        }
-
-        private void Start()
-        {
-            if (s_PendingLoadingParams == null)
-                return;
-
-            var loadingParams = s_PendingLoadingParams;
-            s_PendingLoadingParams = null;
-            LoadLevel(loadingParams);
-        }
-
         private readonly object m_LoadingNotificationContext = new();
 
         partial void DebugLoadingStarted()

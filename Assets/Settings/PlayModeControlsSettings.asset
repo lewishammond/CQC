@@ -30,41 +30,8 @@ MonoBehaviour:
       items: []
   m_InputSystem:
     m_AccountByControllerId:
-      keys: 1f0000001e0000001d00000020000000i
+      keys: 1c000000i
       values:
-      - m_PublicName: New User
-        m_PrivateName: New User
-        m_Picture: {fileID: 0}
-        Achievements:
-          m_Achievements: []
-        Saves:
-          m_SaveData:
-            keys: []
-            values: []
-        AttributeValues:
-          m_AttributeValues: []
-      - m_PublicName: New User
-        m_PrivateName: New User
-        m_Picture: {fileID: 0}
-        Achievements:
-          m_Achievements: []
-        Saves:
-          m_SaveData:
-            keys: []
-            values: []
-        AttributeValues:
-          m_AttributeValues: []
-      - m_PublicName: New User
-        m_PrivateName: New User
-        m_Picture: {fileID: 0}
-        Achievements:
-          m_Achievements: []
-        Saves:
-          m_SaveData:
-            keys: []
-            values: []
-        AttributeValues:
-          m_AttributeValues: []
       - m_PublicName: New User
         m_PrivateName: New User
         m_Picture: {fileID: 0}

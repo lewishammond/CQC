@@ -7,7 +7,9 @@
     "CQC.Game.ShipDefinition",
     "CQC.Game.GameModes",
     "CQC.Game.Animation",
-    "DOTween.Modules"
+    "DOTween.Modules",
+    "CQC.Game.Loading",
+    "CQC.Game.Menu.Transitions"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

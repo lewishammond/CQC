@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Eflatun.SceneReference;
+using Game.Player;
 using UnityEngine;
 
 namespace CQC.Game.Loading
@@ -21,6 +22,27 @@ namespace CQC.Game.Loading
         public bool IsLoading { get; private set; }
         public bool HasLoadingFailed { get; private set; }
         public double LastLoadingDurationMilliseconds => m_LoadingTimeProfiler.LastDurationMilliseconds;
+
+        private void Start()
+        {
+            TryLoadFromStartupInfo();
+        }
+
+        /// <summary>
+        /// Starts loading the match described by <see cref="GameStartupInfo"/>, clearing it once the params are built.
+        /// Safe to call more than once: returns false while loading or when nothing is pending.
+        /// </summary>
+        public bool TryLoadFromStartupInfo()
+        {
+            if (IsLoading)
+                return false;
+            if (!GameStartupInfo.TryCreateLoadingParams(IPlayerDatabase.Get(), out var loadingParams))
+                return false;
+
+            GameStartupInfo.Clear();
+            LoadLevel(loadingParams);
+            return true;
+        }
 
         public async void LoadLevel(GameLoadingParams loadingParams)
         {

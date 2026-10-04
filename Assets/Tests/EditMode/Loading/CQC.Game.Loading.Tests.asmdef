@@ -6,7 +6,13 @@
     "CQC.Game.Loading.Coordinator",
     "CQC.Game.Loading.PlayerCount",
     "CQC.Game.Loading.UIFlags",
-    "CQC.Game.GameModes"
+    "CQC.Game.GameModes",
+    "CQC.Game.Player",
+    "CQC.Game.Maps",
+    "CQC.Game.ShipDefinition",
+    "Eflatun.SceneReference",
+    "Unity.InputSystem",
+    "Unity.PlatformToolkit"
   ],
   "includePlatforms": [
     "Editor"
