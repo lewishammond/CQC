@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Threading;
 using CQC.Game.GameModes;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
@@ -13,6 +14,12 @@ namespace CQC.Game.Menu.GameModeSelect
         [SerializeField] private GameObject buttonPrefab;
         [SerializeField] private Transform Transform;
         [SerializeField, Tooltip("Shows the highlighted mode. Optional.")] private GameModeDetailsPanel details;
+        [SerializeField, Tooltip("Raised when an unlocked mode is submitted (gamepad South, Enter or click).")]
+        private UnityEvent<GameModeDescription> onGameModeSubmitted = new();
+
+        /// <summary>Raised with the chosen mode when the player submits an unlocked button.</summary>
+        public event System.Action<GameModeDescription> GameModeSubmitted;
+        public UnityEvent<GameModeDescription> OnGameModeSubmitted => onGameModeSubmitted;
 
         private readonly List<GameModeDescription> m_SortedModes = new();
         private readonly List<GameModeSelectButton> m_Buttons = new();
@@ -64,6 +71,7 @@ namespace CQC.Game.Menu.GameModeSelect
             for (int i = 0; i < instances.Length; i++) {
                 var button = SetupButton(instances[i], m_SortedModes[i]);
                 button.Focused += OnButtonFocused;
+                button.Submitted += OnButtonSubmitted;
                 m_Buttons.Add(button);
             }
 
@@ -80,6 +88,15 @@ namespace CQC.Game.Menu.GameModeSelect
                 details.Show(button.GameMode);
         }
 
+        // Progression hook: the selected mode is button.GameMode.
+        private void OnButtonSubmitted(GameModeSelectButton button)
+        {
+            var mode = button.GameMode;
+            Debug.Log($"[GameModeSelect] Submitted '{mode.Name}'", mode);
+            GameModeSubmitted?.Invoke(mode);
+            onGameModeSubmitted.Invoke(mode);
+        }
+
         // Gamepad/keyboard navigation needs an initial selection; the sorted order puts available modes first.
         private void SelectFirstAvailable()
         {
@@ -88,7 +105,7 @@ namespace CQC.Game.Menu.GameModeSelect
                 return;
 
             foreach (var button in m_Buttons) {
-                if (button != null && button.IsInteractable()) {
+                if (button != null && button.IsInteractable() && !button.Locked) {
                     es.SetSelectedGameObject(button.gameObject);
                     return;
                 }
@@ -105,7 +122,8 @@ namespace CQC.Game.Menu.GameModeSelect
             var button = instance.GetComponent<GameModeSelectButton>();
             button.GameMode = mode;
             button.SetContent(mode.Name, mode.Icon);
-            button.interactable = mode.IsAvailableInCurrentRelease;
+            // Locked rather than non-interactable so gamepad navigation still reaches it and shows its details.
+            button.Locked = !mode.IsAvailableInCurrentRelease;
             return button;
         }
     }

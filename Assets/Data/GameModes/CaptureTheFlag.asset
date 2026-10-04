@@ -17,6 +17,10 @@ MonoBehaviour:
   <Animation>k__BackingField: {fileID: 11400000, guid: 92679b5b27dc67349bee3216aac88dbd, type: 2}
   <Name>k__BackingField: Capture The Flag
   <Description>k__BackingField: Steal the enemy flag and bring it home.
+  <ExtendedDescription>k__BackingField: 'Sneak into enemy territory, snatch their flag, and haul it back to base! Every flag you bring home scores a capture for your team.
+
+
+    Carrying the flag paints a big target on your ship, so stick together. Escort your flag runner, hunt down anyone who grabs yours, and stop them before they make it home.'
   <ShortName>k__BackingField: CTF
   <ModeFlags>k__BackingField: 1
   <UIMode>k__BackingField: 0
@@ -28,5 +32,5 @@ MonoBehaviour:
     value: Captures
   - label: Lives
     value: Unlimited
-  <InRelease>k__BackingField: 0
+  <InRelease>k__BackingField: 1
   allowedMaps: []

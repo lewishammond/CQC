@@ -52,16 +52,42 @@ namespace CQC.Game.UI.InputGlyphs
         public static string Replace(string value, PlayerInput playerInput,
             InputGlyphCatalog catalog, InputGlyphSet preview = InputGlyphSet.None)
         {
-            if (string.IsNullOrEmpty(value) || catalog == null)
-                return value;
+            return Replace(value, playerInput, playerInput?.actions, catalog, preview);
+        }
 
-            return Token.Replace(value, match =>
-                TryGetTag(match.Groups["action"].Value, playerInput, catalog,
-                    preview, out var tag) ? tag : match.Value);
+        /// <summary>Replaces the tokens using <paramref name="actions"/>' bindings for a known glyph set (no player).</summary>
+        public static string Replace(string value, InputActionAsset actions,
+            InputGlyphCatalog catalog, InputGlyphSet set)
+        {
+            return Replace(value, null, actions, catalog, set);
         }
 
         public static bool TryGetAsset(string value, PlayerInput playerInput,
             InputGlyphCatalog catalog, InputGlyphSet preview,
+            out TMP_SpriteAsset asset)
+        {
+            return TryGetAsset(value, playerInput, playerInput?.actions, catalog, preview, out asset);
+        }
+
+        public static bool TryGetAsset(string value, InputActionAsset actions,
+            InputGlyphCatalog catalog, InputGlyphSet set, out TMP_SpriteAsset asset)
+        {
+            return TryGetAsset(value, null, actions, catalog, set, out asset);
+        }
+
+        private static string Replace(string value, PlayerInput playerInput,
+            InputActionAsset actions, InputGlyphCatalog catalog, InputGlyphSet preview)
+        {
+            if (string.IsNullOrEmpty(value) || catalog == null)
+                return value;
+
+            return Token.Replace(value, match =>
+                TryGetTag(match.Groups["action"].Value, playerInput, actions, catalog,
+                    preview, out var tag) ? tag : match.Value);
+        }
+
+        private static bool TryGetAsset(string value, PlayerInput playerInput,
+            InputActionAsset actions, InputGlyphCatalog catalog, InputGlyphSet preview,
             out TMP_SpriteAsset asset)
         {
             asset = null;
@@ -70,7 +96,7 @@ namespace CQC.Game.UI.InputGlyphs
 
             var match = Token.Match(value);
             if (!match.Success || !TryResolve(match.Groups["action"].Value,
-                    playerInput, catalog, preview, out var request))
+                    playerInput, actions, catalog, preview, out var request))
             {
                 return false;
             }
@@ -82,10 +108,10 @@ namespace CQC.Game.UI.InputGlyphs
         private static readonly List<string> Tags = new();
 
         private static bool TryGetTag(string action, PlayerInput playerInput,
-            InputGlyphCatalog catalog, InputGlyphSet preview, out string tag)
+            InputActionAsset actions, InputGlyphCatalog catalog, InputGlyphSet preview, out string tag)
         {
             tag = null;
-            if (catalog == null || !TryResolveAll(action, playerInput, catalog,
+            if (catalog == null || !TryResolveAll(action, playerInput, actions, catalog,
                     preview, out var set, Paths))
             {
                 return false;
@@ -158,7 +184,7 @@ namespace CQC.Game.UI.InputGlyphs
         }
 
         private static bool TryResolveAll(string name, PlayerInput input,
-            InputGlyphCatalog catalog, InputGlyphSet preview, out InputGlyphSet set,
+            InputActionAsset actions, InputGlyphCatalog catalog, InputGlyphSet preview, out InputGlyphSet set,
             List<string> paths)
         {
             if (preview == InputGlyphSet.None)
@@ -169,7 +195,7 @@ namespace CQC.Game.UI.InputGlyphs
 
             set = preview;
             paths.Clear();
-            var action = input?.actions?.FindAction(name);
+            var action = actions?.FindAction(name);
             if (action == null)
                 return false;
 
@@ -178,7 +204,7 @@ namespace CQC.Game.UI.InputGlyphs
         }
 
         private static bool TryResolve(string name, PlayerInput input,
-            InputGlyphCatalog catalog, InputGlyphSet preview, out GlyphRequest request)
+            InputActionAsset actions, InputGlyphCatalog catalog, InputGlyphSet preview, out GlyphRequest request)
         {
             if (preview == InputGlyphSet.None)
             {
@@ -187,7 +213,7 @@ namespace CQC.Game.UI.InputGlyphs
             }
 
             request = default;
-            var action = input?.actions?.FindAction(name);
+            var action = actions?.FindAction(name);
             if (action == null)
                 return false;
 

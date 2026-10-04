@@ -1,11 +1,12 @@
 using CQC.Game.GameModes;
+using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace CQC.Game.Menu.GameModeSelect
 {
-    /// <summary>Shows the highlighted game mode: banner animation, name, objective, info cells and description.</summary>
+    /// <summary>Shows the highlighted game mode: banner animation, name, objective, info cells and description (the extended one when set).</summary>
     [AddComponentMenu("CQC/Menu/Game Mode Details Panel")]
     public sealed class GameModeDetailsPanel : MonoBehaviour
     {
@@ -13,7 +14,8 @@ namespace CQC.Game.Menu.GameModeSelect
         [SerializeField] private SpriteFlipbook banner;
         [SerializeField] private Image icon;
         [SerializeField] private TMP_Text title;
-        [SerializeField] private TMP_Text description;
+        [SerializeField, Tooltip("Shows ExtendedDescription, falling back to the short Description.")]
+        private TMP_Text description;
 
         [Header("Info")]
         [SerializeField] private TMP_Text winCondition;
@@ -23,11 +25,41 @@ namespace CQC.Game.Menu.GameModeSelect
         private TMP_Text[] detailLabels = new TMP_Text[0];
         [SerializeField] private TMP_Text[] detailValues = new TMP_Text[0];
 
+        [Header("Locked")]
+        [SerializeField, Tooltip("Grey cover shown over the banner when the mode isn't in this build.")]
+        private GameObject lockedOverlay;
+        [SerializeField] private TMP_Text lockedMessage;
+        [SerializeField] private string lockedText = "Only in Full Game";
+
+        [Header("Transition")]
+        [SerializeField, Tooltip("Parts that fade and slide in, in stagger order, when the shown mode changes.")]
+        private RectTransform[] transitionParts = new RectTransform[0];
+        [SerializeField] private Vector2 transitionOffset = new Vector2(0f, -18f);
+        [SerializeField, Min(0f)] private float transitionDuration = 0.28f;
+        [SerializeField, Min(0f)] private float transitionStagger = 0.04f;
+        [SerializeField] private Ease transitionEase = Ease.OutCubic;
+
         [Header("Preview")]
         [SerializeField, Tooltip("Shown on enable, before anything is highlighted.")]
         private GameModeDescription initialMode;
 
         private GameModeDescription m_Shown;
+        private CanvasGroup[] m_PartGroups;
+        private Vector2[] m_PartPositions;
+        private Sequence m_Transition;
+
+        private void Awake()
+        {
+            m_PartGroups = new CanvasGroup[transitionParts.Length];
+            m_PartPositions = new Vector2[transitionParts.Length];
+            for (int i = 0; i < transitionParts.Length; i++) {
+                var part = transitionParts[i];
+                if (part == null)
+                    continue;
+                m_PartGroups[i] = part.TryGetComponent(out CanvasGroup group) ? group : part.gameObject.AddComponent<CanvasGroup>();
+                m_PartPositions[i] = part.anchoredPosition;
+            }
+        }
 
         private void OnEnable()
         {
@@ -35,10 +67,13 @@ namespace CQC.Game.Menu.GameModeSelect
                 Show(initialMode);
         }
 
+        private void OnDisable() => ResetTransition();
+
         public void Show(GameModeDescription mode)
         {
             if (mode == null || mode == m_Shown)
                 return;
+            bool animate = m_Shown != null;
             m_Shown = mode;
 
             if (banner != null)
@@ -48,7 +83,7 @@ namespace CQC.Game.Menu.GameModeSelect
                 icon.enabled = mode.Icon != null;
             }
             Set(title, mode.Name);
-            Set(description, mode.Description);
+            Set(description, string.IsNullOrWhiteSpace(mode.ExtendedDescription) ? mode.Description : mode.ExtendedDescription);
             Set(winCondition, mode.WinCondition);
             Set(players, mode.MinPlayers == mode.MaxPlayers ? mode.MinPlayers.ToString() : $"{mode.MinPlayers}-{mode.MaxPlayers}");
             Set(format, FormatOf(mode));
@@ -58,6 +93,44 @@ namespace CQC.Game.Menu.GameModeSelect
                 bool has = i < details.Count;
                 Set(i < detailLabels.Length ? detailLabels[i] : null, has ? details[i].label : string.Empty);
                 Set(detailValues[i], has ? details[i].value : "-");
+            }
+
+            bool locked = !mode.IsAvailableInCurrentRelease;
+            if (lockedOverlay != null)
+                lockedOverlay.SetActive(locked);
+            if (locked)
+                Set(lockedMessage, lockedText);
+
+            if (animate)
+                PlayTransition();
+        }
+
+        private void PlayTransition()
+        {
+            ResetTransition();
+            m_Transition = DOTween.Sequence().SetUpdate(true).SetLink(gameObject);
+            for (int i = 0; i < transitionParts.Length; i++) {
+                var part = transitionParts[i];
+                if (part == null)
+                    continue;
+                var group = m_PartGroups[i];
+                group.alpha = 0f;
+                part.anchoredPosition = m_PartPositions[i] + transitionOffset;
+                float at = i * transitionStagger;
+                m_Transition.Insert(at, group.DOFade(1f, transitionDuration).SetEase(transitionEase));
+                m_Transition.Insert(at, part.DOAnchorPos(m_PartPositions[i], transitionDuration).SetEase(transitionEase));
+            }
+        }
+
+        private void ResetTransition()
+        {
+            m_Transition?.Kill();
+            m_Transition = null;
+            for (int i = 0; i < transitionParts.Length; i++) {
+                if (transitionParts[i] == null)
+                    continue;
+                m_PartGroups[i].alpha = 1f;
+                transitionParts[i].anchoredPosition = m_PartPositions[i];
             }
         }
 

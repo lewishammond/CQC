@@ -19,6 +19,8 @@ namespace CQC.Game.GameModes
         public SpriteAnimation Animation { get; private set; }
         [field: SerializeField] public string Name { get; private set; } = "Placeholder Name";
         [field: SerializeField, TextArea] public string Description { get; private set; } = "Placeholder Description";
+        [field: SerializeField, TextArea(4, 12), Tooltip("Longer, player-facing pitch for the mode. Paragraphs separated by a blank line.")]
+        public string ExtendedDescription { get; private set; } = "";
         [field: SerializeField] public string ShortName { get; private set; } = "PD";
 
         [field: Header("Attributes")]

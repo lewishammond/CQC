@@ -269,9 +269,9 @@ namespace CQC.Game.UI.InputGlyphs
             return InputGlyphSet.GenericGamepad;
         }
 
-        private static InputGlyphSet GetGlyphSet(InputDevice device)
+        public static InputGlyphSet GetGlyphSet(InputDevice device)
         {
-            if (device is Keyboard)
+            if (device is Keyboard or Mouse)
                 return InputGlyphSet.KeyboardMouse;
 
             var name = $"{device?.layout} {device?.description.product} {device?.description.manufacturer}";

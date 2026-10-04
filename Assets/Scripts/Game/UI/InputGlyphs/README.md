@@ -34,6 +34,10 @@ Use these when the UI belongs to a particular player:
 
   The component resolves `UI/Select` from that player's `PlayerInput` and replaces the token with the correct TMP sprite tag.
 
+- `MultiplayerEventSystemGlyphText`: same as `PlayerInputGlyphText`, but assign that player's **Multiplayer Event System** instead. The `PlayerInput` is found from its **Player Root** and re-resolved on refresh, so it works when the root is assigned after a player joins.
+
+- `EventSystemGlyphText`: for single-player UI driven by a regular `EventSystem` + `InputSystemUIInputModule` (no `PlayerInput`). Assign **Text**, **Catalog**, and a template; **Event System** is optional (defaults to `EventSystem.current`). Tokens resolve against the input module's actions asset, and glyphs follow whichever device last performed one of those actions (keyboard/mouse or gamepad type).
+
 - `PlayerInputGlyphImage`: assign an **Image**, **Player Input**, **Catalog**, and an **Input Action Reference**. It displays only the icon for that player's current bound control.
 
 ## Generic components
