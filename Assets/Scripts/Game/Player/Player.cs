@@ -15,6 +15,10 @@ namespace Game.Player
         InputUser InputUser { get; }
         IAccount Account { get; }
         string PilotName { get; set; }
+
+        /// <summary>This player's colour. Defaults to <see cref="PlayerColors.ForId"/> for the player's ID.</summary>
+        Color PlayerColor { get; set; }
+
         void SetPlayerID(int playerID);
         int PlayerIndex => PlayerID - 1;
         GameObject SpawnedShip { get; set; }
@@ -30,6 +34,7 @@ namespace Game.Player
             PlayerID = id;
             this.m_InputUser = inputUser;
             m_PilotName = string.Empty;
+            m_PlayerColor = PlayerColors.ForId(id);
         }
 
         public Player(int id, InputUser inputUser, IAccount account)
@@ -38,6 +43,7 @@ namespace Game.Player
             this.m_InputUser = inputUser;
             m_Account = account;
             m_PilotName = string.Empty;
+            m_PlayerColor = PlayerColors.ForId(id);
         }
 
         public event Action PlayerInfoUpdated;
@@ -61,6 +67,19 @@ namespace Game.Player
             }
         }
 
+        private Color m_PlayerColor;
+        private bool m_PlayerColorOverridden;
+        public Color PlayerColor
+        {
+            get => m_PlayerColor;
+            set
+            {
+                m_PlayerColor = value;
+                m_PlayerColorOverridden = true;
+                PlayerInfoUpdated?.Invoke();
+            }
+        }
+
         public GameObject SpawnedShip { get; set; }
 
         public IShipDefinition SelectedShip { get; set; }
@@ -68,6 +87,9 @@ namespace Game.Player
         void IPlayer.SetPlayerID(int playerID)
         {
             PlayerID = playerID;
+            // A default colour follows the slot; one set explicitly stays with the player.
+            if (!m_PlayerColorOverridden)
+                m_PlayerColor = PlayerColors.ForId(playerID);
             PlayerInfoUpdated?.Invoke();
         }
 

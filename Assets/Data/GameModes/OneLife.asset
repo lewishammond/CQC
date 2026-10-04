@@ -17,8 +17,12 @@ MonoBehaviour:
   <Animation>k__BackingField: {fileID: 11400000, guid: e199397600605ae4a8d4d3963a933da3, type: 2}
   <Name>k__BackingField: One Life
   <Description>k__BackingField: One life each. Last ship standing wins.
-  <ExtendedDescription>k__BackingField: "No second chances! Every pilot gets one ship, and once it's gone you're out for good.\n\nPick your fights, keep your distance when you need to, and strike when the moment's right. The last ship still flying takes the win."
+  <ExtendedDescription>k__BackingField: 'No second chances! Every pilot gets one ship, and once it''s gone you''re out for good.
+
+
+    Pick your fights, keep your distance when you need to, and strike when the moment''s right. The last ship still flying takes the win.'
   <ShortName>k__BackingField: OL
+  <ThemeColor>k__BackingField: {r: 0.52156866, g: 0.20784314, b: 0.3137255, a: 1}
   <ModeFlags>k__BackingField: 0
   <UIMode>k__BackingField: 0
   <MinPlayers>k__BackingField: 2

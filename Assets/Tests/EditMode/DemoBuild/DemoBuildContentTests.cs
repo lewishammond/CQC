@@ -158,7 +158,7 @@ namespace CQC.Editor.DemoBuild.Tests
 
             foreach (var mode in LoadAll<GameModeDescription>())
             {
-                if ((mode.InRelease & IGameModeDescription.AllowInReleaseFlags.Demo) != 0)
+                if ((mode.InRelease & CQC.Game.Release.ReleaseFlags.Demo) != 0)
                     continue;
 
                 var implementation = new SerializedObject(mode).FindProperty("implementation").objectReferenceValue;

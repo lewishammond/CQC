@@ -22,6 +22,7 @@ MonoBehaviour:
 
     Carrying the flag paints a big target on your ship, so stick together. Escort your flag runner, hunt down anyone who grabs yours, and stop them before they make it home.'
   <ShortName>k__BackingField: CTF
+  <ThemeColor>k__BackingField: {r: 0.21176471, g: 0.47058824, b: 0.70980394, a: 1}
   <ModeFlags>k__BackingField: 1
   <UIMode>k__BackingField: 0
   <MinPlayers>k__BackingField: 2
@@ -32,5 +33,5 @@ MonoBehaviour:
     value: Captures
   - label: Lives
     value: Unlimited
-  <InRelease>k__BackingField: 1
+  <InRelease>k__BackingField: 4
   allowedMaps: []

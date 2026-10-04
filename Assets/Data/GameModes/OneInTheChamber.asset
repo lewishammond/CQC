@@ -17,8 +17,12 @@ MonoBehaviour:
   <Animation>k__BackingField: {fileID: 11400000, guid: fd0a1d114c20c9d42826c9decc43185e, type: 2}
   <Name>k__BackingField: One In The Chamber
   <Description>k__BackingField: One shot, one kill. Make it count.
-  <ExtendedDescription>k__BackingField: "One bullet. One kill. Make it count! Every shot is lethal, but you only ever get a single round.\n\nMiss and you're flying empty until you earn another. Take down a rival to reload, dodge everything coming your way, and be the last pilot with lives left."
+  <ExtendedDescription>k__BackingField: 'One bullet. One kill. Make it count! Every shot is lethal, but you only ever get a single round.
+
+
+    Miss and you''re flying empty until you earn another. Take down a rival to reload, dodge everything coming your way, and be the last pilot with lives left.'
   <ShortName>k__BackingField: OITC
+  <ThemeColor>k__BackingField: {r: 0.8901961, g: 0.46666667, b: 0.23921569, a: 1}
   <ModeFlags>k__BackingField: 0
   <UIMode>k__BackingField: 0
   <MinPlayers>k__BackingField: 2

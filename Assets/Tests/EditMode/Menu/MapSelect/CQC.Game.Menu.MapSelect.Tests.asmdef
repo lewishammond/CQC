@@ -1,26 +1,27 @@
 {
-  "name": "CQC.Game.Menu.MapSelect.Tests",
-  "rootNamespace": "CQC.Game.Menu.MapSelect.Tests",
-  "references": [
-    "CQC.Game.Menu.MapSelect",
-    "CQC.Game.GameModes",
-    "CQC.Game.Maps",
-    "UnityEngine.TestRunner",
-    "UnityEditor.TestRunner"
-  ],
-  "includePlatforms": [
-    "Editor"
-  ],
-  "excludePlatforms": [],
-  "allowUnsafeCode": false,
-  "overrideReferences": true,
-  "precompiledReferences": [
-    "nunit.framework.dll"
-  ],
-  "autoReferenced": false,
-  "defineConstraints": [
-    "UNITY_INCLUDE_TESTS"
-  ],
-  "versionDefines": [],
-  "noEngineReferences": false
+    "name": "CQC.Game.Menu.MapSelect.Tests",
+    "rootNamespace": "CQC.Game.Menu.MapSelect.Tests",
+    "references": [
+        "CQC.Game.Menu.MapSelect",
+        "CQC.Game.GameModes",
+        "CQC.Game.Maps",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner",
+        "CQC.Game.Release"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
 }

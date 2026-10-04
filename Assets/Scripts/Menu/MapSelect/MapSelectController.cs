@@ -3,7 +3,9 @@ using CQC.Game.GameModes;
 using CQC.Game.Loading;
 using CQC.Game.Maps;
 using CQC.Game.Menu.Transitions;
+using CQC.Game.Release;
 using TMPro;
+using CQC.Game.UI.Palette;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -24,6 +26,10 @@ namespace CQC.Game.Menu.MapSelect
         [SerializeField] private MapDetailsPanel details;
         [SerializeField, Tooltip("Header showing the chosen game mode's name.")] private TMP_Text modeName;
         [SerializeField, Tooltip("{0} is the game mode's name.")] private string modeNameFormat = "{0}  ›  Select Map";
+        [SerializeField, Tooltip("Menu background re-coloured with the shown map's theme colour. Optional.")]
+        private GameModeSelect.MenuBackgroundTint backgroundTint;
+        [SerializeField, Tooltip("Background colour while Random is selected.")]
+        private Color randomThemeColor = Superficial35Palette.Cyan;
         [SerializeField, Tooltip("Shown instead of the strip when the mode allows no maps.")]
         private GameObject emptyState;
 
@@ -33,6 +39,17 @@ namespace CQC.Game.Menu.MapSelect
         [SerializeField] private string randomThumbnailName = "Random";
         [SerializeField, Tooltip("Backdrop shown while Random is selected. Optional; empty shows what is behind.")]
         private Sprite randomPreview;
+
+        [Header("Locked")]
+        [SerializeField, Tooltip("Cover shown over the preview while the shown map isn't in this build. Optional.")]
+        private GameObject lockedOverlay;
+        [SerializeField] private TMP_Text lockedMessage;
+        [SerializeField, Tooltip("Shown on maps that are in the Full Game but not this build.")]
+        private string lockedText = "Only in Full Game";
+        [SerializeField, Tooltip("Shown on Demo-only maps outside the Demo.")] private string demoOnlyText = "Only in Demo";
+        [SerializeField, Tooltip("Shown on maps that aren't in any release yet.")] private string unreleasedText = "Coming Soon";
+        [SerializeField, Tooltip("\"Select\" hint; hidden while the shown map can't be played.")]
+        private GameObject selectPrompt;
 
         [Header("Flow")]
         [SerializeField, Tooltip("Where to go once a map is chosen.")] private SceneTransitionTrigger next;
@@ -59,6 +76,7 @@ namespace CQC.Game.Menu.MapSelect
         private int ChoiceIndex(int entry) => entry - (m_HasRandom ? 1 : 0);
         private bool IsRandom(int entry) => m_HasRandom && entry == 0;
         private MapChoice Current => !IsRandom(m_Index) && m_Choices.Count > 0 ? m_Choices[ChoiceIndex(m_Index)] : null;
+        private static bool IsLocked(MapChoice choice) => choice != null && !choice.Map.IsAvailableInCurrentRelease;
 
         // In Start so the parts have run Awake before the first Refresh.
         private void Start()
@@ -81,7 +99,8 @@ namespace CQC.Game.Menu.MapSelect
             m_VariantIndices.Clear();
             for (int i = 0; i < m_Choices.Count; i++)
                 m_VariantIndices.Add(0);
-            m_HasRandom = offerRandom && m_Choices.Count > 1;
+            // Random only lands on maps unlocked in this build, so it needs two of those to be worth offering.
+            m_HasRandom = offerRandom && RandomMapPicker.CountPickable(m_Choices) > 1;
             m_Index = m_HasRandom ? 1 : 0;
             RestorePreviousChoice();
 
@@ -95,6 +114,8 @@ namespace CQC.Game.Menu.MapSelect
                 BuildStrip();
             }
             if (!hasMaps) {
+                if (lockedOverlay != null)
+                    lockedOverlay.SetActive(false);
                 if (details != null)
                     details.Clear();
                 if (backdrop != null)
@@ -222,6 +243,8 @@ namespace CQC.Game.Menu.MapSelect
                 Debug.Log($"[MapSelect] Random picked '{variant.DisplayName}' ({variant.VariantName})", variant);
             } else {
                 int choiceIndex = ChoiceIndex(m_Index);
+                if (IsLocked(m_Choices[choiceIndex]))
+                    return;
                 variant = m_Choices[choiceIndex].Variants[m_VariantIndices[choiceIndex]];
                 Debug.Log($"[MapSelect] Submitted '{variant.DisplayName}' ({variant.VariantName})", variant);
             }
@@ -248,7 +271,7 @@ namespace CQC.Game.Menu.MapSelect
                 }
                 int choiceIndex = ChoiceIndex(entry);
                 var choice = m_Choices[choiceIndex];
-                strip.SetEntry(entry, PreviewOf(choice, m_VariantIndices[choiceIndex]), choice.Map.DisplayName, false);
+                strip.SetEntry(entry, PreviewOf(choice, m_VariantIndices[choiceIndex]), choice.Map.DisplayName, false, IsLocked(choice));
             }
         }
 
@@ -258,26 +281,49 @@ namespace CQC.Game.Menu.MapSelect
                 return;
 
             if (IsRandom(m_Index)) {
-                if (backdrop != null)
+                if (backdrop != null) {
                     backdrop.Show(randomPreview, direction, animate);
+                    backdrop.ShowVideo(null);
+                }
+                if (backgroundTint != null)
+                    backgroundTint.SetTheme(randomThemeColor, animate);
                 if (details != null)
-                    details.ShowRandom(m_Choices.Count, animate);
+                    details.ShowRandom(RandomMapPicker.CountPickable(m_Choices), animate);
                 if (strip != null)
                     strip.SetCounter(string.Empty);
             } else {
                 int choiceIndex = ChoiceIndex(m_Index);
                 var choice = m_Choices[choiceIndex];
                 int variantIndex = m_VariantIndices[choiceIndex];
-                if (backdrop != null)
+                if (backdrop != null) {
                     backdrop.Show(PreviewOf(choice, variantIndex), direction, animate);
+                    backdrop.ShowVideo(choice.Map.PreviewVideo);
+                }
+                if (backgroundTint != null)
+                    backgroundTint.SetTheme(choice.Map.ThemeColor, animate);
                 if (details != null)
                     details.Show(choice, variantIndex, animate);
                 if (strip != null)
                     strip.SetCounter($"{choiceIndex + 1} / {m_Choices.Count}");
             }
 
+            bool locked = IsLocked(Current);
+            if (lockedOverlay != null)
+                lockedOverlay.SetActive(locked);
+            if (locked && lockedMessage != null)
+                lockedMessage.text = LockedTextFor(Current.Map);
+            if (selectPrompt != null)
+                selectPrompt.SetActive(!locked);
+
             if (strip != null)
                 strip.Select(m_Index, animate);
+        }
+
+        private string LockedTextFor(Map map)
+        {
+            if ((map.InRelease & ReleaseFlags.FullGame) != 0)
+                return lockedText;
+            return (map.InRelease & ReleaseFlags.Demo) != 0 ? demoOnlyText : unreleasedText;
         }
 
         // Falls back to the shown map's preview rather than the variant's own map, since maps can share variants.

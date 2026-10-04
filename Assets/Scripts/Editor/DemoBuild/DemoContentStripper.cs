@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using CQC.Game.GameModes;
+using CQC.Game.Release;
 using CQC.Game.ShipDefinition;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
@@ -88,7 +89,7 @@ namespace CQC.Editor.DemoBuild
 
             foreach (var mode in LoadAll<GameModeDescription>())
             {
-                if ((mode.InRelease & IGameModeDescription.AllowInReleaseFlags.Demo) != 0)
+                if ((mode.InRelease & ReleaseFlags.Demo) != 0)
                     continue;
 
                 BackupAsset(mode, backup);

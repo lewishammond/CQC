@@ -17,8 +17,12 @@ MonoBehaviour:
   <Animation>k__BackingField: {fileID: 11400000, guid: b6f072484eb9cc1438c32f8a4837710a, type: 2}
   <Name>k__BackingField: Checkpoint Race
   <Description>k__BackingField: Race through every checkpoint before your rivals.
-  <ExtendedDescription>k__BackingField: "The clock is always ticking, and the only way to keep going is to hit the next checkpoint! Each one you reach adds precious seconds to your timer.\n\nMiss one and you could run dry before the next. Find the fastest line, keep your speed up, and see who can make it the furthest before time runs out."
+  <ExtendedDescription>k__BackingField: 'The clock is always ticking, and the only way to keep going is to hit the next checkpoint! Each one you reach adds precious seconds to your timer.
+
+
+    Miss one and you could run dry before the next. Find the fastest line, keep your speed up, and see who can make it the furthest before time runs out.'
   <ShortName>k__BackingField: CPR
+  <ThemeColor>k__BackingField: {r: 1, g: 0.7372549, b: 0.34117648, a: 1}
   <ModeFlags>k__BackingField: 0
   <UIMode>k__BackingField: 0
   <MinPlayers>k__BackingField: 1

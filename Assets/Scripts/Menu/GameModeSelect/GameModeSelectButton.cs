@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using CQC.Game.GameModes;
 using TMPro;
+using CQC.Game.UI.Palette;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
@@ -33,14 +34,15 @@ namespace CQC.Game.Menu.GameModeSelect
         [SerializeField] private Graphic background;
         [SerializeField] private Image icon;
         [SerializeField] private TMP_Text label;
+        [SerializeField, Tooltip("Shown while the mode is locked. Optional.")] private GameObject lockIcon;
 
         [Header("Colours")]
-        [SerializeField] private StateColors idle = new(new Color32(0x1C, 0x4A, 0x5C, 0xFF), new Color32(0xD2, 0xF4, 0xFA, 0xFF));
-        [SerializeField] private StateColors highlighted = new(new Color32(0x5B, 0xB0, 0xC0, 0xFF), new Color32(0x0A, 0x0A, 0x0A, 0xFF));
-        [SerializeField] private StateColors selected = new(new Color32(0xE8, 0xF6, 0xF8, 0xFF), new Color32(0x0A, 0x0A, 0x0A, 0xFF));
-        [SerializeField] private StateColors disabled = new(new Color32(0x2A, 0x33, 0x38, 0xFF), new Color32(0x5A, 0x66, 0x6B, 0xFF));
+        [SerializeField] private StateColors idle = new(Superficial35Palette.Ocean, Superficial35Palette.Ice);
+        [SerializeField] private StateColors highlighted = new(Superficial35Palette.Cyan, Superficial35Palette.Black);
+        [SerializeField] private StateColors selected = new(Superficial35Palette.Ice, Superficial35Palette.Black);
+        [SerializeField] private StateColors disabled = new(Superficial35Palette.Plum, Superficial35Palette.Gray);
         [SerializeField, Tooltip("Focused while locked: still navigable so its details can be read, but it can't be pressed.")]
-        private StateColors lockedHighlighted = new(new Color32(0x4A, 0x55, 0x5A, 0xFF), new Color32(0xB4, 0xBE, 0xC2, 0xFF));
+        private StateColors lockedHighlighted = new(Superficial35Palette.Charcoal, Superficial35Palette.Mist);
         [SerializeField, Min(0f)] private float fadeDuration = 0.08f;
         [SerializeField, Min(0f), Tooltip("How long the pressed colours show after a gamepad/keyboard submit.")]
         private float submitFlashDuration = 0.12f;
@@ -49,6 +51,7 @@ namespace CQC.Game.Menu.GameModeSelect
         [SerializeField] private GameModeDescription gameMode;
         [SerializeField, Tooltip("Navigable and focusable, but drawn disabled and ignores presses.")]
         private bool locked;
+        private bool m_HasSelection;
 
         [Space]
         [SerializeField] private UnityEvent onClick = new();
@@ -69,7 +72,15 @@ namespace CQC.Game.Menu.GameModeSelect
         public StateColors Highlighted { get => highlighted; set { highlighted = value; Refresh(); } }
         public StateColors Selected { get => selected; set { selected = value; Refresh(); } }
         public StateColors Disabled { get => disabled; set { disabled = value; Refresh(); } }
-        public bool Locked { get => locked; set { locked = value; Refresh(); } }
+        public bool Locked {
+            get => locked;
+            set {
+                locked = value;
+                if (lockIcon != null)
+                    lockIcon.SetActive(locked);
+                Refresh();
+            }
+        }
 
         public void SetContent(string text, Sprite iconSprite)
         {
@@ -116,13 +127,23 @@ namespace CQC.Game.Menu.GameModeSelect
 
         public override void OnSelect(BaseEventData eventData)
         {
+            m_HasSelection = true;
             base.OnSelect(eventData);
             Focused?.Invoke(this);
+        }
+
+        public override void OnDeselect(BaseEventData eventData)
+        {
+            m_HasSelection = false;
+            base.OnDeselect(eventData);
         }
 
         public override void OnPointerEnter(PointerEventData eventData)
         {
             base.OnPointerEnter(eventData);
+            // Hover moves the selection so mouse and keyboard/gamepad share one highlighted button.
+            if (IsActive() && IsInteractable() && EventSystem.current != null)
+                EventSystem.current.SetSelectedGameObject(gameObject);
             Focused?.Invoke(this);
         }
 
@@ -145,6 +166,10 @@ namespace CQC.Game.Menu.GameModeSelect
 
         protected override void DoStateTransition(SelectionState state, bool instant)
         {
+            // A button left under the pointer after keyboard/gamepad moved on isn't the focus any more.
+            if (state == SelectionState.Highlighted && !m_HasSelection)
+                state = SelectionState.Normal;
+
             base.DoStateTransition(state, instant);
 
             StateColors colors = locked

@@ -170,7 +170,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2113900240771726147, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -273.1
+      value: -173.87119
       objectReference: {fileID: 0}
     - target: {fileID: 2483649204892632150, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_fontSize
@@ -334,7 +334,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4591385768449224138, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_text
-      value: "Change Letter <size=140%><sprite name=\"xbox_xbox_dpad_vertical\"> or <sprite name=\"xbox_xbox_stick_l_vertical\"></size> / Navigate <size=140%><sprite name=\"xbox_xbox_dpad_horizontal\"> or <sprite name=\"xbox_xbox_stick_l_horizontal\"></size> \nConfirm <size=140%><sprite name=\"xbox_xbox_button_a\"></size> / Exit <size=140%><sprite name=\"xbox_xbox_button_b\"></size>"
+      value: "Change Letter <size=140%><sprite name=\"xbox_xbox_stick_l_vertical\"></size> / Navigate <size=140%><sprite name=\"xbox_xbox_stick_l_horizontal\"></size> \nConfirm <size=140%><sprite name=\"xbox_xbox_button_a\"></size> / Exit <size=140%><sprite name=\"xbox_xbox_button_b\"></size>"
       objectReference: {fileID: 0}
     - target: {fileID: 4681717105523461964, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_AnchorMax.y

@@ -230,7 +230,7 @@ MonoBehaviour:
   referenceChar: 72
   upArrow: {fileID: 2352434016311114601}
   downArrow: {fileID: 408380752249530148}
-  outlineColor: {r: 0.45, g: 0.95, b: 0.85, a: 1}
+  outlineColor: {r: 0.5137255, g: 0.85882354, b: 0.80784315, a: 1}
   outlineThickness: 8
   outlineDuration: 0.3
   outlineEase: 6
@@ -296,7 +296,7 @@ MonoBehaviour:
   fillColor: {r: 1, g: 1, b: 1, a: 1}
   showOutline: 0
   outlineThickness: 8
-  outlineColor: {r: 0, g: 0, b: 0, a: 1}
+  outlineColor: {r: 0.03529412, g: 0.03529412, b: 0.05882353, a: 1}
 --- !u!1 &7627739196348351074
 GameObject:
   m_ObjectHideFlags: 0
@@ -354,4 +354,4 @@ MonoBehaviour:
   fillColor: {r: 1, g: 1, b: 1, a: 1}
   showOutline: 0
   outlineThickness: 8
-  outlineColor: {r: 0, g: 0, b: 0, a: 1}
+  outlineColor: {r: 0.03529412, g: 0.03529412, b: 0.05882353, a: 1}

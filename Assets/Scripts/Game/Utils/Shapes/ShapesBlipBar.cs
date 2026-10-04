@@ -1,3 +1,4 @@
+using CQC.Game.UI.Palette;
 using Shapes;
 using UnityEngine;
 
@@ -10,7 +11,9 @@ namespace CQC.Game.Utils.Shapes {
         public enum BlipShape {
             RoundedRectangle,
             Square,
-            Circle
+            Circle,
+            /// <summary>Chunky pixel blocks: sizes snap to <c>pixelSize</c>, a 1-pixel Black shadow row, palette-snapped fill.</summary>
+            Pixel
         }
 
         [Header("Blips")]
@@ -21,6 +24,9 @@ namespace CQC.Game.Utils.Shapes {
         [SerializeField] private BlipShape shape = BlipShape.RoundedRectangle;
         [Range(0.1f, 1f)]
         [SerializeField] private float blipFill = 0.75f;
+        [Min(1f)]
+        [SerializeField, Tooltip("Pixel shape only: size of one art pixel in canvas units.")]
+        private float pixelSize = 4f;
 
         [Header("Colours")]
         [SerializeField] private Gradient fillGradient;
@@ -76,19 +82,49 @@ namespace CQC.Game.Utils.Shapes {
             float y = rect.center.y;
             float radius = Mathf.Min(size.x, size.y) * 0.25f;
             var panel = transform as RectTransform;
-            Color activeBlipColor = ShapesDimmer.Apply(panel, EvaluateFillColor(active, blipCount));
-            Color inactiveBlipColor = ShapesDimmer.Apply(panel, inactiveColor);
+            Color activeFill = EvaluateFillColor(active, blipCount);
+            Color inactiveFill = inactiveColor;
+            float unit = 0f;
+            if (shape == BlipShape.Pixel) {
+                // Gradient blends land between swatches; snap so the bar steps through real palette colours.
+                activeFill = Superficial35PaletteUtility.Nearest(activeFill);
+                inactiveFill = Superficial35PaletteUtility.Nearest(inactiveFill);
+                // Shapes draws in its own units, so convert the canvas-space pixel size into this rect's units.
+                float canvasWidth = panel != null ? panel.rect.width : rect.width;
+                unit = pixelSize * (canvasWidth > 0f ? rect.width / canvasWidth : 1f);
+                size = new Vector2(Snap(size.x, unit), Snap(size.y, unit));
+            }
+            Color activeBlipColor = ShapesDimmer.Apply(panel, activeFill);
+            Color inactiveBlipColor = ShapesDimmer.Apply(panel, inactiveFill);
+            Color outlineColor = ShapesDimmer.Apply(panel, Superficial35Palette.Black);
 
             for (int index = 0; index < blipCount; index++) {
                 Vector2 center = new(firstCenter + step * index, y);
                 Color color = index < active ? activeBlipColor : inactiveBlipColor;
-                DrawBlip(center, size, radius, color);
+                if (shape == BlipShape.Pixel)
+                    DrawPixelBlip(SnapPoint(center, rect.min, unit), size, unit, color, outlineColor);
+                else
+                    DrawBlip(center, size, radius, color);
             }
         }
 
         private Color EvaluateFillColor(int active, int count) {
             float fill = count > 0 ? (float)active / count : 0f;
             return fillGradient != null ? fillGradient.Evaluate(fill) : Color.Lerp(inactiveColor, activeColor, fill);
+        }
+
+        private static float Snap(float value, float unit) => Mathf.Max(unit, Mathf.Round(value / unit) * unit);
+
+        // Snaps relative to the bar's corner so every blip lands on the same pixel grid.
+        private static Vector2 SnapPoint(Vector2 point, Vector2 origin, float unit) =>
+            origin + new Vector2(Mathf.Round((point.x - origin.x) / unit) * unit, Mathf.Round((point.y - origin.y) / unit) * unit);
+
+        // A solid block on the pixel grid with a one-pixel shadow row along the bottom, like the ship sprites' shading.
+        private static void DrawPixelBlip(Vector2 center, Vector2 size, float unit, Color fill, Color shadow) {
+            var block = new Rect(center - size * 0.5f, size);
+            Draw.Rectangle(block, 0f, fill);
+            if (block.height > unit * 2f)
+                Draw.Rectangle(new Rect(block.xMin, block.yMin, block.width, unit), 0f, shadow);
         }
 
         private void DrawBlip(Vector2 center, Vector2 size, float radius, Color color) {
@@ -110,6 +146,7 @@ namespace CQC.Game.Utils.Shapes {
             blipCount = Mathf.Max(0, blipCount);
             activatedCount = Mathf.Clamp(activatedCount, 0, blipCount);
             blipFill = Mathf.Clamp(blipFill, 0.1f, 1f);
+            pixelSize = Mathf.Max(1f, pixelSize);
             fillGradient ??= CreateFillGradient(inactiveColor, activeColor);
         }
 

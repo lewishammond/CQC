@@ -61,7 +61,8 @@ namespace CQC.Game.UI.InputGlyphs
         }
 
         /// <summary>Resolves the glyph set for the user and every control path bound to the action for that set.</summary>
-        public static bool TryResolveAll(InputUser user, InputActionAsset actions, InputGlyphCatalog catalog, string actionIdOrName, out InputGlyphSet set, List<string> paths)
+        public static bool TryResolveAll(InputUser user, InputActionAsset actions, InputGlyphCatalog catalog, string actionIdOrName, out InputGlyphSet set, List<string> paths,
+            IReadOnlyList<string> parts = null)
         {
             set = InputGlyphSet.None;
             paths.Clear();
@@ -73,12 +74,13 @@ namespace CQC.Game.UI.InputGlyphs
                 return false;
 
             set = ControlGlyphs.TryGetOverride(out var forced) ? FirstGlyphSet(forced) : GetGlyphSet(user);
-            GetControlPathsForGlyphSet(action, set, paths, control.path);
+            GetControlPathsForGlyphSet(action, set, paths, control.path, parts);
             return paths.Count > 0;
         }
 
         /// <summary>Resolves the glyph set for the player and every control path bound to the action for that set.</summary>
-        public static bool TryResolveAll(PlayerInput input, InputGlyphCatalog catalog, string actionIdOrName, out InputGlyphSet set, List<string> paths)
+        public static bool TryResolveAll(PlayerInput input, InputGlyphCatalog catalog, string actionIdOrName, out InputGlyphSet set, List<string> paths,
+            IReadOnlyList<string> parts = null)
         {
             set = InputGlyphSet.None;
             paths.Clear();
@@ -90,8 +92,94 @@ namespace CQC.Game.UI.InputGlyphs
                 return false;
 
             set = ControlGlyphs.TryGetOverride(out var forced) ? FirstGlyphSet(forced) : GetGlyphSet(input, control.device);
-            GetControlPathsForGlyphSet(action, set, paths, control.path);
+            GetControlPathsForGlyphSet(action, set, paths, control.path, parts);
             return paths.Count > 0;
+        }
+
+        /// <summary>
+        /// Lower is preferred when only one control is shown: sticks, then buttons and letter keys, then the d-pad and
+        /// arrow keys (so sticks beat the d-pad and WASD beats the arrows).
+        /// </summary>
+        public static int PrimaryRank(string entry)
+        {
+            if (entry.IndexOf("stick", StringComparison.OrdinalIgnoreCase) >= 0)
+                return 0;
+            if (entry.IndexOf("/dpad", StringComparison.OrdinalIgnoreCase) >= 0
+                || entry.IndexOf("Arrow", StringComparison.OrdinalIgnoreCase) >= 0)
+                return 2;
+            return 1;
+        }
+
+        /// <summary>Stable sort by <see cref="PrimaryRank"/>, so the first entry is the primary control.</summary>
+        public static void SortByPrimary(List<string> entries)
+        {
+            for (var i = 1; i < entries.Count; i++)
+            {
+                var item = entries[i];
+                var rank = PrimaryRank(item);
+                var j = i - 1;
+                while (j >= 0 && PrimaryRank(entries[j]) > rank)
+                {
+                    entries[j + 1] = entries[j];
+                    j--;
+                }
+
+                entries[j + 1] = item;
+            }
+        }
+
+        private static readonly List<List<string>> PartPaths = new();
+
+        private static bool IsDirectional(string path)
+            => path.EndsWith("/dpad", StringComparison.OrdinalIgnoreCase)
+               || path.EndsWith("Stick", StringComparison.OrdinalIgnoreCase);
+
+        private static void AddFilteredComposite(IReadOnlyList<InputBinding> bindings, int compositeIndex, InputGlyphSet set,
+            bool keyboard, IReadOnlyList<string> parts, List<string> results)
+        {
+            while (PartPaths.Count < parts.Count)
+                PartPaths.Add(new List<string>());
+            for (var p = 0; p < parts.Count; p++)
+                PartPaths[p].Clear();
+
+            for (var j = compositeIndex + 1; j < bindings.Count && bindings[j].isPartOfComposite; j++)
+            {
+                var part = bindings[j];
+                var p = IndexOfIgnoreCase(parts, part.name);
+                if (p < 0 || string.IsNullOrEmpty(part.effectivePath)
+                    || !TryNormalizePath(part.effectivePath, set, keyboard, out var partPath)
+                    || ContainsIgnoreCase(PartPaths[p], partPath))
+                    continue;
+                PartPaths[p].Add(partPath);
+            }
+
+            for (var n = 0; ; n++)
+            {
+                Parts.Clear();
+                var any = false;
+                for (var p = 0; p < parts.Count; p++)
+                {
+                    if (n >= PartPaths[p].Count)
+                        continue;
+                    Parts.Add(PartPaths[p][n]);
+                    any = true;
+                }
+
+                if (!any)
+                    return;
+
+                var entry = string.Join(GroupSeparator, Parts);
+                if (!ContainsIgnoreCase(results, entry))
+                    results.Add(entry);
+            }
+        }
+
+        private static int IndexOfIgnoreCase(IReadOnlyList<string> list, string value)
+        {
+            for (var i = 0; i < list.Count; i++)
+                if (string.Equals(list[i], value, StringComparison.OrdinalIgnoreCase))
+                    return i;
+            return -1;
         }
 
         private static bool TryGetFirstControl(InputAction action, out InputControl control)
@@ -125,8 +213,11 @@ namespace CQC.Game.UI.InputGlyphs
         /// <summary>
         /// Fills <paramref name="results"/> with every control path (catalog-style, e.g. &lt;Gamepad&gt;/dpad/up) bound to the
         /// action that applies to the glyph set. Device-specific bindings only apply to their own set.
+        /// <paramref name="parts"/> limits composites to the named parts (e.g. up, down); the n-th binding of each
+        /// listed part then forms one entry (W|S, then upArrow|downArrow).
         /// </summary>
-        public static void GetControlPathsForGlyphSet(InputAction action, InputGlyphSet set, List<string> results, string fallback = null)
+        public static void GetControlPathsForGlyphSet(InputAction action, InputGlyphSet set, List<string> results, string fallback = null,
+            IReadOnlyList<string> parts = null)
         {
             results.Clear();
             var keyboard = set == InputGlyphSet.KeyboardMouse;
@@ -139,6 +230,12 @@ namespace CQC.Game.UI.InputGlyphs
                     continue;
 
                 string entry;
+                if (binding.isComposite && parts != null && parts.Count > 0)
+                {
+                    AddFilteredComposite(bindings, i, set, keyboard, parts, results);
+                    continue;
+                }
+
                 if (binding.isComposite)
                 {
                     // Parts of one composite (e.g. 1D Axis W/S) form a single entry, positive part first.
@@ -167,12 +264,25 @@ namespace CQC.Game.UI.InputGlyphs
                     var path = binding.effectivePath;
                     if (string.IsNullOrEmpty(path) || !TryNormalizePath(path, set, keyboard, out entry))
                         continue;
+
+                    if (parts != null && parts.Count > 0 && IsDirectional(entry))
+                    {
+                        // A whole stick/d-pad binding shows just the requested directions.
+                        Parts.Clear();
+                        foreach (var name in parts)
+                            Parts.Add(entry + "/" + name);
+                        entry = string.Join(GroupSeparator, Parts);
+                        if (!ContainsIgnoreCase(results, entry))
+                            results.Add(entry);
+                        continue;
+                    }
                 }
 
                 if (!ContainsIgnoreCase(results, entry))
                     results.Add(entry);
             }
 
+            SortByPrimary(results);
             if (results.Count > 0)
                 return;
 

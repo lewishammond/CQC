@@ -1,6 +1,7 @@
 using System;
 using DG.Tweening;
 using TMPro;
+using CQC.Game.UI.Palette;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -22,6 +23,7 @@ namespace CQC.Game.Menu.MapSelect
         [SerializeField, Tooltip("Shown instead of the preview on the Random tile.")] private GameObject randomGlyph;
         [SerializeField] private Graphic frame;
         [SerializeField] private TMP_Text label;
+        [SerializeField, Tooltip("Shown while the map is locked in this build. Optional.")] private GameObject lockIcon;
         [SerializeField, Tooltip("CQC/UI/Desaturate material put on the preview while unselected.")]
         private Material idleMaterial;
 
@@ -29,9 +31,9 @@ namespace CQC.Game.Menu.MapSelect
         [SerializeField, Min(0f)] private float selectedScale = 1.12f;
         [SerializeField, Range(0f, 1f)] private float idleAlpha = 0.6f;
         [SerializeField, Range(0f, 1f)] private float hoverAlpha = 0.9f;
-        [SerializeField] private Color idleFrame = new Color32(0x1C, 0x4A, 0x5C, 0xFF);
-        [SerializeField] private Color hoverFrame = new Color32(0x5B, 0xB0, 0xC0, 0xFF);
-        [SerializeField] private Color selectedFrame = new Color32(0xE8, 0xF6, 0xF8, 0xFF);
+        [SerializeField] private Color idleFrame = Superficial35Palette.Ocean;
+        [SerializeField] private Color hoverFrame = Superficial35Palette.Cyan;
+        [SerializeField] private Color selectedFrame = Superficial35Palette.Ice;
         [SerializeField, Min(0f)] private float fadeDuration = 0.15f;
 
         /// <summary>Raised with this tile's index when clicked.</summary>
@@ -41,15 +43,20 @@ namespace CQC.Game.Menu.MapSelect
         private int m_Index;
         private bool m_Selected;
         private bool m_Hovered;
+        private bool m_Locked;
 
         private CanvasGroup Group => m_Group != null ? m_Group : m_Group = GetComponent<CanvasGroup>();
 
-        public void Setup(int index, Sprite sprite, string text, bool isRandom)
+        public void Setup(int index, Sprite sprite, string text, bool isRandom, bool locked = false)
         {
             m_Index = index;
+            m_Locked = locked;
             SetPreview(sprite, isRandom);
             if (label != null)
                 label.text = text;
+            if (lockIcon != null)
+                lockIcon.SetActive(locked);
+            Refresh(true);
         }
 
         public void SetPreview(Sprite sprite, bool isRandom = false)
@@ -102,7 +109,8 @@ namespace CQC.Game.Menu.MapSelect
             float scale = m_Selected ? selectedScale : 1f;
 
             if (preview != null)
-                preview.material = m_Selected || m_Hovered ? null : idleMaterial;
+                // Locked maps stay greyed, like locked game modes.
+                preview.material = (m_Selected || m_Hovered) && !m_Locked ? null : idleMaterial;
 
             Group.DOKill();
             if (scaleRoot != null)

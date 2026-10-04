@@ -103,6 +103,17 @@ namespace CQC.Game.Menu.PlayerJoin
             }
         }
 
+        /// <summary>Colour of the travelling pulse (HDR).</summary>
+        public Color Pulse
+        {
+            get => pulseColor;
+            set
+            {
+                pulseColor = value;
+                SetVerticesDirty();
+            }
+        }
+
         private Color PulseColor(float tailPosition)
         {
             Color result = pulseColor;

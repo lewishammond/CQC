@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using CQC.Game.Animation;
 using CQC.Game.Maps;
+using CQC.Game.Release;
+using CQC.Game.UI.Palette;
 using UnityEngine;
 
 namespace CQC.Game.GameModes
@@ -22,6 +24,8 @@ namespace CQC.Game.GameModes
         [field: SerializeField, TextArea(4, 12), Tooltip("Longer, player-facing pitch for the mode. Paragraphs separated by a blank line.")]
         public string ExtendedDescription { get; private set; } = "";
         [field: SerializeField] public string ShortName { get; private set; } = "PD";
+        [field: SerializeField, Tooltip("Tints the menu background while this mode is highlighted.")]
+        public Color ThemeColor { get; private set; } = Superficial35Palette.Cyan;
 
         [field: Header("Attributes")]
         [field: SerializeField] public IGameModeDescription.GameModeFlags ModeFlags { get; private set; }
@@ -49,28 +53,12 @@ namespace CQC.Game.GameModes
 
         [field: Header("Release Type")]
         [field: SerializeField]
-        public IGameModeDescription.AllowInReleaseFlags InRelease { get; private set; } =
-            IGameModeDescription.AllowInReleaseFlags.FullGame | IGameModeDescription.AllowInReleaseFlags.Development;
+        public ReleaseFlags InRelease { get; private set; } = ReleaseFlags.FullGame;
 
-        /// <summary>The release this build is: Demo (CQC_DEMO), Development (editor/dev builds) or FullGame.</summary>
-        public static IGameModeDescription.AllowInReleaseFlags CurrentRelease
-        {
-            get
-            {
-#if CQC_DEMO
-                return IGameModeDescription.AllowInReleaseFlags.Demo;
-#elif UNITY_EDITOR || DEVELOPMENT_BUILD
-                return IGameModeDescription.AllowInReleaseFlags.Development;
-#else
-                return IGameModeDescription.AllowInReleaseFlags.FullGame;
-#endif
-            }
-        }
-
-        public bool IsAvailableInCurrentRelease => (InRelease & CurrentRelease) != 0;
+        public bool IsAvailableInCurrentRelease => CurrentRelease.Allows(InRelease);
 
         /// <summary>Why the mode can't be played in this build (e.g. "Not available in Demo"), or null when it can.</summary>
-        public string UnavailableReason => IsAvailableInCurrentRelease ? null : $"Not available in {CurrentRelease}";
+        public string UnavailableReason => IsAvailableInCurrentRelease ? null : $"Not available in {CurrentRelease.DisplayName}";
 
         [Header("Maps")]
         [SerializeField] private MapSelection[] allowedMaps = Array.Empty<MapSelection>();

@@ -206,6 +206,7 @@ namespace CQC.Game.Player.Tests
 
         private sealed class TestPlayer : IPlayer
         {
+            public UnityEngine.Color PlayerColor { get; set; }
             public TestPlayer(int playerID)
             {
                 PlayerID = playerID;

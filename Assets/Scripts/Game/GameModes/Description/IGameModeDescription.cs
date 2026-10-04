@@ -1,6 +1,7 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using CQC.Game.Maps;
+using CQC.Game.Release;
 
 namespace CQC.Game.GameModes
 {
@@ -13,14 +14,6 @@ namespace CQC.Game.GameModes
         }
 
         [Flags]
-        public enum AllowInReleaseFlags
-        {
-            Development = 1 << 0,
-            Demo = 1 << 1,
-            FullGame = 1 << 2
-        }
-
-        [Flags]
         public enum UIFlags
         {
             MatchUI = 1 << 0,
@@ -28,7 +21,7 @@ namespace CQC.Game.GameModes
             PlayerPosUI = 1 << 2
         }
 
-        public AllowInReleaseFlags InRelease { get; }
+        public ReleaseFlags InRelease { get; }
         public GameModeFlags ModeFlags { get; }
         public UIFlags UIMode { get; }
         public int MinPlayers { get; }

@@ -18,13 +18,13 @@ namespace CQC.Game.UI.InputGlyphs.Tests
         }
 
         [Test]
-        public void MultipleGamepadBindings_AreAllReturnedInOrder_ForGamepadSets()
+        public void MultipleGamepadBindings_AreAllReturned_SticksFirst()
         {
             var action = CreateAction("<Gamepad>/dpad/up", "<Gamepad>/leftStick/up", "<Keyboard>/w");
 
             PlayerInputGlyphResolver.GetControlPathsForGlyphSet(action, InputGlyphSet.Xbox, paths);
 
-            Assert.That(paths, Is.EqualTo(new[] { "<Gamepad>/dpad/up", "<Gamepad>/leftStick/up" }));
+            Assert.That(paths, Is.EqualTo(new[] { "<Gamepad>/leftStick/up", "<Gamepad>/dpad/up" }));
         }
 
         [Test]
@@ -72,12 +72,12 @@ namespace CQC.Game.UI.InputGlyphs.Tests
         }
 
         [Test]
-        public void SingleBindingWrapper_ReturnsFirstPath()
+        public void SingleBindingWrapper_ReturnsPrimaryPath_StickOverDpad()
         {
             var action = CreateAction("<Gamepad>/dpad/up", "<Gamepad>/leftStick/up");
 
             Assert.That(PlayerInputGlyphResolver.GetControlPathForGlyphSet(action, InputGlyphSet.Xbox),
-                Is.EqualTo("<Gamepad>/dpad/up"));
+                Is.EqualTo("<Gamepad>/leftStick/up"));
         }
 
         [Test]
@@ -94,7 +94,7 @@ namespace CQC.Game.UI.InputGlyphs.Tests
             Assert.That(paths, Is.EqualTo(new[] { "<Keyboard>/w|<Keyboard>/s" }));
 
             PlayerInputGlyphResolver.GetControlPathsForGlyphSet(action, InputGlyphSet.Xbox, paths);
-            Assert.That(paths, Is.EqualTo(new[] { "<Gamepad>/dpad/y", "<Gamepad>/leftStick/y" }));
+            Assert.That(paths, Is.EqualTo(new[] { "<Gamepad>/leftStick/y", "<Gamepad>/dpad/y" }));
             Assert.That(PlayerInputGlyphResolver.GetControlPathForGlyphSet(action, InputGlyphSet.KeyboardMouse),
                 Is.EqualTo("<Keyboard>/w"));
         }
@@ -102,7 +102,7 @@ namespace CQC.Game.UI.InputGlyphs.Tests
         [TestCase(InputGlyphSet.PlayStation, "playstation")]
         [TestCase(InputGlyphSet.Xbox, "xbox")]
         [TestCase(InputGlyphSet.Switch, "switch")]
-        public void AxisBindings_UseVerticalGlyphs(InputGlyphSet set, string prefix)
+        public void AxisBindings_ShowOnlyTheStickVerticalGlyph(InputGlyphSet set, string prefix)
         {
             var catalog = ScriptableObject.CreateInstance<InputGlyphCatalog>();
             try
@@ -117,11 +117,77 @@ namespace CQC.Game.UI.InputGlyphs.Tests
                 PlayerInputGlyphResolver.GetControlPathsForGlyphSet(action, set, paths);
                 Assert.That(InputGlyphTextFormatter.TryBuildList(catalog, set, paths, out var result), Is.True);
 
-                Assert.That(result, Is.EqualTo(
-                    $"<sprite name=\"{prefix}_dpad_vertical\"> or <sprite name=\"{prefix}_stick_l_vertical\">"));
+                Assert.That(result, Is.EqualTo($"<sprite name=\"{prefix}_stick_l_vertical\">"));
             }
             finally
             {
+                Object.DestroyImmediate(catalog);
+            }
+        }
+
+        [Test]
+        public void KeyboardLetters_WinOverArrowKeys()
+        {
+            var action = CreateAction("<Keyboard>/upArrow", "<Keyboard>/w");
+
+            Assert.That(PlayerInputGlyphResolver.GetControlPathForGlyphSet(action, InputGlyphSet.KeyboardMouse),
+                Is.EqualTo("<Keyboard>/w"));
+        }
+
+        private static InputAction CreateNavigate()
+        {
+            var action = new InputAction("Navigate", InputActionType.PassThrough);
+            action.AddCompositeBinding("2DVector")
+                .With("Up", "<Gamepad>/leftStick/up").With("Down", "<Gamepad>/leftStick/down")
+                .With("Left", "<Gamepad>/leftStick/left").With("Right", "<Gamepad>/leftStick/right");
+            action.AddBinding("<Gamepad>/dpad");
+            action.AddCompositeBinding("2DVector")
+                .With("Up", "<Keyboard>/w").With("Up", "<Keyboard>/upArrow")
+                .With("Down", "<Keyboard>/s").With("Down", "<Keyboard>/downArrow")
+                .With("Left", "<Keyboard>/a").With("Left", "<Keyboard>/leftArrow")
+                .With("Right", "<Keyboard>/d").With("Right", "<Keyboard>/rightArrow");
+            return action;
+        }
+
+        [Test]
+        public void PartFilter_KeepsOnlyTheNamedDirections()
+        {
+            var action = CreateNavigate();
+            var parts = new[] { "up", "down" };
+
+            PlayerInputGlyphResolver.GetControlPathsForGlyphSet(action, InputGlyphSet.KeyboardMouse, paths, null, parts);
+            Assert.That(paths, Is.EqualTo(new[] { "<Keyboard>/w|<Keyboard>/s", "<Keyboard>/upArrow|<Keyboard>/downArrow" }));
+
+            PlayerInputGlyphResolver.GetControlPathsForGlyphSet(action, InputGlyphSet.Xbox, paths, null, parts);
+            Assert.That(paths, Is.EqualTo(new[] { "<Gamepad>/leftStick/up|<Gamepad>/leftStick/down", "<Gamepad>/dpad/up|<Gamepad>/dpad/down" }));
+        }
+
+        [Test]
+        public void FilteredNavigateToken_ShowsTheCombinedStickGlyph()
+        {
+            var catalog = ScriptableObject.CreateInstance<InputGlyphCatalog>();
+            var asset = ScriptableObject.CreateInstance<InputActionAsset>();
+            try
+            {
+                catalog.ReplaceEntries(new[]
+                {
+                    GlyphEntry.Create(InputGlyphSet.Xbox, "glyph:xbox_stick_l_vertical", null, null, "xbox_stick_l_vertical"),
+                    GlyphEntry.Create(InputGlyphSet.Xbox, "glyph:xbox_dpad_vertical", null, null, "xbox_dpad_vertical")
+                });
+                var map = asset.AddActionMap("UI");
+                var navigate = map.AddAction("Navigate", InputActionType.PassThrough);
+                navigate.AddBinding("<Gamepad>/dpad");
+                navigate.AddCompositeBinding("2DVector")
+                    .With("Up", "<Gamepad>/leftStick/up").With("Down", "<Gamepad>/leftStick/down");
+
+                var text = InputGlyphTextFormatter.Replace("[Input:UI/Navigate:up,down] Browse", asset, catalog, InputGlyphSet.Xbox);
+
+                Assert.That(text, Does.StartWith("<sprite name=\"xbox_stick_l_vertical\">"));
+                Assert.That(text, Does.EndWith(" Browse"));
+            }
+            finally
+            {
+                Object.DestroyImmediate(asset);
                 Object.DestroyImmediate(catalog);
             }
         }

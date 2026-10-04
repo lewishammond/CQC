@@ -60,10 +60,10 @@ namespace CQC.Game.Menu.MapSelect
                 m_Thumbs[i].gameObject.SetActive(i < m_Count);
         }
 
-        public void SetEntry(int index, Sprite preview, string text, bool isRandom)
+        public void SetEntry(int index, Sprite preview, string text, bool isRandom, bool locked = false)
         {
             if (index >= 0 && index < m_Count)
-                m_Thumbs[index].Setup(index, preview, text, isRandom);
+                m_Thumbs[index].Setup(index, preview, text, isRandom, locked);
         }
 
         public void SetPreview(int index, Sprite preview)

@@ -17,8 +17,12 @@ MonoBehaviour:
   <Animation>k__BackingField: {fileID: 11400000, guid: f21e6fbc0c193574087931f9fe5cdd29, type: 2}
   <Name>k__BackingField: Team Deathmatch
   <Description>k__BackingField: Team up and out-frag the opposition.
-  <ExtendedDescription>k__BackingField: "Squad up and take the fight to the other team! Every enemy pilot you shoot down puts another point on your team's tally.\n\nRespawns are unlimited, so nobody sits out for long. Cover your wingmates, gang up on stragglers, and keep the pressure on until your team comes out on top."
+  <ExtendedDescription>k__BackingField: 'Squad up and take the fight to the other team! Every enemy pilot you shoot down puts another point on your team''s tally.
+
+
+    Respawns are unlimited, so nobody sits out for long. Cover your wingmates, gang up on stragglers, and keep the pressure on until your team comes out on top.'
   <ShortName>k__BackingField: TDM
+  <ThemeColor>k__BackingField: {r: 0.8039216, g: 0.61960787, b: 1, a: 1}
   <ModeFlags>k__BackingField: 1
   <UIMode>k__BackingField: 0
   <MinPlayers>k__BackingField: 2

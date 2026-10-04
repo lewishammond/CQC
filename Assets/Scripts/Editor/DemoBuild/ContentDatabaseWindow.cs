@@ -13,7 +13,7 @@ using UnityEditor.UIElements;
 using UnityEngine;
 using UnityEngine.UIElements;
 using Object = UnityEngine.Object;
-using ReleaseFlags = CQC.Game.GameModes.IGameModeDescription.AllowInReleaseFlags;
+using CQC.Game.Release;
 
 namespace CQC.Editor.DemoBuild
 {
@@ -430,8 +430,8 @@ namespace CQC.Editor.DemoBuild
         {
             ShipDefinition ship => ship.IncludeInDemo,
             GameModeDescription mode => (mode.InRelease & ReleaseFlags.Demo) != 0,
-            // A map ships in the Demo when a Demo game mode allows it (the stripper clears the other modes' maps).
-            Map map => UsedBy(map).Any(mode => (mode.InRelease & ReleaseFlags.Demo) != 0),
+            // A map is playable in the Demo when it is flagged for it and a Demo game mode allows it.
+            Map map => (map.InRelease & ReleaseFlags.Demo) != 0 && UsedBy(map).Any(mode => (mode.InRelease & ReleaseFlags.Demo) != 0),
             _ => false
         };
 
@@ -511,14 +511,9 @@ namespace CQC.Editor.DemoBuild
             header.AddToClassList("cdb-card-header");
             header.Add(Title(mode.Name));
             header.Add(WarningIcon(mode));
-            foreach (var flag in new[] { ReleaseFlags.Development, ReleaseFlags.Demo, ReleaseFlags.FullGame })
+            foreach (var flag in new[] { ReleaseFlags.Demo, ReleaseFlags.FullGame })
             {
-                var label = flag switch
-                {
-                    ReleaseFlags.Development => "DEV",
-                    ReleaseFlags.Demo => "DEMO",
-                    _ => "FULL"
-                };
+                var label = flag == ReleaseFlags.Demo ? "DEMO" : "FULL";
                 var badge = Badge(label, (mode.InRelease & flag) != 0, $"Available in {flag} builds. Click to toggle.");
                 badge.RegisterCallback<ClickEvent>(evt =>
                 {
@@ -557,9 +552,24 @@ namespace CQC.Editor.DemoBuild
             header.Add(WarningIcon(map));
             var modes = UsedBy(map);
             var demoModes = modes.Where(mode => (mode.InRelease & ReleaseFlags.Demo) != 0).Select(mode => mode.Name).ToList();
-            header.Add(Badge("DEMO", demoModes.Count > 0, demoModes.Count > 0
-                ? $"In Demo builds through: {string.Join(", ", demoModes)}"
-                : "No Demo game mode allows this map. Toggle modes on the Game Modes tab."));
+            foreach (var flag in new[] { ReleaseFlags.Demo, ReleaseFlags.FullGame })
+            {
+                var tooltip = flag == ReleaseFlags.Demo
+                    ? (demoModes.Count > 0
+                        ? $"Playable in Demo builds through: {string.Join(", ", demoModes)}. Click to toggle."
+                        : "No Demo game mode allows this map yet. Click to toggle.")
+                    : "Playable in Full Game builds. Click to toggle.";
+                var badge = Badge(flag == ReleaseFlags.Demo ? "DEMO" : "FULL", (map.InRelease & flag) != 0, tooltip);
+                badge.RegisterCallback<ClickEvent>(evt =>
+                {
+                    evt.StopPropagation();
+                    var so = new SerializedObject(map);
+                    so.FindProperty("inRelease").intValue ^= (int)flag;
+                    so.ApplyModifiedProperties();
+                    RebuildList();
+                });
+                header.Add(badge);
+            }
             body.Add(header);
 
             var variants = map.Variants.Count(variant => variant != null);
@@ -867,6 +877,8 @@ namespace CQC.Editor.DemoBuild
 
                 if (UsedBy(map).Count == 0)
                     warnings.Add("Not allowed by any game mode.");
+                if (map.InRelease == 0)
+                    warnings.Add("Not available in any release.");
             }
             else if (entry is GameModeDescription mode)
             {

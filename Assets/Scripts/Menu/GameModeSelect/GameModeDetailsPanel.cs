@@ -17,6 +17,16 @@ namespace CQC.Game.Menu.GameModeSelect
         [SerializeField, Tooltip("Shows ExtendedDescription, falling back to the short Description.")]
         private TMP_Text description;
 
+        [Header("Backdrop")]
+        [SerializeField, Tooltip("Full-screen copy of the banner animation behind the menu. Optional.")]
+        private SpriteFlipbook backdrop;
+        [SerializeField, Tooltip("Envelope Parent fitter on the backdrop; its aspect follows the animation's frames.")]
+        private AspectRatioFitter backdropFitter;
+        [SerializeField, Tooltip("Fades the backdrop in when the shown mode changes.")] private CanvasGroup backdropGroup;
+        [SerializeField, Min(0f)] private float backdropFadeDuration = 0.35f;
+        [SerializeField, Tooltip("Menu background re-coloured with the shown mode's theme colour. Optional.")]
+        private MenuBackgroundTint backgroundTint;
+
         [Header("Info")]
         [SerializeField] private TMP_Text winCondition;
         [SerializeField] private TMP_Text players;
@@ -30,6 +40,8 @@ namespace CQC.Game.Menu.GameModeSelect
         private GameObject lockedOverlay;
         [SerializeField] private TMP_Text lockedMessage;
         [SerializeField] private string lockedText = "Only in Full Game";
+        [SerializeField, Tooltip("\"Press Enter to start\" hint; hidden while the shown mode can't be played.")]
+        private GameObject startPrompt;
 
         [Header("Transition")]
         [SerializeField, Tooltip("Parts that fade and slide in, in stagger order, when the shown mode changes.")]
@@ -78,6 +90,9 @@ namespace CQC.Game.Menu.GameModeSelect
 
             if (banner != null)
                 banner.SetAnimation(mode.Animation);
+            ShowBackdrop(mode, animate);
+            if (backgroundTint != null)
+                backgroundTint.SetTheme(mode.ThemeColor, animate);
             if (icon != null) {
                 icon.sprite = mode.Icon;
                 icon.enabled = mode.Icon != null;
@@ -98,11 +113,35 @@ namespace CQC.Game.Menu.GameModeSelect
             bool locked = !mode.IsAvailableInCurrentRelease;
             if (lockedOverlay != null)
                 lockedOverlay.SetActive(locked);
+            if (startPrompt != null)
+                startPrompt.SetActive(!locked);
             if (locked)
                 Set(lockedMessage, lockedText);
 
             if (animate)
                 PlayTransition();
+        }
+
+        private void ShowBackdrop(GameModeDescription mode, bool animate)
+        {
+            if (backdrop == null)
+                return;
+            var animation = mode.Animation;
+            backdrop.SetAnimation(animation);
+            if (backdropFitter != null && animation != null && animation.FrameCount > 0 && animation.Frames[0] != null) {
+                var rect = animation.Frames[0].rect;
+                if (rect.height > 0f)
+                    backdropFitter.aspectRatio = rect.width / rect.height;
+            }
+            if (backdropGroup == null)
+                return;
+            backdropGroup.DOKill();
+            if (animate) {
+                backdropGroup.alpha = 0f;
+                backdropGroup.DOFade(1f, backdropFadeDuration).SetEase(transitionEase).SetUpdate(true).SetLink(gameObject);
+            } else {
+                backdropGroup.alpha = 1f;
+            }
         }
 
         private void PlayTransition()

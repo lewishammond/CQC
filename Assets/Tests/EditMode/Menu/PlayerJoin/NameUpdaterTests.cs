@@ -130,6 +130,7 @@ namespace CQC.Game.Menu.PlayerJoin.NameSelection.Tests
 
         private sealed class TestPlayer : IPlayer
         {
+            public UnityEngine.Color PlayerColor { get; set; }
             public TestPlayer(int playerID)
             {
                 PlayerID = playerID;

@@ -47,6 +47,51 @@ namespace CQC.Game.Menu.MapSelect.Tests
         }
 
         [Test]
+        public void Pick_NeverPicksALockedMap()
+        {
+            var locked = CreateChoice(3);
+            var unlocked = CreateChoice(2);
+            var choices = new List<MapChoice> { locked, unlocked };
+
+            var random = new System.Random(99);
+            for (int i = 0; i < 200; i++) {
+                var variant = RandomMapPicker.Pick(choices, random, map => map != locked.Map);
+                Assert.That(unlocked.Variants, Does.Contain(variant));
+            }
+        }
+
+        [Test]
+        public void Pick_ReturnsNullWhenEveryMapIsLocked()
+        {
+            var choices = new List<MapChoice> { CreateChoice(2), CreateChoice(1) };
+
+            Assert.That(RandomMapPicker.Pick(choices, new System.Random(3), _ => false), Is.Null);
+        }
+
+        [Test]
+        public void Pick_RespectsEachMapsReleaseFlagsInThisBuild()
+        {
+            var demoOnly = CreateChoice(2);
+            var fullOnly = CreateChoice(2);
+            SetRelease(demoOnly.Map, CQC.Game.Release.ReleaseFlags.Demo);
+            SetRelease(fullOnly.Map, CQC.Game.Release.ReleaseFlags.FullGame);
+            var choices = new List<MapChoice> { demoOnly, fullOnly };
+            var expected = CQC.Game.Release.CurrentRelease.Flags == CQC.Game.Release.ReleaseFlags.Demo ? demoOnly : fullOnly;
+
+            Assert.That(RandomMapPicker.CountPickable(choices), Is.EqualTo(1));
+            var random = new System.Random(5);
+            for (int i = 0; i < 50; i++)
+                Assert.That(expected.Variants, Does.Contain(RandomMapPicker.Pick(choices, random)));
+        }
+
+        private static void SetRelease(Map map, CQC.Game.Release.ReleaseFlags flags)
+        {
+            var so = new UnityEditor.SerializedObject(map);
+            so.FindProperty("inRelease").intValue = (int)flags;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        [Test]
         public void Pick_SkipsMapsWithNoVariants()
         {
             var empty = CreateChoice(0);

@@ -17,8 +17,12 @@ MonoBehaviour:
   <Animation>k__BackingField: {fileID: 11400000, guid: cd7710ed2b4e2f64fa3b867e4ed1c641, type: 2}
   <Name>k__BackingField: King Of The Hill
   <Description>k__BackingField: Hold the zone to score.
-  <ExtendedDescription>k__BackingField: "Claim the zone and hold it at all costs! Every second you spend inside it adds to your score.\n\nEveryone else wants it too, so expect company. Blast intruders out of the zone, dodge whatever they throw at you, and fly straight back in after a respawn. Whoever holds it longest takes the crown."
+  <ExtendedDescription>k__BackingField: 'Claim the zone and hold it at all costs! Every second you spend inside it adds to your score.
+
+
+    Everyone else wants it too, so expect company. Blast intruders out of the zone, dodge whatever they throw at you, and fly straight back in after a respawn. Whoever holds it longest takes the crown.'
   <ShortName>k__BackingField: KOH
+  <ThemeColor>k__BackingField: {r: 0.5411765, g: 0.27058825, b: 0.4627451, a: 1}
   <ModeFlags>k__BackingField: 0
   <UIMode>k__BackingField: 0
   <MinPlayers>k__BackingField: 2

@@ -80,7 +80,15 @@ namespace CQC.Game.Menu.PlayerJoin
             return Mathf.Min(rect.width, rect.height) * (cutoutRadius / nootsAcrossScreen);
         }
 
-        private void AddVertex(VertexHelper vh, Vector2 position) => vh.AddVert(position, color, Vector2.zero);
+        // UVs normalised to the rect (outside 0-1 beyond it) so materials that sample UVs, like UI_Background, work.
+        private void AddVertex(VertexHelper vh, Vector2 position)
+        {
+            Rect rect = rectTransform.rect;
+            Vector2 uv = new Vector2(
+                rect.width > 0f ? (position.x - rect.xMin) / rect.width : 0f,
+                rect.height > 0f ? (position.y - rect.yMin) / rect.height : 0f);
+            vh.AddVert(position, color, uv);
+        }
 
         protected override void OnRectTransformDimensionsChange()
         {

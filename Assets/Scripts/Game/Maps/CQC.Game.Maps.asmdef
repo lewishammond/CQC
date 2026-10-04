@@ -1,16 +1,18 @@
 {
-  "name": "CQC.Game.Maps",
-  "rootNamespace": "CQC.Game.Maps",
-  "references": [
-    "GUID:caca889fed6088d40b22c2d7e2909c31"
-  ],
-  "includePlatforms": [],
-  "excludePlatforms": [],
-  "allowUnsafeCode": false,
-  "overrideReferences": false,
-  "precompiledReferences": [],
-  "autoReferenced": true,
-  "defineConstraints": [],
-  "versionDefines": [],
-  "noEngineReferences": false
+    "name": "CQC.Game.Maps",
+    "rootNamespace": "CQC.Game.Maps",
+    "references": [
+        "GUID:caca889fed6088d40b22c2d7e2909c31",
+        "GUID:7a5641cf6c594cd78fa854686907676a",
+        "CQC.Game.Release"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
 }

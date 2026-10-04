@@ -17,8 +17,12 @@ MonoBehaviour:
   <Animation>k__BackingField: {fileID: 11400000, guid: d0e526a7823acde479d203e0e28d7e5b, type: 2}
   <Name>k__BackingField: Three Lives
   <Description>k__BackingField: Three lives each. Last ship standing wins.
-  <ExtendedDescription>k__BackingField: "Three ships, three chances to prove yourself. Each time you're shot down you lose a life, and when they're all gone, so are you.\n\nYou can afford a mistake or two, but not many. Play aggressive while you've got lives to spare, play it safe on your last one, and outlast everyone else."
+  <ExtendedDescription>k__BackingField: 'Three ships, three chances to prove yourself. Each time you''re shot down you lose a life, and when they''re all gone, so are you.
+
+
+    You can afford a mistake or two, but not many. Play aggressive while you''ve got lives to spare, play it safe on your last one, and outlast everyone else.'
   <ShortName>k__BackingField: 3L
+  <ThemeColor>k__BackingField: {r: 0.87058824, g: 0.5058824, b: 0.6745098, a: 1}
   <ModeFlags>k__BackingField: 0
   <UIMode>k__BackingField: 0
   <MinPlayers>k__BackingField: 2

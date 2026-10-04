@@ -1,27 +1,28 @@
 {
-  "name": "CQC.Editor.DemoBuild.Tests",
-  "rootNamespace": "CQC.Editor.DemoBuild.Tests",
-  "references": [
-    "CQC.Editor.DemoBuild",
-    "CQC.Game.ShipDefinition",
-    "CQC.Game.GameModes",
-    "Unity.Addressables",
-    "Unity.Addressables.Editor"
-  ],
-  "includePlatforms": [
-    "Editor"
-  ],
-  "excludePlatforms": [],
-  "allowUnsafeCode": false,
-  "overrideReferences": false,
-  "precompiledReferences": [],
-  "optionalUnityReferences": [
-    "TestAssemblies"
-  ],
-  "autoReferenced": false,
-  "defineConstraints": [
-    "UNITY_INCLUDE_TESTS"
-  ],
-  "versionDefines": [],
-  "noEngineReferences": false
+    "name": "CQC.Editor.DemoBuild.Tests",
+    "rootNamespace": "CQC.Editor.DemoBuild.Tests",
+    "references": [
+        "CQC.Editor.DemoBuild",
+        "CQC.Game.ShipDefinition",
+        "CQC.Game.GameModes",
+        "Unity.Addressables",
+        "Unity.Addressables.Editor",
+        "CQC.Game.Release"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
 }

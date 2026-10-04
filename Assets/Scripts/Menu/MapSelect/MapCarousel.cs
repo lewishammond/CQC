@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using CQC.Game.Menu.GameModeSelect;
 using TMPro;
+using CQC.Game.UI.Palette;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -20,10 +21,10 @@ namespace CQC.Game.Menu.MapSelect
         [SerializeField] private TMP_Text plateLabel;
 
         [Header("Colours")]
-        [SerializeField] private GameModeSelectButton.StateColors idle = new(new Color32(0x1C, 0x4A, 0x5C, 0xFF), new Color32(0xD2, 0xF4, 0xFA, 0xFF));
-        [SerializeField] private GameModeSelectButton.StateColors highlighted = new(new Color32(0x5B, 0xB0, 0xC0, 0xFF), new Color32(0x0A, 0x0A, 0x0A, 0xFF));
-        [SerializeField] private GameModeSelectButton.StateColors selected = new(new Color32(0xE8, 0xF6, 0xF8, 0xFF), new Color32(0x0A, 0x0A, 0x0A, 0xFF));
-        [SerializeField] private GameModeSelectButton.StateColors disabled = new(new Color32(0x2A, 0x33, 0x38, 0xFF), new Color32(0x5A, 0x66, 0x6B, 0xFF));
+        [SerializeField] private GameModeSelectButton.StateColors idle = new(Superficial35Palette.Ocean, Superficial35Palette.Ice);
+        [SerializeField] private GameModeSelectButton.StateColors highlighted = new(Superficial35Palette.Cyan, Superficial35Palette.Black);
+        [SerializeField] private GameModeSelectButton.StateColors selected = new(Superficial35Palette.Ice, Superficial35Palette.Black);
+        [SerializeField] private GameModeSelectButton.StateColors disabled = new(Superficial35Palette.Plum, Superficial35Palette.Gray);
         [SerializeField, Min(0f)] private float fadeDuration = 0.08f;
         [SerializeField, Min(0f), Tooltip("How long the pressed colours show after a gamepad/keyboard submit.")]
         private float submitFlashDuration = 0.12f;

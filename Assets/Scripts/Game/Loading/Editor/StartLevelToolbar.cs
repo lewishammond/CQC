@@ -50,6 +50,7 @@ namespace CQC.Game.Loading.Editor
 
         private sealed class EditorPlayBarPlayer : IPlayer
         {
+            public UnityEngine.Color PlayerColor { get; set; }
             public EditorPlayBarPlayer(int playerID)
             {
                 if (playerID is < 1 or > 8)

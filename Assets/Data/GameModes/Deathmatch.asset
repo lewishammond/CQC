@@ -22,6 +22,7 @@ MonoBehaviour:
 
     Destroyed ships respawn and jump straight back into the action, so there''s no sitting on the sidelines. Grab power-ups, outmaneuver your rivals, and keep the kills coming.'
   <ShortName>k__BackingField: DM
+  <ThemeColor>k__BackingField: {r: 0.7411765, g: 0.28235295, b: 0.26666668, a: 1}
   <ModeFlags>k__BackingField: 0
   <UIMode>k__BackingField: 0
   <MinPlayers>k__BackingField: 1
@@ -32,7 +33,7 @@ MonoBehaviour:
     value: Kills
   - label: Lives
     value: Unlimited
-  <InRelease>k__BackingField: 5
+  <InRelease>k__BackingField: 4
   allowedMaps:
   - map: {fileID: 11400000, guid: f3c56f0694aca3b4caa38d0decfe6d1b, type: 2}
     selectedVariantIndices: 0000000001000000i
