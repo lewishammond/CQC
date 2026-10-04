@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 27ea83cd4651e6a4e9273a53d4b30a25
+guid: 387da2613f527aa42bbc6e7b65187517
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 4894698293338359049
-    second: empty-slot-rotating_0
+      213: -8867043317391401281
+    second: MapSelectGradientV_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -46,7 +46,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 2
+  spriteMode: 1
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -77,7 +77,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -102,13 +102,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: empty-slot-rotating_0
+      name: MapSelectGradientV_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 1920
-        height: 1080
+        width: 4
+        height: 250
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -117,8 +117,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 905c4212a267de340800000000000000
-      internalID: 4894698293338359049
+      spriteID: fbe52ea151fe1f480800000000000000
+      internalID: -8867043317391401281
       vertices: []
       indices: 
       edges: []
@@ -127,7 +127,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 5e97eb03825dee720800000000000000
     internalID: 0
     vertices: []
     indices: 
@@ -137,7 +137,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      empty-slot-rotating_0: 4894698293338359049
+      MapSelectGradientV_0: -8867043317391401281
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

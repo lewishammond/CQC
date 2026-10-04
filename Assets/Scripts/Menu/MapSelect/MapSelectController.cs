@@ -11,19 +11,28 @@ using UnityEngine.InputSystem;
 namespace CQC.Game.Menu.MapSelect
 {
     /// <summary>
-    /// Offers the maps allowed by the chosen game mode. The submitted variant is stored with
-    /// <see cref="GameStartupInfo.SetMap"/> before moving on; Cancel clears it and goes back.
+    /// Offers the maps allowed by the chosen game mode, plus a Random entry first when there is more than one.
+    /// The submitted variant is stored with <see cref="GameStartupInfo.SetMap"/> before moving on; Cancel clears it and goes back.
     /// </summary>
     [AddComponentMenu("CQC/Menu/Map Select Controller")]
     public sealed class MapSelectController : MonoBehaviour
     {
         [Header("Parts")]
-        [SerializeField] private MapCarousel carousel;
-        [SerializeField] private MapCarouselView view;
+        [SerializeField, Tooltip("The focus target; sits on the name plate.")] private MapCarousel carousel;
+        [SerializeField] private MapBackdrop backdrop;
+        [SerializeField] private MapStrip strip;
         [SerializeField] private MapDetailsPanel details;
-        [SerializeField, Tooltip("Shows the chosen game mode's name.")] private TMP_Text modeName;
-        [SerializeField, Tooltip("Shown instead of the carousel when the mode allows no maps.")]
+        [SerializeField, Tooltip("Header showing the chosen game mode's name.")] private TMP_Text modeName;
+        [SerializeField, Tooltip("{0} is the game mode's name.")] private string modeNameFormat = "{0}  ›  Select Map";
+        [SerializeField, Tooltip("Shown instead of the strip when the mode allows no maps.")]
         private GameObject emptyState;
+
+        [Header("Random")]
+        [SerializeField, Tooltip("Offer a Random entry first in the strip when the mode allows two or more maps.")]
+        private bool offerRandom = true;
+        [SerializeField] private string randomThumbnailName = "Random";
+        [SerializeField, Tooltip("Backdrop shown while Random is selected. Optional; empty shows what is behind.")]
+        private Sprite randomPreview;
 
         [Header("Flow")]
         [SerializeField, Tooltip("Where to go once a map is chosen.")] private SceneTransitionTrigger next;
@@ -41,11 +50,17 @@ namespace CQC.Game.Menu.MapSelect
 
         private readonly List<MapChoice> m_Choices = new();
         private readonly List<int> m_VariantIndices = new();
+        private readonly System.Random m_Random = new();
+        // Entry index: 0 is Random when offered, the rest map onto m_Choices.
         private int m_Index;
+        private bool m_HasRandom;
 
-        private MapChoice Current => m_Choices.Count > 0 ? m_Choices[m_Index] : null;
+        private int EntryCount => m_Choices.Count + (m_HasRandom ? 1 : 0);
+        private int ChoiceIndex(int entry) => entry - (m_HasRandom ? 1 : 0);
+        private bool IsRandom(int entry) => m_HasRandom && entry == 0;
+        private MapChoice Current => !IsRandom(m_Index) && m_Choices.Count > 0 ? m_Choices[ChoiceIndex(m_Index)] : null;
 
-        // In Start so the view and details panel have run Awake before the first Refresh.
+        // In Start so the parts have run Awake before the first Refresh.
         private void Start()
         {
             var mode = GameStartupInfo.GameMode;
@@ -61,12 +76,13 @@ namespace CQC.Game.Menu.MapSelect
                 Debug.LogWarning($"[MapSelect] '{mode.Name}' allows no maps.", this);
 
             if (modeName != null)
-                modeName.text = mode != null ? mode.Name : string.Empty;
+                modeName.text = mode != null ? string.Format(modeNameFormat, mode.Name) : string.Empty;
 
             m_VariantIndices.Clear();
             for (int i = 0; i < m_Choices.Count; i++)
                 m_VariantIndices.Add(0);
-            m_Index = 0;
+            m_HasRandom = offerRandom && m_Choices.Count > 1;
+            m_Index = m_HasRandom ? 1 : 0;
             RestorePreviousChoice();
 
             bool hasMaps = m_Choices.Count > 0;
@@ -74,7 +90,17 @@ namespace CQC.Game.Menu.MapSelect
                 emptyState.SetActive(!hasMaps);
             if (carousel != null)
                 carousel.interactable = hasMaps;
-
+            if (strip != null) {
+                strip.gameObject.SetActive(hasMaps);
+                BuildStrip();
+            }
+            if (!hasMaps) {
+                if (details != null)
+                    details.Clear();
+                if (backdrop != null)
+                    backdrop.Show(null, 0, false);
+                return;
+            }
             Refresh(0, false);
         }
 
@@ -85,11 +111,10 @@ namespace CQC.Game.Menu.MapSelect
                 carousel.Submitted += Submit;
                 carousel.Cancelled += Cancel;
             }
-            if (view != null)
-                view.PeekClicked += Step;
+            if (strip != null)
+                strip.Clicked += Jump;
             if (details != null)
                 details.VariantClicked += SelectVariant;
-
             Bind(previousMap, OnPreviousMap);
             Bind(nextMap, OnNextMap);
             Bind(previousVariant, OnPreviousVariant);
@@ -103,18 +128,17 @@ namespace CQC.Game.Menu.MapSelect
                 carousel.Submitted -= Submit;
                 carousel.Cancelled -= Cancel;
             }
-            if (view != null)
-                view.PeekClicked -= Step;
+            if (strip != null)
+                strip.Clicked -= Jump;
             if (details != null)
                 details.VariantClicked -= SelectVariant;
-
             Unbind(previousMap, OnPreviousMap);
             Unbind(nextMap, OnNextMap);
             Unbind(previousVariant, OnPreviousVariant);
             Unbind(nextVariant, OnNextVariant);
         }
 
-        // Keeps gamepad/keyboard working after a click on empty space or a peek clears the selection.
+        // Keeps gamepad/keyboard working after a click on empty space or a thumbnail clears the selection.
         private void Update()
         {
             var es = EventSystem.current;
@@ -124,9 +148,23 @@ namespace CQC.Game.Menu.MapSelect
 
         private void Step(int direction)
         {
-            if (m_Choices.Count < 2 || SceneTransitioner.IsTransitioning)
+            if (EntryCount < 2 || SceneTransitioner.IsTransitioning)
                 return;
-            m_Index = CarouselIndex.Wrap(m_Index + direction, m_Choices.Count);
+            m_Index = CarouselIndex.Wrap(m_Index + direction, EntryCount);
+            Refresh(direction, true);
+        }
+
+        // A click on another thumbnail shows it; a click on the shown one picks it.
+        private void Jump(int entry)
+        {
+            if (SceneTransitioner.IsTransitioning || entry < 0 || entry >= EntryCount)
+                return;
+            if (entry == m_Index) {
+                Submit();
+                return;
+            }
+            int direction = entry > m_Index ? 1 : -1;
+            m_Index = entry;
             Refresh(direction, true);
         }
 
@@ -148,32 +186,45 @@ namespace CQC.Game.Menu.MapSelect
             var choice = Current;
             if (choice == null || choice.Variants.Count < 2)
                 return;
-            SelectVariant(CarouselIndex.Wrap(m_VariantIndices[m_Index] + direction, choice.Variants.Count));
+            int choiceIndex = ChoiceIndex(m_Index);
+            SelectVariant(CarouselIndex.Wrap(m_VariantIndices[choiceIndex] + direction, choice.Variants.Count));
         }
 
         private void SelectVariant(int variantIndex)
         {
             var choice = Current;
-            if (choice == null || SceneTransitioner.IsTransitioning || variantIndex == m_VariantIndices[m_Index])
+            if (choice == null || SceneTransitioner.IsTransitioning)
                 return;
-            if (variantIndex < 0 || variantIndex >= choice.Variants.Count)
+            int choiceIndex = ChoiceIndex(m_Index);
+            if (variantIndex == m_VariantIndices[choiceIndex] || variantIndex < 0 || variantIndex >= choice.Variants.Count)
                 return;
 
-            m_VariantIndices[m_Index] = variantIndex;
+            m_VariantIndices[choiceIndex] = variantIndex;
+            var preview = PreviewOf(choice, variantIndex);
             if (details != null)
                 details.SetVariant(variantIndex);
-            if (view != null)
-                view.SetHero(choice.Variants[variantIndex].Preview, 0, true);
+            if (backdrop != null)
+                backdrop.Show(preview, 0, true);
+            if (strip != null)
+                strip.SetPreview(m_Index, preview);
         }
 
         private void Submit()
         {
-            var choice = Current;
-            if (choice == null || SceneTransitioner.IsTransitioning)
+            if (m_Choices.Count == 0 || SceneTransitioner.IsTransitioning)
                 return;
 
-            var variant = choice.Variants[m_VariantIndices[m_Index]];
-            Debug.Log($"[MapSelect] Submitted '{variant.DisplayName}' ({variant.VariantName})", variant);
+            MapVariant variant;
+            if (IsRandom(m_Index)) {
+                variant = RandomMapPicker.Pick(m_Choices, m_Random);
+                if (variant == null)
+                    return;
+                Debug.Log($"[MapSelect] Random picked '{variant.DisplayName}' ({variant.VariantName})", variant);
+            } else {
+                int choiceIndex = ChoiceIndex(m_Index);
+                variant = m_Choices[choiceIndex].Variants[m_VariantIndices[choiceIndex]];
+                Debug.Log($"[MapSelect] Submitted '{variant.DisplayName}' ({variant.VariantName})", variant);
+            }
             GameStartupInfo.SetMap(variant);
             if (next != null)
                 next.TryTrigger();
@@ -187,28 +238,55 @@ namespace CQC.Game.Menu.MapSelect
             back.TryTrigger();
         }
 
-        private void Refresh(int direction, bool animate)
+        private void BuildStrip()
         {
-            var choice = Current;
-            if (choice == null)
-                return;
-
-            int count = m_Choices.Count;
-            var previous = m_Choices[CarouselIndex.Wrap(m_Index - 1, count)];
-            var following = m_Choices[CarouselIndex.Wrap(m_Index + 1, count)];
-            var variant = choice.Variants[m_VariantIndices[m_Index]];
-
-            if (view != null)
-                view.Show(variant.Preview, PreviewOf(previous), previous.Map.DisplayName,
-                    PreviewOf(following), following.Map.DisplayName, count > 1, direction, animate);
-            if (details != null)
-                details.Show(choice, m_VariantIndices[m_Index], animate);
+            strip.SetCount(EntryCount);
+            for (int entry = 0; entry < EntryCount; entry++) {
+                if (IsRandom(entry)) {
+                    strip.SetEntry(entry, null, randomThumbnailName, true);
+                    continue;
+                }
+                int choiceIndex = ChoiceIndex(entry);
+                var choice = m_Choices[choiceIndex];
+                strip.SetEntry(entry, PreviewOf(choice, m_VariantIndices[choiceIndex]), choice.Map.DisplayName, false);
+            }
         }
 
-        private Sprite PreviewOf(MapChoice choice)
+        private void Refresh(int direction, bool animate)
         {
-            int index = m_Choices.IndexOf(choice);
-            return choice.Variants[m_VariantIndices[index]].Preview;
+            if (m_Choices.Count == 0)
+                return;
+
+            if (IsRandom(m_Index)) {
+                if (backdrop != null)
+                    backdrop.Show(randomPreview, direction, animate);
+                if (details != null)
+                    details.ShowRandom(m_Choices.Count, animate);
+                if (strip != null)
+                    strip.SetCounter(string.Empty);
+            } else {
+                int choiceIndex = ChoiceIndex(m_Index);
+                var choice = m_Choices[choiceIndex];
+                int variantIndex = m_VariantIndices[choiceIndex];
+                if (backdrop != null)
+                    backdrop.Show(PreviewOf(choice, variantIndex), direction, animate);
+                if (details != null)
+                    details.Show(choice, variantIndex, animate);
+                if (strip != null)
+                    strip.SetCounter($"{choiceIndex + 1} / {m_Choices.Count}");
+            }
+
+            if (strip != null)
+                strip.Select(m_Index, animate);
+        }
+
+        // Falls back to the shown map's preview rather than the variant's own map, since maps can share variants.
+        private static Sprite PreviewOf(MapChoice choice, int variantIndex)
+        {
+            var variant = choice.Variants[variantIndex];
+            if (variant.PreviewOverride != null)
+                return variant.PreviewOverride;
+            return choice.Map.Preview != null ? choice.Map.Preview : variant.Preview;
         }
 
         // Coming back to this screen starts on the map that was picked last time, if the mode still allows it.
@@ -216,12 +294,11 @@ namespace CQC.Game.Menu.MapSelect
         {
             if (GameStartupInfo.Map is not MapVariant chosen)
                 return;
-
             for (int i = 0; i < m_Choices.Count; i++) {
                 int variantIndex = m_Choices[i].Variants.IndexOf(chosen);
                 if (variantIndex < 0)
                     continue;
-                m_Index = i;
+                m_Index = i + (m_HasRandom ? 1 : 0);
                 m_VariantIndices[i] = variantIndex;
                 return;
             }
@@ -250,7 +327,8 @@ namespace CQC.Game.Menu.MapSelect
         private void Reset()
         {
             carousel = GetComponentInChildren<MapCarousel>(true);
-            view = GetComponentInChildren<MapCarouselView>(true);
+            backdrop = GetComponentInChildren<MapBackdrop>(true);
+            strip = GetComponentInChildren<MapStrip>(true);
             details = GetComponentInChildren<MapDetailsPanel>(true);
         }
 #endif

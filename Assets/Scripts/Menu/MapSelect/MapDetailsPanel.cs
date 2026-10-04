@@ -15,11 +15,24 @@ namespace CQC.Game.Menu.MapSelect
         [SerializeField] private TMP_Text title;
         [SerializeField] private TMP_Text description;
 
+        [Header("Chips")]
+        [SerializeField, Tooltip("Size, recommended players, then the map's tags.")] private GameObject chipRow;
+        [SerializeField, Tooltip("Inactive template cloned per chip; its child TMP_Text shows the chip's text.")]
+        private GameObject chipTemplate;
+        [SerializeField, Tooltip("{0} is the fewest players, {1} the most.")] private string playersFormat = "{0}–{1} Players";
+        [SerializeField, Tooltip("Used when the fewest and most players match. {0} is the count.")]
+        private string exactPlayersFormat = "{0} Players";
+
         [Header("Variants")]
         [SerializeField, Tooltip("Hidden when the map has a single allowed variant.")]
         private GameObject variantRow;
         [SerializeField] private Transform tabParent;
         [SerializeField, Tooltip("Inactive template cloned per variant.")] private MapVariantTab tabTemplate;
+
+        [Header("Random")]
+        [SerializeField] private string randomTitle = "Random";
+        [SerializeField, Tooltip("{0} is the number of maps it picks from.")]
+        private string randomDescription = "Any of the {0} maps, picked when the match starts.";
 
         [Header("Transition")]
         [SerializeField, Tooltip("Parts that fade and slide in, in stagger order, when the shown map changes.")]
@@ -34,6 +47,9 @@ namespace CQC.Game.Menu.MapSelect
 
         private readonly List<MapVariantTab> m_Tabs = new();
         private int m_TabCount;
+        private readonly List<GameObject> m_Chips = new();
+        private readonly List<TMP_Text> m_ChipLabels = new();
+        private int m_ChipCount;
         private CanvasGroup[] m_PartGroups;
         private Vector2[] m_PartPositions;
         private Sequence m_Transition;
@@ -42,6 +58,8 @@ namespace CQC.Game.Menu.MapSelect
         {
             if (tabTemplate != null)
                 tabTemplate.gameObject.SetActive(false);
+            if (chipTemplate != null)
+                chipTemplate.SetActive(false);
 
             m_PartGroups = new CanvasGroup[transitionParts.Length];
             m_PartPositions = new Vector2[transitionParts.Length];
@@ -61,18 +79,93 @@ namespace CQC.Game.Menu.MapSelect
             if (choice == null)
                 return;
 
-            Set(title, choice.Map.DisplayName);
-            Set(description, choice.Map.Description);
+            var map = choice.Map;
+            Set(title, map.DisplayName);
+            Set(description, map.Description);
+            BuildChips(map);
             BuildTabs(choice, variantIndex);
 
             if (animate)
                 PlayTransition();
         }
 
+        /// <summary>Shows the Random entry: no chips or variants, just what it picks from.</summary>
+        public void ShowRandom(int mapCount, bool animate)
+        {
+            Set(title, randomTitle);
+            Set(description, string.Format(randomDescription, mapCount));
+            ClearChips();
+            HideTabs();
+
+            if (animate)
+                PlayTransition();
+        }
+
+        /// <summary>Blanks everything, e.g. when the mode allows no maps.</summary>
+        public void Clear()
+        {
+            Set(title, string.Empty);
+            Set(description, string.Empty);
+            ClearChips();
+            HideTabs();
+        }
+
         public void SetVariant(int variantIndex)
         {
             for (int i = 0; i < m_TabCount; i++)
                 m_Tabs[i].SetActive(i == variantIndex);
+        }
+
+        private void BuildChips(Maps.Map map)
+        {
+            if (chipTemplate == null) {
+                ClearChips();
+                return;
+            }
+            m_ChipCount = 0;
+            AddChip(map.Size.ToString());
+            AddChip(map.MinPlayers == map.MaxPlayers
+                ? string.Format(exactPlayersFormat, map.MaxPlayers)
+                : string.Format(playersFormat, map.MinPlayers, map.MaxPlayers));
+            var tags = map.Tags;
+            for (int i = 0; i < tags.Count; i++) {
+                if (!string.IsNullOrWhiteSpace(tags[i]))
+                    AddChip(tags[i]);
+            }
+            for (int i = m_ChipCount; i < m_Chips.Count; i++)
+                m_Chips[i].SetActive(false);
+            if (chipRow != null)
+                chipRow.SetActive(m_ChipCount > 0);
+        }
+
+        // Chips are reused across maps; extra ones are deactivated rather than destroyed.
+        private void AddChip(string text)
+        {
+            if (m_ChipCount == m_Chips.Count) {
+                var chip = Instantiate(chipTemplate, chipTemplate.transform.parent);
+                chip.name = $"Chip {m_Chips.Count}";
+                m_Chips.Add(chip);
+                m_ChipLabels.Add(chip.GetComponentInChildren<TMP_Text>(true));
+            }
+            m_Chips[m_ChipCount].SetActive(true);
+            Set(m_ChipLabels[m_ChipCount], text);
+            m_ChipCount++;
+        }
+
+        private void ClearChips()
+        {
+            m_ChipCount = 0;
+            for (int i = 0; i < m_Chips.Count; i++)
+                m_Chips[i].SetActive(false);
+            if (chipRow != null)
+                chipRow.SetActive(false);
+        }
+
+        private void HideTabs()
+        {
+            m_TabCount = 0;
+            if (variantRow != null)
+                variantRow.SetActive(false);
         }
 
         // Tabs are reused across maps; extra ones are deactivated rather than destroyed.

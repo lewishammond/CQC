@@ -21,6 +21,9 @@ namespace CQC.Game.Maps
 
         public string VariantName => string.IsNullOrWhiteSpace(variantName) ? name : variantName;
 
+        /// <summary>This variant's own preview, or null when it uses its map's.</summary>
+        public Sprite PreviewOverride => previewOverride;
+
         public Sprite Preview => previewOverride != null ? previewOverride : map != null ? map.Preview : null;
     }
 }

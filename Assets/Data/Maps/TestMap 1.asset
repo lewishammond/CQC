@@ -13,8 +13,14 @@ MonoBehaviour:
   m_Name: TestMap 1
   m_EditorClassIdentifier: CQC.Game.Maps::CQC.Game.Maps.Map
   displayName: WEE
-  preview: {fileID: 0}
-  description: 
+  preview: {fileID: 21300000, guid: b7a7baf61f41ad54ead14bf92847079d, type: 3}
+  description: A wide open nebula with almost no cover. Long sightlines, nowhere to hide.
   variants:
   - {fileID: 11400000, guid: 3296c840470525d46955d0daaf1d18ae, type: 2}
   - {fileID: 11400000, guid: 98eaeac97c575194a9a8783f76fdbf25, type: 2}
+  size: 2
+  minPlayers: 2
+  maxPlayers: 4
+  tags:
+  - Open
+  - Long Range
