@@ -1,4 +1,4 @@
-﻿using Eflatun.SceneReference;
+using Eflatun.SceneReference;
 using UnityEngine;
 
 namespace CQC.Game.Maps
@@ -8,9 +8,19 @@ namespace CQC.Game.Maps
     {
         [SerializeField] private Map map;
         [field: SerializeField] public SceneReference Scene { get; private set; }
+        [SerializeField, Tooltip("Shown on the variant tabs, e.g. \"Night\". Falls back to the asset name.")]
+        private string variantName;
+        [SerializeField, Tooltip("Replaces the Map's preview for this variant. Optional.")]
+        private Sprite previewOverride;
+
+        public Map Map => map;
 
         public string DisplayName => map != null && !string.IsNullOrWhiteSpace(map.DisplayName)
             ? map.DisplayName
             : name;
+
+        public string VariantName => string.IsNullOrWhiteSpace(variantName) ? name : variantName;
+
+        public Sprite Preview => previewOverride != null ? previewOverride : map != null ? map.Preview : null;
     }
 }

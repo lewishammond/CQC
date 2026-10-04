@@ -1,0 +1,142 @@
+using System;
+using System.Collections.Generic;
+using CQC.Game.GameModes;
+using DG.Tweening;
+using TMPro;
+using UnityEngine;
+
+namespace CQC.Game.Menu.MapSelect
+{
+    /// <summary>Name, description and variant tabs for the map shown in the carousel.</summary>
+    [AddComponentMenu("CQC/Menu/Map Details Panel")]
+    public sealed class MapDetailsPanel : MonoBehaviour
+    {
+        [Header("Text")]
+        [SerializeField] private TMP_Text title;
+        [SerializeField] private TMP_Text description;
+
+        [Header("Variants")]
+        [SerializeField, Tooltip("Hidden when the map has a single allowed variant.")]
+        private GameObject variantRow;
+        [SerializeField] private Transform tabParent;
+        [SerializeField, Tooltip("Inactive template cloned per variant.")] private MapVariantTab tabTemplate;
+
+        [Header("Transition")]
+        [SerializeField, Tooltip("Parts that fade and slide in, in stagger order, when the shown map changes.")]
+        private RectTransform[] transitionParts = new RectTransform[0];
+        [SerializeField] private Vector2 transitionOffset = new Vector2(0f, -18f);
+        [SerializeField, Min(0f)] private float transitionDuration = 0.28f;
+        [SerializeField, Min(0f)] private float transitionStagger = 0.04f;
+        [SerializeField] private Ease transitionEase = Ease.OutCubic;
+
+        /// <summary>Raised with the variant index when a tab is clicked.</summary>
+        public event Action<int> VariantClicked;
+
+        private readonly List<MapVariantTab> m_Tabs = new();
+        private int m_TabCount;
+        private CanvasGroup[] m_PartGroups;
+        private Vector2[] m_PartPositions;
+        private Sequence m_Transition;
+
+        private void Awake()
+        {
+            if (tabTemplate != null)
+                tabTemplate.gameObject.SetActive(false);
+
+            m_PartGroups = new CanvasGroup[transitionParts.Length];
+            m_PartPositions = new Vector2[transitionParts.Length];
+            for (int i = 0; i < transitionParts.Length; i++) {
+                var part = transitionParts[i];
+                if (part == null)
+                    continue;
+                m_PartGroups[i] = part.TryGetComponent(out CanvasGroup group) ? group : part.gameObject.AddComponent<CanvasGroup>();
+                m_PartPositions[i] = part.anchoredPosition;
+            }
+        }
+
+        private void OnDisable() => ResetTransition();
+
+        public void Show(MapChoice choice, int variantIndex, bool animate)
+        {
+            if (choice == null)
+                return;
+
+            Set(title, choice.Map.DisplayName);
+            Set(description, choice.Map.Description);
+            BuildTabs(choice, variantIndex);
+
+            if (animate)
+                PlayTransition();
+        }
+
+        public void SetVariant(int variantIndex)
+        {
+            for (int i = 0; i < m_TabCount; i++)
+                m_Tabs[i].SetActive(i == variantIndex);
+        }
+
+        // Tabs are reused across maps; extra ones are deactivated rather than destroyed.
+        private void BuildTabs(MapChoice choice, int variantIndex)
+        {
+            var variants = choice.Variants;
+            bool show = variants.Count > 1 && tabTemplate != null;
+            if (variantRow != null)
+                variantRow.SetActive(show);
+
+            m_TabCount = show ? variants.Count : 0;
+            while (m_Tabs.Count < m_TabCount) {
+                var tab = Instantiate(tabTemplate, tabParent != null ? tabParent : tabTemplate.transform.parent);
+                tab.name = $"Tab {m_Tabs.Count}";
+                // Right after the template and earlier tabs, so a layout row keeps hints placed after them at the end.
+                if (tab.transform.parent == tabTemplate.transform.parent)
+                    tab.transform.SetSiblingIndex(tabTemplate.transform.GetSiblingIndex() + m_Tabs.Count + 1);
+                tab.Clicked += OnTabClicked;
+                m_Tabs.Add(tab);
+            }
+
+            for (int i = 0; i < m_Tabs.Count; i++) {
+                bool used = i < m_TabCount;
+                m_Tabs[i].gameObject.SetActive(used);
+                if (used)
+                    m_Tabs[i].Setup(i, variants[i].VariantName, i == variantIndex);
+            }
+        }
+
+        private void OnTabClicked(int index) => VariantClicked?.Invoke(index);
+
+        private void PlayTransition()
+        {
+            ResetTransition();
+            m_Transition = DOTween.Sequence().SetUpdate(true).SetLink(gameObject);
+            for (int i = 0; i < transitionParts.Length; i++) {
+                var part = transitionParts[i];
+                if (part == null)
+                    continue;
+                var group = m_PartGroups[i];
+                group.alpha = 0f;
+                part.anchoredPosition = m_PartPositions[i] + transitionOffset;
+                float at = i * transitionStagger;
+                m_Transition.Insert(at, group.DOFade(1f, transitionDuration).SetEase(transitionEase));
+                m_Transition.Insert(at, part.DOAnchorPos(m_PartPositions[i], transitionDuration).SetEase(transitionEase));
+            }
+        }
+
+        private void ResetTransition()
+        {
+            m_Transition?.Kill();
+            m_Transition = null;
+            for (int i = 0; i < transitionParts.Length; i++) {
+                if (transitionParts[i] == null)
+                    continue;
+                m_PartGroups[i].alpha = 1f;
+                transitionParts[i].anchoredPosition = m_PartPositions[i];
+            }
+        }
+
+        private static void Set(TMP_Text text, string value)
+        {
+            if (text != null)
+                text.text = value;
+        }
+    }
+}

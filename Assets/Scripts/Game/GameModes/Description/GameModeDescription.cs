@@ -80,20 +80,61 @@ namespace CQC.Game.GameModes
             HashSet<IMapVariant> variants = new HashSet<IMapVariant>();
             foreach (var mapSelection in allowedMaps)
             {
-                if (mapSelection.Map == null)
+                if (mapSelection == null || mapSelection.Map == null)
                     continue;
 
                 foreach (var variantIndex in mapSelection.SelectedVariantIndices)
                 {
-                    if (variantIndex < 0 || variantIndex >= mapSelection.Map.Variants.Count)
-                        continue;
-
-                    var variant = mapSelection.Map.Variants[variantIndex];
-                    if (variant != null)
+                    if (TryGetVariant(mapSelection.Map, variantIndex, out var variant))
                         variants.Add(variant);
                 }
             }
             return variants;
+        }
+
+        /// <summary>
+        /// Fills <paramref name="results"/> with the allowed maps in inspector order, each with its allowed variants.
+        /// Entries for the same Map are merged; maps left with no valid variant are skipped.
+        /// </summary>
+        public void GetMapChoices(List<MapChoice> results)
+        {
+            results.Clear();
+            foreach (var mapSelection in allowedMaps)
+            {
+                if (mapSelection == null || mapSelection.Map == null)
+                    continue;
+
+                MapChoice choice = null;
+                foreach (var existing in results)
+                {
+                    if (existing.Map == mapSelection.Map)
+                    {
+                        choice = existing;
+                        break;
+                    }
+                }
+
+                foreach (var variantIndex in mapSelection.SelectedVariantIndices)
+                {
+                    if (!TryGetVariant(mapSelection.Map, variantIndex, out var variant))
+                        continue;
+
+                    if (choice == null)
+                    {
+                        choice = new MapChoice(mapSelection.Map);
+                        results.Add(choice);
+                    }
+
+                    if (!choice.Variants.Contains(variant))
+                        choice.Variants.Add(variant);
+                }
+            }
+        }
+
+        private static bool TryGetVariant(Map map, int index, out MapVariant variant)
+        {
+            variant = index >= 0 && index < map.Variants.Count ? map.Variants[index] : null;
+            return variant != null;
         }
 
         [Serializable]

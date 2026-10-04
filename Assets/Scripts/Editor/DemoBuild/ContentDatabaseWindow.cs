@@ -3,9 +3,12 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using CQC.Game.GameModes;
+using CQC.Game.Maps;
 using CQC.Game.ShipDefinition;
+using Eflatun.SceneReference;
 using UnityEditor;
 using UnityEditor.AddressableAssets;
+using UnityEditor.SceneManagement;
 using UnityEditor.UIElements;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -15,16 +18,18 @@ using ReleaseFlags = CQC.Game.GameModes.IGameModeDescription.AllowInReleaseFlags
 namespace CQC.Editor.DemoBuild
 {
     /// <summary>
-    /// One place to browse and edit the Ship Database and Game Mode Database: a reorderable card list (sprite,
-    /// stats, release badges, warnings) on the left, the selected entry's full inspector on the right.
+    /// One place to browse and edit the Ship Database, Game Mode Database and Maps: a card list (sprite, stats,
+    /// release badges, warnings) on the left, the selected entry's full inspector on the right. Maps have no
+    /// database, so that tab lists every Map asset by name, with its variants editable inline.
     /// </summary>
     public sealed class ContentDatabaseWindow : EditorWindow
     {
         private const string ShipFolder = "Assets/Data/Ships";
         private const string GameModeFolder = "Assets/Data/GameModes";
+        private const string MapFolder = "Assets/Data/Maps";
         private const float CardHeight = 68f;
 
-        private enum Tab { Ships, GameModes }
+        private enum Tab { Ships, GameModes, Maps }
 
         private enum Filter { All, Demo, NotInDemo, Warnings }
 
@@ -39,9 +44,11 @@ namespace CQC.Editor.DemoBuild
 
         private readonly List<Object> items = new();
         private readonly Dictionary<Filter, Button> filterChips = new();
+        private readonly Dictionary<Map, List<GameModeDescription>> mapUsage = new();
 
         private Button shipsTab;
         private Button modesTab;
+        private Button mapsTab;
         private ObjectField databaseField;
         private ObjectField rosterField;
         private Button newButton;
@@ -50,6 +57,7 @@ namespace CQC.Editor.DemoBuild
         private Foldout unlisted;
         private Label countLabel;
         private Label reorderHint;
+        private Label dropHint;
         private VisualElement detail;
         private VisualElement strippedBanner;
         private VisualElement leftPane;
@@ -111,10 +119,13 @@ namespace CQC.Editor.DemoBuild
             tabs.AddToClassList("cdb-tabs");
             shipsTab = new Button(() => SetTab(Tab.Ships)) { text = "Ships" };
             modesTab = new Button(() => SetTab(Tab.GameModes)) { text = "Game Modes" };
+            mapsTab = new Button(() => SetTab(Tab.Maps)) { text = "Maps" };
             shipsTab.AddToClassList("cdb-tab");
             modesTab.AddToClassList("cdb-tab");
+            mapsTab.AddToClassList("cdb-tab");
             tabs.Add(shipsTab);
             tabs.Add(modesTab);
+            tabs.Add(mapsTab);
             toolbar.Add(tabs);
 
             databaseField = new ObjectField { allowSceneObjects = false, tooltip = "Database being edited" };
@@ -158,7 +169,7 @@ namespace CQC.Editor.DemoBuild
 
                 if (evt.keyCode == KeyCode.F)
                     searchField.Q<TextField>()?.Focus();
-                else if (evt.keyCode == KeyCode.N && CurrentDatabase != null)
+                else if (evt.keyCode == KeyCode.N && HasEntries)
                     CreateEntry();
                 else
                     return;
@@ -238,7 +249,7 @@ namespace CQC.Editor.DemoBuild
             countLabel = new Label();
             countLabel.AddToClassList("cdb-count");
             footer.Add(countLabel);
-            var dropHint = new Label("Drop assets here to add them");
+            dropHint = new Label("Drop assets here to add them");
             dropHint.AddToClassList("cdb-subtitle");
             footer.Add(dropHint);
             leftPane.Add(footer);
@@ -295,14 +306,22 @@ namespace CQC.Editor.DemoBuild
             strippedBanner.style.display = DemoContentStripper.IsStripped ? DisplayStyle.Flex : DisplayStyle.None;
             shipsTab.EnableInClassList("cdb-tab--active", tab == Tab.Ships);
             modesTab.EnableInClassList("cdb-tab--active", tab == Tab.GameModes);
+            mapsTab.EnableInClassList("cdb-tab--active", tab == Tab.Maps);
 
             var isShips = tab == Tab.Ships;
             databaseField.objectType = isShips ? typeof(ShipDatabase) : typeof(GameModeDatabase);
-            databaseField.SetValueWithoutNotify(isShips ? shipDatabase : gameModeDatabase);
+            databaseField.SetValueWithoutNotify(CurrentDatabase);
+            databaseField.style.display = UsesDatabase ? DisplayStyle.Flex : DisplayStyle.None;
             rosterField.SetValueWithoutNotify(roster);
             rosterField.style.display = isShips ? DisplayStyle.Flex : DisplayStyle.None;
-            newButton.text = isShips ? "+  New Ship" : "+  New Game Mode";
-            newButton.SetEnabled(CurrentDatabase != null);
+            dropHint.style.display = UsesDatabase ? DisplayStyle.Flex : DisplayStyle.None;
+            newButton.text = tab switch
+            {
+                Tab.Ships => "+  New Ship",
+                Tab.GameModes => "+  New Game Mode",
+                _ => "+  New Map"
+            };
+            newButton.SetEnabled(HasEntries);
             searchField.SetValueWithoutNotify(search);
 
             RebuildList();
@@ -311,9 +330,25 @@ namespace CQC.Editor.DemoBuild
 
         // ================================================================ list
 
-        private ScriptableObject CurrentDatabase => tab == Tab.Ships ? shipDatabase : gameModeDatabase;
+        private ScriptableObject CurrentDatabase => tab switch
+        {
+            Tab.Ships => shipDatabase,
+            Tab.GameModes => gameModeDatabase,
+            _ => null
+        };
+
         private string ListProperty => tab == Tab.Ships ? "ships" : "gameModes";
-        private Type EntryType => tab == Tab.Ships ? typeof(ShipDefinition) : typeof(GameModeDescription);
+
+        private Type EntryType => tab switch
+        {
+            Tab.Ships => typeof(ShipDefinition),
+            Tab.GameModes => typeof(GameModeDescription),
+            _ => typeof(Map)
+        };
+
+        /// <summary>Maps have no database: the tab lists every Map asset, sorted by name.</summary>
+        private bool UsesDatabase => tab != Tab.Maps;
+        private bool HasEntries => !UsesDatabase || CurrentDatabase != null;
         private bool IsFiltered => filter != Filter.All || !string.IsNullOrWhiteSpace(search);
 
         private void RebuildList()
@@ -326,7 +361,14 @@ namespace CQC.Editor.DemoBuild
 
             items.Clear();
             var total = 0;
-            if (CurrentDatabase != null)
+            if (tab == Tab.Maps)
+            {
+                RebuildMapUsage();
+                var maps = LoadAll<Map>().OrderBy(DisplayName, StringComparer.OrdinalIgnoreCase).ToList();
+                total = maps.Count;
+                items.AddRange(maps.Where(map => MatchesSearch(map) && MatchesFilter(map)));
+            }
+            else if (CurrentDatabase != null)
             {
                 var entries = new SerializedObject(CurrentDatabase).FindProperty(ListProperty);
                 total = entries.arraySize;
@@ -339,8 +381,9 @@ namespace CQC.Editor.DemoBuild
             }
 
             // Reordering a filtered view would scramble the hidden entries, so only allow it on the full list.
-            list.reorderable = !IsFiltered;
-            reorderHint.style.display = !IsFiltered && items.Count > 1 ? DisplayStyle.Flex : DisplayStyle.None;
+            var reorderable = UsesDatabase && !IsFiltered;
+            list.reorderable = reorderable;
+            reorderHint.style.display = reorderable && items.Count > 1 ? DisplayStyle.Flex : DisplayStyle.None;
             list.Rebuild();
 
             var index = items.IndexOf(selected);
@@ -349,12 +392,17 @@ namespace CQC.Editor.DemoBuild
             else
                 list.ClearSelection();
 
-            list.style.display = CurrentDatabase != null ? DisplayStyle.Flex : DisplayStyle.None;
+            list.style.display = HasEntries ? DisplayStyle.Flex : DisplayStyle.None;
             leftPane.Q(className: "cdb-empty")?.RemoveFromHierarchy();
-            if (CurrentDatabase == null)
+            if (!HasEntries)
                 leftPane.Insert(1, BuildEmptyState());
 
-            var noun = tab == Tab.Ships ? "ship" : "mode";
+            var noun = tab switch
+            {
+                Tab.Ships => "ship",
+                Tab.GameModes => "mode",
+                _ => "map"
+            };
             countLabel.text = IsFiltered ? $"{items.Count} of {total} {noun}s" : $"{total} {noun}{(total == 1 ? "" : "s")}";
 
             RebuildUnlisted();
@@ -365,7 +413,7 @@ namespace CQC.Editor.DemoBuild
             if (string.IsNullOrWhiteSpace(search))
                 return true;
 
-            var text = entry is ShipDefinition ship ? ship.DisplayName : ((GameModeDescription)entry).Name;
+            var text = DisplayName(entry) ?? string.Empty;
             return text.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0
                    || entry.name.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0;
         }
@@ -378,15 +426,24 @@ namespace CQC.Editor.DemoBuild
             _ => true
         };
 
-        private static bool InDemo(Object entry) => entry is ShipDefinition ship
-            ? ship.IncludeInDemo
-            : (((GameModeDescription)entry).InRelease & ReleaseFlags.Demo) != 0;
+        private bool InDemo(Object entry) => entry switch
+        {
+            ShipDefinition ship => ship.IncludeInDemo,
+            GameModeDescription mode => (mode.InRelease & ReleaseFlags.Demo) != 0,
+            // A map ships in the Demo when a Demo game mode allows it (the stripper clears the other modes' maps).
+            Map map => UsedBy(map).Any(mode => (mode.InRelease & ReleaseFlags.Demo) != 0),
+            _ => false
+        };
 
         private void BindCard(VisualElement container, int index)
         {
             container.Clear();
-            var entry = items[index];
-            container.Add(entry is ShipDefinition ship ? BuildShipCard(ship) : BuildModeCard((GameModeDescription)entry));
+            container.Add(items[index] switch
+            {
+                ShipDefinition ship => BuildShipCard(ship),
+                GameModeDescription mode => BuildModeCard(mode),
+                var entry => BuildMapCard((Map)entry)
+            });
         }
 
         private VisualElement BuildShipCard(ShipDefinition ship)
@@ -486,6 +543,37 @@ namespace CQC.Editor.DemoBuild
             return card;
         }
 
+        private VisualElement BuildMapCard(Map map)
+        {
+            var card = Card(map);
+            card.Add(Thumbnail(MapPreview(map), null));
+
+            var body = new VisualElement();
+            body.AddToClassList("cdb-card-body");
+
+            var header = new VisualElement();
+            header.AddToClassList("cdb-card-header");
+            header.Add(Title(DisplayName(map)));
+            header.Add(WarningIcon(map));
+            var modes = UsedBy(map);
+            var demoModes = modes.Where(mode => (mode.InRelease & ReleaseFlags.Demo) != 0).Select(mode => mode.Name).ToList();
+            header.Add(Badge("DEMO", demoModes.Count > 0, demoModes.Count > 0
+                ? $"In Demo builds through: {string.Join(", ", demoModes)}"
+                : "No Demo game mode allows this map. Toggle modes on the Game Modes tab."));
+            body.Add(header);
+
+            var variants = map.Variants.Count(variant => variant != null);
+            var info = new Label($"{variants} variant{(variants == 1 ? "" : "s")}  ·  used by {modes.Count} mode{(modes.Count == 1 ? "" : "s")}")
+            {
+                tooltip = string.Join("\n", modes.Select(mode => mode.Name))
+            };
+            info.AddToClassList("cdb-subtitle");
+            body.Add(info);
+
+            card.Add(body);
+            return card;
+        }
+
         private VisualElement Card(Object entry)
         {
             var card = new VisualElement();
@@ -498,6 +586,9 @@ namespace CQC.Editor.DemoBuild
                 if (entry is ShipDefinition ship && roster != null)
                     evt.menu.AppendAction("In Roster", _ => ToggleRoster(ship),
                         roster.AllShips().Contains(ship) ? DropdownMenuAction.Status.Checked : DropdownMenuAction.Status.Normal);
+                if (!UsesDatabase)
+                    return;
+
                 evt.menu.AppendSeparator();
                 evt.menu.AppendAction("Move to Top", _ => Move(entry, 0), IsFiltered ? DropdownMenuAction.Status.Disabled : DropdownMenuAction.Status.Normal);
                 evt.menu.AppendAction("Move to Bottom", _ => Move(entry, int.MaxValue), IsFiltered ? DropdownMenuAction.Status.Disabled : DropdownMenuAction.Status.Normal);
@@ -510,6 +601,12 @@ namespace CQC.Editor.DemoBuild
         private void RebuildUnlisted()
         {
             unlisted.Clear();
+            if (tab == Tab.Maps)
+            {
+                RebuildOrphanVariants();
+                return;
+            }
+
             if (CurrentDatabase == null)
             {
                 unlisted.style.display = DisplayStyle.None;
@@ -529,7 +626,7 @@ namespace CQC.Editor.DemoBuild
             {
                 var row = new VisualElement();
                 row.AddToClassList("cdb-unlisted-row");
-                var name = new Label(asset is ShipDefinition ship ? ship.DisplayName : ((GameModeDescription)asset).Name)
+                var name = new Label(DisplayName(asset))
                     { tooltip = AssetDatabase.GetAssetPath(asset) };
                 name.AddToClassList("cdb-unlisted-name");
                 name.RegisterCallback<ClickEvent>(_ => EditorGUIUtility.PingObject(asset));
@@ -537,6 +634,33 @@ namespace CQC.Editor.DemoBuild
                 var add = new Button(() => AddToDatabase(asset)) { text = "Add" };
                 add.AddToClassList("cdb-small");
                 row.Add(add);
+                unlisted.Add(row);
+            }
+        }
+
+        /// <summary>Map Variants that no Map lists, so no game mode can offer them.</summary>
+        private void RebuildOrphanVariants()
+        {
+            var listed = new HashSet<MapVariant>(LoadAll<Map>().SelectMany(map => map.Variants).Where(variant => variant != null));
+            var orphans = LoadAll<MapVariant>().Where(variant => !listed.Contains(variant)).ToList();
+
+            unlisted.style.display = orphans.Count > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            unlisted.text = $"Variants not in any map ({orphans.Count})";
+
+            foreach (var variant in orphans)
+            {
+                var row = new VisualElement();
+                row.AddToClassList("cdb-unlisted-row");
+                var name = new Label(variant.name) { tooltip = AssetDatabase.GetAssetPath(variant) };
+                name.AddToClassList("cdb-unlisted-name");
+                name.RegisterCallback<ClickEvent>(_ => EditorGUIUtility.PingObject(variant));
+                row.Add(name);
+                if (variant.Map != null)
+                {
+                    var add = new Button(() => AddVariant(variant.Map, variant)) { text = $"Add to {DisplayName(variant.Map)}" };
+                    add.AddToClassList("cdb-small");
+                    row.Add(add);
+                }
                 unlisted.Add(row);
             }
         }
@@ -568,7 +692,7 @@ namespace CQC.Editor.DemoBuild
 
             if (selected == null)
             {
-                var hint = Hint(CurrentDatabase == null
+                var hint = Hint(!HasEntries
                     ? "Assign or create a database to get started."
                     : "Select an entry to edit it.\n\nCtrl+N  new   ·   Ctrl+D  duplicate   ·   Del  remove   ·   Ctrl+F  search");
                 detail.Add(hint);
@@ -578,11 +702,11 @@ namespace CQC.Editor.DemoBuild
             var header = new VisualElement();
             header.AddToClassList("cdb-detail-header");
 
-            if (selected is ShipDefinition ship)
+            if (selected is ShipDefinition or Map)
             {
                 var preview = new VisualElement();
                 preview.AddToClassList("cdb-preview");
-                var sprite = PreviewSprite(ship);
+                var sprite = selected is ShipDefinition ship ? PreviewSprite(ship) : MapPreview((Map)selected);
                 if (sprite != null)
                     preview.style.backgroundImage = new StyleBackground(sprite);
                 header.Add(preview);
@@ -590,7 +714,7 @@ namespace CQC.Editor.DemoBuild
 
             var titles = new VisualElement();
             titles.AddToClassList("cdb-detail-titles");
-            var title = new Label(selected is ShipDefinition s ? s.DisplayName : ((GameModeDescription)selected).Name);
+            var title = new Label(DisplayName(selected));
             title.AddToClassList("cdb-detail-title");
             titles.Add(title);
             var path = new Label(AssetDatabase.GetAssetPath(selected));
@@ -622,6 +746,84 @@ namespace CQC.Editor.DemoBuild
             // Keep the cards (name, sprite, stats, badges, warnings) in sync with edits made here.
             inspector.TrackSerializedObjectValue(serialized, _ => RebuildList());
             detail.Add(inspector);
+
+            if (selected is Map map)
+                AddMapDetail(map);
+        }
+
+        /// <summary>Each variant's inspector inline, then the game modes that allow the map.</summary>
+        private void AddMapDetail(Map map)
+        {
+            var variantsHeader = SectionHeader("Variants");
+            var addVariant = new Button(() => AddVariant(map, null)) { text = "+  Add Variant", tooltip = "Create a Map Variant next to this map and add it" };
+            addVariant.AddToClassList("cdb-small");
+            variantsHeader.Add(addVariant);
+            detail.Add(variantsHeader);
+
+            for (var i = 0; i < map.Variants.Count; i++)
+            {
+                var variant = map.Variants[i];
+                if (variant == null)
+                    continue;
+
+                var foldout = new Foldout { text = $"{i}  ·  {variant.VariantName}", value = map.Variants.Count == 1 };
+                foldout.AddToClassList("cdb-variant");
+
+                var actions = new VisualElement();
+                actions.AddToClassList("cdb-actions");
+                actions.Add(new Button(() => EditorGUIUtility.PingObject(variant)) { text = "Ping" });
+                var scenePath = HasScene(variant) ? AssetDatabase.GUIDToAssetPath(variant.Scene.Guid) : null;
+                if (!string.IsNullOrEmpty(scenePath))
+                {
+                    actions.Add(new Button(() =>
+                    {
+                        if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+                            EditorSceneManager.OpenScene(scenePath);
+                    }) { text = "Open Scene" });
+                }
+                foldout.Add(actions);
+
+                var warnings = new List<string>();
+                VariantWarnings(map, variant, warnings, false);
+                foreach (var warning in warnings)
+                {
+                    var box = new HelpBox(warning, HelpBoxMessageType.Warning);
+                    box.AddToClassList("cdb-warning-box");
+                    foldout.Add(box);
+                }
+
+                var serialized = new SerializedObject(variant);
+                var inspector = new InspectorElement(serialized);
+                inspector.AddToClassList("cdb-inspector");
+                inspector.TrackSerializedObjectValue(serialized, _ => RebuildList());
+                foldout.Add(inspector);
+                detail.Add(foldout);
+            }
+
+            detail.Add(SectionHeader("Used by Game Modes"));
+            var modes = UsedBy(map);
+            if (modes.Count == 0)
+                detail.Add(new HelpBox("No game mode allows this map, so it can't be picked. Add it under a mode's Maps.", HelpBoxMessageType.Info));
+
+            foreach (var mode in modes)
+            {
+                var row = new VisualElement();
+                row.AddToClassList("cdb-unlisted-row");
+                var name = new Label(mode.Name) { tooltip = AssetDatabase.GetAssetPath(mode) };
+                name.AddToClassList("cdb-unlisted-name");
+                name.RegisterCallback<ClickEvent>(_ => EditorGUIUtility.PingObject(mode));
+                row.Add(name);
+                row.Add(Badge("DEMO", (mode.InRelease & ReleaseFlags.Demo) != 0, "This game mode is available in Demo builds."));
+                var open = new Button(() =>
+                {
+                    tab = Tab.GameModes;
+                    selected = mode;
+                    Refresh();
+                }) { text = "Open" };
+                open.AddToClassList("cdb-small");
+                row.Add(open);
+                detail.Add(row);
+            }
         }
 
         // ================================================================ validation
@@ -646,6 +848,26 @@ namespace CQC.Editor.DemoBuild
                 if (string.IsNullOrWhiteSpace(new SerializedObject(ship).FindProperty("displayName").stringValue))
                     warnings.Add("No display name (the asset name is used).");
             }
+            else if (entry is Map map)
+            {
+                if (string.IsNullOrWhiteSpace(map.DisplayName))
+                    warnings.Add("No display name (the asset name is used).");
+                if (MapPreview(map) == null)
+                    warnings.Add("No preview image.");
+                if (!map.Variants.Any(variant => variant != null))
+                    warnings.Add("No variants.");
+                else if (map.Variants.Any(variant => variant == null))
+                    warnings.Add("Has an empty variant slot.");
+
+                foreach (var variant in map.Variants)
+                {
+                    if (variant != null)
+                        VariantWarnings(map, variant, warnings, true);
+                }
+
+                if (UsedBy(map).Count == 0)
+                    warnings.Add("Not allowed by any game mode.");
+            }
             else if (entry is GameModeDescription mode)
             {
                 if (mode.Implementation == null)
@@ -658,6 +880,20 @@ namespace CQC.Editor.DemoBuild
 
             return warnings;
         }
+
+        private static void VariantWarnings(Map map, MapVariant variant, List<string> warnings, bool named)
+        {
+            var prefix = named ? $"Variant '{variant.VariantName}': " : string.Empty;
+            if (variant.Map != map)
+                warnings.Add($"{prefix}its Map field points at {(variant.Map != null ? variant.Map.name : "nothing")}, not {map.name}.");
+            if (!HasScene(variant))
+                warnings.Add($"{prefix}no scene.");
+            else if (variant.Scene.State == SceneReferenceState.Unsafe)
+                warnings.Add($"{prefix}scene isn't in Build Settings or Addressables ({variant.Scene.UnsafeReason}).");
+        }
+
+        private static bool HasScene(MapVariant variant) =>
+            variant.Scene != null && variant.Scene.UnsafeReason != SceneReferenceUnsafeReason.Empty;
 
         private VisualElement WarningIcon(Object entry)
         {
@@ -672,9 +908,12 @@ namespace CQC.Editor.DemoBuild
 
         private void CreateEntry()
         {
-            Object created = tab == Tab.Ships
-                ? CreateAsset<ShipDefinition>(ShipFolder, "Ship-New")
-                : CreateAsset<GameModeDescription>(GameModeFolder, "New Game Mode");
+            Object created = tab switch
+            {
+                Tab.Ships => CreateAsset<ShipDefinition>(ShipFolder, "Ship-New"),
+                Tab.GameModes => CreateAsset<GameModeDescription>(GameModeFolder, "New Game Mode"),
+                _ => CreateAsset<Map>(MapFolder, "New Map")
+            };
             if (created == null)
                 return;
 
@@ -690,7 +929,8 @@ namespace CQC.Editor.DemoBuild
                 return;
 
             var copy = AssetDatabase.LoadAssetAtPath(path, entry.GetType());
-            AddToDatabase(copy, InsertIndex(entry) + 1);
+            if (UsesDatabase)
+                AddToDatabase(copy, InsertIndex(entry) + 1);
             Select(copy);
         }
 
@@ -756,6 +996,37 @@ namespace CQC.Editor.DemoBuild
                 entries.GetArrayElementAtIndex(i).objectReferenceValue = items[i];
             so.ApplyModifiedProperties();
             RebuildList();
+        }
+
+        /// <summary>Adds <paramref name="variant"/>, or a new variant asset next to the map, to the map's variants.</summary>
+        private void AddVariant(Map map, MapVariant variant)
+        {
+            if (variant == null)
+            {
+                var folder = Path.GetDirectoryName(AssetDatabase.GetAssetPath(map))?.Replace('\\', '/') ?? MapFolder;
+                variant = CreateInstance<MapVariant>();
+                AssetDatabase.CreateAsset(variant, AssetDatabase.GenerateUniqueAssetPath($"{folder}/{map.name} Variant.asset"));
+                Undo.RegisterCreatedObjectUndo(variant, "Create Map Variant");
+            }
+
+            if (variant.Map != map)
+            {
+                var variantSo = new SerializedObject(variant);
+                variantSo.FindProperty("map").objectReferenceValue = map;
+                variantSo.ApplyModifiedProperties();
+            }
+
+            var so = new SerializedObject(map);
+            var variants = so.FindProperty("variants");
+            if (!variants.ArrayObjects().Contains(variant))
+            {
+                variants.InsertArrayElementAtIndex(variants.arraySize);
+                variants.GetArrayElementAtIndex(variants.arraySize - 1).objectReferenceValue = variant;
+                so.ApplyModifiedProperties();
+            }
+
+            AssetDatabase.SaveAssets();
+            Select(map);
         }
 
         private void ToggleRoster(ShipDefinition ship)
@@ -878,6 +1149,57 @@ namespace CQC.Editor.DemoBuild
             var sprites = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Sprite>().ToArray();
             return sprites.FirstOrDefault(sprite => sprite.name == reference.SubObjectName) ?? sprites.FirstOrDefault();
         }
+
+        private static string DisplayName(Object entry) => entry switch
+        {
+            ShipDefinition ship => ship.DisplayName,
+            GameModeDescription mode => mode.Name,
+            Map map => string.IsNullOrWhiteSpace(map.DisplayName) ? map.name : map.DisplayName,
+            _ => entry != null ? entry.name : string.Empty
+        };
+
+        /// <summary>The map's own preview, else the first variant's override.</summary>
+        private static Sprite MapPreview(Map map) =>
+            map.Preview != null ? map.Preview : map.Variants.FirstOrDefault(variant => variant != null && variant.Preview != null)?.Preview;
+
+        private List<GameModeDescription> UsedBy(Map map)
+        {
+            if (mapUsage.Count == 0)
+                RebuildMapUsage();
+            return mapUsage.TryGetValue(map, out var modes) ? modes : new List<GameModeDescription>();
+        }
+
+        /// <summary>Which game modes allow each map, across every mode asset (not just the database).</summary>
+        private void RebuildMapUsage()
+        {
+            mapUsage.Clear();
+            foreach (var mode in LoadAll<GameModeDescription>())
+            {
+                var maps = mode.GetSupportedMapVariants().OfType<MapVariant>().Select(variant => variant.Map).Where(map => map != null).Distinct();
+                foreach (var map in maps)
+                {
+                    if (!mapUsage.TryGetValue(map, out var modes))
+                        mapUsage[map] = modes = new List<GameModeDescription>();
+                    modes.Add(mode);
+                }
+            }
+        }
+
+        private static VisualElement SectionHeader(string text)
+        {
+            var header = new VisualElement();
+            header.AddToClassList("cdb-section");
+            var label = new Label(text);
+            label.AddToClassList("cdb-section-title");
+            header.Add(label);
+            return header;
+        }
+
+        private static IEnumerable<T> LoadAll<T>() where T : Object =>
+            AssetDatabase.FindAssets($"t:{typeof(T).Name}")
+                .Select(AssetDatabase.GUIDToAssetPath)
+                .Select(AssetDatabase.LoadAssetAtPath<T>)
+                .Where(asset => asset != null);
 
         private void FindDatabases()
         {

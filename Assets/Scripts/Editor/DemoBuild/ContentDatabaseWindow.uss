@@ -462,3 +462,31 @@
     margin-bottom: 10px;
     color: var(--cdb-muted);
 }
+
+/* ---------- map variants ---------- */
+
+.cdb-section {
+    flex-direction: row;
+    align-items: center;
+    margin: 14px 0 6px 0;
+    padding-bottom: 4px;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--cdb-border);
+}
+
+.cdb-section-title {
+    flex-grow: 1;
+    -unity-font-style: bold;
+    font-size: 13px;
+}
+
+.cdb-variant {
+    margin-bottom: 6px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    background-color: rgba(0, 0, 0, 0.15);
+}
+
+.cdb-variant > Toggle {
+    -unity-font-style: bold;
+}

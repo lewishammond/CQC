@@ -11,6 +11,12 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/LoadingScene.unity
     guid: d0b5eec6ceaf3ef4c9675bf8c981e288
+  - enabled: 1
+    path: Assets/Scenes/Menu/GameModeSelect.unity
+    guid: 411b3d84bafafe944bf7036e975cad39
+  - enabled: 1
+    path: Assets/Scenes/Menu/MapSelect.unity
+    guid: 77c85df6804ddbd4da35e2bc9d446b31
   m_configObjects:
     com.unity.addressableassets: {fileID: 11400000, guid: 0473bcb0a70d7c947bcfb0d7f71a50a3, type: 2}
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
