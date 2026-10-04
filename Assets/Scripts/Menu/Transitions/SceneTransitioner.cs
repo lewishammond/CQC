@@ -1,7 +1,10 @@
 using System;
 using Eflatun.SceneReference;
 using UnityEngine;
+using UnityEngine.AddressableAssets;
 using UnityEngine.EventSystems;
+using UnityEngine.ResourceManagement.AsyncOperations;
+using UnityEngine.ResourceManagement.ResourceProviders;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -38,49 +41,70 @@ namespace CQC.Game.Menu.Transitions
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics() => s_Instance = null;
 
-        /// <summary>Starts a transition. Returns false if one is already running or the scene is not in the build.</summary>
+        /// <summary>
+        /// Starts a transition. Addressable scenes load through Addressables, others through the build scene list.
+        /// Returns false if one is already running or the scene is not loadable.
+        /// </summary>
         public bool TryTransitionTo(SceneReference scene)
         {
             if (m_Busy)
                 return false;
 
-            if (scene == null || !scene.TryGetBuildIndex(out var buildIndex) || buildIndex < 0) {
-                Debug.LogError($"[SceneTransitioner] Scene '{scene?.Name}' is missing from the active Build Profile scene list.", this);
+            if (scene == null) {
+                Debug.LogError("[SceneTransitioner] No scene reference supplied.", this);
                 return false;
             }
 
-            _ = TransitionAsync(buildIndex);
+            if (scene.TryGetAddress(out var address)) {
+                _ = TransitionAsync(address, -1);
+                return true;
+            }
+
+            if (!scene.TryGetBuildIndex(out var buildIndex) || buildIndex < 0) {
+                Debug.LogError($"[SceneTransitioner] Scene '{scene.Name}' is neither addressable nor in the active Build Profile scene list.", this);
+                return false;
+            }
+
+            _ = TransitionAsync(null, buildIndex);
             return true;
         }
 
-        private async Awaitable TransitionAsync(int buildIndex)
+        private async Awaitable TransitionAsync(string address, int buildIndex)
         {
             m_Busy = true;
             var token = destroyCancellationToken;
+            EventSystem eventSystem = null;
             try {
                 // No navigation/submit into the outgoing menu once the choice is made; the wipe blocks pointer input.
-                var eventSystem = EventSystem.current;
+                eventSystem = EventSystem.current;
                 if (eventSystem != null)
                     eventSystem.enabled = false;
 
                 // Load during the cover animation so short loads cost nothing extra.
-                var load = SceneManager.LoadSceneAsync(buildIndex, LoadSceneMode.Single);
-                if (load == null) {
+                ISceneLoad loader = address != null ? new AddressableSceneLoad(address) : new BuiltInSceneLoad(buildIndex);
+                if (!loader.IsValid) {
+                    Debug.LogError("[SceneTransitioner] Could not begin loading the target scene.", this);
                     if (eventSystem != null)
                         eventSystem.enabled = true;
                     return;
                 }
-                load.allowSceneActivation = false;
 
                 m_Wipe.gameObject.SetActive(true);
                 await AnimateAsync(true, CoverDuration);
 
-                // Scene loads park at 0.9 until activation is allowed.
-                while (load.progress < 0.9f)
+                while (!loader.IsReady)
                     await Awaitable.NextFrameAsync(token);
 
-                load.allowSceneActivation = true;
-                while (!load.isDone)
+                if (loader.Failed) {
+                    Debug.LogError($"[SceneTransitioner] Scene load failed: {loader.Error}", this);
+                    if (eventSystem != null)
+                        eventSystem.enabled = true;
+                    await AnimateAsync(false, RevealDuration);
+                    return;
+                }
+
+                loader.Activate();
+                while (!loader.IsActivated)
                     await Awaitable.NextFrameAsync(token);
 
                 SceneSwapped?.Invoke(SceneManager.GetActiveScene());
@@ -96,6 +120,54 @@ namespace CQC.Game.Menu.Transitions
                     m_Wipe.gameObject.SetActive(false);
                 m_Busy = false;
             }
+        }
+
+        private interface ISceneLoad
+        {
+            bool IsValid { get; }
+            bool IsReady { get; }
+            bool Failed { get; }
+            string Error { get; }
+            bool IsActivated { get; }
+            void Activate();
+        }
+
+        private sealed class BuiltInSceneLoad : ISceneLoad
+        {
+            private readonly AsyncOperation m_Operation;
+
+            public BuiltInSceneLoad(int buildIndex)
+            {
+                m_Operation = SceneManager.LoadSceneAsync(buildIndex, LoadSceneMode.Single);
+                if (m_Operation != null)
+                    m_Operation.allowSceneActivation = false;
+            }
+
+            public bool IsValid => m_Operation != null;
+            // Scene loads park at 0.9 until activation is allowed.
+            public bool IsReady => m_Operation.progress >= 0.9f;
+            public bool Failed => false;
+            public string Error => null;
+            public bool IsActivated => m_Operation.isDone;
+            public void Activate() => m_Operation.allowSceneActivation = true;
+        }
+
+        private sealed class AddressableSceneLoad : ISceneLoad
+        {
+            private AsyncOperationHandle<SceneInstance> m_Handle;
+            private AsyncOperation m_Activation;
+
+            public AddressableSceneLoad(string address)
+            {
+                m_Handle = Addressables.LoadSceneAsync(address, LoadSceneMode.Single, activateOnLoad: false);
+            }
+
+            public bool IsValid => m_Handle.IsValid();
+            public bool IsReady => m_Handle.IsDone;
+            public bool Failed => m_Handle.Status != AsyncOperationStatus.Succeeded;
+            public string Error => m_Handle.OperationException?.Message;
+            public bool IsActivated => m_Activation != null && m_Activation.isDone;
+            public void Activate() => m_Activation = m_Handle.Result.ActivateAsync();
         }
 
         private async Awaitable AnimateAsync(bool covering, float duration)
