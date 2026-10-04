@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: cbf677b226dd4c80b6663bed44336c46, type: 3}
   m_Name: Deathmatch
   m_EditorClassIdentifier: CQC.Game.GameModes::CQC.Game.GameModes.GameModeDescription
+  contentId: ea86915ef498c4549bdf4d4c33f327a5
   implementation: {fileID: 11400000, guid: 3939a8d9777d7d445aa5f10a7a423f64, type: 2}
   <Icon>k__BackingField: {fileID: 21300000, guid: 239f73659a772ce4fab8729cd42929f6, type: 3}
   <Animation>k__BackingField: {fileID: 11400000, guid: 2735de5c822db7b48a4c781b188b6921, type: 2}

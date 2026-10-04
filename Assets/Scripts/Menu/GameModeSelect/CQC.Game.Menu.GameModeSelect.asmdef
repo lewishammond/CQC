@@ -2,6 +2,8 @@
   "name": "CQC.Game.Menu.GameModeSelect",
   "rootNamespace": "CQC.Game.Menu.GameModeSelect",
   "references": [
+    "CQC.Game.Playlists",
+    "CQC.Game.Maps",
     "Unity.ugui",
     "Unity.TextMeshPro",
     "CQC.Game.ShipDefinition",

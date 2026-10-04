@@ -1,0 +1,28 @@
+{
+  "name": "CQC.Game.Menu.PlaylistMenu.PlayModeTests",
+  "rootNamespace": "CQC.Game.Menu.PlaylistMenu.Tests",
+  "references": [
+    "CQC.Game.Menu.PlaylistMenu",
+    "CQC.Game.Menu.Transitions",
+    "CQC.Game.Loading",
+    "CQC.Game.Playlists",
+    "CQC.Game.GameModes",
+    "CQC.Game.Maps",
+    "Unity.InputSystem",
+    "Unity.InputSystem.TestFramework",
+    "UnityEngine.TestRunner"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

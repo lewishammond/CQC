@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using CQC.Game.GameModes;
 using CQC.Game.Maps;
+using CQC.Game.Playlists;
 using CQC.Game.ShipDefinition;
 using Game.Player;
 using Unity.Scripting.LifecycleManagement;
@@ -9,9 +10,10 @@ using UnityEngine;
 namespace CQC.Game.Loading
 {
     /// <summary>
-    /// Match choices made across the menu scenes (mode, map, ships). Lives on a DontDestroyOnLoad object so it
-    /// survives scene transitions; <see cref="GameStartupCoordinator"/> turns it into <see cref="GameLoadingParams"/>
-    /// and clears it before loading starts.
+    /// Match choices made across the menu scenes (mode, map, ships) and the active <see cref="Playlists.Playlist"/>.
+    /// Lives on a DontDestroyOnLoad object so it survives scene transitions; <see cref="GameStartupCoordinator"/> turns
+    /// it into <see cref="GameLoadingParams"/> and clears the one-off choices before loading starts. The playlist
+    /// stays until it is cancelled or completed (<see cref="ClearPlaylist"/>).
     /// </summary>
     [AutoStaticsCleanup]
     public sealed partial class GameStartupInfo : MonoBehaviour
@@ -21,9 +23,26 @@ namespace CQC.Game.Loading
         private IGameModeDescription m_GameMode;
         private IMapVariant m_Map;
         private readonly Dictionary<IPlayer, IShipDefinition> m_ShipsByPlayer = new();
+        private readonly Playlist m_Playlist = new();
+        private int m_PlaylistIndex;
+        private readonly System.Random m_Random = new();
 
-        /// <summary>True once a game mode has been chosen, i.e. there is a match waiting to be loaded.</summary>
-        public static bool HasPendingGame => s_Instance != null && s_Instance.m_GameMode != null;
+        /// <summary>True once a game mode has been chosen or the playlist has entries, i.e. there is a match waiting to be loaded.</summary>
+        public static bool HasPendingGame => s_Instance != null && (s_Instance.m_GameMode != null || !s_Instance.m_Playlist.IsEmpty);
+
+        /// <summary>The active playlist, created on first use. Menus add to it; matches are loaded from it.</summary>
+        public static Playlist Playlist => GetOrCreate().m_Playlist;
+
+        /// <summary>The active playlist, or null when there is none yet. Doesn't create one.</summary>
+        public static Playlist CurrentPlaylist => s_Instance != null ? s_Instance.m_Playlist : null;
+
+        public static bool HasPlaylist => s_Instance != null && !s_Instance.m_Playlist.IsEmpty;
+
+        /// <summary>Index of the playlist entry the next match loads.</summary>
+        public static int PlaylistIndex {
+            get => s_Instance != null ? s_Instance.m_PlaylistIndex : 0;
+            set => GetOrCreate().m_PlaylistIndex = Mathf.Max(0, value);
+        }
 
         public static IGameModeDescription GameMode => s_Instance != null ? s_Instance.m_GameMode : null;
         public static IMapVariant Map => s_Instance != null ? s_Instance.m_Map : null;
@@ -48,8 +67,10 @@ namespace CQC.Game.Loading
         }
 
         /// <summary>
-        /// Builds loading params for the players in <paramref name="playerDatabase"/>. Returns false when no game
-        /// mode has been chosen. Validation of the result is left to <see cref="GameLoadingParams.ThrowIfInvalid"/>.
+        /// Builds loading params for the players in <paramref name="playerDatabase"/>: from the playlist entry at
+        /// <see cref="PlaylistIndex"/> when there is a playlist (rolling a random map for the current player count),
+        /// otherwise from the chosen mode and map. Returns false when there is nothing to load. Validation of the
+        /// result is left to <see cref="GameLoadingParams.ThrowIfInvalid"/>.
         /// </summary>
         public static bool TryCreateLoadingParams(IPlayerDatabase playerDatabase, out GameLoadingParams loadingParams)
         {
@@ -60,12 +81,30 @@ namespace CQC.Game.Loading
             }
 
             var info = s_Instance;
-            loadingParams = new GameLoadingParams(playerDatabase)
+            if (!info.m_Playlist.IsEmpty)
             {
-                GameModeDescription = info.m_GameMode,
-                GameModeImplementationPrefab = info.m_GameMode.Implementation,
-                Map = info.m_Map
-            };
+                int index = Mathf.Clamp(info.m_PlaylistIndex, 0, info.m_Playlist.Count - 1);
+                var entry = info.m_Playlist[index];
+                loadingParams = new GameLoadingParams(playerDatabase)
+                {
+                    GameModeDescription = entry.Mode,
+                    GameModeImplementationPrefab = entry.Mode.Implementation,
+                    Map = entry.Variant != null
+                        ? entry.Variant
+                        : PlaylistRules.PickRandomMap(entry.Mode, playerDatabase.PlayerCount, info.m_Random),
+                    Playlist = info.m_Playlist,
+                    PlaylistIndex = index
+                };
+            }
+            else
+            {
+                loadingParams = new GameLoadingParams(playerDatabase)
+                {
+                    GameModeDescription = info.m_GameMode,
+                    GameModeImplementationPrefab = info.m_GameMode.Implementation,
+                    Map = info.m_Map
+                };
+            }
 
             foreach (var player in playerDatabase.Players)
             {
@@ -80,6 +119,28 @@ namespace CQC.Game.Loading
             return true;
         }
 
+        /// <summary>Clears the one-off mode, map and ship choices once a match has been built, keeping the playlist.</summary>
+        public static void ClearMatchChoices()
+        {
+            if (s_Instance == null)
+                return;
+
+            s_Instance.m_GameMode = null;
+            s_Instance.m_Map = null;
+            s_Instance.m_ShipsByPlayer.Clear();
+        }
+
+        /// <summary>Ends the playlist (cancelled or completed).</summary>
+        public static void ClearPlaylist()
+        {
+            if (s_Instance == null)
+                return;
+
+            s_Instance.m_Playlist.Clear();
+            s_Instance.m_PlaylistIndex = 0;
+        }
+
+        /// <summary>Clears everything, including the playlist.</summary>
         public static void Clear()
         {
             if (s_Instance == null)
@@ -90,6 +151,8 @@ namespace CQC.Game.Loading
             info.m_GameMode = null;
             info.m_Map = null;
             info.m_ShipsByPlayer.Clear();
+            info.m_Playlist.Clear();
+            info.m_PlaylistIndex = 0;
 
             if (Application.isPlaying)
                 Destroy(info.gameObject);

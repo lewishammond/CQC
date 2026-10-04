@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using CQC.Game.GameModes;
 using CQC.Game.Maps;
+using CQC.Game.Playlists;
 using CQC.Game.ShipDefinition;
 using Game.Player;
 using UnityEngine;
@@ -14,6 +15,10 @@ namespace CQC.Game.Loading
         public IGameModeDescription GameModeDescription;
         public IGameModeImplementation GameModeImplementationPrefab;
         public IMapVariant Map;
+        /// <summary>The playlist this match belongs to, or null for a one-off match (e.g. started from the debug toolbar).</summary>
+        public Playlist Playlist;
+        /// <summary>Index of this match's entry in <see cref="Playlist"/>; -1 without a playlist.</summary>
+        public int PlaylistIndex = -1;
 
         private readonly IPlayerDatabase m_PlayerDatabase;
         private Dictionary<IPlayer, IShipDefinition> m_PlayersToShips;

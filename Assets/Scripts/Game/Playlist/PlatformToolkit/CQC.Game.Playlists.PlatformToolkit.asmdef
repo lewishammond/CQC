@@ -1,0 +1,19 @@
+{
+    "name": "CQC.Game.Playlists.PlatformToolkit",
+    "rootNamespace": "CQC.Game.Playlists.PlatformToolkit",
+    "references": [
+        "CQC.Game.Playlists",
+        "CQC.Game.GameModes",
+        "CQC.Game.Maps",
+        "Unity.PlatformToolkit"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

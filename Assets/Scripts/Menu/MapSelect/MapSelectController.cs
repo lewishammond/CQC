@@ -3,6 +3,7 @@ using CQC.Game.GameModes;
 using CQC.Game.Loading;
 using CQC.Game.Maps;
 using CQC.Game.Menu.Transitions;
+using CQC.Game.Playlists;
 using CQC.Game.Release;
 using TMPro;
 using CQC.Game.UI.Palette;
@@ -14,7 +15,8 @@ namespace CQC.Game.Menu.MapSelect
 {
     /// <summary>
     /// Offers the maps allowed by the chosen game mode, plus a Random entry first when there is more than one.
-    /// The submitted variant is stored with <see cref="GameStartupInfo.SetMap"/> before moving on; Cancel clears it and goes back.
+    /// Submitting adds the mode and variant (or Random, rolled when the match starts) to <see cref="GameStartupInfo.Playlist"/>
+    /// before moving on; Cancel clears the map and goes back. Maps sharing no player count with the playlist show locked.
     /// </summary>
     [AddComponentMenu("CQC/Menu/Map Select Controller")]
     public sealed class MapSelectController : MonoBehaviour
@@ -48,6 +50,8 @@ namespace CQC.Game.Menu.MapSelect
         private string lockedText = "Only in Full Game";
         [SerializeField, Tooltip("Shown on Demo-only maps outside the Demo.")] private string demoOnlyText = "Only in Demo";
         [SerializeField, Tooltip("Shown on maps that aren't in any release yet.")] private string unreleasedText = "Coming Soon";
+        [SerializeField, Tooltip("Shown on maps that share no player count with the playlist. {0} is what the map needs, {1} what the playlist allows.")]
+        private string playlistLockedFormat = "Needs {0} players · Playlist: {1}";
         [SerializeField, Tooltip("\"Select\" hint; hidden while the shown map can't be played.")]
         private GameObject selectPrompt;
 
@@ -67,7 +71,8 @@ namespace CQC.Game.Menu.MapSelect
 
         private readonly List<MapChoice> m_Choices = new();
         private readonly List<int> m_VariantIndices = new();
-        private readonly System.Random m_Random = new();
+        private GameModeDescription m_Mode;
+        private PlayerRange m_PlaylistRange = PlayerRange.Any;
         // Entry index: 0 is Random when offered, the rest map onto m_Choices.
         private int m_Index;
         private bool m_HasRandom;
@@ -76,16 +81,22 @@ namespace CQC.Game.Menu.MapSelect
         private int ChoiceIndex(int entry) => entry - (m_HasRandom ? 1 : 0);
         private bool IsRandom(int entry) => m_HasRandom && entry == 0;
         private MapChoice Current => !IsRandom(m_Index) && m_Choices.Count > 0 ? m_Choices[ChoiceIndex(m_Index)] : null;
-        private static bool IsLocked(MapChoice choice) => choice != null && !choice.Map.IsAvailableInCurrentRelease;
+        private bool IsLocked(MapChoice choice) => choice != null && !IsPickable(choice.Map);
+        // Unlocked in this build and shares a player count with the playlist under this mode.
+        private bool IsPickable(Map map)
+            => map != null && map.IsAvailableInCurrentRelease && PlaylistRules.Fits(m_Mode, map, m_PlaylistRange);
 
         // In Start so the parts have run Awake before the first Refresh.
         private void Start()
         {
-            var mode = GameStartupInfo.GameMode;
+            var mode = GameStartupInfo.GameMode as GameModeDescription;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             if (mode == null && previewMode != null)
                 mode = previewMode;
 #endif
+            m_Mode = mode;
+            var playlist = GameStartupInfo.CurrentPlaylist;
+            m_PlaylistRange = playlist != null ? playlist.PlayerRange : PlayerRange.Any;
             m_Choices.Clear();
             mode?.GetMapChoices(m_Choices);
             if (mode == null)
@@ -100,7 +111,7 @@ namespace CQC.Game.Menu.MapSelect
             for (int i = 0; i < m_Choices.Count; i++)
                 m_VariantIndices.Add(0);
             // Random only lands on maps unlocked in this build, so it needs two of those to be worth offering.
-            m_HasRandom = offerRandom && RandomMapPicker.CountPickable(m_Choices) > 1;
+            m_HasRandom = offerRandom && RandomMapPicker.CountPickable(m_Choices, IsPickable) > 1;
             m_Index = m_HasRandom ? 1 : 0;
             RestorePreviousChoice();
 
@@ -232,23 +243,33 @@ namespace CQC.Game.Menu.MapSelect
 
         private void Submit()
         {
-            if (m_Choices.Count == 0 || SceneTransitioner.IsTransitioning)
+            if (m_Choices.Count == 0 || m_Mode == null || SceneTransitioner.IsTransitioning)
                 return;
 
-            MapVariant variant;
-            if (IsRandom(m_Index)) {
-                variant = RandomMapPicker.Pick(m_Choices, m_Random);
-                if (variant == null)
-                    return;
-                Debug.Log($"[MapSelect] Random picked '{variant.DisplayName}' ({variant.VariantName})", variant);
-            } else {
+            // Random stays random in the playlist: the map is rolled once the player count is known.
+            MapVariant variant = null;
+            if (!IsRandom(m_Index)) {
                 int choiceIndex = ChoiceIndex(m_Index);
                 if (IsLocked(m_Choices[choiceIndex]))
                     return;
                 variant = m_Choices[choiceIndex].Variants[m_VariantIndices[choiceIndex]];
-                Debug.Log($"[MapSelect] Submitted '{variant.DisplayName}' ({variant.VariantName})", variant);
             }
-            GameStartupInfo.SetMap(variant);
+
+            var playlist = GameStartupInfo.Playlist;
+            // The shown map, not variant.Map: maps can share variant assets.
+            var map = variant != null ? Current.Map : null;
+            if (!playlist.CanAdd(m_Mode, map)) {
+                Debug.LogWarning($"[MapSelect] '{m_Mode.Name}' on '{(map != null ? map.DisplayName : "Random")}' doesn't fit the playlist's {playlist.PlayerRange} players.", this);
+                return;
+            }
+            playlist.Add(m_Mode, map, variant);
+            Debug.Log(map != null
+                ? $"[MapSelect] Added '{m_Mode.Name}' on '{map.DisplayName}' ({variant.VariantName}) to the playlist ({playlist.Count})"
+                : $"[MapSelect] Added '{m_Mode.Name}' on Random to the playlist ({playlist.Count})", this);
+
+            // Remembered so coming back here (to add another) starts on the same map.
+            if (variant != null)
+                GameStartupInfo.SetMap(variant);
             if (next != null)
                 next.TryTrigger();
         }
@@ -288,7 +309,7 @@ namespace CQC.Game.Menu.MapSelect
                 if (backgroundTint != null)
                     backgroundTint.SetTheme(randomThemeColor, animate);
                 if (details != null)
-                    details.ShowRandom(RandomMapPicker.CountPickable(m_Choices), animate);
+                    details.ShowRandom(RandomMapPicker.CountPickable(m_Choices, IsPickable), animate);
                 if (strip != null)
                     strip.SetCounter(string.Empty);
             } else {
@@ -321,6 +342,9 @@ namespace CQC.Game.Menu.MapSelect
 
         private string LockedTextFor(Map map)
         {
+            if (map.IsAvailableInCurrentRelease)
+                return PlaylistRules.IncompatibleReason(PlaylistRules.RangeOf(m_Mode).Intersect(PlaylistRules.RangeOf(map)),
+                    m_PlaylistRange, playlistLockedFormat);
             if ((map.InRelease & ReleaseFlags.FullGame) != 0)
                 return lockedText;
             return (map.InRelease & ReleaseFlags.Demo) != 0 ? demoOnlyText : unreleasedText;

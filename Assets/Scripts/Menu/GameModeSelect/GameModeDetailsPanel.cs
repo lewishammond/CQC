@@ -40,6 +40,8 @@ namespace CQC.Game.Menu.GameModeSelect
         private GameObject lockedOverlay;
         [SerializeField] private TMP_Text lockedMessage;
         [SerializeField] private string lockedText = "Only in Full Game";
+        [SerializeField, Tooltip("Shown when the mode's players don't fit the playlist's. {0} is what the mode needs, {1} what the playlist allows.")]
+        private string playlistLockedFormat = "Needs {0} players · Playlist: {1}";
         [SerializeField, Tooltip("\"Press Enter to start\" hint; hidden while the shown mode can't be played.")]
         private GameObject startPrompt;
 
@@ -110,13 +112,14 @@ namespace CQC.Game.Menu.GameModeSelect
                 Set(detailValues[i], has ? details[i].value : "-");
             }
 
-            bool locked = !mode.IsAvailableInCurrentRelease;
+            string lockReason = GamemodePopulator.LockReason(mode, playlistLockedFormat);
+            bool locked = lockReason != null;
             if (lockedOverlay != null)
                 lockedOverlay.SetActive(locked);
             if (startPrompt != null)
                 startPrompt.SetActive(!locked);
             if (locked)
-                Set(lockedMessage, lockedText);
+                Set(lockedMessage, mode.IsAvailableInCurrentRelease ? lockReason : lockedText);
 
             if (animate)
                 PlayTransition();

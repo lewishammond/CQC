@@ -15,7 +15,7 @@ namespace CQC.Game.Menu.GameModeSelect
     /// colours are set per state (idle, highlighted, selected, disabled, locked) instead of Selectable's tint.
     /// </summary>
     [AddComponentMenu("CQC/Menu/Game Mode Select Button")]
-    public sealed class GameModeSelectButton : Selectable, IPointerClickHandler, ISubmitHandler
+    public sealed class GameModeSelectButton : Selectable, IPointerClickHandler, ISubmitHandler, ICancelHandler
     {
         [Serializable]
         public struct StateColors
@@ -64,9 +64,15 @@ namespace CQC.Game.Menu.GameModeSelect
         /// <summary>Raised when the button is clicked or submitted while unlocked.</summary>
         public event Action<GameModeSelectButton> Submitted;
 
+        /// <summary>Raised on UI Cancel (gamepad East / Escape) while this button is selected.</summary>
+        public event Action<GameModeSelectButton> Cancelled;
+
         private Coroutine m_SubmitFlash;
 
         public GameModeDescription GameMode { get => gameMode; internal set => gameMode = value; }
+
+        /// <summary>True while <see cref="Submitted"/> is raised by a mouse click rather than gamepad/keyboard Submit.</summary>
+        public bool PressedByPointer { get; private set; }
 
         public StateColors Idle { get => idle; set { idle = value; Refresh(); } }
         public StateColors Highlighted { get => highlighted; set { highlighted = value; Refresh(); } }
@@ -95,8 +101,14 @@ namespace CQC.Game.Menu.GameModeSelect
 
         public void OnPointerClick(PointerEventData eventData)
         {
-            if (eventData.button == PointerEventData.InputButton.Left)
+            if (eventData.button != PointerEventData.InputButton.Left)
+                return;
+            PressedByPointer = true;
+            try {
                 Press();
+            } finally {
+                PressedByPointer = false;
+            }
         }
 
         public void OnSubmit(BaseEventData eventData)
@@ -111,6 +123,12 @@ namespace CQC.Game.Menu.GameModeSelect
             if (m_SubmitFlash != null)
                 StopCoroutine(m_SubmitFlash);
             m_SubmitFlash = StartCoroutine(FinishSubmitFlash());
+        }
+
+        public void OnCancel(BaseEventData eventData)
+        {
+            if (IsActive())
+                Cancelled?.Invoke(this);
         }
 
         private IEnumerator FinishSubmitFlash()

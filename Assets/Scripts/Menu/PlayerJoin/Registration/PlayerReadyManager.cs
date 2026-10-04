@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using CQC.Game.Loading;
+using CQC.Game.Playlists;
 using Game.Player;
 using UnityEngine;
 using UnityEngine.Events;
@@ -17,6 +19,8 @@ namespace CQC.Game.Menu.PlayerJoin
         private readonly Dictionary<IPlayer, int> m_LeaveConsumedFrame = new();
         private readonly HashSet<IPlayer> m_NameUiOpenPlayers = new();
         private IPlayerDatabase m_PlayerDatabase;
+        // Everyone was ready but the player count didn't suit the playlist; a leave can then complete the ready-up.
+        private bool m_ReadyBlockedByPlayerCount;
 
         public event System.Action<IPlayer, bool> ReadyChanged;
         /// <summary>Raised when every joined player becomes ready; the ready countdown starts here.</summary>
@@ -27,8 +31,26 @@ namespace CQC.Game.Menu.PlayerJoin
 
         public int ReadyCount => m_ReadyPlayers.Count;
 
-        /// <summary>True once every currently-joined player is ready (requires at least one player).</summary>
-        public bool AllReady
+        /// <summary>Player counts the active playlist allows; <see cref="PlayerRange.Any"/> without one.</summary>
+        public static PlayerRange AllowedPlayerCounts
+        {
+            get
+            {
+                var playlist = GameStartupInfo.CurrentPlaylist;
+                return playlist != null && !playlist.IsEmpty ? playlist.PlayerRange : PlayerRange.Any;
+            }
+        }
+
+        /// <summary>Whether the joined player count suits every playlist entry.</summary>
+        public bool PlayerCountAllowed => m_PlayerDatabase != null && AllowedPlayerCounts.Contains(m_PlayerDatabase.PlayerCount);
+
+        /// <summary>
+        /// True once every currently-joined player is ready (requires at least one player) and the player count suits
+        /// the playlist.
+        /// </summary>
+        public bool AllReady => EveryJoinedPlayerReady && PlayerCountAllowed;
+
+        private bool EveryJoinedPlayerReady
         {
             get
             {
@@ -97,6 +119,10 @@ namespace CQC.Game.Menu.PlayerJoin
 
             ReadyChanged?.Invoke(player, ready);
 
+            m_ReadyBlockedByPlayerCount = EveryJoinedPlayerReady && !PlayerCountAllowed;
+            if (m_ReadyBlockedByPlayerCount)
+                Debug.Log($"[PlayerReady] Everyone is ready, but the playlist needs {AllowedPlayerCounts} players.", this);
+
             if (ready && AllReady)
             {
                 #if CQC_DEBUG_PLAYER_READY && EXT_DEBUG_ENABLE
@@ -152,6 +178,13 @@ namespace CQC.Game.Menu.PlayerJoin
             m_ReadyPlayers.Remove(player);
             m_LeaveConsumedFrame.Remove(player);
             m_NameUiOpenPlayers.Remove(player);
+
+            // Too many players for the playlist were all ready; with one gone the rest may now be good to go.
+            if (m_ReadyBlockedByPlayerCount && AllReady)
+            {
+                m_ReadyBlockedByPlayerCount = false;
+                OnEveryoneReady?.Invoke();
+            }
         }
 
         private void SynchronizeReadyPlayers()

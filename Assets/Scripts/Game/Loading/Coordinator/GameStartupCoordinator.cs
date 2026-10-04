@@ -29,7 +29,8 @@ namespace CQC.Game.Loading
         }
 
         /// <summary>
-        /// Starts loading the match described by <see cref="GameStartupInfo"/>, clearing it once the params are built.
+        /// Starts loading the match described by <see cref="GameStartupInfo"/>, clearing its one-off choices once the
+        /// params are built. The playlist is kept so later matches can be loaded from it.
         /// Safe to call more than once: returns false while loading or when nothing is pending.
         /// </summary>
         public bool TryLoadFromStartupInfo()
@@ -39,7 +40,7 @@ namespace CQC.Game.Loading
             if (!GameStartupInfo.TryCreateLoadingParams(IPlayerDatabase.Get(), out var loadingParams))
                 return false;
 
-            GameStartupInfo.Clear();
+            GameStartupInfo.ClearMatchChoices();
             LoadLevel(loadingParams);
             return true;
         }

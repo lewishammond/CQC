@@ -1,0 +1,29 @@
+{
+    "name": "CQC.Game.Menu.PlaylistMenu.Editor",
+    "rootNamespace": "CQC.Game.Menu.PlaylistMenu.Editor",
+    "references": [
+        "Unity.ugui",
+        "Unity.TextMeshPro",
+        "Unity.InputSystem",
+        "CQC.Game.GameModes",
+        "CQC.Game.UI.InputGlyphs",
+        "CQC.Game.Menu.PlaylistMenu",
+        "CQC.Game.Menu.GameModeSelect",
+        "CQC.Game.Menu.MapSelect",
+        "CQC.Game.Menu.Transitions",
+        "Eflatun.SceneReference",
+        "Eflatun.SceneReference.Editor",
+        "GUID:7a5641cf6c594cd78fa854686907676a"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

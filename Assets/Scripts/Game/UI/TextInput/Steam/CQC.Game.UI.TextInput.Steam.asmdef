@@ -1,0 +1,24 @@
+{
+    "name": "CQC.Game.UI.TextInput.Steam",
+    "rootNamespace": "CQC.Game.UI.TextInput.Steam",
+    "references": [
+        "CQC.Game.UI.TextInput",
+        "Unity.PlatformToolkit",
+        "Unity.PlatformToolkit.Steam"
+    ],
+    "includePlatforms": [
+        "Editor",
+        "LinuxStandalone64",
+        "macOSStandalone",
+        "WindowsStandalone32",
+        "WindowsStandalone64"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -5,22 +5,41 @@ using UnityEngine;
 
 namespace CQC.Game.Menu.GameModeSelect
 {
-    /// <summary>Records the submitted game mode in <see cref="GameStartupInfo"/> and moves on to the next menu scene.</summary>
+    /// <summary>
+    /// Records the submitted game mode in <see cref="GameStartupInfo"/> and moves on to the next menu scene. Cancel goes
+    /// back to the playlist screen while the playlist has entries (the player came here to add more).
+    /// </summary>
     public class GameModeMenuProgress : MonoBehaviour
     {
         [SerializeField] private GamemodePopulator populator;
         [SerializeField, Tooltip("Where to go once a mode is chosen.")] private SceneTransitionTrigger next;
+        [SerializeField, Tooltip("Where Cancel goes while the playlist has entries. Optional.")]
+        private SceneTransitionTrigger backToPlaylist;
 
         private void OnEnable()
         {
-            if (populator != null)
+            if (populator != null) {
                 populator.GameModeSubmitted += OnGameModeSubmitted;
+                populator.Cancelled += OnCancelled;
+            }
         }
 
         private void OnDisable()
         {
-            if (populator != null)
+            if (populator != null) {
                 populator.GameModeSubmitted -= OnGameModeSubmitted;
+                populator.Cancelled -= OnCancelled;
+            }
+        }
+
+        private void OnCancelled()
+        {
+            if (SceneTransitioner.IsTransitioning || backToPlaylist == null || !GameStartupInfo.HasPlaylist)
+                return;
+
+            GameStartupInfo.SetGameMode(null);
+            GameStartupInfo.SetMap(null);
+            backToPlaylist.TryTrigger();
         }
 
         private void OnGameModeSubmitted(GameModeDescription mode)

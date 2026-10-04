@@ -16,9 +16,12 @@ namespace CQC.Game.Menu.Transitions
     /// </summary>
     public sealed class SceneTransitioner : MonoBehaviour
     {
-        private const float CoverDuration = 0.35f;
-        private const float RevealDuration = 0.45f;
+        private const float CoverDuration = 0.12f;
+        private const float RevealDuration = 0.16f;
         private const int SettleFrames = 2;
+        // The player is waiting behind the curtain, so the load gets the most per-frame integration time and runs first.
+        private const ThreadPriority TransitionLoadingPriority = ThreadPriority.High;
+        private const int TransitionOperationPriority = 100;
 
         private static SceneTransitioner s_Instance;
 
@@ -79,6 +82,8 @@ namespace CQC.Game.Menu.Transitions
             m_Busy = true;
             var token = destroyCancellationToken;
             EventSystem eventSystem = null;
+            var previousLoadingPriority = Application.backgroundLoadingPriority;
+            Application.backgroundLoadingPriority = TransitionLoadingPriority;
             try {
                 // No navigation/submit into the outgoing menu once the choice is made; the wipe blocks pointer input.
                 eventSystem = EventSystem.current;
@@ -122,6 +127,7 @@ namespace CQC.Game.Menu.Transitions
                 await AnimateAsync(false, RevealDuration);
             } catch (OperationCanceledException) {
             } finally {
+                Application.backgroundLoadingPriority = previousLoadingPriority;
                 if (m_Wipe != null) {
                     m_Wipe.gameObject.SetActive(false);
                     m_Edge.gameObject.SetActive(false);
@@ -147,8 +153,10 @@ namespace CQC.Game.Menu.Transitions
             public BuiltInSceneLoad(int buildIndex)
             {
                 m_Operation = SceneManager.LoadSceneAsync(buildIndex, LoadSceneMode.Single);
-                if (m_Operation != null)
+                if (m_Operation != null) {
                     m_Operation.allowSceneActivation = false;
+                    m_Operation.priority = TransitionOperationPriority;
+                }
             }
 
             public bool IsValid => m_Operation != null;
@@ -167,7 +175,7 @@ namespace CQC.Game.Menu.Transitions
 
             public AddressableSceneLoad(string address)
             {
-                m_Handle = Addressables.LoadSceneAsync(address, LoadSceneMode.Single, activateOnLoad: false);
+                m_Handle = Addressables.LoadSceneAsync(address, LoadSceneMode.Single, activateOnLoad: false, TransitionOperationPriority);
             }
 
             public bool IsValid => m_Handle.IsValid();

@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6e42699ebfa64d748137d8368d030899, type: 3}
   m_Name: TestMap 1
   m_EditorClassIdentifier: CQC.Game.Maps::CQC.Game.Maps.Map
+  contentId: 568c45c0dd58cb1409b046cd0f83359a
   displayName: WEE
   preview: {fileID: 21300000, guid: b7a7baf61f41ad54ead14bf92847079d, type: 3}
   description: A wide open nebula with almost no cover. Long sightlines, nowhere to hide.

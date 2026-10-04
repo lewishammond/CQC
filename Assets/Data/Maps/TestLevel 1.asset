@@ -12,7 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e56c97acd8cb405b8a631eee1e1932aa, type: 3}
   m_Name: TestLevel 1
   m_EditorClassIdentifier: CQC.Game.Maps::CQC.Game.Maps.MapVariant
+  contentId: 98eaeac97c575194a9a8783f76fdbf25
   map: {fileID: 11400000, guid: f3c56f0694aca3b4caa38d0decfe6d1b, type: 2}
   <Scene>k__BackingField:
     asset: {fileID: 102900000, guid: 8c9cfa26abfee488c85f1582747f6a02, type: 3}
     guid: 8c9cfa26abfee488c85f1582747f6a02
+  variantName: 
+  previewOverride: {fileID: 0}

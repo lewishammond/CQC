@@ -1,0 +1,18 @@
+{
+    "name": "CQC.Game.Playlists",
+    "rootNamespace": "CQC.Game.Playlists",
+    "references": [
+        "CQC.Game.GameModes",
+        "CQC.Game.Maps",
+        "CQC.Game.Release"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

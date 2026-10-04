@@ -1,0 +1,377 @@
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using CQC.Game.GameModes;
+using CQC.Game.Loading;
+using CQC.Game.Menu.GameModeSelect;
+using CQC.Game.Menu.Transitions;
+using CQC.Game.Playlists;
+using CQC.Game.Playlists.PlatformToolkit;
+using CQC.Game.Playlists.Save;
+using CQC.Game.UI.Palette;
+using CQC.Game.UI.TextInput;
+using TMPro;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+namespace CQC.Game.Menu.PlaylistMenu
+{
+    /// <summary>
+    /// Shows every entry in <see cref="GameStartupInfo.Playlist"/>. Submit (A) starts the playlist, Add More (X) goes
+    /// back to Game Mode Select to add another, Save (Y) names the playlist and saves it through Platform Toolkit, and
+    /// Remove deletes the selected entry. Removing the only entry ends the playlist and returns to Game Mode Select.
+    /// </summary>
+    [AddComponentMenu("CQC/Menu/Playlist Menu Controller")]
+    public sealed class PlaylistMenuController : MonoBehaviour
+    {
+        [Header("List")]
+        [SerializeField, Tooltip("Row per entry; the themed game mode button.")] private GameModeSelectButton rowPrefab;
+        [SerializeField] private RectTransform rowParent;
+        [SerializeField, Tooltip("{0} is the 1-based position, {1} the mode, {2} the map.")]
+        private string rowFormat = "{0}.  {1}  ›  {2}";
+        [SerializeField] private string randomMapName = "Random";
+
+        [Header("Header")]
+        [SerializeField, Tooltip("Plate with the playlist's name, or the unsaved text.")] private TMP_Text playlistName;
+        [SerializeField] private string unsavedName = "New Playlist";
+        [SerializeField, Tooltip("Suggested when naming an unsaved playlist.")] private string defaultName = "My Playlist";
+        [SerializeField, Tooltip("How many matches the playlist has.")] private TMP_Text matchCount;
+        [SerializeField] private string matchCountFormat = "{0} matches";
+        [SerializeField] private string matchCountFormatSingle = "1 match";
+        [SerializeField, Tooltip("Players every entry allows.")] private TMP_Text players;
+        [SerializeField, Tooltip("{0} is the player range.")] private string playersFormat = "{0} players";
+        [SerializeField, Tooltip("Selected entry's position, under the preview.")] private TMP_Text position;
+        [SerializeField, Tooltip("{0} is the 1-based position, {1} the entry count.")] private string positionFormat = "{0} / {1}";
+
+        [Header("Selected Entry")]
+        [SerializeField] private Image preview;
+        [SerializeField, Tooltip("Shown for Random entries. Optional.")] private Sprite randomPreview;
+        [SerializeField, Tooltip("Re-coloured with the selected entry's mode colour. Optional.")]
+        private MenuBackgroundTint backgroundTint;
+        [SerializeField] private Color randomThemeColor = Superficial35Palette.Cyan;
+
+        [Header("Status")]
+        [SerializeField, Tooltip("Save progress and results. Optional.")] private TMP_Text status;
+        [SerializeField, Min(0f)] private float statusDuration = 3f;
+        [SerializeField] private string savingText = "Saving…";
+        [SerializeField, Tooltip("{0} is the playlist name.")] private string savedFormat = "Saved \"{0}\"";
+        [SerializeField] private string saveFailedText = "Couldn't save playlist";
+        [SerializeField] private string nameTitle = "Name Playlist";
+        [SerializeField, Min(1)] private int maxNameLength = 24;
+
+        [Header("Flow")]
+        [SerializeField, Tooltip("Player join; where Submit goes.")] private SceneTransitionTrigger start;
+        [SerializeField, Tooltip("Game Mode Select; where Add More, and removing the last entry, go.")]
+        private SceneTransitionTrigger gameModeSelect;
+
+        [Header("Input")]
+        [SerializeField, Tooltip("UI/AddMore")] private InputActionReference addMoreAction;
+        [SerializeField, Tooltip("UI/Save")] private InputActionReference saveAction;
+        [SerializeField, Tooltip("UI/Remove")] private InputActionReference removeAction;
+
+        [Header("Preview")]
+        [SerializeField, Tooltip("Editor only: up to four of these fill the playlist when the scene is played with it empty.")]
+        private GameModeDescription[] previewModes = Array.Empty<GameModeDescription>();
+
+        private readonly List<GameModeSelectButton> m_Rows = new();
+        private readonly List<TMP_Text> m_RowLabels = new();
+        private readonly List<MapChoice> m_Choices = new();
+        private IPlaylistStorage m_Storage;
+        private Playlist m_Playlist;
+        private CancellationTokenSource m_SaveCts;
+        private float m_StatusHideTime;
+        private bool m_Saving;
+        private int m_SelectedIndex;
+
+        private bool Busy => m_Saving || TextInputService.IsBusy || SceneTransitioner.IsTransitioning;
+
+        private void Awake() => m_Storage = new PlatformToolkitPlaylistStorage();
+
+        private void Start()
+        {
+            m_Playlist = GameStartupInfo.Playlist;
+#if UNITY_EDITOR
+            if (m_Playlist.IsEmpty)
+                FillPreview(m_Playlist);
+#endif
+            m_Playlist.Changed += Rebuild;
+            m_SelectedIndex = m_Playlist.Count - 1;
+            Rebuild();
+            SetStatus(null);
+        }
+
+        private void OnEnable()
+        {
+            Bind(addMoreAction, OnAddMore);
+            Bind(saveAction, OnSave);
+            Bind(removeAction, OnRemove);
+        }
+
+        private void OnDisable()
+        {
+            Unbind(addMoreAction, OnAddMore);
+            Unbind(saveAction, OnSave);
+            Unbind(removeAction, OnRemove);
+        }
+
+        private void OnDestroy()
+        {
+            if (m_Playlist != null)
+                m_Playlist.Changed -= Rebuild;
+            m_SaveCts?.Cancel();
+            m_SaveCts?.Dispose();
+        }
+
+        private void Update()
+        {
+            if (status != null && status.gameObject.activeSelf && !m_Saving && Time.unscaledTime >= m_StatusHideTime)
+                SetStatus(null);
+
+            // Keeps gamepad/keyboard working after a click on empty space clears the selection.
+            var es = EventSystem.current;
+            if (!Busy && es != null && es.isActiveAndEnabled && es.currentSelectedGameObject == null)
+                SelectRow(m_SelectedIndex);
+        }
+
+        private void Rebuild()
+        {
+            for (int i = m_Rows.Count; i < m_Playlist.Count; i++) {
+                var row = Instantiate(rowPrefab, rowParent);
+                row.Focused += OnRowFocused;
+                row.Submitted += OnRowSubmitted;
+                m_Rows.Add(row);
+            }
+            for (int i = 0; i < m_Rows.Count; i++) {
+                bool used = i < m_Playlist.Count;
+                m_Rows[i].gameObject.SetActive(used);
+                if (used)
+                    SetRow(m_Rows[i], i, m_Playlist[i]);
+            }
+            if (rowParent != null)
+                LayoutRebuilder.ForceRebuildLayoutImmediate(rowParent);
+            MatchRowTextSizes();
+
+            if (playlistName != null)
+                playlistName.text = string.IsNullOrWhiteSpace(m_Playlist.Name) ? unsavedName : m_Playlist.Name;
+            if (matchCount != null)
+                matchCount.text = string.Format(m_Playlist.Count == 1 ? matchCountFormatSingle : matchCountFormat, m_Playlist.Count);
+            if (players != null)
+                players.text = string.Format(playersFormat, m_Playlist.PlayerRange);
+
+            m_SelectedIndex = Mathf.Clamp(m_SelectedIndex, 0, Mathf.Max(0, m_Playlist.Count - 1));
+            SelectRow(m_SelectedIndex);
+            ShowEntry(m_SelectedIndex);
+        }
+
+        private void SetRow(GameModeSelectButton row, int index, PlaylistEntry entry)
+        {
+            row.name = $"Entry {index + 1}";
+            row.SetContent(string.Format(rowFormat, index + 1, entry.Mode.Name, MapNameOf(entry)), entry.Mode.Icon);
+            row.Locked = false;
+        }
+
+        private void SelectRow(int index)
+        {
+            var es = EventSystem.current;
+            // m_Playlist is null after a script reload in Play Mode (it isn't serialized).
+            if (es == null || m_Playlist == null || index < 0 || index >= m_Playlist.Count || index >= m_Rows.Count)
+                return;
+            es.SetSelectedGameObject(m_Rows[index].gameObject);
+        }
+
+        private void OnRowFocused(GameModeSelectButton row)
+        {
+            int index = m_Rows.IndexOf(row);
+            if (index < 0 || index >= m_Playlist.Count)
+                return;
+            m_SelectedIndex = index;
+            ShowEntry(index);
+        }
+
+        private void ShowEntry(int index)
+        {
+            bool has = index >= 0 && index < m_Playlist.Count;
+            var entry = has ? m_Playlist[index] : null;
+
+            if (preview != null) {
+                var sprite = entry == null ? null : entry.IsRandomMap ? randomPreview : PreviewOf(entry);
+                preview.sprite = sprite;
+                preview.enabled = sprite != null;
+            }
+            if (position != null)
+                position.text = entry != null ? string.Format(positionFormat, index + 1, m_Playlist.Count) : string.Empty;
+            if (backgroundTint != null && entry != null)
+                backgroundTint.SetTheme(entry.IsRandomMap ? randomThemeColor : entry.Map.ThemeColor, true);
+        }
+
+        // Each label auto-sizes to fit, so longer rows would shrink on their own; all rows share the smallest size instead.
+        private void MatchRowTextSizes()
+        {
+            m_RowLabels.Clear();
+            for (int i = 0; i < m_Playlist.Count && i < m_Rows.Count; i++) {
+                var label = m_Rows[i].GetComponentInChildren<TMP_Text>(true);
+                if (label == null)
+                    continue;
+                label.enableAutoSizing = true;
+                label.ForceMeshUpdate();
+                m_RowLabels.Add(label);
+            }
+            float size = float.MaxValue;
+            foreach (var label in m_RowLabels)
+                size = Mathf.Min(size, label.fontSize);
+            foreach (var label in m_RowLabels) {
+                label.enableAutoSizing = false;
+                label.fontSize = size;
+            }
+        }
+
+        // The variant is only named when the mode lets the player choose between several of the map's variants.
+        private string MapNameOf(PlaylistEntry entry)
+        {
+            if (entry.IsRandomMap)
+                return randomMapName;
+            entry.Mode.GetMapChoices(m_Choices);
+            var choice = m_Choices.Find(c => c.Map == entry.Map);
+            bool namesVariant = choice != null && choice.Variants.Count > 1;
+            m_Choices.Clear();
+            return namesVariant ? $"{entry.Map.DisplayName} ({entry.Variant.VariantName})" : entry.Map.DisplayName;
+        }
+
+        // Same rule as Map Select: the variant's own preview, else the chosen map's (maps can share variants).
+        private static Sprite PreviewOf(PlaylistEntry entry)
+        {
+            if (entry.Variant.PreviewOverride != null)
+                return entry.Variant.PreviewOverride;
+            return entry.Map.Preview != null ? entry.Map.Preview : entry.Variant.Preview;
+        }
+
+        // Gamepad/keyboard Submit (A) starts; clicking a row only selects it.
+        private void OnRowSubmitted(GameModeSelectButton row)
+        {
+            if (!row.PressedByPointer)
+                StartPlaylist();
+        }
+
+        private void StartPlaylist()
+        {
+            if (Busy || m_Playlist.IsEmpty || start == null)
+                return;
+            GameStartupInfo.PlaylistIndex = 0;
+            start.TryTrigger();
+        }
+
+        private void OnAddMore(InputAction.CallbackContext _)
+        {
+            if (Busy || gameModeSelect == null)
+                return;
+            GameStartupInfo.SetGameMode(null);
+            gameModeSelect.TryTrigger();
+        }
+
+        private void OnRemove(InputAction.CallbackContext _)
+        {
+            if (Busy)
+                return;
+            RemoveAt(m_SelectedIndex);
+        }
+
+        private void RemoveAt(int index)
+        {
+            if (index < 0 || index >= m_Playlist.Count)
+                return;
+
+            if (m_Playlist.Count == 1) {
+                GameStartupInfo.ClearPlaylist();
+                GameStartupInfo.SetGameMode(null);
+                GameStartupInfo.SetMap(null);
+                if (gameModeSelect != null)
+                    gameModeSelect.TryTrigger();
+                return;
+            }
+
+            m_SelectedIndex = Mathf.Min(index, m_Playlist.Count - 2);
+            m_Playlist.RemoveAt(index);
+        }
+
+        private void OnSave(InputAction.CallbackContext context)
+        {
+            if (Busy || m_Playlist.IsEmpty)
+                return;
+            _ = SaveAsync();
+        }
+
+        private async Awaitable SaveAsync()
+        {
+            m_Saving = true;
+            m_SaveCts?.Dispose();
+            m_SaveCts = CancellationTokenSource.CreateLinkedTokenSource(destroyCancellationToken);
+            var token = m_SaveCts.Token;
+            try {
+                var initial = string.IsNullOrWhiteSpace(m_Playlist.Name) ? defaultName : m_Playlist.Name;
+                var result = await TextInputService.RequestAsync(new TextInputRequest(nameTitle, initial, maxNameLength), token);
+                await Awaitable.MainThreadAsync();
+                if (token.IsCancellationRequested || !result.Submitted || string.IsNullOrWhiteSpace(result.Text))
+                    return;
+
+                m_Playlist.Name = result.Text;
+                Rebuild();
+                SetStatus(savingText, false);
+                await m_Storage.SaveAsync(m_Playlist, token);
+                await Awaitable.MainThreadAsync();
+                SetStatus(string.Format(savedFormat, m_Playlist.Name));
+            } catch (OperationCanceledException) {
+            } catch (Exception e) {
+                Debug.LogException(e, this);
+                if (this != null)
+                    SetStatus(saveFailedText);
+            } finally {
+                m_Saving = false;
+                if (this != null)
+                    SelectRow(m_SelectedIndex);
+            }
+        }
+
+        private void SetStatus(string text, bool autoHide = true)
+        {
+            if (status == null)
+                return;
+            status.gameObject.SetActive(!string.IsNullOrEmpty(text));
+            status.text = text ?? string.Empty;
+            m_StatusHideTime = autoHide ? Time.unscaledTime + statusDuration : float.MaxValue;
+        }
+
+#if UNITY_EDITOR
+        private void FillPreview(Playlist playlist)
+        {
+            const int maxPreviewEntries = 4;
+            foreach (var mode in previewModes) {
+                if (playlist.Count >= maxPreviewEntries)
+                    break;
+                if (mode != null && playlist.CanAdd(mode, null))
+                    playlist.Add(mode, null, null);
+            }
+        }
+#endif
+
+        // The UI module only enables its own actions, so these are enabled here.
+        private static void Bind(InputActionReference reference, Action<InputAction.CallbackContext> callback)
+        {
+            var action = reference != null ? reference.action : null;
+            if (action == null)
+                return;
+            action.performed += callback;
+            action.Enable();
+        }
+
+        private static void Unbind(InputActionReference reference, Action<InputAction.CallbackContext> callback)
+        {
+            var action = reference != null ? reference.action : null;
+            if (action == null)
+                return;
+            action.performed -= callback;
+            action.Disable();
+        }
+    }
+}

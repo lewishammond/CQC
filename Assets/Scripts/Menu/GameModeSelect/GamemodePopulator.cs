@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.Threading;
 using CQC.Game.GameModes;
+using CQC.Game.Loading;
+using CQC.Game.Playlists;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
@@ -19,6 +21,8 @@ namespace CQC.Game.Menu.GameModeSelect
 
         /// <summary>Raised with the chosen mode when the player submits an unlocked button.</summary>
         public event System.Action<GameModeDescription> GameModeSubmitted;
+        /// <summary>Raised on UI Cancel while a mode button is selected.</summary>
+        public event System.Action Cancelled;
         public UnityEvent<GameModeDescription> OnGameModeSubmitted => onGameModeSubmitted;
 
         private readonly List<GameModeDescription> m_SortedModes = new();
@@ -72,6 +76,7 @@ namespace CQC.Game.Menu.GameModeSelect
                 var button = SetupButton(instances[i], m_SortedModes[i]);
                 button.Focused += OnButtonFocused;
                 button.Submitted += OnButtonSubmitted;
+                button.Cancelled += OnButtonCancelled;
                 m_Buttons.Add(button);
             }
 
@@ -97,6 +102,8 @@ namespace CQC.Game.Menu.GameModeSelect
             onGameModeSubmitted.Invoke(mode);
         }
 
+        private void OnButtonCancelled(GameModeSelectButton _) => Cancelled?.Invoke();
+
         // Gamepad/keyboard navigation needs an initial selection; the sorted order puts available modes first.
         private void SelectFirstAvailable()
         {
@@ -112,6 +119,23 @@ namespace CQC.Game.Menu.GameModeSelect
             }
         }
 
+        /// <summary>
+        /// Why <paramref name="mode"/> can't be picked: not in this build, or its player range shares no count with the
+        /// active playlist (e.g. a 1-player mode in a 2-4 player playlist). Null when it can be picked.
+        /// </summary>
+        public static string LockReason(GameModeDescription mode, string playlistFormat = "Needs {0} players · Playlist: {1}")
+        {
+            if (mode == null)
+                return string.Empty;
+            if (!mode.IsAvailableInCurrentRelease)
+                return mode.UnavailableReason;
+            var playlist = GameStartupInfo.CurrentPlaylist;
+            var modeRange = PlaylistRules.RangeOf(mode);
+            if (playlist == null || playlist.IsEmpty || modeRange.Overlaps(playlist.PlayerRange))
+                return null;
+            return PlaylistRules.IncompatibleReason(modeRange, playlist.PlayerRange, playlistFormat);
+        }
+
         private static GameModeSelectButton SetupButton(GameObject instance, GameModeDescription mode)
         {
             var rect = (RectTransform)instance.transform;
@@ -123,7 +147,7 @@ namespace CQC.Game.Menu.GameModeSelect
             button.GameMode = mode;
             button.SetContent(mode.Name, mode.Icon);
             // Locked rather than non-interactable so gamepad navigation still reaches it and shows its details.
-            button.Locked = !mode.IsAvailableInCurrentRelease;
+            button.Locked = LockReason(mode) != null;
             return button;
         }
     }

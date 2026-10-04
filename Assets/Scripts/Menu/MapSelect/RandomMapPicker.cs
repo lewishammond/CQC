@@ -36,7 +36,8 @@ namespace CQC.Game.Menu.MapSelect
         /// <summary>How many of the choices Random can land on in this build.</summary>
         public static int CountPickable(IReadOnlyList<MapChoice> choices) => CountPickable(choices, IsUnlocked);
 
-        private static int CountPickable(IReadOnlyList<MapChoice> choices, Func<Map, bool> isAvailable)
+        /// <param name="isAvailable">Whether a map can be picked; the other overload uses the current release.</param>
+        public static int CountPickable(IReadOnlyList<MapChoice> choices, Func<Map, bool> isAvailable)
         {
             int count = 0;
             if (choices == null)

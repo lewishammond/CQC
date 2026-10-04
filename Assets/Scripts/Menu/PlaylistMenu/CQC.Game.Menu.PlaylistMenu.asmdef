@@ -1,0 +1,27 @@
+{
+    "name": "CQC.Game.Menu.PlaylistMenu",
+    "rootNamespace": "CQC.Game.Menu.PlaylistMenu",
+    "references": [
+        "Unity.ugui",
+        "Unity.TextMeshPro",
+        "Unity.InputSystem",
+        "CQC.Game.GameModes",
+        "CQC.Game.Maps",
+        "CQC.Game.Loading",
+        "CQC.Game.Playlists",
+        "CQC.Game.Playlists.PlatformToolkit",
+        "CQC.Game.UI.TextInput",
+        "CQC.Game.Menu.Transitions",
+        "CQC.Game.Menu.GameModeSelect",
+        "GUID:7a5641cf6c594cd78fa854686907676a"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

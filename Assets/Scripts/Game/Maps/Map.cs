@@ -8,6 +8,8 @@ namespace CQC.Game.Maps
     [CreateAssetMenu(fileName = "Map", menuName = "CQC/Maps/Map", order = 99)]
     public class Map : ScriptableObject
     {
+        [SerializeField, Tooltip("Stable ID saved playlists use. Kept equal to this asset's GUID by the editor.")]
+        private string contentId;
         [SerializeField] private string displayName;
         [SerializeField, Tooltip("Hero image shown in the map selector. Variants can override it.")]
         private Sprite preview;
@@ -30,6 +32,8 @@ namespace CQC.Game.Maps
         [SerializeField, Tooltip("Short feature tags shown as chips, e.g. \"Hazards\".")]
         private string[] tags = System.Array.Empty<string>();
 
+        /// <summary>Stable ID saved playlists use; survives renames and moves.</summary>
+        public string ContentId => contentId;
         public string DisplayName => displayName;
         public Sprite Preview => preview;
         public string Description => description;
