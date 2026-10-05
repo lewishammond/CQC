@@ -41,6 +41,17 @@ namespace CQC.Game.Destruction
             "Browning radius in world units. Strength falls off with distance.")]
         private float browningRadius = 0.08f;
 
+        [Header("Impact Crater (Height-Lit Sprites)")]
+        [SerializeField, Range(0f, 1f)]
+        [Tooltip(
+            "How far surviving pixels beside newly destroyed pixels sink, as a fraction " +
+            "of the full height range, per shot. Only used when the sprite has a _HeightMap.")]
+        private float craterDepth = 0.2f;
+
+        [SerializeField, Min(0f)]
+        [Tooltip("Crater rim radius in world units. Depth falls off with distance.")]
+        private float craterRadius = 0.12f;
+
         [Header("Collision Particles")]
         [SerializeField]
         [Tooltip(
@@ -59,6 +70,8 @@ namespace CQC.Game.Destruction
         public Color32 BrowningColor => browningColor;
         public float BrowningStrength => Mathf.Clamp01(browningStrength);
         public float BrowningRadius => Mathf.Max(0f, browningRadius);
+        public float CraterDepth => Mathf.Clamp01(craterDepth);
+        public float CraterRadius => Mathf.Max(0f, craterRadius);
         public AssetReferenceGameObject CollisionParticleSpawnerPrefab => collisionParticleSpawnerPrefab;
         public int CollisionParticleBurstCount => Mathf.Max(1, collisionParticleBurstCount);
     }

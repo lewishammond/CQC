@@ -21,6 +21,7 @@ namespace CQC.Game.Fracture
             public GameObject Fragment;
             public Sprite RuntimeSprite;
             public Texture2D RuntimeTexture;
+            public Texture2D RuntimeHeightTexture;
             public SpriteRenderer Renderer;
             public PhysicsArea[] Colliders;
             public Transform Group;
@@ -100,7 +101,8 @@ namespace CQC.Game.Fracture
             GameObject fragment,
             Sprite runtimeSprite,
             Texture2D runtimeTexture,
-            Transform group)
+            Transform group,
+            Texture2D runtimeHeightTexture = null)
         {
             int fragmentId = fragment.GetEntityId().GetHashCode();
             int groupId = group.GetEntityId().GetHashCode();
@@ -110,6 +112,7 @@ namespace CQC.Game.Fracture
                 Fragment = fragment,
                 RuntimeSprite = runtimeSprite,
                 RuntimeTexture = runtimeTexture,
+                RuntimeHeightTexture = runtimeHeightTexture,
                 Group = group
             });
             m_GroupFragmentCounts.TryGetValue(groupId, out int count);
@@ -327,9 +330,12 @@ namespace CQC.Game.Fracture
                 Destroy(state.RuntimeSprite);
             if (state.RuntimeTexture != null)
                 Destroy(state.RuntimeTexture);
+            if (state.RuntimeHeightTexture != null)
+                Destroy(state.RuntimeHeightTexture);
 
             state.RuntimeSprite = null;
             state.RuntimeTexture = null;
+            state.RuntimeHeightTexture = null;
         }
 
         private void OnDestroy()

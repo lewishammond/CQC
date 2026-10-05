@@ -13,6 +13,18 @@ namespace CQC.Game.Destruction
             Texture2D texture,
             NativeArray<Color32> destination)
         {
+            return CopyTo(texture, destination, false);
+        }
+
+        /// <summary>
+        /// Linear copies keep data textures such as height maps byte-exact
+        /// when they have to go through the GPU fallback.
+        /// </summary>
+        public static bool CopyTo(
+            Texture2D texture,
+            NativeArray<Color32> destination,
+            bool linear)
+        {
             if (texture == null ||
                 !destination.IsCreated ||
                 destination.Length < texture.width * texture.height)
@@ -26,7 +38,7 @@ namespace CQC.Game.Destruction
                 return true;
             }
 
-            return CopyThroughReadableTexture(texture, destination);
+            return CopyThroughReadableTexture(texture, destination, linear);
         }
 
         private static bool IsColor32Format(TextureFormat format)
@@ -37,7 +49,8 @@ namespace CQC.Game.Destruction
 
         private static bool CopyThroughReadableTexture(
             Texture2D texture,
-            NativeArray<Color32> destination)
+            NativeArray<Color32> destination,
+            bool linear)
         {
             RenderTexture previous = RenderTexture.active;
             RenderTexture temporary = RenderTexture.GetTemporary(
@@ -45,12 +58,15 @@ namespace CQC.Game.Destruction
                 texture.height,
                 0,
                 RenderTextureFormat.ARGB32,
-                RenderTextureReadWrite.Default);
+                linear
+                    ? RenderTextureReadWrite.Linear
+                    : RenderTextureReadWrite.Default);
             var readable = new Texture2D(
                 texture.width,
                 texture.height,
                 TextureFormat.RGBA32,
-                false);
+                false,
+                linear);
 
             try
             {
@@ -69,7 +85,10 @@ namespace CQC.Game.Destruction
             {
                 RenderTexture.active = previous;
                 RenderTexture.ReleaseTemporary(temporary);
-                Object.Destroy(readable);
+                if (Application.isPlaying)
+                    Object.Destroy(readable);
+                else
+                    Object.DestroyImmediate(readable);
             }
         }
     }

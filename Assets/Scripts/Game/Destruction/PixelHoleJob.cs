@@ -33,9 +33,13 @@ namespace CQC.Game.Destruction
         [ReadOnly] public Color32 BrowningColor;
         [ReadOnly] public float BrowningStrength;
         [ReadOnly] public float BrowningRadius;
+        [ReadOnly] public float CraterDepth;
+        [ReadOnly] public float CraterRadius;
         [ReadOnly] public Unity.Mathematics.Random random;
 
         public NativeArray<Color32> Pixels;
+        // Height map aligned with Pixels (red channel); empty when the sprite is not height-lit.
+        public NativeArray<Color32> Heights;
         public NativeArray<int> DestroyedPixelCount;
 
         public void Execute()
@@ -105,6 +109,11 @@ namespace CQC.Game.Destruction
                 return;
             }
 
+            bool sinkCrater = Heights.Length > 0 && CraterDepth > 0f && CraterRadius > 0f;
+            var craterPixels = sinkCrater
+                ? new NativeList<int2>(64, Allocator.Temp)
+                : default;
+
             int2 blockSize = new int2(
                 math.max(1, (int)math.round(WorldPixelSize / worldUnitsPerPixelX)),
                 math.max(1, (int)math.round(WorldPixelSize / worldUnitsPerPixelY)));
@@ -153,8 +162,18 @@ namespace CQC.Game.Destruction
                         localPixelSize,
                         new float2(
                             worldUnitsPerPixelX,
-                            worldUnitsPerPixelY));
+                            worldUnitsPerPixelY),
+                        craterPixels);
                 }
+            }
+
+            if (sinkCrater)
+            {
+                SinkCraterRim(
+                    craterPixels,
+                    localPixelSize,
+                    new float2(worldUnitsPerPixelX, worldUnitsPerPixelY));
+                craterPixels.Dispose();
             }
         }
 
@@ -165,7 +184,8 @@ namespace CQC.Game.Destruction
             int blockHeight,
             float normalizedDistance,
             float2 localPixelSize,
-            float2 worldUnitsPerPixel)
+            float2 worldUnitsPerPixel,
+            NativeList<int2> craterPixels)
         {
             for (int y = blockY; y < blockY + blockHeight; y++)
             {
@@ -207,6 +227,10 @@ namespace CQC.Game.Destruction
                     color.a = 0;
                     Pixels[pixelIndex] = color;
                     DestroyedPixelCount[0]++;
+                    if (pixelIndex < Heights.Length)
+                        Heights[pixelIndex] = default;
+                    if (craterPixels.IsCreated)
+                        craterPixels.Add(texturePixel);
 
                     BrownPixelsAround(
                         texturePixel,
@@ -261,16 +285,84 @@ namespace CQC.Game.Destruction
             }
         }
 
-        private void BrownPixel(int2 texturePixel, float strength)
+        // Sinks surviving pixels around this shot's hole once, by their distance to the nearest pixel it
+        // destroyed, so a hole reads as a dented crater and repeated shots deepen it gradually.
+        private void SinkCraterRim(
+            NativeList<int2> destroyedPixels,
+            float2 localPixelSize,
+            float2 worldUnitsPerPixel)
         {
-            if (strength <= 0f ||
-                texturePixel.x < TextureRectMin.x ||
-                texturePixel.y < TextureRectMin.y ||
-                texturePixel.x >= TextureRectMin.x + TextureRectSize.x ||
-                texturePixel.y >= TextureRectMin.y + TextureRectSize.y)
+            if (destroyedPixels.Length == 0)
+                return;
+
+            float radius = CraterRadius;
+            int2 pixelRadius = new int2(
+                (int)math.ceil(radius / math.max(worldUnitsPerPixel.x, math.EPSILON)),
+                (int)math.ceil(radius / math.max(worldUnitsPerPixel.y, math.EPSILON)));
+            int2 minimum = destroyedPixels[0];
+            int2 maximum = destroyedPixels[0];
+            for (int i = 1; i < destroyedPixels.Length; i++)
+            {
+                minimum = math.min(minimum, destroyedPixels[i]);
+                maximum = math.max(maximum, destroyedPixels[i]);
+            }
+
+            minimum = math.max(minimum - pixelRadius, TextureRectMin);
+            maximum = math.min(maximum + pixelRadius, TextureRectMin + TextureRectSize - 1);
+            float radiusSq = radius * radius;
+            for (int y = minimum.y; y <= maximum.y; y++)
+            {
+                for (int x = minimum.x; x <= maximum.x; x++)
+                {
+                    int2 pixel = new int2(x, y);
+                    float nearestSq = float.MaxValue;
+                    for (int i = 0; i < destroyedPixels.Length; i++)
+                    {
+                        float2 localOffset = (float2)(pixel - destroyedPixels[i]) * localPixelSize;
+                        float2 worldOffset = math.mul(
+                            LocalToWorld,
+                            new float4(localOffset, 0f, 0f)).xy;
+                        nearestSq = math.min(nearestSq, math.lengthsq(worldOffset));
+                    }
+
+                    if (nearestSq <= radiusSq)
+                        SinkPixel(pixel, CraterDepth * math.saturate(1f - math.sqrt(nearestSq) / radius));
+                }
+            }
+        }
+
+        // Lowers a surviving pixel's height so holes read as dented craters; never raises it.
+        private void SinkPixel(int2 texturePixel, float depth)
+        {
+            if (depth <= 0f || !IsInsideRect(texturePixel))
+                return;
+
+            int pixelIndex =
+                texturePixel.y * TextureWidth + texturePixel.x;
+            if ((uint)pixelIndex >= (uint)Heights.Length ||
+                Pixels[pixelIndex].a == 0)
             {
                 return;
             }
+
+            Color32 height = Heights[pixelIndex];
+            int sunk = math.max(0, height.r - (int)math.round(depth * 255f));
+            height.r = height.g = height.b = (byte)sunk;
+            Heights[pixelIndex] = height;
+        }
+
+        private bool IsInsideRect(int2 texturePixel)
+        {
+            return texturePixel.x >= TextureRectMin.x &&
+                texturePixel.y >= TextureRectMin.y &&
+                texturePixel.x < TextureRectMin.x + TextureRectSize.x &&
+                texturePixel.y < TextureRectMin.y + TextureRectSize.y;
+        }
+
+        private void BrownPixel(int2 texturePixel, float strength)
+        {
+            if (strength <= 0f || !IsInsideRect(texturePixel))
+                return;
 
             int pixelIndex =
                 texturePixel.y * TextureWidth + texturePixel.x;

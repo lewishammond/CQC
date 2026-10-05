@@ -1,0 +1,32 @@
+{
+  "name": "com.pixellight.heightlit2d",
+  "version": "1.0.0",
+  "displayName": "Pixel Light 2D - Height Lit Sprites",
+  "description": "Pixel-art height-map lighting for URP 2D. Includes a Sprite Custom Lit shader graph with normals from a height map, per-light self-shadowing for Point/Spot lights (16 per camera + global, split-screen aware), cavity darkening, a Burst-jobbed light gatherer, and a Height Map Generator window that builds height maps from a sprite's albedo with a roundness control and a height painter.",
+  "unity": "6000.0",
+  "author": {
+    "name": "Lewis Hammond"
+  },
+  "keywords": [
+    "2d",
+    "lighting",
+    "pixel art",
+    "height map",
+    "self shadowing",
+    "urp"
+  ],
+  "dependencies": {
+    "com.unity.render-pipelines.universal": "17.0.0",
+    "com.unity.shadergraph": "17.0.0",
+    "com.unity.burst": "1.8.0",
+    "com.unity.collections": "2.4.0",
+    "com.unity.mathematics": "1.3.0"
+  },
+  "samples": [
+    {
+      "displayName": "Asteroid Demo",
+      "description": "An orbiting point light around a height-lit asteroid sprite.",
+      "path": "Samples~/AsteroidDemo"
+    }
+  ]
+}

@@ -52,17 +52,24 @@ namespace CQC.Game.Fracture
         [ReadOnly] public int CropWidth;
         [ReadOnly] public float ExposedEdgeDarkening;
         [ReadOnly] public int ExposedEdgeWidthPixels;
+        // Height map aligned with SourcePixels; empty when the sprite is not height-lit.
+        [ReadOnly] public NativeArray<Color32> SourceHeights;
 
         [WriteOnly] public NativeArray<Color32> CroppedPixels;
+        // Same length as CroppedPixels when SourceHeights is set, otherwise empty.
+        [WriteOnly] public NativeArray<Color32> CroppedHeights;
 
         public void Execute(int croppedIndex)
         {
             int x = croppedIndex % CropWidth + CropOffset.x;
             int y = croppedIndex / CropWidth + CropOffset.y;
             int sourceIndex = y * SourceWidth + x;
+            bool hasHeights = CroppedHeights.Length > 0;
             if (Labels[sourceIndex] != PieceIndex)
             {
                 CroppedPixels[croppedIndex] = default;
+                if (hasHeights)
+                    CroppedHeights[croppedIndex] = default;
                 return;
             }
 
@@ -70,14 +77,24 @@ namespace CQC.Game.Fracture
             if (ExposedEdgeDarkening <= 0f || !TouchesCutEdge(x, y))
             {
                 CroppedPixels[croppedIndex] = color;
+                if (hasHeights)
+                    CroppedHeights[croppedIndex] = SourceHeights[sourceIndex];
                 return;
             }
 
+            // Cut edges darken and, on height-lit sprites, sink by the same amount.
             float brightness = 1f - math.saturate(ExposedEdgeDarkening);
-            color.r = (byte)math.round(color.r * brightness);
-            color.g = (byte)math.round(color.g * brightness);
-            color.b = (byte)math.round(color.b * brightness);
-            CroppedPixels[croppedIndex] = color;
+            CroppedPixels[croppedIndex] = Scale(color, brightness);
+            if (hasHeights)
+                CroppedHeights[croppedIndex] = Scale(SourceHeights[sourceIndex], brightness);
+        }
+
+        private static Color32 Scale(Color32 color, float factor)
+        {
+            color.r = (byte)math.round(color.r * factor);
+            color.g = (byte)math.round(color.g * factor);
+            color.b = (byte)math.round(color.b * factor);
+            return color;
         }
 
         private bool TouchesCutEdge(int centerX, int centerY)

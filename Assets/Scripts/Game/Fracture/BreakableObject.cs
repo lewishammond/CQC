@@ -162,12 +162,14 @@ namespace CQC.Game.Fracture
         {
             public FragmentPixelData(
                 Color32[] pixels,
+                Color32[] heightPixels,
                 int width,
                 int height,
                 int2 offset,
                 int opaquePixelCount)
             {
                 Pixels = pixels;
+                HeightPixels = heightPixels;
                 Width = width;
                 Height = height;
                 Offset = offset;
@@ -175,6 +177,8 @@ namespace CQC.Game.Fracture
             }
 
             public Color32[] Pixels { get; }
+            /// <summary>Cropped _HeightMap pixels, or null when the source is not height-lit.</summary>
+            public Color32[] HeightPixels { get; }
             public int Width { get; }
             public int Height { get; }
             public int2 Offset { get; }
@@ -185,6 +189,7 @@ namespace CQC.Game.Fracture
         {
             public Sprite SourceSprite;
             public Color32[] SourcePixels;
+            public Color32[] SourceHeights;
             public int Width;
             public int Height;
             public uint RandomSeed;
@@ -481,6 +486,13 @@ namespace CQC.Game.Fracture
                 return;
             }
 
+            Color32[] sourceHeights = null;
+            if (HeightMapSource.TryGetHeightTexture(spriteRenderer, out Texture2D heightTexture) &&
+                !TryReadTextureRect(heightTexture, sourceSprite.textureRect, true, out sourceHeights))
+            {
+                sourceHeights = null;
+            }
+
             Vector2Int countRange = PieceCountRange;
             int requestedPieces = Mathf.Min(
                 Random.Range(countRange.x, countRange.y + 1),
@@ -496,6 +508,7 @@ namespace CQC.Game.Fracture
             {
                 SourceSprite = sourceSprite,
                 SourcePixels = sourcePixels,
+                SourceHeights = sourceHeights,
                 Width = width,
                 Height = height,
                 RandomSeed = randomSeed,
@@ -581,6 +594,7 @@ namespace CQC.Game.Fracture
                     : null;
                 Sprite sourceSprite = work.SourceSprite;
                 Color32[] sourcePixels = work.SourcePixels;
+                Color32[] sourceHeights = work.SourceHeights;
                 int width = work.Width;
                 int height = work.Height;
                 m_FractureVariationSeed = work.RandomSeed;
@@ -596,6 +610,7 @@ namespace CQC.Game.Fracture
                 await PrepareFractureAsync(
                     sourceSprite,
                     sourcePixels,
+                    sourceHeights,
                     width,
                     height,
                     labels,
@@ -610,6 +625,7 @@ namespace CQC.Game.Fracture
         private async Awaitable PrepareFractureAsync(
             Sprite sourceSprite,
             Color32[] sourcePixels,
+            Color32[] sourceHeights,
             int width,
             int height,
             int[] labels,
@@ -621,6 +637,7 @@ namespace CQC.Game.Fracture
                 FragmentPixelData[] fragmentPixelData =
                     BuildFragmentPixelData(
                         sourcePixels,
+                        sourceHeights,
                         labels,
                         width,
                         height,
@@ -748,14 +765,19 @@ namespace CQC.Game.Fracture
                 sourceSprite,
                 pixelData,
                 pieceIndex);
-            Sprite sprite = Sprite.Create(
+            Texture2D heightTexture = CreateFragmentHeightTexture(
+                sourceSprite,
+                pixelData,
+                pieceIndex);
+            Sprite sprite = HeightMapSource.CreateSprite(
                 texture,
                 new Rect(0f, 0f, pixelData.Width, pixelData.Height),
                 new Vector2(0.5f, 0.5f),
                 sourceSprite.pixelsPerUnit,
-                0,
-                SpriteMeshType.FullRect,
-                Vector4.zero);
+                Vector4.zero,
+                sourceSprite,
+                false,
+                heightTexture);
             sprite.name = $"{sourceSprite.name} Fragment {pieceIndex + 1}";
 
             Vector2 cropCenter = new Vector2(
@@ -799,7 +821,8 @@ namespace CQC.Game.Fracture
                 fragment,
                 sprite,
                 texture,
-                m_PreparedFragmentGroup);
+                m_PreparedFragmentGroup,
+                heightTexture);
 
             return fragment;
         }
@@ -828,6 +851,23 @@ namespace CQC.Game.Fracture
             // Fragment pixels are fully baked. TexturePixelReader can use its
             // GPU fallback if a fragment is configured for recursive damage,
             // so retaining a second CPU copy only wastes memory.
+            texture.Apply(false, true);
+            return texture;
+        }
+
+        private static Texture2D CreateFragmentHeightTexture(
+            Sprite sourceSprite,
+            FragmentPixelData pixelData,
+            int pieceIndex)
+        {
+            if (pixelData.HeightPixels == null)
+                return null;
+
+            Texture2D texture = HeightMapSource.CreateHeightTexture(
+                pixelData.Width,
+                pixelData.Height,
+                $"{sourceSprite.texture.name} Height Fragment {pieceIndex + 1}");
+            texture.SetPixels32(pixelData.HeightPixels);
             texture.Apply(false, true);
             return texture;
         }
@@ -1241,6 +1281,7 @@ namespace CQC.Game.Fracture
 
         private static FragmentPixelData[] BuildFragmentPixelData(
             Color32[] source,
+            Color32[] sourceHeights,
             int[] labels,
             int width,
             int height,
@@ -1251,6 +1292,10 @@ namespace CQC.Game.Fracture
             using var nativeSource = new NativeArray<Color32>(
                 source,
                 Allocator.TempJob);
+            bool hasHeights = sourceHeights != null && sourceHeights.Length == source.Length;
+            using var nativeHeights = hasHeights
+                ? new NativeArray<Color32>(sourceHeights, Allocator.TempJob)
+                : new NativeArray<Color32>(0, Allocator.TempJob);
             using var nativeLabels = new NativeArray<int>(
                 labels,
                 Allocator.TempJob);
@@ -1271,6 +1316,7 @@ namespace CQC.Game.Fracture
             }.Schedule(pieceCount, 1).Complete();
 
             var croppedPixels = new NativeArray<Color32>[pieceCount];
+            var croppedHeights = new NativeArray<Color32>[pieceCount];
             var result = new FragmentPixelData[pieceCount];
             JobHandle cropHandle = default;
             try
@@ -1286,6 +1332,10 @@ namespace CQC.Game.Fracture
                         cropWidth * cropHeight,
                         Allocator.TempJob,
                         NativeArrayOptions.UninitializedMemory);
+                    croppedHeights[pieceIndex] = new NativeArray<Color32>(
+                        hasHeights ? cropWidth * cropHeight : 0,
+                        Allocator.TempJob,
+                        NativeArrayOptions.UninitializedMemory);
                     JobHandle pieceHandle = new CropFragmentPixelsJob
                     {
                         SourcePixels = nativeSource,
@@ -1297,7 +1347,9 @@ namespace CQC.Game.Fracture
                         CropWidth = cropWidth,
                         ExposedEdgeDarkening = exposedEdgeDarkening,
                         ExposedEdgeWidthPixels = exposedEdgeWidthPixels,
-                        CroppedPixels = croppedPixels[pieceIndex]
+                        SourceHeights = nativeHeights,
+                        CroppedPixels = croppedPixels[pieceIndex],
+                        CroppedHeights = croppedHeights[pieceIndex]
                     }.Schedule(croppedPixels[pieceIndex].Length, 64);
                     cropHandle = JobHandle.CombineDependencies(
                         cropHandle,
@@ -1314,6 +1366,7 @@ namespace CQC.Game.Fracture
                     int cropHeight = math.max(1, pieceBounds.w - pieceBounds.y);
                     result[pieceIndex] = new FragmentPixelData(
                         croppedPixels[pieceIndex].ToArray(),
+                        hasHeights ? croppedHeights[pieceIndex].ToArray() : null,
                         cropWidth,
                         cropHeight,
                         pieceBounds.xy,
@@ -1327,6 +1380,8 @@ namespace CQC.Game.Fracture
                 {
                     if (croppedPixels[i].IsCreated)
                         croppedPixels[i].Dispose();
+                    if (croppedHeights[i].IsCreated)
+                        croppedHeights[i].Dispose();
                 }
             }
 
@@ -1340,20 +1395,32 @@ namespace CQC.Game.Fracture
             out int height)
         {
             Rect rect = sprite.textureRect;
-            int rectX = Mathf.RoundToInt(rect.x);
-            int rectY = Mathf.RoundToInt(rect.y);
             width = Mathf.RoundToInt(rect.width);
             height = Mathf.RoundToInt(rect.height);
+            return TryReadTextureRect(sprite.texture, rect, false, out pixels);
+        }
+
+        // Linear reads keep data textures (height maps) byte-exact.
+        private static bool TryReadTextureRect(
+            Texture2D texture,
+            Rect rect,
+            bool linear,
+            out Color32[] pixels)
+        {
+            int rectX = Mathf.RoundToInt(rect.x);
+            int rectY = Mathf.RoundToInt(rect.y);
+            int width = Mathf.RoundToInt(rect.width);
+            int height = Mathf.RoundToInt(rect.height);
             pixels = null;
 
             if (width <= 0 || height <= 0)
                 return false;
 
             var fullTexturePixels = new NativeArray<Color32>(
-                sprite.texture.width * sprite.texture.height,
+                texture.width * texture.height,
                 Allocator.Temp,
                 NativeArrayOptions.UninitializedMemory);
-            if (!TexturePixelReader.CopyTo(sprite.texture, fullTexturePixels))
+            if (!TexturePixelReader.CopyTo(texture, fullTexturePixels, linear))
             {
                 fullTexturePixels.Dispose();
                 return false;
@@ -1364,7 +1431,7 @@ namespace CQC.Game.Fracture
                 pixels = new Color32[width * height];
                 for (int y = 0; y < height; y++)
                 {
-                    int sourceStart = (rectY + y) * sprite.texture.width + rectX;
+                    int sourceStart = (rectY + y) * texture.width + rectX;
                     for (int x = 0; x < width; x++)
                         pixels[y * width + x] = fullTexturePixels[sourceStart + x];
                 }

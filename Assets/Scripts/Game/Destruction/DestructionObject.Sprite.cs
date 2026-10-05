@@ -8,11 +8,29 @@ namespace CQC.Game.Destruction
     {
         private Sprite runtimeSprite;
         private Texture2D runtimeTexture;
+        private Texture2D runtimeHeightTexture;
 
         private void ReplaceSprite(
             Sprite oldSprite,
             NativeArray<Color32> pixels)
         {
+            bool hasHeights = workingHeights.IsCreated && workingHeights.Length == pixels.Length;
+
+            // Later batches only rewrite the runtime textures the current sprite already uses.
+            if (oldSprite == runtimeSprite &&
+                runtimeTexture != null &&
+                hasHeights == (runtimeHeightTexture != null))
+            {
+                runtimeTexture.SetPixelData(pixels, 0);
+                runtimeTexture.Apply(false);
+                if (hasHeights)
+                {
+                    runtimeHeightTexture.SetPixelData(workingHeights, 0);
+                    runtimeHeightTexture.Apply(false);
+                }
+                return;
+            }
+
             var texture = new Texture2D(
                 oldSprite.texture.width,
                 oldSprite.texture.height,
@@ -27,19 +45,32 @@ namespace CQC.Game.Destruction
             texture.SetPixelData(pixels, 0);
             texture.Apply(false);
 
-            Sprite sprite = Sprite.Create(
+            Texture2D heightTexture = null;
+            if (hasHeights)
+            {
+                heightTexture = HeightMapSource.CreateHeightTexture(
+                    texture.width,
+                    texture.height,
+                    $"{oldSprite.texture.name} Height (Destructible)");
+                heightTexture.SetPixelData(workingHeights, 0);
+                heightTexture.Apply(false);
+            }
+
+            Sprite sprite = HeightMapSource.CreateSprite(
                 texture,
                 oldSprite.rect,
                 oldSprite.pivot / oldSprite.rect.size,
                 oldSprite.pixelsPerUnit,
-                0,
-                SpriteMeshType.FullRect,
-                oldSprite.border);
+                oldSprite.border,
+                oldSprite,
+                true,
+                heightTexture);
             sprite.name = $"{oldSprite.name} (Destructible)";
 
             spriteRenderer.sprite = sprite;
             DestroyRuntimeAssets();
             runtimeTexture = texture;
+            runtimeHeightTexture = heightTexture;
             runtimeSprite = sprite;
         }
 
@@ -51,8 +82,12 @@ namespace CQC.Game.Destruction
             if (runtimeTexture != null)
                 Destroy(runtimeTexture);
 
+            if (runtimeHeightTexture != null)
+                Destroy(runtimeHeightTexture);
+
             runtimeSprite = null;
             runtimeTexture = null;
+            runtimeHeightTexture = null;
         }
     }
 }

@@ -14,6 +14,8 @@ namespace CQC.Game.Destruction
         private readonly List<RunningCollisionJob> runningCollisionJobs = new();
 
         private NativeArray<Color32> workingPixels;
+        // Same size as workingPixels when the sprite has a _HeightMap, otherwise empty.
+        private NativeArray<Color32> workingHeights;
         private NativeArray<byte> colliderEdges;
         private NativeList<int2> contourTraceVertices;
         private NativeList<float2> colliderVertices;
@@ -115,6 +117,7 @@ namespace CQC.Game.Destruction
                 workingPixels = default;
                 return;
             }
+            BeginHeightBatch(sprite);
             colliderEdges = new NativeArray<byte>(
                 math.max(1, (rectWidth + 1) * (rectHeight + 1)),
                 Allocator.Persistent,
@@ -153,6 +156,24 @@ namespace CQC.Game.Destruction
                 initialRegionJob.Execute();
                 previousOpaqueRegionCount = opaqueRegionCount[0];
             }
+        }
+
+        private void BeginHeightBatch(Sprite sprite)
+        {
+            if (HeightMapSource.TryGetHeightTexture(spriteRenderer, out Texture2D heightTexture))
+            {
+                workingHeights = new NativeArray<Color32>(
+                    workingPixels.Length,
+                    Allocator.Persistent,
+                    NativeArrayOptions.UninitializedMemory);
+                if (HeightMapSource.CopyHeights(heightTexture, workingHeights))
+                    return;
+
+                workingHeights.Dispose();
+            }
+
+            // Jobs need a valid container, so an empty one means "no height map".
+            workingHeights = new NativeArray<Color32>(0, Allocator.Persistent);
         }
 
         private bool CreateHoleJob(
@@ -197,9 +218,12 @@ namespace CQC.Game.Destruction
                     settings.BrowningStrength * DestructionMultiplier,
                 BrowningRadius =
                     settings.BrowningRadius * DestructionMultiplier,
+                CraterDepth = settings.CraterDepth * DestructionMultiplier,
+                CraterRadius = settings.CraterRadius * DestructionMultiplier,
                 FlipX = spriteRenderer.flipX,
                 FlipY = spriteRenderer.flipY,
                 Pixels = pixels,
+                Heights = workingHeights,
                 DestroyedPixelCount = destroyedPixelCount,
                 random = Unity.Mathematics.Random.CreateFromIndex(Time.timeAsRational.Ticks.Numerator)
             };
@@ -331,6 +355,9 @@ namespace CQC.Game.Destruction
         {
             if (workingPixels.IsCreated)
                 workingPixels.Dispose();
+
+            if (workingHeights.IsCreated)
+                workingHeights.Dispose();
 
             if (colliderEdges.IsCreated)
                 colliderEdges.Dispose();

@@ -32,6 +32,7 @@ namespace CQC.Game.Destruction.Tests
                 1,
                 Allocator.TempJob);
             var destructionMap = new NativeArray<byte>(0, Allocator.TempJob);
+            var heights = new NativeArray<Color32>(0, Allocator.TempJob);
             var destroyedPixelCount = new NativeArray<int>(1, Allocator.TempJob);
             var edges = new NativeArray<byte>(
                 (size + 1) * (size + 1),
@@ -76,7 +77,8 @@ namespace CQC.Game.Destruction.Tests
                     DestructionMap = destructionMap,
                     DestroyedPixelCount = destroyedPixelCount,
                     random = new Unity.Mathematics.Random(1),
-                    Pixels = pixels
+                    Pixels = pixels,
+                    Heights = heights
                 };
                 JobHandle holeHandle = holeJob.Schedule();
 
@@ -123,6 +125,7 @@ namespace CQC.Game.Destruction.Tests
                 collisionResult.Dispose();
                 destroyedPixelCount.Dispose();
                 destructionMap.Dispose();
+                heights.Dispose();
                 pixels.Dispose();
             }
         }
