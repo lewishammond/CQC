@@ -24,6 +24,19 @@ namespace CQC.Game.UI.InputGlyphs
         private InputActionAsset actions;
         private InputGlyphSet currentSet = InputGlyphSet.None;
 
+        /// <summary>The text with its [Input:Map/Action] tokens; setting it re-renders the glyphs.</summary>
+        public string Template
+        {
+            get => template;
+            set
+            {
+                if (template == value)
+                    return;
+                template = value;
+                Refresh();
+            }
+        }
+
         private void OnEnable()
         {
             ControlGlyphs.ControlsChanged += Refresh;

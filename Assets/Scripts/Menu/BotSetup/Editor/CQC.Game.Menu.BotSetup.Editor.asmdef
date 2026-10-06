@@ -1,0 +1,31 @@
+{
+    "name": "CQC.Game.Menu.BotSetup.Editor",
+    "rootNamespace": "CQC.Game.Menu.BotSetup.Editor",
+    "references": [
+        "Unity.ugui",
+        "Unity.TextMeshPro",
+        "Unity.InputSystem",
+        "CQC.Game.UI.InputGlyphs",
+        "CQC.Game.Menu.BotSetup",
+        "CQC.Game.Menu.PlaylistMenu",
+        "CQC.Game.Menu.PlayerJoin.Ready",
+        "CQC.Game.Menu.PlayerJoin.Registration",
+        "CQC.Game.Player.Names",
+        "CQC.Game.Menu.GameModeSelect",
+        "CQC.Game.Menu.Transitions",
+        "Eflatun.SceneReference",
+        "Eflatun.SceneReference.Editor",
+        "CQC.Game.Palette"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using CQC.Game.Ship;
 using CQC.Game.ShipDefinition;
 using CQC.Game.ShipSpawner;
 using CQC.Game.Utils;
@@ -44,6 +45,7 @@ namespace CQC.Game.Loading
                     m_Coordinator.m_PlayerShips.AddRange(spawnedShips.Ships);
                     foreach (var (player, ship) in spawnedShips.ShipsByPlayer)
                         m_Coordinator.m_PlayerShipsByPlayer.Add(player, ship);
+                    ApplyMatchSettings(loadingParams.Match, spawnedShips.Ships);
 
                     SetupPlayerCameras(loadingParams.Players);
 
@@ -56,6 +58,18 @@ namespace CQC.Game.Loading
                 {
                     m_Coordinator.Fail(exception.Message);
                     return false;
+                }
+            }
+
+            // Ships start with the match's flight assist; pilots can still toggle it from there.
+            private static void ApplyMatchSettings(MatchSettings match, IEnumerable<GameObject> ships)
+            {
+                if (match == null)
+                    return;
+                foreach (var ship in ships) {
+                    var movement = ship != null ? ship.GetComponentInChildren<ShipMovement>(true) : null;
+                    if (movement != null)
+                        movement.SetFlightAssist(match.FlightAssist);
                 }
             }
 

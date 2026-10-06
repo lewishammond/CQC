@@ -19,34 +19,29 @@ namespace CQC.Game.Menu.PlayerJoin
         private readonly Dictionary<IPlayer, int> m_LeaveConsumedFrame = new();
         private readonly HashSet<IPlayer> m_NameUiOpenPlayers = new();
         private IPlayerDatabase m_PlayerDatabase;
-        // Everyone was ready but the player count didn't suit the playlist; a leave can then complete the ready-up.
+        // Everyone was ready but there were more players than the playlist allows; a leave can then complete the ready-up.
         private bool m_ReadyBlockedByPlayerCount;
 
         public event System.Action<IPlayer, bool> ReadyChanged;
-        /// <summary>Raised when every joined player becomes ready; the ready countdown starts here.</summary>
+        /// <summary>Raised when every joined player becomes ready; the join menu moves on to Bot Setup here.</summary>
         [FormerlySerializedAs("onAllReady")]
         public UnityEvent OnEveryoneReady;
-        /// <summary>Raised when the ready countdown finishes and the game can load.</summary>
-        public UnityEvent OnReadyToLoad;
 
         public int ReadyCount => m_ReadyPlayers.Count;
 
-        /// <summary>Player counts the active playlist allows; <see cref="PlayerRange.Any"/> without one.</summary>
-        public static PlayerRange AllowedPlayerCounts
-        {
-            get
-            {
-                var playlist = GameStartupInfo.CurrentPlaylist;
-                return playlist != null && !playlist.IsEmpty ? playlist.PlayerRange : PlayerRange.Any;
-            }
-        }
-
-        /// <summary>Whether the joined player count suits every playlist entry.</summary>
-        public bool PlayerCountAllowed => m_PlayerDatabase != null && AllowedPlayerCounts.Contains(m_PlayerDatabase.PlayerCount);
+        /// <summary>Total player counts (humans + bots) the active playlist allows; <see cref="PlayerRange.Any"/> without one.</summary>
+        public static PlayerRange AllowedPlayerCounts => GameStartupInfo.AllowedPlayerCounts;
 
         /// <summary>
-        /// True once every currently-joined player is ready (requires at least one player) and the player count suits
-        /// the playlist.
+        /// Whether the joined player count can go on to Bot Setup: at least one and no more than the playlist allows.
+        /// Bots fill any shortfall below the playlist's minimum.
+        /// </summary>
+        public bool PlayerCountAllowed => m_PlayerDatabase != null &&
+                                          PlaylistRules.HumanRange(AllowedPlayerCounts).Contains(m_PlayerDatabase.PlayerCount);
+
+        /// <summary>
+        /// True once every currently-joined player is ready (requires at least one player) and there aren't more
+        /// players than the playlist allows.
         /// </summary>
         public bool AllReady => EveryJoinedPlayerReady && PlayerCountAllowed;
 
@@ -121,7 +116,7 @@ namespace CQC.Game.Menu.PlayerJoin
 
             m_ReadyBlockedByPlayerCount = EveryJoinedPlayerReady && !PlayerCountAllowed;
             if (m_ReadyBlockedByPlayerCount)
-                Debug.Log($"[PlayerReady] Everyone is ready, but the playlist needs {AllowedPlayerCounts} players.", this);
+                Debug.Log($"[PlayerReady] Everyone is ready, but the playlist allows at most {AllowedPlayerCounts.Max} players.", this);
 
             if (ready && AllReady)
             {
@@ -131,9 +126,6 @@ namespace CQC.Game.Menu.PlayerJoin
                 OnEveryoneReady?.Invoke();
             }
         }
-
-        /// <summary>Called by the ready countdown once it finishes.</summary>
-        public void NotifyReadyToLoad() => OnReadyToLoad?.Invoke();
 
         /// <summary>
         /// Marks that this player's leave/exit input was already handled this frame (e.g. un-readying,

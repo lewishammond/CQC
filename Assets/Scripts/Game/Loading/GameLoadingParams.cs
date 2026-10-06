@@ -19,6 +19,10 @@ namespace CQC.Game.Loading
         public Playlist Playlist;
         /// <summary>Index of this match's entry in <see cref="Playlist"/>; -1 without a playlist.</summary>
         public int PlaylistIndex = -1;
+        /// <summary>AI bots joining the players; never null. <see cref="BotSettings.Count"/> is already clamped to fit the match.</summary>
+        public BotSettings Bots = new();
+        /// <summary>Rules for every ship in the match; never null.</summary>
+        public MatchSettings Match = new();
 
         private readonly IPlayerDatabase m_PlayerDatabase;
         private Dictionary<IPlayer, IShipDefinition> m_PlayersToShips;
@@ -30,6 +34,9 @@ namespace CQC.Game.Loading
 
         public IReadOnlyList<IPlayer> Players => m_PlayerDatabase.Players;
         public int PlayerCount => m_PlayerDatabase.PlayerCount;
+        public int BotCount => Bots?.Count ?? 0;
+        /// <summary>Players plus bots.</summary>
+        public int TotalCombatants => PlayerCount + BotCount;
 
         public void SetShipForPlayer(IPlayer player, IShipDefinition ship)
         {

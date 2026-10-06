@@ -86,6 +86,31 @@ namespace CQC.Game.Playlists
         /// <summary>Whether the mode has any map, unlocked in this build, to be played on at all.</summary>
         public static bool HasPlayableMap(GameModeDescription mode) => !RangeOf(mode, null).IsEmpty;
 
+        /// <summary>
+        /// Human player counts that can ready up under <paramref name="allowed"/>: at least one, at most its max. Bots
+        /// make up any shortfall below its min.
+        /// </summary>
+        public static PlayerRange HumanRange(PlayerRange allowed)
+            => allowed.IsEmpty ? PlayerRange.Empty : new PlayerRange(1, allowed.Max);
+
+        /// <summary>
+        /// Bot counts that, added to <paramref name="humans"/>, fit <paramref name="allowed"/>. Its min is the bots the
+        /// match needs (0 unless short of players); empty when the humans alone don't fit.
+        /// </summary>
+        public static PlayerRange BotRange(PlayerRange allowed, int humans)
+        {
+            if (!HumanRange(allowed).Contains(humans))
+                return PlayerRange.Empty;
+            return new PlayerRange(Math.Max(0, allowed.Min - humans), allowed.Max - humans);
+        }
+
+        /// <summary><paramref name="bots"/> clamped to <see cref="BotRange"/>; 0 when the humans alone don't fit.</summary>
+        public static int ClampBots(PlayerRange allowed, int humans, int bots)
+        {
+            var range = BotRange(allowed, humans);
+            return range.IsEmpty ? 0 : Math.Clamp(bots, range.Min, range.Max);
+        }
+
         /// <summary>Text for why a mode/map can't join the playlist, e.g. "Needs 2-4 players · Playlist: 1".</summary>
         public static string IncompatibleReason(PlayerRange needed, PlayerRange allowed, string format = "Needs {0} players · Playlist: {1}")
             => string.Format(format, needed, allowed);

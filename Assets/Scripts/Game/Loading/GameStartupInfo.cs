@@ -26,6 +26,8 @@ namespace CQC.Game.Loading
         private readonly Playlist m_Playlist = new();
         private int m_PlaylistIndex;
         private readonly System.Random m_Random = new();
+        private BotSettings m_Bots = new();
+        private MatchSettings m_Match = new();
 
         /// <summary>True once a game mode has been chosen or the playlist has entries, i.e. there is a match waiting to be loaded.</summary>
         public static bool HasPendingGame => s_Instance != null && (s_Instance.m_GameMode != null || !s_Instance.m_Playlist.IsEmpty);
@@ -42,6 +44,22 @@ namespace CQC.Game.Loading
         public static int PlaylistIndex {
             get => s_Instance != null ? s_Instance.m_PlaylistIndex : 0;
             set => GetOrCreate().m_PlaylistIndex = Mathf.Max(0, value);
+        }
+
+        /// <summary>Bots chosen on the Bot Setup screen. Kept between matches so the choices carry over.</summary>
+        public static BotSettings Bots => GetOrCreate().m_Bots;
+
+        /// <summary>Rules chosen on the Match Settings screen. Kept between matches so the choices carry over.</summary>
+        public static MatchSettings Match => GetOrCreate().m_Match;
+
+        /// <summary>Total player counts (humans + bots) the active playlist allows; <see cref="PlayerRange.Any"/> without one.</summary>
+        public static PlayerRange AllowedPlayerCounts
+        {
+            get
+            {
+                var playlist = CurrentPlaylist;
+                return playlist != null && !playlist.IsEmpty ? playlist.PlayerRange : PlayerRange.Any;
+            }
         }
 
         public static IGameModeDescription GameMode => s_Instance != null ? s_Instance.m_GameMode : null;
@@ -81,6 +99,10 @@ namespace CQC.Game.Loading
             }
 
             var info = s_Instance;
+            int humans = playerDatabase.PlayerCount;
+            var bots = info.m_Bots.Clone();
+            // Bot Setup already holds the count in range; this only matters if the roster changed since.
+            bots.SetCount(PlaylistRules.ClampBots(AllowedPlayerCounts, humans, bots.Count), PilotNames(playerDatabase));
             if (!info.m_Playlist.IsEmpty)
             {
                 int index = Mathf.Clamp(info.m_PlaylistIndex, 0, info.m_Playlist.Count - 1);
@@ -91,7 +113,7 @@ namespace CQC.Game.Loading
                     GameModeImplementationPrefab = entry.Mode.Implementation,
                     Map = entry.Variant != null
                         ? entry.Variant
-                        : PlaylistRules.PickRandomMap(entry.Mode, playerDatabase.PlayerCount, info.m_Random),
+                        : PlaylistRules.PickRandomMap(entry.Mode, humans + bots.Count, info.m_Random),
                     Playlist = info.m_Playlist,
                     PlaylistIndex = index
                 };
@@ -106,6 +128,9 @@ namespace CQC.Game.Loading
                 };
             }
 
+            loadingParams.Bots = bots;
+            loadingParams.Match = info.m_Match.Clone();
+
             foreach (var player in playerDatabase.Players)
             {
                 if (!info.m_ShipsByPlayer.TryGetValue(player, out var ship))
@@ -117,6 +142,12 @@ namespace CQC.Game.Loading
             }
 
             return true;
+        }
+
+        private static IEnumerable<string> PilotNames(IPlayerDatabase playerDatabase)
+        {
+            foreach (var player in playerDatabase.Players)
+                yield return player.PilotName;
         }
 
         /// <summary>Clears the one-off mode, map and ship choices once a match has been built, keeping the playlist.</summary>
@@ -153,6 +184,8 @@ namespace CQC.Game.Loading
             info.m_ShipsByPlayer.Clear();
             info.m_Playlist.Clear();
             info.m_PlaylistIndex = 0;
+            info.m_Bots = new BotSettings();
+            info.m_Match = new MatchSettings();
 
             if (Application.isPlaying)
                 Destroy(info.gameObject);
