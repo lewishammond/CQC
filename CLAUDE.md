@@ -41,6 +41,7 @@ CQC is a **top-down space game** built in Unity `6000.7.0b1` (URP, Input System,
 - Treat `ProjectSettings`, Addressables data, and build profiles as project-wide changes and call them out explicitly.
 - The working tree often contains unrelated uncommitted changes (scenes, prefabs, generated glyphs). Do not revert or stage files you did not change.
 - Top-down game: mind the movement plane and axis conventions (check the surrounding Ship/Physics code before assuming XY vs XZ, and whether 2D or 3D physics is used).
+- Code must ALWAYS compile with zero warnings from new or modified code (including analyzer warnings such as UAL0010/UAL0013 — add `[AutoStaticsCleanup]`/`[NoAutoStaticsCleanup]` to types with statics). Check the console after every compile and fix warnings before moving on.
 - Avoid per-frame allocations in gameplay code; use the existing `Utils.ObjectPool` for frequently spawned objects.
 - Follow C# style from `AGENTS.md`: four-space indent, same-line braces, PascalCase public members, camelCase locals, `I` prefix for interfaces.
 

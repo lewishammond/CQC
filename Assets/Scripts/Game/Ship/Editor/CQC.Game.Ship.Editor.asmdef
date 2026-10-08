@@ -1,0 +1,22 @@
+{
+  "name": "CQC.Game.Ship.Editor",
+  "rootNamespace": "CQC.Game.Ship.Editor",
+  "references": [
+    "CQC.Game.Ship",
+    "CQC.Game.Palette",
+    "CQC.Game.Physics",
+    "Unity.InputSystem",
+    "Unity.U2D.Physics"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

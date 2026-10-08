@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bc8aa49923394a1fbaf9e05625a5262c, type: 3}
+  m_Name: Drifter
+  m_EditorClassIdentifier: CQC.Game.Ship::CQC.Game.Ship.ShipMovementProfile
+  topSpeed: 16.800001
+  accelTime: 0.17411011
+  stopTime: 0.21763764
+  grip: 0.46530244
+  strafeEfficiency: 0.72
+  reverseEfficiency: 0.66
+  faceMoveWhenNotAiming: 1
+  turnSettleTime: 0.096659094
+  maxTurnRate: 1998
+  driftThrustAccel: 45
+  driftMaxSpeed: 33.600002
+  driftDrag: 0
+  boostSpeedMultiplier: 1.575
+  boostDrainPerSecond: 38.236816
+  boostHoldDelay: 0.15
+  dashSpeed: 46.200005
+  dashDuration: 0.15
+  dashCost: 35
+  dashCooldown: 0.4
+  dashRecoverTime: 0.3
+  energyMax: 100
+  energyRegenPerSecond: 38.4
+  regenDelay: 0.6
+  momentumCarry: 0.9
+  turnSpeedPenalty: 0.04500001
+  inputWindUp: 0.013500001
+  accelCurve: 0
+  brakeCurve: -0.8
+  pivotTurnMultiplier: 1.56
+  highSpeedTurnMultiplier: 0.865
+  driftSteering: 2
+  driftTurnMultiplier: 1.15
+  driftAssist: 0
+  collisionMassScale: 0.76676524
+  bounciness: 0.435
+  wallFriction: 0.050000012
+  targets:
+    timeToTopSpeed: 0.25
+    stopTime: 0.3
+    turn180Time: 0.2
+    turnOvershoot: 3
+    boostDuration: 1.5
+    dashExtraDistance: 1.5

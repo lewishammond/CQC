@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bc8aa49923394a1fbaf9e05625a5262c, type: 3}
+  m_Name: Tank
+  m_EditorClassIdentifier: CQC.Game.Ship::CQC.Game.Ship.ShipMovementProfile
+  topSpeed: 9.6
+  accelTime: 0.26390156
+  stopTime: 0.32987696
+  grip: 2.0665412
+  strafeEfficiency: 0.51
+  reverseEfficiency: 0.405
+  faceMoveWhenNotAiming: 1
+  turnSettleTime: 0.23277684
+  maxTurnRate: 1062
+  driftThrustAccel: 20.25
+  driftMaxSpeed: 12
+  driftDrag: 1.125
+  boostSpeedMultiplier: 1.4475
+  boostDrainPerSecond: 22.73575
+  boostHoldDelay: 0.15
+  dashSpeed: 22.800001
+  dashDuration: 0.15
+  dashCost: 35
+  dashCooldown: 0.4
+  dashRecoverTime: 0.3
+  energyMax: 100
+  energyRegenPerSecond: 50.4
+  regenDelay: 0.6
+  momentumCarry: 0.15
+  turnSpeedPenalty: 0.3825
+  inputWindUp: 0.13537501
+  accelCurve: -0.7
+  brakeCurve: -0.39999998
+  pivotTurnMultiplier: 1.04
+  highSpeedTurnMultiplier: 0.5725
+  driftSteering: 23
+  driftTurnMultiplier: 1.15
+  driftAssist: 0.2625
+  collisionMassScale: 3.1402745
+  bounciness: 0.07750001
+  wallFriction: 0.8
+  targets:
+    timeToTopSpeed: 0.25
+    stopTime: 0.3
+    turn180Time: 0.2
+    turnOvershoot: 3
+    boostDuration: 1.5
+    dashExtraDistance: 1.5

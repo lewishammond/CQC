@@ -37,6 +37,7 @@ namespace CQC.Game.ShipDefinition
 
             if (newMovement != shipMovement)
             {
+                shipMovement = newMovement;
                 EditorUtility.SetDirty(this);
             }
 

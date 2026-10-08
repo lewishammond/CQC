@@ -1,63 +1,191 @@
-﻿using UnityEngine;
+using System;
+using UnityEngine;
 
 namespace CQC.Game.Ship
 {
+    /// <summary>
+    /// How a ship flies. Every stat is in units/second, seconds or degrees, so the same numbers feel the same
+    /// on any hull regardless of mass (mass only matters when ships collide).
+    /// Edit through the custom inspector: feel sliders up top, live response graphs, raw stats below.
+    /// </summary>
     [CreateAssetMenu(fileName = "Ship Movement", menuName = "CQC/Ship Movement Profile", order = 0)]
     public class ShipMovementProfile : ScriptableObject
     {
-        [Header("Rotation")]
-        [SerializeField] internal float torqueStrength = 500f;
-        [SerializeField, Range(0,1)] internal float dampingPercent = 0.91f;
-        [SerializeField] internal float rotationDeadZone = 2f;
-        [SerializeField] internal float maxTorque = 500f;
-        [SerializeField] internal float maxAngularVelocity = 720f;
-        [SerializeField] internal float flightAssistOffTorqueMultiplier = 0.25f;
-        [SerializeField] internal float angularVelocityDeadZone = 0.5f;
+        [Header("Handling (Flight Assist On)")]
+        [Tooltip("Cruise speed when flying straight ahead, in units per second.")]
+        [SerializeField, Min(0.1f)] internal float topSpeed = 12f;
+        [Tooltip("Seconds to go from standstill to top speed.")]
+        [SerializeField, Min(0.01f)] internal float accelTime = 0.2f;
+        [Tooltip("Seconds to stop from top speed after letting go of the stick.")]
+        [SerializeField, Min(0.01f)] internal float stopTime = 0.25f;
+        [Tooltip("How hard the ship cancels sideways or backwards velocity when you change direction, relative to its acceleration. Lower = more slide.")]
+        [SerializeField, Range(0.1f, 4f)] internal float grip = 1.25f;
+        [Tooltip("Speed multiplier when moving sideways to the nose.")]
+        [SerializeField, Range(0f, 1f)] internal float strafeEfficiency = 0.8f;
+        [Tooltip("Speed multiplier when moving directly away from the nose.")]
+        [SerializeField, Range(0f, 1f)] internal float reverseEfficiency = 0.65f;
+        [Tooltip("With no aim input, turn to face the move direction.")]
+        [SerializeField] internal bool faceMoveWhenNotAiming = true;
 
-        [Header("Movement")]
-        [SerializeField] internal float thrustStrength = 500f;
-        [SerializeField] internal float maxSpeed = 10f;
-        [SerializeField] internal float linearDamping = 3f;
-        [SerializeField] internal float linearVelocityDeadZone = 0.05f;
-        [Tooltip("X is the dot product: -1 = facing away, 0 = perpendicular, 1 = facing the movement input. Y is the thrust multiplier.")]
-        [SerializeField] internal AnimationCurve movementAssistCurve = new AnimationCurve(
-            new Keyframe(-1f, 0.1f),
-            new Keyframe(0f, 0.15f),
-            new Keyframe(0.3f, 0.5f),
-            new Keyframe(1f, 1f));
+        [Header("Turning")]
+        [Tooltip("Seconds for the nose to settle (within 5%) on the aim direction. Critically damped: never overshoots.")]
+        [SerializeField, Min(0.01f)] internal float turnSettleTime = 0.12f;
+        [Tooltip("Turn speed cap in degrees per second. Lower makes big turns feel heavier.")]
+        [SerializeField, Min(1f)] internal float maxTurnRate = 1800f;
 
-        [Header("Flight Assist")]
-        [Tooltip("When enabled, the ship removes residual angular velocity when it reaches its target rotation.")]
-        [Header("Flight Assist On")]
-        [Range(0f, 5f)] [SerializeField] internal float rotationalFlightAssistOnStrength = 1f;
-        [Range(0f, 5f)] [SerializeField] internal float linearFlightAssistOnStrength = 3f;
+        [Header("Drift (Flight Assist Off)")]
+        [Tooltip("Thrust along the nose in units/second². The stick is the throttle; the aim picks the direction.")]
+        [SerializeField, Min(0f)] internal float driftThrustAccel = 28f;
+        [Tooltip("Speed cap while drifting.")]
+        [SerializeField, Min(0.1f)] internal float driftMaxSpeed = 18f;
+        [Tooltip("Fraction of speed lost per second while drifting. 0 = pure Newtonian.")]
+        [SerializeField, Range(0f, 3f)] internal float driftDrag = 0.15f;
 
-        [Header("Flight Assist Off")]
-        [Range(0f, 5f)] [SerializeField] internal float rotationalFlightAssistOffStrength = 0.3f;
-        [Range(0f, 5f)] [SerializeField] internal float linearFlightAssistOffStrength = 0.0f;
-        
-        internal float AngularDamping => torqueStrength * dampingPercent;
-        internal float LinearDamping => linearDamping;
+        [Header("Boost (Hold)")]
+        [Tooltip("Top speed and acceleration multiplier while boost is held.")]
+        [SerializeField, Range(1f, 3f)] internal float boostSpeedMultiplier = 1.5f;
+        [Tooltip("Energy drained per second while boosting.")]
+        [SerializeField, Min(0f)] internal float boostDrainPerSecond = 40f;
+        [Tooltip("Seconds the button must be held before boost starts (the dash plays first).")]
+        [SerializeField, Min(0f)] internal float boostHoldDelay = 0.15f;
 
-        internal float EvaluateThrustMultiplier(float facingDot) => Mathf.Max(0f, movementAssistCurve.Evaluate(facingDot));
+        [Header("Dash (Press)")]
+        [Tooltip("Speed snapped to at the start of a dash.")]
+        [SerializeField, Min(0f)] internal float dashSpeed = 30f;
+        [Tooltip("Seconds the dash holds its speed.")]
+        [SerializeField, Min(0.01f)] internal float dashDuration = 0.15f;
+        [Tooltip("Energy spent per dash.")]
+        [SerializeField, Min(0f)] internal float dashCost = 35f;
+        [Tooltip("Seconds after a dash ends before another dash is allowed.")]
+        [SerializeField, Min(0f)] internal float dashCooldown = 0.4f;
+        [Tooltip("Seconds to bleed back from dash speed to top speed after the dash.")]
+        [SerializeField, Min(0.01f)] internal float dashRecoverTime = 0.3f;
+
+        [Header("Energy")]
+        [SerializeField, Min(1f)] internal float energyMax = 100f;
+        [SerializeField, Min(0f)] internal float energyRegenPerSecond = 30f;
+        [Tooltip("Seconds after boosting or dashing before energy starts refilling.")]
+        [SerializeField, Min(0f)] internal float regenDelay = 0.6f;
+
+        [Header("Personality: Momentum")]
+        [Tooltip("How much speed survives a change of direction. 0 = sideways speed is scrubbed off; 1 = it swings into the new heading (carving).")]
+        [SerializeField, Range(0f, 1f)] internal float momentumCarry = 0.3f;
+        [Tooltip("Top speed lost while turning hard (at the turn-rate cap). 0 = carves freely; 0.5 = halves speed in a hard turn.")]
+        [SerializeField, Range(0f, 0.8f)] internal float turnSpeedPenalty = 0.1f;
+        [Tooltip("Seconds for the ship to respond fully to a new stick direction. 0 = instant; heavy ships wind up.")]
+        [SerializeField, Range(0f, 0.3f)] internal float inputWindUp;
+
+        [Header("Personality: Acceleration Shape")]
+        [Tooltip("-1 = builds up slowly then surges; 0 = even; +1 = punchy launch that tapers off. Total time stays about Accel Time.")]
+        [SerializeField, Range(-1f, 1f)] internal float accelCurve = 0.3f;
+        [Tooltip("-1 = glides then grabs; 0 = even; +1 = slams on the brakes then eases. Total time stays about Stop Time.")]
+        [SerializeField, Range(-1f, 1f)] internal float brakeCurve;
+
+        [Header("Personality: Turning At Speed")]
+        [Tooltip("Turn speed multiplier when nearly stopped (pivot like a turret).")]
+        [SerializeField, Range(1f, 3f)] internal float pivotTurnMultiplier = 1.25f;
+        [Tooltip("Turn speed multiplier at top speed. Below 1 makes fast ships swing wide.")]
+        [SerializeField, Range(0.3f, 1f)] internal float highSpeedTurnMultiplier = 0.9f;
+
+        [Header("Personality: Drift Handling (Flight Assist Off)")]
+        [Tooltip("How fast thrust swings an existing slide toward the nose, in units/second². 0 = committed drifts.")]
+        [SerializeField, Range(0f, 80f)] internal float driftSteering = 8f;
+        [Tooltip("Turn speed multiplier while drifting (handy for shooting backwards mid-slide).")]
+        [SerializeField, Range(0.5f, 2f)] internal float driftTurnMultiplier = 1.15f;
+        [Tooltip("Blend toward flight assist while drifting: bleeds slide and coasts to a stop. 0 = pure drift.")]
+        [SerializeField, Range(0f, 1f)] internal float driftAssist;
+
+        [Header("Personality: Physical Presence")]
+        [Tooltip("Collision mass relative to the hull's authored mass. Heavier ships shove others and shrug off hits; handling is unaffected.")]
+        [SerializeField, Range(0.25f, 4f)] internal float collisionMassScale = 1f;
+        [Tooltip("How much the ship bounces off walls and ships. 0 = thuds, 1 = ricochets.")]
+        [SerializeField, Range(0f, 1f)] internal float bounciness = 0.2f;
+        [Tooltip("Grip against walls. 0 = slides along them, 1 = grinds to a halt on contact.")]
+        [SerializeField, Range(0f, 1f)] internal float wallFriction = 0.2f;
+
+        [Header("Feel Targets")]
+        [Tooltip("What this ship should feel like. Graphs, the playtest harness and tests check against these.")]
+        [SerializeField] internal ShipFeelTargets targets = ShipFeelTargets.Default;
+
+        internal ShipFeelTargets Targets => targets;
 
         internal ShipFlightTuning CreateTuning(bool flightAssist)
         {
             return new ShipFlightTuning
             {
-                TorqueStrength = torqueStrength,
-                AngularDamping = AngularDamping,
-                RotationDeadZone = rotationDeadZone,
-                MaxTorque = maxTorque,
-                MaxAngularVelocity = maxAngularVelocity,
-                AngularVelocityDeadZone = angularVelocityDeadZone,
-                ThrustStrength = thrustStrength,
-                MaxSpeed = maxSpeed,
-                LinearDamping = LinearDamping,
-                LinearVelocityDeadZone = linearVelocityDeadZone,
-                RotationalFlightAssistStrength = flightAssist ? rotationalFlightAssistOnStrength : rotationalFlightAssistOffStrength,
-                LinearFlightAssistStrength = flightAssist ? linearFlightAssistOnStrength : linearFlightAssistOffStrength
+                FlightAssist = flightAssist,
+                FaceMoveWhenNotAiming = faceMoveWhenNotAiming,
+                TopSpeed = topSpeed,
+                Acceleration = topSpeed / Mathf.Max(0.01f, accelTime),
+                Deceleration = topSpeed / Mathf.Max(0.01f, stopTime),
+                Grip = grip,
+                StrafeEfficiency = strafeEfficiency,
+                ReverseEfficiency = reverseEfficiency,
+                TurnStiffness = ShipFlightModel.StiffnessFromSettleTime(turnSettleTime),
+                MaxTurnRate = maxTurnRate,
+                DriftAcceleration = driftThrustAccel,
+                DriftMaxSpeed = driftMaxSpeed,
+                DriftDrag = driftDrag,
+                DashSpeed = dashSpeed,
+                OverspeedDeceleration = Mathf.Max(0f, dashSpeed - topSpeed) / Mathf.Max(0.01f, dashRecoverTime),
+                MomentumCarry = momentumCarry,
+                TurnSpeedPenalty = turnSpeedPenalty,
+                AccelCurve = accelCurve,
+                BrakeCurve = brakeCurve,
+                PivotTurnMultiplier = pivotTurnMultiplier,
+                HighSpeedTurnMultiplier = highSpeedTurnMultiplier,
+                DriftSteering = driftSteering,
+                DriftTurnMultiplier = driftTurnMultiplier,
+                DriftAssist = driftAssist
             };
         }
+
+        internal ShipBoostTuning CreateBoostTuning()
+        {
+            return new ShipBoostTuning
+            {
+                EnergyMax = energyMax,
+                RegenPerSecond = energyRegenPerSecond,
+                RegenDelay = regenDelay,
+                DrainPerSecond = boostDrainPerSecond,
+                HoldDelay = boostHoldDelay,
+                BoostMultiplier = boostSpeedMultiplier,
+                DashCost = dashCost,
+                DashDuration = dashDuration,
+                DashCooldown = dashCooldown
+            };
+        }
+
+        internal event Action Changed;
+
+        private void OnValidate() => Changed?.Invoke();
+    }
+
+    /// <summary>Designer intent for a ship's feel; each value is a limit the measured flight should meet.</summary>
+    [Serializable]
+    internal struct ShipFeelTargets
+    {
+        [Tooltip("Max seconds from standstill to 90% of top speed.")]
+        public float timeToTopSpeed;
+        [Tooltip("Max seconds to come to rest after releasing the stick at top speed.")]
+        public float stopTime;
+        [Tooltip("Max seconds for a 180° turn to settle within 5°.")]
+        public float turn180Time;
+        [Tooltip("Max overshoot in degrees on a 180° turn.")]
+        public float turnOvershoot;
+        [Tooltip("Min seconds of continuous boost on a full energy bar.")]
+        public float boostDuration;
+        [Tooltip("Min extra distance a dash covers compared to cruising for the same time.")]
+        public float dashExtraDistance;
+
+        public static ShipFeelTargets Default => new()
+        {
+            timeToTopSpeed = 0.25f,
+            stopTime = 0.3f,
+            turn180Time = 0.2f,
+            turnOvershoot = 3f,
+            boostDuration = 1.5f,
+            dashExtraDistance = 1.5f
+        };
     }
 }

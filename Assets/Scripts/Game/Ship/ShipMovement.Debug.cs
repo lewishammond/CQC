@@ -1,3 +1,4 @@
+using CQC.Game.UI.Palette;
 using UnityEngine;
 
 namespace CQC.Game.Ship
@@ -49,34 +50,34 @@ namespace CQC.Game.Ship
                 Vector3 movementVector = (Vector3)debugMovementDirection * debugVectorLength;
                 Vector3 assistVector = movementVector * debugAssistAmount;
 
-                Gizmos.color = Color.green;
+                Gizmos.color = Superficial35Palette.Green;
                 Gizmos.DrawLine(origin, origin + facingVector);
                 Gizmos.DrawSphere(origin + facingVector, 0.06f);
 
-                Gizmos.color = Color.blue;
+                Gizmos.color = Superficial35Palette.Blue;
                 Gizmos.DrawLine(origin, origin + movementVector);
                 Gizmos.DrawSphere(origin + movementVector, 0.06f);
 
-                Gizmos.color = Color.yellow;
+                Gizmos.color = Superficial35Palette.Yellow;
                 Gizmos.DrawLine(origin, origin + assistVector);
                 Gizmos.DrawSphere(origin + assistVector, 0.08f);
             }
 
             if (drawFlightAssistDebug)
             {
-                Gizmos.color = Color.cyan;
+                Gizmos.color = Superficial35Palette.Cyan;
                 Vector2 linearVelocity = Body.isValid ? Body.linearVelocity : Vector2.zero;
                 Gizmos.DrawLine(origin, origin + (Vector3)linearVelocity * debugAssistVectorScale);
 
-                Gizmos.color = Color.magenta;
+                Gizmos.color = Superficial35Palette.Magenta;
                 Gizmos.DrawLine(origin, origin + (Vector3)debugLinearAssistForce * debugAssistVectorScale);
 
-                Gizmos.color = new Color(1f, 0.5f, 0f);
+                Gizmos.color = Superficial35Palette.Orange;
                 Gizmos.DrawLine(origin, origin + transform.up.normalized * (debugRotationalAssistTorque * debugAssistVectorScale));
             }
 
 #if UNITY_EDITOR
-            UnityEditor.Handles.color = Color.white;
+            UnityEditor.Handles.color = Superficial35Palette.White;
             UnityEditor.Handles.Label(
                 origin + Vector3.up * (debugVectorLength + 0.25f),
                 $"Facing dot: {debugFacingDot:0.00}\nAssist: {debugAssistAmount:0.00}x\n" +

@@ -17,7 +17,7 @@ namespace CQC.Game.Ship
         {
             m_Engines = findEnginesInChildrenOnly
                 ? GetComponentsInChildren<Engine>(true)
-                : FindObjectsByType<Engine>(FindObjectsSortMode.None);
+                : FindObjectsByType<Engine>();
         }
 
         private void Update()

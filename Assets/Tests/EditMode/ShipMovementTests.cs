@@ -34,7 +34,6 @@ namespace CQC.Game.Ship.Tests
 
             movement = shipObject.AddComponent<ShipMovement>();
             profile = ScriptableObject.CreateInstance<ShipMovementProfile>();
-            ConfigureProfile();
             SetObjectReference(movement, "pose", pose);
             SetObjectReference(movement, "movementProfile", profile);
             InvokeAwake(movement);
@@ -64,11 +63,12 @@ namespace CQC.Game.Ship.Tests
         {
             Assert.That(movement.enabled, Is.True);
             Assert.That(movement.FlightAssistOn, Is.True);
+            Assert.That(movement.Energy01, Is.EqualTo(1f));
             Assert.That(Body.isValid, Is.True);
         }
 
         [Test]
-        public void Movement_UsesInputDirectionForForce()
+        public void Movement_UsesInputDirection()
         {
             movement.UpdateMovement(Vector2.up, Vector2.right);
             SimulatePhysics();
@@ -78,25 +78,32 @@ namespace CQC.Game.Ship.Tests
         }
 
         [Test]
-        public void MovementAssistCurve_UsesFacingDotProduct()
+        public void Strafing_IsSlowerThanFlyingNoseFirst()
         {
-            movement.UpdateMovement(Vector2.up, Vector2.up);
-            SimulatePhysics();
+            for (int i = 0; i < 50; i++)
+            {
+                movement.UpdateMovement(Vector2.up, Vector2.up);
+                SimulatePhysics();
+            }
+
             float alignedSpeed = Body.linearVelocity.magnitude;
 
             PhysicsBody body = Body;
             body.linearVelocity = Vector2.zero;
-            body.rotation = PhysicsRotate.FromDegrees(180f);
-            movement.UpdateMovement(Vector2.down, Vector2.up);
-            SimulatePhysics();
-            float opposedSpeed = Body.linearVelocity.magnitude;
+            for (int i = 0; i < 50; i++)
+            {
+                movement.UpdateMovement(Vector2.up, Vector2.right);
+                SimulatePhysics();
+            }
 
-            Assert.That(alignedSpeed, Is.GreaterThan(opposedSpeed));
-            Assert.That(opposedSpeed, Is.GreaterThan(0f));
+            float strafeSpeed = Body.linearVelocity.magnitude;
+
+            Assert.That(alignedSpeed, Is.EqualTo(profile.topSpeed).Within(0.05f));
+            Assert.That(strafeSpeed, Is.EqualTo(profile.topSpeed * profile.strafeEfficiency).Within(0.05f));
         }
 
         [Test]
-        public void Movement_ClampsLinearSpeedToProfileMaximum()
+        public void Movement_ClampsLinearSpeedToSafetyCap()
         {
             PhysicsBody body = Body;
             body.linearVelocity = Vector2.one * 100f;
@@ -105,7 +112,8 @@ namespace CQC.Game.Ship.Tests
             movement.UpdateMovement(Vector2.up, Vector2.zero);
             SimulatePhysics();
 
-            Assert.That(Body.linearVelocity.magnitude, Is.EqualTo(10f).Within(0.001f));
+            float cap = Mathf.Max(profile.topSpeed, profile.driftMaxSpeed, profile.dashSpeed);
+            Assert.That(Body.linearVelocity.magnitude, Is.EqualTo(cap).Within(0.001f));
         }
 
         [Test]
@@ -121,9 +129,9 @@ namespace CQC.Game.Ship.Tests
         }
 
         [Test]
-        public void FlightAssistOff_UsesProfileLinearOffStrength()
+        public void FlightAssistOff_KeepsVelocityWithoutDrag()
         {
-            SetFloat(profile, "linearFlightAssistOffStrength", 0f);
+            SetValue(profile, "driftDrag", 0f);
             movement.SetFlightAssist(false);
             PhysicsBody body = Body;
             body.linearVelocity = Vector2.right * 5f;
@@ -135,8 +143,21 @@ namespace CQC.Game.Ship.Tests
         }
 
         [Test]
-        public void FlightAssistOn_BrakesAngularVelocityWhenInputIsReleased()
+        public void FlightAssistOff_ThrustsAlongTheNose()
         {
+            movement.SetFlightAssist(false);
+
+            movement.UpdateMovement(Vector2.up, Vector2.right);
+            SimulatePhysics();
+
+            Assert.That(Body.linearVelocity.y, Is.GreaterThan(0f));
+            Assert.That(Mathf.Abs(Body.linearVelocity.x), Is.LessThan(0.001f));
+        }
+
+        [Test]
+        public void NoAimInput_BrakesAngularVelocity()
+        {
+            SetValue(profile, "faceMoveWhenNotAiming", 0f);
             PhysicsBody body = Body;
             body.angularVelocity = 100f;
 
@@ -147,21 +168,7 @@ namespace CQC.Game.Ship.Tests
         }
 
         [Test]
-        public void FlightAssistOff_UsesProfileRotationalOffStrength()
-        {
-            SetFloat(profile, "rotationalFlightAssistOffStrength", 0f);
-            movement.SetFlightAssist(false);
-            PhysicsBody body = Body;
-            body.angularVelocity = 100f;
-
-            movement.UpdateMovement(Vector2.zero, Vector2.zero);
-            SimulatePhysics();
-
-            Assert.That(Mathf.Abs(Body.angularVelocity), Is.EqualTo(100f).Within(0.001f));
-        }
-
-        [Test]
-        public void Rotation_AppliesTorqueTowardDesiredDirection()
+        public void Rotation_TurnsTowardDesiredDirection()
         {
             PhysicsBody body = Body;
             body.rotation = PhysicsRotate.FromDegrees(90f);
@@ -170,6 +177,33 @@ namespace CQC.Game.Ship.Tests
             SimulatePhysics();
 
             Assert.That(Body.angularVelocity, Is.LessThan(0f));
+        }
+
+        [Test]
+        public void Rotation_SettlesOnAimWithinTarget()
+        {
+            PhysicsBody body = Body;
+            body.rotation = PhysicsRotate.FromDegrees(90f);
+
+            int steps = Mathf.CeilToInt(profile.Targets.turn180Time / Time.fixedDeltaTime);
+            for (int i = 0; i < steps; i++)
+            {
+                movement.UpdateMovement(Vector2.up, Vector2.zero);
+                SimulatePhysics();
+            }
+
+            Assert.That(Mathf.Abs(Mathf.DeltaAngle(Body.rotation.degrees, 0f)), Is.LessThan(5f));
+        }
+
+        [Test]
+        public void BoostPress_DashesAtDashSpeed()
+        {
+            movement.UpdateMovement(Vector2.right, Vector2.right, true);
+            SimulatePhysics();
+
+            Assert.That(movement.IsDashing, Is.True);
+            Assert.That(Body.linearVelocity.x, Is.EqualTo(profile.dashSpeed).Within(0.01f));
+            Assert.That(movement.Energy01, Is.LessThan(1f));
         }
 
         [Test]
@@ -183,28 +217,14 @@ namespace CQC.Game.Ship.Tests
             Assert.That(Body.linearVelocity.magnitude, Is.EqualTo(5f).Within(0.001f));
         }
 
-        private void ConfigureProfile()
-        {
-            SetFloat(profile, "torqueStrength", 10f);
-            SetFloat(profile, "dampingPercent", 0.91f);
-            SetFloat(profile, "rotationDeadZone", 2f);
-            SetFloat(profile, "maxTorque", 10f);
-            SetFloat(profile, "maxAngularVelocity", 720f);
-            SetFloat(profile, "angularVelocityDeadZone", 0.5f);
-            SetFloat(profile, "thrustStrength", 500f);
-            SetFloat(profile, "maxSpeed", 10f);
-            SetFloat(profile, "linearDamping", 3f);
-            SetFloat(profile, "linearVelocityDeadZone", 0.05f);
-            SetFloat(profile, "linearFlightAssistOnStrength", 3f);
-            SetFloat(profile, "linearFlightAssistOffStrength", 0f);
-            SetFloat(profile, "rotationalFlightAssistOnStrength", 1f);
-            SetFloat(profile, "rotationalFlightAssistOffStrength", 0.3f);
-        }
-
-        private static void SetFloat(Object target, string fieldName, float value)
+        private static void SetValue(Object target, string fieldName, float value)
         {
             SerializedObject serializedObject = new SerializedObject(target);
-            serializedObject.FindProperty(fieldName).floatValue = value;
+            SerializedProperty property = serializedObject.FindProperty(fieldName);
+            if (property.propertyType == SerializedPropertyType.Boolean)
+                property.boolValue = value != 0f;
+            else
+                property.floatValue = value;
             serializedObject.ApplyModifiedPropertiesWithoutUndo();
         }
 

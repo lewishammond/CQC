@@ -9,10 +9,12 @@ using Unity.Collections;
 using Unity.U2D.Physics;
 using UnityEditor;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace CQC.Game.Ship.Tests.PhysicsParity
 {
-    public class PhysicsParityTests
+    [AutoStaticsCleanup]
+    public partial class PhysicsParityTests
     {
         private const string k_ShipPrefabPath = "Assets/Prefabs/Ships/Ship-Aries.prefab";
         private const string k_BulletPrefabPath = "Assets/Prefabs/Bullet.prefab";
@@ -70,6 +72,44 @@ namespace CQC.Game.Ship.Tests.PhysicsParity
                 PhysicsStepper2D.Step(Baseline.fixedDeltaTime);
                 AssertSample(expected.samples[step], body, $"{scenarioName} step {step}");
             }
+        }
+
+        /// <summary>
+        /// Re-records the flight samples in the baseline from the current flight model, keeping each scenario's inputs.
+        /// Run by hand after an intentional handling change; review the JSON diff before committing.
+        /// </summary>
+        [Test, Explicit("Rewrites physics-baseline.json")]
+        public void RecordFlightBaselines()
+        {
+            PhysicsBaseline baseline = JsonUtility.FromJson<PhysicsBaseline>(File.ReadAllText(PhysicsBaseline.Path));
+            foreach (FlightScenario flight in baseline.flights)
+            {
+                GameObject ship = Instantiate(k_ShipPrefabPath);
+                PhysicsBody body = ship.GetComponent<PhysicsPose>().body;
+                var movement = ship.GetComponent<ShipMovement>();
+                typeof(ShipMovement)
+                    .GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .Invoke(movement, null);
+                movement.SetFlightAssist(flight.flightAssist);
+
+                for (int step = 0; step < flight.samples.Count; step++)
+                {
+                    movement.UpdateMovement(flight.rotationInput[step], flight.moveInput[step]);
+                    PhysicsStepper2D.Step(baseline.fixedDeltaTime);
+                    flight.samples[step] = new BodySample
+                    {
+                        position = body.position,
+                        rotation = body.rotation.degrees,
+                        linearVelocity = body.linearVelocity,
+                        angularVelocity = body.angularVelocity
+                    };
+                }
+
+                Object.DestroyImmediate(ship);
+            }
+
+            File.WriteAllText(PhysicsBaseline.Path, JsonUtility.ToJson(baseline, true));
+            s_Baseline = null;
         }
 
         [TestCaseSource(nameof(BulletNames))]

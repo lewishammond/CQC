@@ -57,10 +57,11 @@ namespace CQC.Game.Ship
             commands.Dispose();
         }
 
+        // The flight model works in velocity space, so commands are written as velocities: handling stays
+        // independent of mass, while collisions inside the step still resolve with the body's real mass.
         private static void WriteCommands(NativeList<ShipFlightRequest> requests, NativeArray<ShipFlightCommand> commands, List<ShipMovement> ships)
         {
             var velocities = new NativeArray<PhysicsBody.BatchVelocity>(commands.Length, Allocator.Temp);
-            var forces = new NativeArray<PhysicsBody.BatchForce>(commands.Length, Allocator.Temp);
 
             for (int i = 0; i < commands.Length; i++)
             {
@@ -73,19 +74,11 @@ namespace CQC.Game.Ship
                     angularVelocity = command.AngularVelocity
                 };
 
-                var force = new PhysicsBody.BatchForce(body);
-                force.ApplyForceToCenter(command.Force);
-                force.ApplyTorque(command.Torque);
-                forces[i] = force;
-
                 ships[i].RecordFlight(requests[i].Input, command);
             }
 
             PhysicsBody.SetBatchVelocity(velocities);
-            PhysicsBody.SetBatchForce(forces);
-
             velocities.Dispose();
-            forces.Dispose();
         }
 
         [BurstCompile]
@@ -105,7 +98,7 @@ namespace CQC.Game.Ship
                     AngularVelocity = body.angularVelocity
                 };
 
-                Commands[index] = ShipFlightModel.Solve(state, request.Input, request.Tuning);
+                Commands[index] = ShipFlightModel.Solve(state, request.Input, request.Tuning, request.DeltaTime);
             }
         }
     }
@@ -115,5 +108,6 @@ namespace CQC.Game.Ship
         public PhysicsBody Body;
         public ShipFlightInput Input;
         public ShipFlightTuning Tuning;
+        public float DeltaTime;
     }
 }
