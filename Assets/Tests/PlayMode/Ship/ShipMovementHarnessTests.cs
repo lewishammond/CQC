@@ -77,7 +77,7 @@ namespace CQC.Game.Ship.PlayModeTests
             ShipMovementProfile profile = ship.MovementProfile;
 
             Set(m_Gamepad.leftStick, Vector2.right);
-            yield return WaitSeconds(0.6f);
+            yield return WaitSeconds(profile.accelTime + 0.6f);
 
             Assert.That(ship.Body.linearVelocity.x, Is.GreaterThan(0.9f * profile.topSpeed * profile.strafeEfficiency), "left stick should fly the ship right");
 

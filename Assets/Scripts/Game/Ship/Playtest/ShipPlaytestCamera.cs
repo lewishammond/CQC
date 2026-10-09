@@ -2,13 +2,13 @@ using UnityEngine;
 
 namespace CQC.Game.Ship.Playtest
 {
-    /// <summary>Dev-only: a plain follow camera for the movement harness, with a little velocity look-ahead.</summary>
+    /// <summary>Dev-only: a camera locked rigidly onto the ship for the movement harness, so it never trails behind.</summary>
     [RequireComponent(typeof(Camera))]
     public sealed class ShipPlaytestCamera : MonoBehaviour
     {
         [SerializeField] private ShipMovement target;
-        [SerializeField, Min(0f)] private float followSharpness = 10f;
-        [SerializeField, Min(0f)] private float lookAhead = 0.15f;
+        [Tooltip("Seconds of velocity to lead the ship by. 0 = dead centre.")]
+        [SerializeField, Min(0f)] private float lookAhead;
 
         private void LateUpdate()
         {
@@ -16,12 +16,10 @@ namespace CQC.Game.Ship.Playtest
                 return;
 
             Vector3 goal = target.transform.position;
-            if (target.Body.isValid)
+            if (lookAhead > 0f && target.Body.isValid)
                 goal += (Vector3)(target.Body.linearVelocity * lookAhead);
             goal.z = transform.position.z;
-
-            float blend = 1f - Mathf.Exp(-followSharpness * Time.unscaledDeltaTime);
-            transform.position = Vector3.Lerp(transform.position, goal, blend);
+            transform.position = goal;
         }
     }
 }

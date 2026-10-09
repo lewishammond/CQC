@@ -13,14 +13,20 @@ MonoBehaviour:
   m_Name: Interceptor
   m_EditorClassIdentifier: CQC.Game.Ship::CQC.Game.Ship.ShipMovementProfile
   topSpeed: 19.5
-  accelTime: 0.08705505
-  stopTime: 0.108818814
-  grip: 0.9805951
-  strafeEfficiency: 0.825
-  reverseEfficiency: 0.7875
-  faceMoveWhenNotAiming: 1
-  turnSettleTime: 0.06951945
-  maxTurnRate: 2349
+  accelTime: 0.65
+  stopTime: 0.823
+  grip: 0.391
+  strafeEfficiency: 0.675
+  reverseEfficiency: 0.637
+  turnSettleTime: 0.212
+  maxTurnRate: 499
+  impactSpin: 1.75
+  staggerAuthority: 0.15
+  impactStagger: 0.5
+  massInfluence: 0.5
+  turnAuthority: 1300
+  turnDamping: 0.6
+  thrustAuthority: 187.9
   driftThrustAccel: 36.75
   driftMaxSpeed: 34.125
   driftDrag: 0.375
@@ -31,11 +37,11 @@ MonoBehaviour:
   dashDuration: 0.15
   dashCost: 35
   dashCooldown: 0.4
-  dashRecoverTime: 0.3
+  dashRecoverTime: 0.45
   energyMax: 100
   energyRegenPerSecond: 26.400002
   regenDelay: 0.6
-  momentumCarry: 0.8
+  momentumCarry: 0.95
   turnSpeedPenalty: 0.08999999
   inputWindUp: 0.0033750003
   accelCurve: 0.6
@@ -46,12 +52,12 @@ MonoBehaviour:
   driftTurnMultiplier: 1.15
   driftAssist: 0.0875
   collisionMassScale: 0.55381054
-  bounciness: 0.51750004
+  bounciness: 0.818
   wallFriction: 0.14999998
   targets:
-    timeToTopSpeed: 0.25
-    stopTime: 0.3
-    turn180Time: 0.2
-    turnOvershoot: 3
+    timeToTopSpeed: 0.72
+    stopTime: 0.91
+    turn180Time: 1.2
+    turnOvershoot: 20
     boostDuration: 1.5
     dashExtraDistance: 1.5

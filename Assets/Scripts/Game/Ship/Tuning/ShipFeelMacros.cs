@@ -39,38 +39,63 @@ namespace CQC.Game.Ship.Tuning
         private static float LogLerp(float a, float b, float t) => Mathf.Exp(Mathf.Lerp(Mathf.Log(a), Mathf.Log(b), t));
         private static float InverseLogLerp(float a, float b, float v) => Mathf.InverseLerp(Mathf.Log(a), Mathf.Log(b), Mathf.Log(Mathf.Max(0.0001f, v)));
 
+        // Piecewise lerp through a midpoint: every slider sits at 50% on the reference ship (Aries) and spreads
+        // either side of it, so the presets read as "more" or "less" than the baseline.
+        private static float MidLerp(float low, float mid, float high, float t) =>
+            t < 0.5f ? Mathf.Lerp(low, mid, t * 2f) : Mathf.Lerp(mid, high, (t - 0.5f) * 2f);
+        private static float InverseMidLerp(float low, float mid, float high, float v)
+        {
+            bool lowerHalf = low < high ? v < mid : v > mid;
+            return lowerHalf ? Mathf.InverseLerp(low, mid, v) * 0.5f : 0.5f + Mathf.InverseLerp(mid, high, v) * 0.5f;
+        }
+
         public static readonly IReadOnlyList<Macro> All = new[]
         {
             new Macro("Speed", "Slow", "Fast",
                 "Cruise speed. Dash speed and drift cap scale with it so the ship keeps its character.",
-                p => Mathf.InverseLerp(6f, 24f, p.topSpeed),
+                p => InverseLogLerp(6f, 24f, p.topSpeed),
                 (p, v) =>
                 {
                     float dashRatio = p.dashSpeed / Mathf.Max(0.1f, p.topSpeed);
                     float driftRatio = p.driftMaxSpeed / Mathf.Max(0.1f, p.topSpeed);
-                    p.topSpeed = Mathf.Lerp(6f, 24f, v);
+                    p.topSpeed = LogLerp(6f, 24f, v);
                     p.dashSpeed = p.topSpeed * dashRatio;
                     p.driftMaxSpeed = p.topSpeed * driftRatio;
                 }),
             new Macro("Snappiness", "Floaty", "Instant",
-                "How quickly the ship gets up to speed and stops.",
-                p => InverseLogLerp(0.8f, 0.05f, p.accelTime),
+                "How quickly the ship gets up to speed and glides to a stop.",
+                p => InverseLogLerp(4.5f, 0.5f, p.accelTime),
                 (p, v) =>
                 {
-                    p.accelTime = LogLerp(0.8f, 0.05f, v);
-                    p.stopTime = p.accelTime * 1.25f;
+                    p.accelTime = LogLerp(4.5f, 0.5f, v);
+                    p.stopTime = p.accelTime * 1.27f;
+                    p.thrustAuthority = 3.5f * p.topSpeed * Mathf.Log(10f) / p.accelTime;
                 }),
             new Macro("Slide", "Grippy", "Slippery",
-                "How much the ship skids when you change direction.",
-                p => InverseLogLerp(3f, 0.25f, p.grip),
-                (p, v) => p.grip = LogLerp(3f, 0.25f, v)),
+                "How much momentum the ship keeps sliding with when you change direction.",
+                p => InverseLogLerp(1.5f, 0.06f, p.grip),
+                (p, v) => p.grip = LogLerp(1.5f, 0.06f, v)),
             new Macro("Turn Agility", "Heavy", "Twitchy",
                 "How fast the nose follows the aim stick.",
-                p => InverseLogLerp(0.45f, 0.05f, p.turnSettleTime),
+                p => InverseLogLerp(0.75f, 0.1f, p.turnSettleTime),
                 (p, v) =>
                 {
-                    p.turnSettleTime = LogLerp(0.45f, 0.05f, v);
-                    p.maxTurnRate = Mathf.Lerp(360f, 2700f, v);
+                    p.turnSettleTime = LogLerp(0.75f, 0.1f, v);
+                    p.maxTurnRate = LogLerp(150f, 970f, v);
+                    p.turnAuthority = LogLerp(500f, 3400f, v);
+                }),
+            new Macro("Swing", "Locked", "Loose",
+                "How far the nose swings past the aim before settling, like a heavy hull carrying its spin.",
+                p => Mathf.InverseLerp(1f, 0.2f, p.turnDamping),
+                (p, v) => p.turnDamping = Mathf.Lerp(1f, 0.2f, v)),
+            new Macro("Knockback", "Shrugs off", "Rocked",
+                "How hard hits throw and spin the ship, and how long before the engines win back control.",
+                p => p.impactStagger,
+                (p, v) =>
+                {
+                    p.impactStagger = v;
+                    p.staggerAuthority = Mathf.Lerp(0.3f, 0f, v);
+                    p.impactSpin = Mathf.Lerp(1f, 2f, v);
                 }),
             new Macro("Strafe Freedom", "Nose-first", "Omni",
                 "How fast the ship moves sideways and backwards compared to forwards.",
@@ -78,66 +103,67 @@ namespace CQC.Game.Ship.Tuning
                 (p, v) =>
                 {
                     p.strafeEfficiency = Mathf.Lerp(0.3f, 1f, v);
-                    p.reverseEfficiency = Mathf.Lerp(0.15f, 1f, v);
+                    p.reverseEfficiency = Mathf.Lerp(0.1f, 0.9f, v);
                 }),
             new Macro("Boost Punch", "Gentle", "Explosive",
                 "Dash speed and held-boost speed.",
-                p => Mathf.InverseLerp(1.5f, 4f, p.dashSpeed / Mathf.Max(0.1f, p.topSpeed)),
+                p => Mathf.InverseLerp(1.5f, 3.5f, p.dashSpeed / Mathf.Max(0.1f, p.topSpeed)),
                 (p, v) =>
                 {
-                    p.dashSpeed = p.topSpeed * Mathf.Lerp(1.5f, 4f, v);
-                    p.boostSpeedMultiplier = Mathf.Lerp(1.15f, 2f, v);
+                    p.dashSpeed = p.topSpeed * Mathf.Lerp(1.5f, 3.5f, v);
+                    p.boostSpeedMultiplier = Mathf.Lerp(1.1f, 1.9f, v);
                 }),
             new Macro("Stamina", "Short bursts", "Endless",
                 "How long boost lasts and how fast energy comes back.",
-                p => InverseLogLerp(120f, 15f, p.boostDrainPerSecond),
+                p => InverseLogLerp(100f, 16f, p.boostDrainPerSecond),
                 (p, v) =>
                 {
-                    p.boostDrainPerSecond = LogLerp(120f, 15f, v);
-                    p.energyRegenPerSecond = Mathf.Lerp(12f, 60f, v);
+                    p.boostDrainPerSecond = LogLerp(100f, 16f, v);
+                    p.energyRegenPerSecond = Mathf.Lerp(10f, 50f, v);
                 }),
             new Macro("Drift Freedom", "Draggy", "Newtonian",
                 "Flight assist off: how far the ship coasts and how fast it can drift.",
-                p => Mathf.InverseLerp(1.5f, 0f, p.driftDrag),
+                p => Mathf.InverseLerp(0.3f, 0f, p.driftDrag),
                 (p, v) =>
                 {
-                    p.driftDrag = Mathf.Lerp(1.5f, 0f, v);
+                    p.driftDrag = Mathf.Lerp(0.3f, 0f, v);
                     p.driftMaxSpeed = p.topSpeed * Mathf.Lerp(1f, 2f, v);
                     p.driftThrustAccel = Mathf.Lerp(12f, 45f, v);
-                    p.driftSteering = Mathf.Lerp(30f, 2f, v);
-                    p.driftAssist = Mathf.Lerp(0.35f, 0f, v);
+                    p.driftSteering = Mathf.Lerp(14f, 2f, v);
+                    p.driftAssist = Mathf.Max(0f, 0.3f * (1f - 2f * v));
                 }),
             new Macro("Carving", "Scrubs speed", "Keeps speed",
                 "How much speed the ship keeps when it changes direction or turns hard.",
-                p => p.momentumCarry,
+                p => Mathf.InverseLerp(0.4f, 1f, p.momentumCarry),
                 (p, v) =>
                 {
-                    p.momentumCarry = v;
-                    p.turnSpeedPenalty = Mathf.Lerp(0.45f, 0f, v);
+                    p.momentumCarry = Mathf.Lerp(0.4f, 1f, v);
+                    p.turnSpeedPenalty = Mathf.Lerp(0.2f, 0f, v);
                 }),
             new Macro("Weight", "Feather", "Juggernaut",
-                "How heavy the ship feels: collision mass, wind-up on the stick, turning at speed and how little it bounces.",
-                p => InverseLogLerp(0.4f, 3.5f, p.collisionMassScale),
+                "How heavy the ship feels: mass (slower engines, harder shoves), wind-up on the stick, turning at speed and how little it bounces.",
+                p => InverseLogLerp(0.33f, 3f, p.collisionMassScale),
                 (p, v) =>
                 {
-                    p.collisionMassScale = LogLerp(0.4f, 3.5f, v);
-                    p.inputWindUp = Mathf.Lerp(0f, 0.15f, v * v);
-                    p.highSpeedTurnMultiplier = Mathf.Lerp(1f, 0.55f, v);
-                    p.pivotTurnMultiplier = Mathf.Lerp(1.8f, 1f, v);
-                    p.bounciness = Mathf.Lerp(0.6f, 0.05f, v);
+                    p.collisionMassScale = LogLerp(0.33f, 3f, v);
+                    p.inputWindUp = Mathf.Max(0f, v - 0.5f) * 0.3f;
+                    p.highSpeedTurnMultiplier = Mathf.Lerp(1f, 0.8f, v);
+                    p.pivotTurnMultiplier = Mathf.Lerp(1.5f, 1f, v);
+                    p.bounciness = Mathf.Lerp(0.85f, 0.35f, v);
+                    p.massInfluence = Mathf.Lerp(0.3f, 0.7f, v);
                 }),
             new Macro("Launch", "Builds up", "Punchy",
                 "Shape of the acceleration: a slow build into a surge, or a hard launch that tapers off.",
-                p => Mathf.InverseLerp(-1f, 1f, p.accelCurve),
-                (p, v) => p.accelCurve = Mathf.Lerp(-1f, 1f, v)),
+                p => InverseMidLerp(-1f, 0.3f, 1f, p.accelCurve),
+                (p, v) => p.accelCurve = MidLerp(-1f, 0.3f, 1f, v)),
             new Macro("Brake Style", "Glides", "Slams",
                 "Shape of stopping: glide then grab, or slam on the brakes then ease off.",
                 p => Mathf.InverseLerp(-1f, 1f, p.brakeCurve),
                 (p, v) => p.brakeCurve = Mathf.Lerp(-1f, 1f, v)),
             new Macro("Wall Slide", "Sticky", "Slick",
                 "Hitting a wall at an angle: grind to a halt, or slide along it.",
-                p => 1f - p.wallFriction,
-                (p, v) => p.wallFriction = 1f - v)
+                p => InverseMidLerp(1f, 0.2f, 0f, p.wallFriction),
+                (p, v) => p.wallFriction = MidLerp(1f, 0.2f, 0f, v))
         };
     }
 }

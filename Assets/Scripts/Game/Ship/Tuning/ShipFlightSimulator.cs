@@ -29,6 +29,10 @@ namespace CQC.Game.Ship.Tuning
     {
         public const float DefaultDeltaTime = 0.02f;
 
+        // Assets/Settings/PhysicsCoreSettings2D.asset simulates 4 substeps per step.
+        private const int k_SubSteps = 4;
+        private const float k_SubStepWeight = (k_SubSteps + 1f) / (2f * k_SubSteps);
+
         public static List<ShipFlightSample> Run(ShipMovementProfile profile, ShipFlightScenario scenario, float deltaTime = DefaultDeltaTime)
         {
             var samples = new List<ShipFlightSample>(Mathf.CeilToInt(scenario.Duration / deltaTime) + 1);
@@ -65,10 +69,12 @@ namespace CQC.Game.Ship.Tuning
 
                 ShipFlightCommand command = ShipFlightModel.Solve(state, input, profile.CreateTuning(step.flightAssist), deltaTime);
 
-                // Semi-implicit Euler, matching the physics world: velocity first, then position.
+                // Matches the physics world: thrust is a force integrated over its substeps (semi-implicit Euler each),
+                // so the step's average velocity sits slightly behind the end velocity.
+                Vector2 thrustChange = command.LinearVelocity - command.BaseVelocity;
+                position += (command.BaseVelocity + thrustChange * k_SubStepWeight) * deltaTime;
                 state.LinearVelocity = command.LinearVelocity;
                 state.AngularVelocity = command.AngularVelocity;
-                position += state.LinearVelocity * deltaTime;
                 state.RotationDegrees = Mathf.Repeat(state.RotationDegrees + state.AngularVelocity * deltaTime + 180f, 360f) - 180f;
 
                 output.Add(new ShipFlightSample

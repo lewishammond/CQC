@@ -2936,8 +2936,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.Ship::CQC.Game.Ship.Playtest.ShipPlaytestCamera
   target: {fileID: 1594762546}
-  followSharpness: 10
-  lookAhead: 0.15
+  lookAhead: 0
 --- !u!81 &1875395249
 AudioListener:
   m_ObjectHideFlags: 0

@@ -80,7 +80,7 @@ namespace CQC.Game.Ship.Tests
         [Test]
         public void Strafing_IsSlowerThanFlyingNoseFirst()
         {
-            for (int i = 0; i < 50; i++)
+            for (int i = 0; i < 250; i++)
             {
                 movement.UpdateMovement(Vector2.up, Vector2.up);
                 SimulatePhysics();
@@ -90,7 +90,7 @@ namespace CQC.Game.Ship.Tests
 
             PhysicsBody body = Body;
             body.linearVelocity = Vector2.zero;
-            for (int i = 0; i < 50; i++)
+            for (int i = 0; i < 250; i++)
             {
                 movement.UpdateMovement(Vector2.up, Vector2.right);
                 SimulatePhysics();
@@ -98,8 +98,8 @@ namespace CQC.Game.Ship.Tests
 
             float strafeSpeed = Body.linearVelocity.magnitude;
 
-            Assert.That(alignedSpeed, Is.EqualTo(profile.topSpeed).Within(0.05f));
-            Assert.That(strafeSpeed, Is.EqualTo(profile.topSpeed * profile.strafeEfficiency).Within(0.05f));
+            Assert.That(alignedSpeed, Is.EqualTo(profile.topSpeed).Within(0.1f));
+            Assert.That(strafeSpeed, Is.EqualTo(profile.topSpeed * profile.strafeEfficiency).Within(0.1f));
         }
 
         [Test]
@@ -143,21 +143,35 @@ namespace CQC.Game.Ship.Tests
         }
 
         [Test]
-        public void FlightAssistOff_ThrustsAlongTheNose()
+        public void FlightAssistOff_ThrustsAlongTheStick()
         {
             movement.SetFlightAssist(false);
 
             movement.UpdateMovement(Vector2.up, Vector2.right);
             SimulatePhysics();
 
-            Assert.That(Body.linearVelocity.y, Is.GreaterThan(0f));
-            Assert.That(Mathf.Abs(Body.linearVelocity.x), Is.LessThan(0.001f));
+            Assert.That(Body.linearVelocity.x, Is.GreaterThan(0f));
+            Assert.That(Mathf.Abs(Body.linearVelocity.y), Is.LessThan(0.001f));
+        }
+
+        [Test]
+        public void MoveInput_NeverTurnsTheShip([Values(true, false)] bool flightAssist)
+        {
+            movement.SetFlightAssist(flightAssist);
+
+            for (int i = 0; i < 30; i++)
+            {
+                movement.UpdateMovement(Vector2.zero, i < 15 ? Vector2.right : Vector2.down);
+                SimulatePhysics();
+            }
+
+            Assert.That(Mathf.Abs(Mathf.DeltaAngle(Body.rotation.degrees, 0f)), Is.LessThan(0.01f));
+            Assert.That(Body.linearVelocity.sqrMagnitude, Is.GreaterThan(1f));
         }
 
         [Test]
         public void NoAimInput_BrakesAngularVelocity()
         {
-            SetValue(profile, "faceMoveWhenNotAiming", 0f);
             PhysicsBody body = Body;
             body.angularVelocity = 100f;
 
@@ -165,6 +179,33 @@ namespace CQC.Game.Ship.Tests
             SimulatePhysics();
 
             Assert.That(Mathf.Abs(Body.angularVelocity), Is.LessThan(100f));
+        }
+
+        [Test]
+        public void SpinFromAHit_IsAmplifiedAndStaggersTheEngines()
+        {
+            movement.UpdateMovement(Vector2.up, Vector2.zero);
+            SimulatePhysics();
+
+            // A glancing hit leaves the hull spinning faster than the engines asked for.
+            PhysicsBody body = Body;
+            body.angularVelocity = 100f;
+            movement.UpdateMovement(Vector2.up, Vector2.zero);
+            SimulatePhysics();
+
+            Assert.That(movement.Stagger01, Is.GreaterThan(0f));
+            Assert.That(Body.angularVelocity, Is.GreaterThan(100f * profile.impactSpin * 0.9f));
+        }
+
+        [Test]
+        public void ImpactSpin_IsNotClippedByTheTurnRateCap()
+        {
+            var state = new ShipFlightState { AngularVelocity = 1200f };
+            var input = new ShipFlightInput { BoostMultiplier = 1f };
+            ShipFlightCommand command = ShipFlightModel.Solve(state, input, profile.CreateTuning(true), Time.fixedDeltaTime);
+
+            Assert.That(command.AngularVelocity, Is.GreaterThan(profile.maxTurnRate * profile.pivotTurnMultiplier));
+            Assert.That(command.AngularVelocity, Is.LessThan(1200f));
         }
 
         [Test]

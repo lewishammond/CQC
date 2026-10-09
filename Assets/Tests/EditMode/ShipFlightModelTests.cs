@@ -28,13 +28,13 @@ namespace CQC.Game.Ship.Tests
         }
 
         [Test]
-        public void Accelerate_ReachesNinetyPercentOfTopSpeedAtNinetyPercentOfAccelTime()
+        public void Accelerate_ReachesNinetyPercentOfTopSpeedInAccelTime()
         {
             SetValue(profile, "accelCurve", 0f);
             ShipScenarioResult result = Fly(ShipScenarioKind.Accelerate);
 
-            Assert.That(result.Get(ShipFlightMetrics.TimeToTopSpeed), Is.EqualTo(0.9f * profile.accelTime).Within(k_Dt));
-            Assert.That(result.Get(ShipFlightMetrics.PeakSpeed), Is.EqualTo(profile.topSpeed).Within(0.001f));
+            Assert.That(result.Get(ShipFlightMetrics.TimeToTopSpeed), Is.EqualTo(profile.accelTime).Within(2f * k_Dt));
+            Assert.That(result.Get(ShipFlightMetrics.PeakSpeed), Is.EqualTo(profile.topSpeed).Within(profile.topSpeed * 0.01f));
         }
 
         [Test]
@@ -42,8 +42,9 @@ namespace CQC.Game.Ship.Tests
         {
             ShipScenarioResult result = Fly(ShipScenarioKind.Stop);
 
-            Assert.That(result.Get(ShipFlightMetrics.StopTime), Is.EqualTo(profile.stopTime).Within(k_Dt));
-            Assert.That(result.Get(ShipFlightMetrics.StopDistance), Is.EqualTo(0.5f * profile.topSpeed * profile.stopTime).Within(0.15f));
+            Assert.That(result.Get(ShipFlightMetrics.StopTime), Is.EqualTo(profile.stopTime).Within(3f * k_Dt));
+            // Front-loaded braking: shorter than a linear stop over the same time.
+            Assert.That(result.Get(ShipFlightMetrics.StopDistance), Is.LessThan(0.5f * profile.topSpeed * profile.stopTime));
         }
 
         [Test]
@@ -54,12 +55,12 @@ namespace CQC.Game.Ship.Tests
         }
 
         [Test]
-        public void Turn180_SettlesFastWithoutOvershootAndRespectsTurnRateCap()
+        public void Turn180_SettlesWithinTargetsAndRespectsTurnRateCap()
         {
             ShipScenarioResult result = Fly(ShipScenarioKind.Turn180);
 
             Assert.That(result.Get(ShipFlightMetrics.TurnTime), Is.LessThanOrEqualTo(profile.Targets.turn180Time));
-            Assert.That(result.Get(ShipFlightMetrics.TurnOvershoot), Is.LessThan(0.5f));
+            Assert.That(result.Get(ShipFlightMetrics.TurnOvershoot), Is.LessThanOrEqualTo(profile.Targets.turnOvershoot));
             // From rest the pivot multiplier legitimately lifts the cap.
             Assert.That(result.Get(ShipFlightMetrics.PeakTurnRate), Is.LessThanOrEqualTo(profile.maxTurnRate * profile.pivotTurnMultiplier + 0.01f));
         }
@@ -69,6 +70,8 @@ namespace CQC.Game.Ship.Tests
         {
             SetValue(profile, "turnSettleTime", 0.01f);
             SetValue(profile, "maxTurnRate", 100000f);
+            SetValue(profile, "turnAuthority", 1000000f);
+            SetValue(profile, "turnDamping", 1f);
 
             ShipScenarioResult result = Fly(ShipScenarioKind.Turn180);
 
@@ -77,10 +80,10 @@ namespace CQC.Game.Ship.Tests
         }
 
         [Test]
-        public void Acceleration_ComesFromStatsNotForces()
+        public void Acceleration_ComesFromStatsNotBodyMass()
         {
-            // The solver never sees mass: identical stats must give identical flights. Guarded here so nobody
-            // reintroduces force-based tuning that would make heavy hulls sluggish again.
+            // The solver never sees body mass: identical stats must give identical flights, so a fractured (lighter)
+            // hull handles the same. Weight comes only from the profile's mass scale and mass influence.
             SetValue(profile, "accelCurve", 0f);
             SetValue(profile, "momentumCarry", 0f);
             var state = new ShipFlightState { LinearVelocity = new Vector2(3f, 1f) };
@@ -89,7 +92,63 @@ namespace CQC.Game.Ship.Tests
             ShipFlightCommand b = ShipFlightModel.Solve(state, input, profile.CreateTuning(true), k_Dt);
 
             Assert.That(a.LinearVelocity, Is.EqualTo(b.LinearVelocity));
-            Assert.That(a.LinearVelocity.x - state.LinearVelocity.x, Is.EqualTo(profile.topSpeed / profile.accelTime * k_Dt).Within(0.0001f));
+            float drag = Mathf.Log(10f) / profile.accelTime;
+            float terminal = profile.topSpeed * profile.strafeEfficiency;
+            float expected = terminal + (state.LinearVelocity.x - terminal) * Mathf.Exp(-drag * k_Dt);
+            Assert.That(a.LinearVelocity.x, Is.EqualTo(expected).Within(0.0001f));
+        }
+
+        [Test]
+        public void ThrustAuthority_CapsVelocityChangePerStep()
+        {
+            SetValue(profile, "thrustAuthority", 10f);
+            var state = new ShipFlightState { LinearVelocity = new Vector2(0f, -10f) };
+            var input = new ShipFlightInput { Move = Vector2.up, BoostMultiplier = 1f };
+            ShipFlightCommand command = ShipFlightModel.Solve(state, input, profile.CreateTuning(true), k_Dt);
+
+            Assert.That((command.LinearVelocity - state.LinearVelocity).magnitude, Is.EqualTo(profile.thrustAuthority * k_Dt).Within(0.001f));
+            Assert.That(command.LinearAcceleration.magnitude, Is.EqualTo(profile.thrustAuthority).Within(0.01f));
+        }
+
+        [Test]
+        public void Stagger_WeakensEnginesAfterAHit()
+        {
+            SetValue(profile, "thrustAuthority", 10f);
+            var state = new ShipFlightState { LinearVelocity = new Vector2(0f, -10f) };
+            var steady = new ShipFlightInput { Move = Vector2.up, Rotation = Vector2.right, BoostMultiplier = 1f };
+            ShipFlightInput staggered = steady;
+            staggered.Stagger01 = 1f;
+
+            ShipFlightCommand a = ShipFlightModel.Solve(state, steady, profile.CreateTuning(true), k_Dt);
+            ShipFlightCommand b = ShipFlightModel.Solve(state, staggered, profile.CreateTuning(true), k_Dt);
+
+            Assert.That((b.LinearVelocity - state.LinearVelocity).magnitude,
+                Is.EqualTo((a.LinearVelocity - state.LinearVelocity).magnitude * profile.staggerAuthority).Within(0.001f));
+            Assert.That(Mathf.Abs(b.AngularVelocity), Is.LessThan(Mathf.Abs(a.AngularVelocity)));
+        }
+
+        [Test]
+        public void HeavierShips_AccelerateSlowerWithMassInfluence()
+        {
+            SetValue(profile, "thrustAuthority", 12f);
+            SetValue(profile, "massInfluence", 1f);
+            SetValue(profile, "collisionMassScale", 1f);
+            float light = Fly(ShipScenarioKind.Accelerate).Get(ShipFlightMetrics.TimeToTopSpeed);
+            SetValue(profile, "collisionMassScale", 2f);
+            float heavy = Fly(ShipScenarioKind.Accelerate).Get(ShipFlightMetrics.TimeToTopSpeed);
+
+            Assert.That(heavy, Is.GreaterThan(light * 1.3f));
+        }
+
+        [Test]
+        public void LowerTurnDamping_SwingsPastTheAim()
+        {
+            SetValue(profile, "turnDamping", 1f);
+            float locked = Fly(ShipScenarioKind.Turn180).Get(ShipFlightMetrics.TurnOvershoot);
+            SetValue(profile, "turnDamping", 0.45f);
+            float loose = Fly(ShipScenarioKind.Turn180).Get(ShipFlightMetrics.TurnOvershoot);
+
+            Assert.That(loose, Is.GreaterThan(locked + 2f));
         }
 
         [Test]

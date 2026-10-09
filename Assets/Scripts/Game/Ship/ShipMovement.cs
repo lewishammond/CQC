@@ -22,6 +22,20 @@ namespace CQC.Game.Ship
         private ShipBoostMachine m_Boost;
         private Engine[] m_Engines;
 
+        // Impact stagger: a hit shows up as the body's velocity differing from what the engines asked for last step.
+        private const float k_ImpactThreshold = 2.5f;
+        private const float k_ImpactSpinThreshold = 30f;
+        private Vector2 m_ExpectedVelocity;
+        private float m_ExpectedAngularVelocity;
+        private bool m_WasKicked;
+        private bool m_HasExpectedVelocity;
+        private float m_StaggerTimer;
+
+        /// <summary>0 = engines at full strength, 1 = just knocked by a hit.</summary>
+        public float Stagger01 => movementProfile != null && movementProfile.impactStagger > 0f
+            ? Mathf.Clamp01(m_StaggerTimer / movementProfile.impactStagger)
+            : 0f;
+
         /// <summary>Raised on the frame a dash starts.</summary>
         public event Action Dashed;
         /// <summary>Raised when a held boost starts or stops.</summary>
@@ -103,6 +117,9 @@ namespace CQC.Game.Ship
         public void ResetBoost()
         {
             m_SmoothedMove = Vector2.zero;
+            m_HasExpectedVelocity = false;
+            m_WasKicked = false;
+            m_StaggerTimer = 0f;
             if (movementProfile != null)
                 m_Boost = ShipBoostMachine.Create(movementProfile.CreateBoostTuning());
         }
@@ -130,13 +147,16 @@ namespace CQC.Game.Ship
             if (movementProfile == null || !body.isValid)
                 return false;
 
+            UpdateStagger(body, Time.fixedDeltaTime);
+
             var input = new ShipFlightInput
             {
                 Rotation = m_RotationInput,
                 Move = m_SmoothedMove,
                 BoostMultiplier = m_Boost.SpeedMultiplier(movementProfile.CreateBoostTuning()),
                 DashActive = m_Boost.IsDashing,
-                DashDirection = m_Boost.DashDirection
+                DashDirection = m_Boost.DashDirection,
+                Stagger01 = Stagger01
             };
 
             if (ShipFlightModel.HasInput(m_SmoothedMove))
@@ -156,8 +176,36 @@ namespace CQC.Game.Ship
             return true;
         }
 
+        private void UpdateStagger(PhysicsBody body, float deltaTime)
+        {
+            m_StaggerTimer = Mathf.Max(0f, m_StaggerTimer - deltaTime);
+            if (!m_HasExpectedVelocity)
+                return;
+
+            bool knocked = (body.linearVelocity - m_ExpectedVelocity).sqrMagnitude > k_ImpactThreshold * k_ImpactThreshold;
+            float spinKick = body.angularVelocity - m_ExpectedAngularVelocity;
+            bool spun = Mathf.Abs(spinKick) > k_ImpactSpinThreshold;
+            bool wasKicked = m_WasKicked;
+            m_WasKicked = knocked || spun;
+
+            // Only a fresh hit counts: scraping along a wall nudges the hull every step and must not keep the engines
+            // weakened or wind the spin up.
+            if (!m_WasKicked || wasKicked)
+                return;
+
+            m_StaggerTimer = movementProfile.impactStagger;
+
+            // Exaggerate the spin the physics gave the hull (same direction, so it still reads as the real hit);
+            // the aim then has to wrestle the nose back with weakened engines.
+            if (spun && movementProfile.impactSpin > 1f)
+                body.angularVelocity = m_ExpectedAngularVelocity + spinKick * movementProfile.impactSpin;
+        }
+
         internal void RecordFlight(in ShipFlightInput input, in ShipFlightCommand command)
         {
+            m_ExpectedVelocity = command.LinearVelocity;
+            m_ExpectedAngularVelocity = command.AngularVelocity;
+            m_HasExpectedVelocity = true;
             DriveEngines(input, command);
             DebugRecordRotationalAssist(command.RotationalAssistTorque);
             DebugRecordLinearAssist(command.LinearAssistForce);
