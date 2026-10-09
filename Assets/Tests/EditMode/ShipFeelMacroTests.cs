@@ -39,15 +39,59 @@ namespace CQC.Game.Ship.Tests
         }
 
         [Test]
-        public void Speed_KeepsDashAndDriftProportional()
+        public void Speed_KeepsDriftProportional()
         {
-            float dashRatio = profile.dashSpeed / profile.topSpeed;
             float driftRatio = profile.driftMaxSpeed / profile.topSpeed;
 
             ShipFeelMacros.All[0].Write(profile, 1f);
 
-            Assert.That(profile.dashSpeed / profile.topSpeed, Is.EqualTo(dashRatio).Within(0.001f));
             Assert.That(profile.driftMaxSpeed / profile.topSpeed, Is.EqualTo(driftRatio).Within(0.001f));
+        }
+
+        [Test]
+        public void Speed_ReadsAriesCruiseSpeedAtEightyPercent()
+        {
+            profile.topSpeed = 12f;
+
+            Assert.That(ShipFeelMacros.All[0].Read(profile), Is.EqualTo(0.8f).Within(0.001f));
+        }
+
+        [Test]
+        public void Acceleration_Braking_AndTurnAgility_CentreOnTheirPlayTestedValues()
+        {
+            Write("Acceleration", 0.5f);
+            Write("Braking", 0.5f);
+            Write("Turn Agility", 0.5f);
+
+            Assert.That(profile.accelTime, Is.EqualTo(ShipFeelMacros.AccelTimeMid).Within(0.001f));
+            Assert.That(profile.stopTime, Is.EqualTo(ShipFeelMacros.StopTimeMid).Within(0.001f));
+            Assert.That(profile.turnSettleTime, Is.EqualTo(ShipFeelMacros.TurnSettleTimeMid).Within(0.001f));
+            Assert.That(profile.maxTurnRate, Is.EqualTo(ShipFeelMacros.MaxTurnRateMid).Within(0.01f));
+        }
+
+        [Test]
+        public void Acceleration_And_Braking_AreIndependent()
+        {
+            Write("Braking", 0.2f);
+            float stopTime = profile.stopTime;
+
+            Write("Acceleration", 0.9f);
+
+            Assert.That(profile.stopTime, Is.EqualTo(stopTime));
+        }
+
+        private void Write(string name, float value)
+        {
+            foreach (ShipFeelMacros.Macro macro in ShipFeelMacros.All)
+            {
+                if (macro.Name == name)
+                {
+                    macro.Write(profile, value);
+                    return;
+                }
+            }
+
+            Assert.Fail($"No feel slider named {name}");
         }
     }
 }

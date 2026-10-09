@@ -195,7 +195,7 @@ namespace CQC.Game.Ship.Tests
                 for (int i = 0; i < steps; i++)
                 {
                     ShipFlightStep step = scenario.StepAt(i * dt);
-                    movement.UpdateMovement(step.aim, step.move, step.boost);
+                    movement.UpdateMovement(step.aim, step.move);
                     PhysicsStepper2D.Step(dt);
                     samples.Add(new ShipFlightSample
                     {

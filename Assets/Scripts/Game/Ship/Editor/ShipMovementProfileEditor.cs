@@ -17,9 +17,9 @@ namespace CQC.Game.Ship.Editor
     [NoAutoStaticsCleanup]
     internal sealed class ShipMovementProfileEditor : UnityEditor.Editor
     {
-        private enum GraphTab { Speed, Turning, Strafe, DashBoost, Drift, Personality, Paths }
+        private enum GraphTab { Speed, Turning, Strafe, Drift, Personality, Paths }
 
-        private static readonly string[] s_TabNames = { "Speed", "Turning", "Strafe", "Dash & Boost", "Drift", "Personality", "Paths" };
+        private static readonly string[] s_TabNames = { "Speed", "Turning", "Strafe", "Drift", "Personality", "Paths" };
         private const float k_GraphHeight = 170f;
         private const string k_TabKey = "CQC.ShipTuning.Tab";
         private const string k_RawKey = "CQC.ShipTuning.RawOpen";
@@ -219,8 +219,6 @@ namespace CQC.Game.Ship.Editor
             new("Stop distance", ShipScenarioKind.Stop, ShipFlightMetrics.StopDistance),
             new("180° turn", ShipScenarioKind.Turn180, ShipFlightMetrics.TurnTime),
             new("Turnaround", ShipScenarioKind.Reversal, ShipFlightMetrics.TurnaroundTime),
-            new("Dash extra", ShipScenarioKind.Dash, ShipFlightMetrics.DashExtraDistance),
-            new("Boost lasts", ShipScenarioKind.HoldBoost, ShipFlightMetrics.BoostDuration),
             new("Drift carry 1s", ShipScenarioKind.Drift, ShipFlightMetrics.DriftCarry),
             new("Response", ShipScenarioKind.Accelerate, ShipFlightMetrics.ResponseTime),
             new("Carve keeps", ShipScenarioKind.Carve, ShipFlightMetrics.CarveSpeedKept),
@@ -305,14 +303,6 @@ namespace CQC.Game.Ship.Editor
                         Marker("flip", 0.8f, true));
                     break;
 
-                case GraphTab.DashBoost:
-                    Graph("Tap dash while cruising (u/s)", ShipScenarioKind.Dash, ShipProfileAnalysis.Speed, "s", "",
-                        Marker("tap", 0.6f, true), Marker("dash speed", Profile.dashSpeed, false));
-                    Graph("Hold boost (u/s)", ShipScenarioKind.HoldBoost, ShipProfileAnalysis.Speed, "s", "",
-                        Marker("boost speed", Profile.topSpeed * Profile.boostSpeedMultiplier, false), Marker("min duration", Profile.Targets.boostDuration, true));
-                    Graph("Hold boost: energy (%)", ShipScenarioKind.HoldBoost, ShipProfileAnalysis.Energy, "s", "%");
-                    break;
-
                 case GraphTab.Drift:
                     Graph("Flight assist off: thrust, then turn and coast (u/s)", ShipScenarioKind.Drift, ShipProfileAnalysis.Speed, "s", "",
                         Marker("coast", 1.5f, true), Marker("drift cap", Profile.driftMaxSpeed, false));
@@ -330,9 +320,7 @@ namespace CQC.Game.Ship.Editor
 
                 case GraphTab.Paths:
                     Graph("Slalom path (top-down)", ShipScenarioKind.Slalom, ShipProfileAnalysis.Path, "", "", equalAspect: true);
-                    Graph("Right → left snap path (top-down)", ShipScenarioKind.Reversal, ShipProfileAnalysis.Path, "", "", equalAspect: true);
-                    Graph("Dash path (top-down)", ShipScenarioKind.Dash, ShipProfileAnalysis.Path, "", "", equalAspect: true);
-                    break;
+                    Graph("Right → left snap path (top-down)", ShipScenarioKind.Reversal, ShipProfileAnalysis.Path, "", "", equalAspect: true);                    break;
             }
 
             EditorGUILayout.LabelField("Line = prediction · faded = pinned ghost · dots = last real harness flight · hover for values", EditorStyles.centeredGreyMiniLabel);

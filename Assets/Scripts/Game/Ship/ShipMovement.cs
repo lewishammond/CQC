@@ -1,4 +1,3 @@
-using System;
 using Unity.U2D.Physics;
 using UnityEngine;
 
@@ -16,10 +15,7 @@ namespace CQC.Game.Ship
         public bool FlightAssistOn => m_FlightAssist;
 
         private Vector2 m_RotationInput;
-        private Vector2 m_MoveInput;
         private Vector2 m_SmoothedMove;
-        private bool m_BoostHeld;
-        private ShipBoostMachine m_Boost;
         private Engine[] m_Engines;
 
         // Impact stagger: a hit shows up as the body's velocity differing from what the engines asked for last step.
@@ -42,14 +38,6 @@ namespace CQC.Game.Ship
             ? Mathf.Clamp01(m_StaggerTimer / movementProfile.impactStagger)
             : 0f;
 
-        /// <summary>Raised on the frame a dash starts.</summary>
-        public event Action Dashed;
-        /// <summary>Raised when a held boost starts or stops.</summary>
-        public event Action<bool> BoostChanged;
-
-        public float Energy01 => movementProfile != null ? m_Boost.Energy01(movementProfile.CreateBoostTuning()) : 0f;
-        public bool IsBoosting => m_Boost.IsBoosting;
-        public bool IsDashing => m_Boost.IsDashing;
         public float Speed => Body.isValid ? Body.linearVelocity.magnitude : 0f;
 
         internal PhysicsBody Body => pose != null ? pose.body : default;
@@ -82,23 +70,15 @@ namespace CQC.Game.Ship
             }
 
             m_FlightAssist = true;
-            m_Boost = ShipBoostMachine.Create(movementProfile.CreateBoostTuning());
             m_Engines = GetComponentsInChildren<Engine>(true);
         }
 
         /// <summary>Queues the input that the next physics step applies to the ship. Call once per fixed update.</summary>
-        public void UpdateMovement(Vector2 rotationInput, Vector2 moveInput) => UpdateMovement(rotationInput, moveInput, false);
-
-        /// <inheritdoc cref="UpdateMovement(Vector2, Vector2)"/>
-        public void UpdateMovement(Vector2 rotationInput, Vector2 moveInput, bool boostHeld)
+        public void UpdateMovement(Vector2 rotationInput, Vector2 moveInput)
         {
             m_RotationInput = rotationInput;
-            m_MoveInput = moveInput;
-            m_BoostHeld = boostHeld;
-            float deltaTime = Time.fixedDeltaTime;
             if (movementProfile != null)
-                m_SmoothedMove = ShipFlightModel.SmoothMoveInput(m_SmoothedMove, moveInput, movementProfile.inputWindUp, deltaTime);
-            StepBoost(deltaTime);
+                m_SmoothedMove = ShipFlightModel.SmoothMoveInput(m_SmoothedMove, moveInput, movementProfile.inputWindUp, Time.fixedDeltaTime);
             ShipPhysicsSystem.Submit(this);
         }
 
@@ -114,36 +94,18 @@ namespace CQC.Game.Ship
                 return;
             movementProfile = profile;
             enabled = true;
-            ResetBoost();
+            ResetFlightState();
             SubscribeToProfile();
             ApplyPresence();
         }
 
-        /// <summary>Refills energy, cancels any dash or boost and clears stick wind-up (respawns, harness resets).</summary>
-        public void ResetBoost()
+        /// <summary>Clears stick wind-up and hit stagger (respawns, harness resets).</summary>
+        public void ResetFlightState()
         {
             m_SmoothedMove = Vector2.zero;
             m_HasExpectedVelocity = false;
             m_WasKicked = false;
             m_StaggerTimer = 0f;
-            if (movementProfile != null)
-                m_Boost = ShipBoostMachine.Create(movementProfile.CreateBoostTuning());
-        }
-
-        private void StepBoost(float deltaTime)
-        {
-            PhysicsBody body = Body;
-            Vector2 dashDirection = ShipFlightModel.HasInput(m_MoveInput)
-                ? m_MoveInput
-                : body.isValid ? ShipFlightModel.Forward(body.rotation.degrees) : Vector2.up;
-
-            bool wasBoosting = m_Boost.IsBoosting;
-            ShipBoostEvents events = m_Boost.Step(m_BoostHeld, dashDirection, movementProfile.CreateBoostTuning(), deltaTime);
-
-            if (events.DashStarted)
-                Dashed?.Invoke();
-            if (m_Boost.IsBoosting != wasBoosting)
-                BoostChanged?.Invoke(m_Boost.IsBoosting);
         }
 
         internal bool TryCreateFlightRequest(out ShipFlightRequest request)
@@ -159,9 +121,6 @@ namespace CQC.Game.Ship
             {
                 Rotation = m_RotationInput,
                 Move = m_SmoothedMove,
-                BoostMultiplier = m_Boost.SpeedMultiplier(movementProfile.CreateBoostTuning()),
-                DashActive = m_Boost.IsDashing,
-                DashDirection = m_Boost.DashDirection,
                 Stagger01 = Stagger01
             };
 
@@ -212,26 +171,25 @@ namespace CQC.Game.Ship
             m_ExpectedVelocity = command.LinearVelocity;
             m_ExpectedAngularVelocity = command.AngularVelocity;
             m_HasExpectedVelocity = true;
-            DriveEngines(input, command);
+            DriveEngines(command);
             DebugRecordRotationalAssist(command.RotationalAssistTorque);
             DebugRecordLinearAssist(command.LinearAssistForce);
             DebugRecordMovement(command.MoveDirection, input.FacingDot, input.ThrustMultiplier);
         }
 
-        private void DriveEngines(in ShipFlightInput input, in ShipFlightCommand command)
+        private void DriveEngines(in ShipFlightCommand command)
         {
             if (m_Engines == null || m_Engines.Length == 0)
                 return;
 
-            // Flames show thrust out of the main nozzle: full on boost/dash, fading as thrust turns sideways.
+            // Main nozzles only show the forward share of the thrust; sideways and backwards motion is left to the support
+            // thrusters, so a pure strafe never lights the mains.
             PhysicsBody body = Body;
             float forwardDot = body.isValid ? Vector2.Dot(command.MoveDirection, ShipFlightModel.Forward(body.rotation.degrees)) : 1f;
-            float throttle = input.DashActive || input.BoostMultiplier > 1f
-                ? 1f
-                : command.Thrust01 * Mathf.Clamp01(forwardDot + 0.25f);
+            float throttle = command.Thrust01 * Mathf.Clamp01(forwardDot);
 
             // Support thrusters answer the rest of the motion: whatever push or spin-up the solver asked for this step.
-            Vector2 linearDemand = SupportLinearDemand(input, command);
+            Vector2 linearDemand = SupportLinearDemand(command);
             float spinDemand = SupportSpinDemand(body, command);
             Vector2 centerOfMass = WorldCenterOfMass(body);
 
@@ -253,7 +211,7 @@ namespace CQC.Game.Ship
         }
 
         // Thrusting: along the stick at the stick's strength. Coasting with assist on: the brake push, scaled by how hard.
-        private static Vector2 SupportLinearDemand(in ShipFlightInput input, in ShipFlightCommand command)
+        private static Vector2 SupportLinearDemand(in ShipFlightCommand command)
         {
             if (command.Thrust01 > 0f && command.MoveDirection != Vector2.zero)
                 return command.MoveDirection.normalized * command.Thrust01;

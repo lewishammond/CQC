@@ -63,7 +63,6 @@ namespace CQC.Game.Ship.Tests
         {
             Assert.That(movement.enabled, Is.True);
             Assert.That(movement.FlightAssistOn, Is.True);
-            Assert.That(movement.Energy01, Is.EqualTo(1f));
             Assert.That(Body.isValid, Is.True);
         }
 
@@ -112,7 +111,7 @@ namespace CQC.Game.Ship.Tests
             movement.UpdateMovement(Vector2.up, Vector2.zero);
             SimulatePhysics();
 
-            float cap = Mathf.Max(profile.topSpeed, profile.driftMaxSpeed, profile.dashSpeed);
+            float cap = ShipFlightModel.SafetySpeedCap(profile.CreateTuning(true));
             Assert.That(Body.linearVelocity.magnitude, Is.EqualTo(cap).Within(0.001f));
         }
 
@@ -201,7 +200,7 @@ namespace CQC.Game.Ship.Tests
         public void ImpactSpin_IsNotClippedByTheTurnRateCap()
         {
             var state = new ShipFlightState { AngularVelocity = 1200f };
-            var input = new ShipFlightInput { BoostMultiplier = 1f };
+            var input = new ShipFlightInput();
             ShipFlightCommand command = ShipFlightModel.Solve(state, input, profile.CreateTuning(true), Time.fixedDeltaTime);
 
             Assert.That(command.AngularVelocity, Is.GreaterThan(profile.maxTurnRate * profile.pivotTurnMultiplier));
@@ -234,17 +233,6 @@ namespace CQC.Game.Ship.Tests
             }
 
             Assert.That(Mathf.Abs(Mathf.DeltaAngle(Body.rotation.degrees, 0f)), Is.LessThan(5f));
-        }
-
-        [Test]
-        public void BoostPress_DashesAtDashSpeed()
-        {
-            movement.UpdateMovement(Vector2.right, Vector2.right, true);
-            SimulatePhysics();
-
-            Assert.That(movement.IsDashing, Is.True);
-            Assert.That(Body.linearVelocity.x, Is.EqualTo(profile.dashSpeed).Within(0.01f));
-            Assert.That(movement.Energy01, Is.LessThan(1f));
         }
 
         [Test]

@@ -21,7 +21,6 @@ namespace CQC.Game.Ship
         {
             public Vector2 rotation;
             public Vector2 move;
-            public bool boost;
         }
 
         private void OnEnable()
@@ -51,18 +50,13 @@ namespace CQC.Game.Ship
         
         private void FixedUpdate()
         {
-            shipMovement.UpdateMovement(lastInput.rotation, lastInput.move, lastInput.boost);
-            InputAction boost = input.actions.FindAction("Boost");
-            lastInput.boost = boost != null && boost.IsPressed();
+            shipMovement.UpdateMovement(lastInput.rotation, lastInput.move);
         }
 
         private void UpdatePlayerInput()
         {
             lastInput.rotation = input.actions["Rotate"].ReadValue<Vector2>();
             lastInput.move = input.actions["Move"].ReadValue<Vector2>();
-            InputAction boost = input.actions.FindAction("Boost");
-            // Latch presses so a tap shorter than one fixed step still reaches the physics step as a dash.
-            lastInput.boost |= boost != null && (boost.IsPressed() || boost.WasPressedThisFrame());
         }
         
         private void OnToggleFlightAssist(InputAction.CallbackContext obj)

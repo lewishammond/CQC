@@ -235,6 +235,12 @@ namespace CQC.Game.ParticleSim
         /// </summary>
         public PhysicsBody IgnoredBody { get; set; }
 
+        /// <summary>
+        /// World size of one art pixel. When above zero, particle sizes round to whole pixels as they shrink, so pixel-art
+        /// effects stay on the same pixel scale as the sprites around them. Zero (default) leaves sizes smooth.
+        /// </summary>
+        public float SizeSnap { get; set; }
+
         /// <summary>Sets the 2D sorting layer and order the particles draw at, like a SpriteRenderer's.</summary>
         public void SetSorting(int layerID, int order)
         {
@@ -638,9 +644,12 @@ namespace CQC.Game.ParticleSim
                 IgnoredBody = IgnoredBody,
                 ParticleRadius = particleRadius,
                 Bounciness = bounciness,
-                CollisionSkin = collisionSkin
+                CollisionSkin = collisionSkin,
+                SizeSnap = SizeSnap
             };
             m_SimulationHandle = job.Schedule(m_ParticleCount, 64);
+            // Kick workers now so the step overlaps rendering instead of running inside the next Complete().
+            Unity.Jobs.JobHandle.ScheduleBatchedJobs();
             m_JobScheduled = true;
         }
 
@@ -987,6 +996,7 @@ namespace CQC.Game.ParticleSim
             public float ParticleRadius;
             public float Bounciness;
             public float CollisionSkin;
+            public float SizeSnap;
 
             public void Execute(int index)
             {
@@ -1013,6 +1023,8 @@ namespace CQC.Game.ParticleSim
                 position.x += state.Direction.x * currentSpeed * DeltaTime + state.InheritedVelocity.x * DeltaTime;
                 position.y += state.Direction.y * currentSpeed * DeltaTime + state.InheritedVelocity.y * DeltaTime;
                 var currentSize = state.StartSize * Sample(SizeSamples, normalizedAge);
+                if (SizeSnap > 0f)
+                    currentSize = Mathf.Max(SizeSnap, Mathf.Round(currentSize / SizeSnap) * SizeSnap);
 
                 if (EnableCollisions)
                 {

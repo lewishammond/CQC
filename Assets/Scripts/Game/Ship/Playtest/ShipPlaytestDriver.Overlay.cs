@@ -77,10 +77,8 @@ namespace CQC.Game.Ship.Playtest
             GUILayout.Label($"<b>{profile.name}</b>   F1 / Select hides", m_Label);
 
             float speed = ship.Speed;
-            Bar("Speed", speed / Mathf.Max(0.1f, profile.dashSpeed), $"{speed:0.0} u/s", ship.IsDashing ? Superficial35Palette.Terracotta : Superficial35Palette.Ocean);
-            Bar("Energy", ship.Energy01, $"{ship.Energy01 * 100f:0}%", ship.IsBoosting ? Superficial35Palette.Terracotta : Superficial35Palette.Forest);
-            string phase = ship.IsDashing ? "DASH" : ship.IsBoosting ? "BOOST" : "—";
-            GUILayout.Label($"Flight assist: {(ship.FlightAssistOn ? "ON" : "OFF (drift)")}    {phase}", m_Small);
+            Bar("Speed", speed / Mathf.Max(0.1f, profile.topSpeed), $"{speed:0.0} u/s", Superficial35Palette.Ocean);
+            GUILayout.Label($"Flight assist: {(ship.FlightAssistOn ? "ON" : "OFF (drift)")}", m_Small);
 
             GUILayout.Space(6f);
             GUILayout.Label("<b>Feel</b>  (D-pad / PgUp PgDn Home End)", m_Label);

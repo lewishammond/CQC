@@ -64,19 +64,19 @@ MonoBehaviour:
   particleSizePixelsRange: {x: 3, y: 4}
   flameColour:
     serializedVersion: 2
-    key0: {r: 1, g: 1, b: 1, a: 1}
-    key1: {r: 1, g: 0.85, b: 0.3, a: 1}
-    key2: {r: 1, g: 0.45, b: 0.1, a: 0}
-    key3: {r: 0.6, g: 0.1, b: 0.05, a: 0}
-    key4: {r: 0, g: 0, b: 0, a: 0}
+    key0: {r: 0.96862745, g: 0.92941177, b: 0.48235294, a: 1}
+    key1: {r: 1, g: 0.7372549, b: 0.34117648, a: 1}
+    key2: {r: 0.8901961, g: 0.46666667, b: 0.23921569, a: 0}
+    key3: {r: 0.7411765, g: 0.28235295, b: 0.26666668, a: 0}
+    key4: {r: 0.52156866, g: 0.20784314, b: 0.3137255, a: 0}
     key5: {r: 0, g: 0, b: 0, a: 0}
     key6: {r: 0, g: 0, b: 0, a: 0}
     key7: {r: 0, g: 0, b: 0, a: 0}
     ctime0: 0
-    ctime1: 22937
-    ctime2: 49151
-    ctime3: 65535
-    ctime4: 0
+    ctime1: 16384
+    ctime2: 36044
+    ctime3: 52428
+    ctime4: 65535
     ctime5: 0
     ctime6: 0
     ctime7: 0
@@ -90,10 +90,10 @@ MonoBehaviour:
     atime7: 0
     m_Mode: 0
     m_ColorSpace: -1
-    m_NumColorKeys: 4
+    m_NumColorKeys: 5
     m_NumAlphaKeys: 3
   idleIntensity: 1
-  maxIntensity: 2.5
+  maxIntensity: 1.6
   idleEmissionRate: 0
   maxEmissionRate: 220
   inheritVelocity: 1
@@ -105,6 +105,10 @@ MonoBehaviour:
   bounciness: 0.15
   ignoreOwnerHull: 1
   throttleResponse: 20
+  nozzleLight: {fileID: 0}
+  idleLightIntensity: 0
+  maxLightIntensity: 1.5
+  lightFlicker: 0.15
   drawUnder: {fileID: 0}
 --- !u!114 &2200585212817930207
 MonoBehaviour:
@@ -314,19 +318,19 @@ MonoBehaviour:
   particleSizePixelsRange: {x: 3, y: 4}
   flameColour:
     serializedVersion: 2
-    key0: {r: 1, g: 1, b: 1, a: 1}
-    key1: {r: 1, g: 0.85, b: 0.3, a: 1}
-    key2: {r: 1, g: 0.45, b: 0.1, a: 0}
-    key3: {r: 0.6, g: 0.1, b: 0.05, a: 0}
-    key4: {r: 0, g: 0, b: 0, a: 0}
+    key0: {r: 0.96862745, g: 0.92941177, b: 0.48235294, a: 1}
+    key1: {r: 1, g: 0.7372549, b: 0.34117648, a: 1}
+    key2: {r: 0.8901961, g: 0.46666667, b: 0.23921569, a: 0}
+    key3: {r: 0.7411765, g: 0.28235295, b: 0.26666668, a: 0}
+    key4: {r: 0.52156866, g: 0.20784314, b: 0.3137255, a: 0}
     key5: {r: 0, g: 0, b: 0, a: 0}
     key6: {r: 0, g: 0, b: 0, a: 0}
     key7: {r: 0, g: 0, b: 0, a: 0}
     ctime0: 0
-    ctime1: 22937
-    ctime2: 49151
-    ctime3: 65535
-    ctime4: 0
+    ctime1: 16384
+    ctime2: 36044
+    ctime3: 52428
+    ctime4: 65535
     ctime5: 0
     ctime6: 0
     ctime7: 0
@@ -340,10 +344,10 @@ MonoBehaviour:
     atime7: 0
     m_Mode: 0
     m_ColorSpace: -1
-    m_NumColorKeys: 4
+    m_NumColorKeys: 5
     m_NumAlphaKeys: 3
   idleIntensity: 1
-  maxIntensity: 2.5
+  maxIntensity: 1.6
   idleEmissionRate: 0
   maxEmissionRate: 220
   inheritVelocity: 1
@@ -355,6 +359,10 @@ MonoBehaviour:
   bounciness: 0.15
   ignoreOwnerHull: 1
   throttleResponse: 20
+  nozzleLight: {fileID: 0}
+  idleLightIntensity: 0
+  maxLightIntensity: 1.5
+  lightFlicker: 0.15
   drawUnder: {fileID: 0}
 --- !u!114 &6945769040535905296
 MonoBehaviour:
@@ -579,10 +587,11 @@ Transform:
   m_GameObject: {fileID: 3321965817308144805}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.18, y: -0.2, z: 0}
+  m_LocalPosition: {x: -0.18, y: -0.18, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 2092461477780769540}
   m_Father: {fileID: 6849652155294076254}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &4748400428071425670
@@ -616,19 +625,19 @@ MonoBehaviour:
   particleSizePixelsRange: {x: 3, y: 6}
   flameColour:
     serializedVersion: 2
-    key0: {r: 1, g: 1, b: 1, a: 1}
-    key1: {r: 1, g: 0.85, b: 0.3, a: 1}
-    key2: {r: 1, g: 0.45, b: 0.1, a: 0}
-    key3: {r: 0.6, g: 0.1, b: 0.05, a: 0}
-    key4: {r: 0, g: 0, b: 0, a: 0}
+    key0: {r: 0.96862745, g: 0.92941177, b: 0.48235294, a: 1}
+    key1: {r: 1, g: 0.7372549, b: 0.34117648, a: 1}
+    key2: {r: 0.8901961, g: 0.46666667, b: 0.23921569, a: 0}
+    key3: {r: 0.7411765, g: 0.28235295, b: 0.26666668, a: 0}
+    key4: {r: 0.52156866, g: 0.20784314, b: 0.3137255, a: 0}
     key5: {r: 0, g: 0, b: 0, a: 0}
     key6: {r: 0, g: 0, b: 0, a: 0}
     key7: {r: 0, g: 0, b: 0, a: 0}
     ctime0: 0
-    ctime1: 22937
-    ctime2: 49151
-    ctime3: 65535
-    ctime4: 0
+    ctime1: 16384
+    ctime2: 36044
+    ctime3: 52428
+    ctime4: 65535
     ctime5: 0
     ctime6: 0
     ctime7: 0
@@ -642,10 +651,10 @@ MonoBehaviour:
     atime7: 0
     m_Mode: 0
     m_ColorSpace: -1
-    m_NumColorKeys: 4
+    m_NumColorKeys: 5
     m_NumAlphaKeys: 3
   idleIntensity: 1
-  maxIntensity: 2.5
+  maxIntensity: 1.6
   idleEmissionRate: 0
   maxEmissionRate: 2200
   inheritVelocity: 1
@@ -657,6 +666,10 @@ MonoBehaviour:
   bounciness: 0.15
   ignoreOwnerHull: 1
   throttleResponse: 12
+  nozzleLight: {fileID: 8102404904846448932}
+  idleLightIntensity: 0
+  maxLightIntensity: 1.4
+  lightFlicker: 0.15
   drawUnder: {fileID: 0}
 --- !u!114 &8133210704126643294
 MonoBehaviour:
@@ -802,6 +815,110 @@ MonoBehaviour:
   bounciness: 0.75
   collisionSkin: 0.001
   collisionWorldRefreshInterval: 0.5
+--- !u!1 &3413099994066275037
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2092461477780769540}
+  - component: {fileID: 8102404904846448932}
+  m_Layer: 0
+  m_Name: NozzleLight
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2092461477780769540
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3413099994066275037}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.03, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1493366764964822863}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8102404904846448932
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3413099994066275037}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 073797afb82c5a1438f328866b10b3f0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.2D.Runtime::UnityEngine.Rendering.Universal.Light2D
+  m_ComponentVersion: 4
+  m_LightType: 3
+  m_BlendStyleIndex: 0
+  m_Light2DProvider:
+    rid: -2
+  m_SelectionSources:
+    rid: 2003796393156411673
+  m_FalloffIntensity: 0.6
+  m_Color: {r: 1, g: 0.7372549, b: 0.34117648, a: 1}
+  m_Intensity: 0
+  m_LightVolumeIntensity: 1
+  m_LightVolumeEnabled: 0
+  m_ApplyToSortingLayers: 00000000i
+  m_LightCookieSprite: {fileID: 0}
+  m_Material: {fileID: 0}
+  m_DeprecatedPointLightCookieSprite: {fileID: 0}
+  m_LightOrder: 0
+  m_AlphaBlendOnOverlap: 0
+  m_OverlapOperation: 0
+  m_NormalMapDistance: 3
+  m_NormalMapQuality: 2
+  m_UseNormalMap: 0
+  m_ShadowsEnabled: 1
+  m_ShadowIntensity: 0.75
+  m_ShadowSoftness: 0.3
+  m_ShadowSoftnessFalloffIntensity: 0.5
+  m_ShadowVolumeIntensityEnabled: 0
+  m_ShadowVolumeIntensity: 0.75
+  m_ShadowMaterial: {fileID: 0}
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_LocalBounds:
+    m_Center: {x: 0, y: 0, z: 0}
+    m_Extent: {x: 0, y: 0, z: 0}
+  m_PointLightInnerAngle: 360
+  m_PointLightOuterAngle: 360
+  m_PointLightInnerRadius: 0
+  m_PointLightOuterRadius: 0.45
+  m_ShapeLightParametricSides: 5
+  m_ShapeLightParametricAngleOffset: 0
+  m_ShapeLightParametricRadius: 1
+  m_ShapeLightFalloffSize: 0.5
+  m_ShapeLightFalloffOffset: {x: 0, y: 0}
+  m_ShapePath:
+  - {x: -0.5, y: -0.5, z: 0}
+  - {x: 0.5, y: -0.5, z: 0}
+  - {x: 0.5, y: 0.5, z: 0}
+  - {x: -0.5, y: 0.5, z: 0}
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
+    - rid: 2003796393156411673
+      type: {class: Light2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
+      data:
+        m_SelectedHashCode: 3
+        m_SelectedSource:
+          rid: -2
 --- !u!1 &4711039200781080188
 GameObject:
   m_ObjectHideFlags: 0
@@ -1201,19 +1318,19 @@ MonoBehaviour:
   particleSizePixelsRange: {x: 3, y: 4}
   flameColour:
     serializedVersion: 2
-    key0: {r: 1, g: 1, b: 1, a: 1}
-    key1: {r: 1, g: 0.85, b: 0.3, a: 1}
-    key2: {r: 1, g: 0.45, b: 0.1, a: 0}
-    key3: {r: 0.6, g: 0.1, b: 0.05, a: 0}
-    key4: {r: 0, g: 0, b: 0, a: 0}
+    key0: {r: 0.96862745, g: 0.92941177, b: 0.48235294, a: 1}
+    key1: {r: 1, g: 0.7372549, b: 0.34117648, a: 1}
+    key2: {r: 0.8901961, g: 0.46666667, b: 0.23921569, a: 0}
+    key3: {r: 0.7411765, g: 0.28235295, b: 0.26666668, a: 0}
+    key4: {r: 0.52156866, g: 0.20784314, b: 0.3137255, a: 0}
     key5: {r: 0, g: 0, b: 0, a: 0}
     key6: {r: 0, g: 0, b: 0, a: 0}
     key7: {r: 0, g: 0, b: 0, a: 0}
     ctime0: 0
-    ctime1: 22937
-    ctime2: 49151
-    ctime3: 65535
-    ctime4: 0
+    ctime1: 16384
+    ctime2: 36044
+    ctime3: 52428
+    ctime4: 65535
     ctime5: 0
     ctime6: 0
     ctime7: 0
@@ -1227,10 +1344,10 @@ MonoBehaviour:
     atime7: 0
     m_Mode: 0
     m_ColorSpace: -1
-    m_NumColorKeys: 4
+    m_NumColorKeys: 5
     m_NumAlphaKeys: 3
   idleIntensity: 1
-  maxIntensity: 2.5
+  maxIntensity: 1.6
   idleEmissionRate: 0
   maxEmissionRate: 220
   inheritVelocity: 1
@@ -1242,6 +1359,10 @@ MonoBehaviour:
   bounciness: 0.15
   ignoreOwnerHull: 1
   throttleResponse: 20
+  nozzleLight: {fileID: 0}
+  idleLightIntensity: 0
+  maxLightIntensity: 1.5
+  lightFlicker: 0.15
   drawUnder: {fileID: 0}
 --- !u!114 &7380525158112666978
 MonoBehaviour:
@@ -1451,19 +1572,19 @@ MonoBehaviour:
   particleSizePixelsRange: {x: 3, y: 4}
   flameColour:
     serializedVersion: 2
-    key0: {r: 1, g: 1, b: 1, a: 1}
-    key1: {r: 1, g: 0.85, b: 0.3, a: 1}
-    key2: {r: 1, g: 0.45, b: 0.1, a: 0}
-    key3: {r: 0.6, g: 0.1, b: 0.05, a: 0}
-    key4: {r: 0, g: 0, b: 0, a: 0}
+    key0: {r: 0.96862745, g: 0.92941177, b: 0.48235294, a: 1}
+    key1: {r: 1, g: 0.7372549, b: 0.34117648, a: 1}
+    key2: {r: 0.8901961, g: 0.46666667, b: 0.23921569, a: 0}
+    key3: {r: 0.7411765, g: 0.28235295, b: 0.26666668, a: 0}
+    key4: {r: 0.52156866, g: 0.20784314, b: 0.3137255, a: 0}
     key5: {r: 0, g: 0, b: 0, a: 0}
     key6: {r: 0, g: 0, b: 0, a: 0}
     key7: {r: 0, g: 0, b: 0, a: 0}
     ctime0: 0
-    ctime1: 22937
-    ctime2: 49151
-    ctime3: 65535
-    ctime4: 0
+    ctime1: 16384
+    ctime2: 36044
+    ctime3: 52428
+    ctime4: 65535
     ctime5: 0
     ctime6: 0
     ctime7: 0
@@ -1477,10 +1598,10 @@ MonoBehaviour:
     atime7: 0
     m_Mode: 0
     m_ColorSpace: -1
-    m_NumColorKeys: 4
+    m_NumColorKeys: 5
     m_NumAlphaKeys: 3
   idleIntensity: 1
-  maxIntensity: 2.5
+  maxIntensity: 1.6
   idleEmissionRate: 0
   maxEmissionRate: 220
   inheritVelocity: 1
@@ -1492,6 +1613,10 @@ MonoBehaviour:
   bounciness: 0.15
   ignoreOwnerHull: 1
   throttleResponse: 20
+  nozzleLight: {fileID: 0}
+  idleLightIntensity: 0
+  maxLightIntensity: 1.5
+  lightFlicker: 0.15
   drawUnder: {fileID: 0}
 --- !u!114 &2266990930619850232
 MonoBehaviour:
@@ -1701,19 +1826,19 @@ MonoBehaviour:
   particleSizePixelsRange: {x: 3, y: 4}
   flameColour:
     serializedVersion: 2
-    key0: {r: 1, g: 1, b: 1, a: 1}
-    key1: {r: 1, g: 0.85, b: 0.3, a: 1}
-    key2: {r: 1, g: 0.45, b: 0.1, a: 0}
-    key3: {r: 0.6, g: 0.1, b: 0.05, a: 0}
-    key4: {r: 0, g: 0, b: 0, a: 0}
+    key0: {r: 0.96862745, g: 0.92941177, b: 0.48235294, a: 1}
+    key1: {r: 1, g: 0.7372549, b: 0.34117648, a: 1}
+    key2: {r: 0.8901961, g: 0.46666667, b: 0.23921569, a: 0}
+    key3: {r: 0.7411765, g: 0.28235295, b: 0.26666668, a: 0}
+    key4: {r: 0.52156866, g: 0.20784314, b: 0.3137255, a: 0}
     key5: {r: 0, g: 0, b: 0, a: 0}
     key6: {r: 0, g: 0, b: 0, a: 0}
     key7: {r: 0, g: 0, b: 0, a: 0}
     ctime0: 0
-    ctime1: 22937
-    ctime2: 49151
-    ctime3: 65535
-    ctime4: 0
+    ctime1: 16384
+    ctime2: 36044
+    ctime3: 52428
+    ctime4: 65535
     ctime5: 0
     ctime6: 0
     ctime7: 0
@@ -1727,10 +1852,10 @@ MonoBehaviour:
     atime7: 0
     m_Mode: 0
     m_ColorSpace: -1
-    m_NumColorKeys: 4
+    m_NumColorKeys: 5
     m_NumAlphaKeys: 3
   idleIntensity: 1
-  maxIntensity: 2.5
+  maxIntensity: 1.6
   idleEmissionRate: 0
   maxEmissionRate: 220
   inheritVelocity: 1
@@ -1742,6 +1867,10 @@ MonoBehaviour:
   bounciness: 0.15
   ignoreOwnerHull: 1
   throttleResponse: 20
+  nozzleLight: {fileID: 0}
+  idleLightIntensity: 0
+  maxLightIntensity: 1.5
+  lightFlicker: 0.15
   drawUnder: {fileID: 0}
 --- !u!114 &8135530033049801564
 MonoBehaviour:
@@ -1951,19 +2080,19 @@ MonoBehaviour:
   particleSizePixelsRange: {x: 3, y: 4}
   flameColour:
     serializedVersion: 2
-    key0: {r: 1, g: 1, b: 1, a: 1}
-    key1: {r: 1, g: 0.85, b: 0.3, a: 1}
-    key2: {r: 1, g: 0.45, b: 0.1, a: 0}
-    key3: {r: 0.6, g: 0.1, b: 0.05, a: 0}
-    key4: {r: 0, g: 0, b: 0, a: 0}
+    key0: {r: 0.96862745, g: 0.92941177, b: 0.48235294, a: 1}
+    key1: {r: 1, g: 0.7372549, b: 0.34117648, a: 1}
+    key2: {r: 0.8901961, g: 0.46666667, b: 0.23921569, a: 0}
+    key3: {r: 0.7411765, g: 0.28235295, b: 0.26666668, a: 0}
+    key4: {r: 0.52156866, g: 0.20784314, b: 0.3137255, a: 0}
     key5: {r: 0, g: 0, b: 0, a: 0}
     key6: {r: 0, g: 0, b: 0, a: 0}
     key7: {r: 0, g: 0, b: 0, a: 0}
     ctime0: 0
-    ctime1: 22937
-    ctime2: 49151
-    ctime3: 65535
-    ctime4: 0
+    ctime1: 16384
+    ctime2: 36044
+    ctime3: 52428
+    ctime4: 65535
     ctime5: 0
     ctime6: 0
     ctime7: 0
@@ -1977,10 +2106,10 @@ MonoBehaviour:
     atime7: 0
     m_Mode: 0
     m_ColorSpace: -1
-    m_NumColorKeys: 4
+    m_NumColorKeys: 5
     m_NumAlphaKeys: 3
   idleIntensity: 1
-  maxIntensity: 2.5
+  maxIntensity: 1.6
   idleEmissionRate: 0
   maxEmissionRate: 220
   inheritVelocity: 1
@@ -1992,6 +2121,10 @@ MonoBehaviour:
   bounciness: 0.15
   ignoreOwnerHull: 1
   throttleResponse: 20
+  nozzleLight: {fileID: 0}
+  idleLightIntensity: 0
+  maxLightIntensity: 1.5
+  lightFlicker: 0.15
   drawUnder: {fileID: 0}
 --- !u!114 &4328511822382477518
 MonoBehaviour:
@@ -2189,6 +2322,110 @@ MonoBehaviour:
     m_SubObjectType: 
     m_SubObjectGUID: 
     m_EditorAssetChanged: 0
+--- !u!1 &8165003130217892304
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4803198375736973937}
+  - component: {fileID: 7282420985394829238}
+  m_Layer: 0
+  m_Name: NozzleLight
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4803198375736973937
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8165003130217892304}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.03, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8613109488870943093}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7282420985394829238
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8165003130217892304}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 073797afb82c5a1438f328866b10b3f0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.2D.Runtime::UnityEngine.Rendering.Universal.Light2D
+  m_ComponentVersion: 4
+  m_LightType: 3
+  m_BlendStyleIndex: 0
+  m_Light2DProvider:
+    rid: -2
+  m_SelectionSources:
+    rid: 2003796393156411674
+  m_FalloffIntensity: 0.6
+  m_Color: {r: 1, g: 0.7372549, b: 0.34117648, a: 1}
+  m_Intensity: 0
+  m_LightVolumeIntensity: 1
+  m_LightVolumeEnabled: 0
+  m_ApplyToSortingLayers: 00000000i
+  m_LightCookieSprite: {fileID: 0}
+  m_Material: {fileID: 0}
+  m_DeprecatedPointLightCookieSprite: {fileID: 0}
+  m_LightOrder: 0
+  m_AlphaBlendOnOverlap: 0
+  m_OverlapOperation: 0
+  m_NormalMapDistance: 3
+  m_NormalMapQuality: 2
+  m_UseNormalMap: 0
+  m_ShadowsEnabled: 1
+  m_ShadowIntensity: 0.75
+  m_ShadowSoftness: 0.3
+  m_ShadowSoftnessFalloffIntensity: 0.5
+  m_ShadowVolumeIntensityEnabled: 0
+  m_ShadowVolumeIntensity: 0.75
+  m_ShadowMaterial: {fileID: 0}
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_LocalBounds:
+    m_Center: {x: 0, y: 0, z: 0}
+    m_Extent: {x: 0, y: 0, z: 0}
+  m_PointLightInnerAngle: 360
+  m_PointLightOuterAngle: 360
+  m_PointLightInnerRadius: 0
+  m_PointLightOuterRadius: 0.45
+  m_ShapeLightParametricSides: 5
+  m_ShapeLightParametricAngleOffset: 0
+  m_ShapeLightParametricRadius: 1
+  m_ShapeLightFalloffSize: 0.5
+  m_ShapeLightFalloffOffset: {x: 0, y: 0}
+  m_ShapePath:
+  - {x: -0.5, y: -0.5, z: 0}
+  - {x: 0.5, y: -0.5, z: 0}
+  - {x: 0.5, y: 0.5, z: 0}
+  - {x: -0.5, y: 0.5, z: 0}
+  references:
+    version: 2
+    RefIds:
+    - rid: -2
+      type: {class: , ns: , asm: }
+    - rid: 2003796393156411674
+      type: {class: Light2DProviderSources, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
+      data:
+        m_SelectedHashCode: 3
+        m_SelectedSource:
+          rid: -2
 --- !u!1 &8810542678088090448
 GameObject:
   m_ObjectHideFlags: 0
@@ -2417,10 +2654,11 @@ Transform:
   m_GameObject: {fileID: 9084950357874191170}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.18, y: -0.2, z: 0}
+  m_LocalPosition: {x: 0.18, y: -0.18, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 4803198375736973937}
   m_Father: {fileID: 6849652155294076254}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &8658357433229828682
@@ -2454,19 +2692,19 @@ MonoBehaviour:
   particleSizePixelsRange: {x: 3, y: 6}
   flameColour:
     serializedVersion: 2
-    key0: {r: 1, g: 1, b: 1, a: 1}
-    key1: {r: 1, g: 0.85, b: 0.3, a: 1}
-    key2: {r: 1, g: 0.45, b: 0.1, a: 0}
-    key3: {r: 0.6, g: 0.1, b: 0.05, a: 0}
-    key4: {r: 0, g: 0, b: 0, a: 0}
+    key0: {r: 0.96862745, g: 0.92941177, b: 0.48235294, a: 1}
+    key1: {r: 1, g: 0.7372549, b: 0.34117648, a: 1}
+    key2: {r: 0.8901961, g: 0.46666667, b: 0.23921569, a: 0}
+    key3: {r: 0.7411765, g: 0.28235295, b: 0.26666668, a: 0}
+    key4: {r: 0.52156866, g: 0.20784314, b: 0.3137255, a: 0}
     key5: {r: 0, g: 0, b: 0, a: 0}
     key6: {r: 0, g: 0, b: 0, a: 0}
     key7: {r: 0, g: 0, b: 0, a: 0}
     ctime0: 0
-    ctime1: 22937
-    ctime2: 49151
-    ctime3: 65535
-    ctime4: 0
+    ctime1: 16384
+    ctime2: 36044
+    ctime3: 52428
+    ctime4: 65535
     ctime5: 0
     ctime6: 0
     ctime7: 0
@@ -2480,10 +2718,10 @@ MonoBehaviour:
     atime7: 0
     m_Mode: 0
     m_ColorSpace: -1
-    m_NumColorKeys: 4
+    m_NumColorKeys: 5
     m_NumAlphaKeys: 3
   idleIntensity: 1
-  maxIntensity: 2.5
+  maxIntensity: 1.6
   idleEmissionRate: 0
   maxEmissionRate: 2200
   inheritVelocity: 1
@@ -2495,6 +2733,10 @@ MonoBehaviour:
   bounciness: 0.15
   ignoreOwnerHull: 1
   throttleResponse: 12
+  nozzleLight: {fileID: 7282420985394829238}
+  idleLightIntensity: 0
+  maxLightIntensity: 1.4
+  lightFlicker: 0.15
   drawUnder: {fileID: 0}
 --- !u!114 &7062297331299513973
 MonoBehaviour:

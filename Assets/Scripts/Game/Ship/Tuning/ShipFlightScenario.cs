@@ -12,15 +12,13 @@ namespace CQC.Game.Ship.Tuning
         public float duration;
         public Vector2 move;
         public Vector2 aim;
-        public bool boost;
         public bool flightAssist;
 
-        public ShipFlightStep(float duration, Vector2 move, Vector2 aim, bool boost = false, bool flightAssist = true)
+        public ShipFlightStep(float duration, Vector2 move, Vector2 aim, bool flightAssist = true)
         {
             this.duration = duration;
             this.move = move;
             this.aim = aim;
-            this.boost = boost;
             this.flightAssist = flightAssist;
         }
     }
@@ -33,8 +31,6 @@ namespace CQC.Game.Ship.Tuning
         Strafe,
         Reverse,
         Reversal,
-        Dash,
-        HoldBoost,
         Drift,
         Slalom,
         Carve,
@@ -120,8 +116,7 @@ namespace CQC.Game.Ship.Tuning
     [NoAutoStaticsCleanup]
     public static class ShipFlightScenarios
     {
-        // A dash tap: one physics step of boost. Slightly off-axis aims keep 180° turns deterministic in direction.
-        private const float k_Tap = 0.02f;
+        // Slightly off-axis aims keep 180° turns deterministic in direction.
         private static readonly Vector2 s_Up = Vector2.up;
         private static readonly Vector2 s_Down = new Vector2(0.02f, -1f).normalized;
         private static readonly Vector2 s_Right = Vector2.right;
@@ -144,12 +139,6 @@ namespace CQC.Game.Ship.Tuning
             new ShipFlightScenario(ShipScenarioKind.Reversal, "Strafe right, then snap the stick left.",
                 new ShipFlightStep(2.5f, s_Right, s_Up),
                 new ShipFlightStep(2.5f, s_Left, s_Up)),
-            new ShipFlightScenario(ShipScenarioKind.Dash, "Cruise right, tap boost, keep cruising.",
-                new ShipFlightStep(2.5f, s_Right, s_Right),
-                new ShipFlightStep(k_Tap, s_Right, s_Right, boost: true),
-                new ShipFlightStep(1.5f - k_Tap, s_Right, s_Right)),
-            new ShipFlightScenario(ShipScenarioKind.HoldBoost, "Hold boost until the meter runs dry.",
-                new ShipFlightStep(4.5f, s_Up, s_Up, boost: true)),
             new ShipFlightScenario(ShipScenarioKind.Drift, "Flight assist off: thrust up, then turn right and coast.",
                 new ShipFlightStep(1.5f, s_Up, s_Up, flightAssist: false),
                 new ShipFlightStep(1.0f, Vector2.zero, s_Right, flightAssist: false)),

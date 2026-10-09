@@ -13,15 +13,12 @@ namespace CQC.Game.Ship.Tuning
         public Vector2 velocity;
         public float heading;
         public float angularVelocity;
-        public float energy01;
-        public bool boosting;
-        public bool dashing;
 
         public readonly float Speed => velocity.magnitude;
     }
 
     /// <summary>
-    /// Flies a scenario through the exact runtime solver (<see cref="ShipFlightModel"/> and <see cref="ShipBoostMachine"/>)
+    /// Flies a scenario through the exact runtime solver (<see cref="ShipFlightModel"/>)
     /// without a physics world, so the inspector can graph a profile instantly and tests can check it.
     /// Collisions aside, a real ship flying the same scenario should match these samples.
     /// </summary>
@@ -43,8 +40,6 @@ namespace CQC.Game.Ship.Tuning
         public static void Run(ShipMovementProfile profile, ShipFlightScenario scenario, float deltaTime, List<ShipFlightSample> output)
         {
             output.Clear();
-            ShipBoostTuning boostTuning = profile.CreateBoostTuning();
-            ShipBoostMachine boost = ShipBoostMachine.Create(boostTuning);
             var state = new ShipFlightState();
             Vector2 position = Vector2.zero;
             Vector2 smoothedMove = Vector2.zero;
@@ -53,18 +48,12 @@ namespace CQC.Game.Ship.Tuning
             for (int i = 0; i < stepCount; i++)
             {
                 ShipFlightStep step = scenario.StepAt(i * deltaTime);
-                Vector2 forward = ShipFlightModel.Forward(state.RotationDegrees);
-                Vector2 dashDirection = ShipFlightModel.HasInput(step.move) ? step.move : forward;
                 smoothedMove = ShipFlightModel.SmoothMoveInput(smoothedMove, step.move, profile.inputWindUp, deltaTime);
-                boost.Step(step.boost, dashDirection, boostTuning, deltaTime);
 
                 var input = new ShipFlightInput
                 {
                     Rotation = step.aim,
-                    Move = smoothedMove,
-                    BoostMultiplier = boost.SpeedMultiplier(boostTuning),
-                    DashActive = boost.IsDashing,
-                    DashDirection = boost.DashDirection
+                    Move = smoothedMove
                 };
 
                 ShipFlightCommand command = ShipFlightModel.Solve(state, input, profile.CreateTuning(step.flightAssist), deltaTime);
@@ -83,10 +72,7 @@ namespace CQC.Game.Ship.Tuning
                     position = position,
                     velocity = state.LinearVelocity,
                     heading = state.RotationDegrees,
-                    angularVelocity = state.AngularVelocity,
-                    energy01 = boost.Energy01(boostTuning),
-                    boosting = boost.IsBoosting,
-                    dashing = boost.IsDashing
+                    angularVelocity = state.AngularVelocity
                 });
             }
         }

@@ -52,7 +52,7 @@ namespace CQC.Game.Ship.PlayModeTests
 
         [UnityTest]
         public IEnumerator Scenarios_MeetTargets_AndMatchPrediction(
-            [Values(ShipScenarioKind.Accelerate, ShipScenarioKind.Stop, ShipScenarioKind.Turn180, ShipScenarioKind.Dash, ShipScenarioKind.Drift,
+            [Values(ShipScenarioKind.Accelerate, ShipScenarioKind.Stop, ShipScenarioKind.Turn180, ShipScenarioKind.Drift,
                 ShipScenarioKind.Carve, ShipScenarioKind.TurnAtSpeed, ShipScenarioKind.DriftSteer, ShipScenarioKind.WallGraze)] ShipScenarioKind kind)
         {
             yield return OpenHarness();
@@ -70,7 +70,7 @@ namespace CQC.Game.Ship.PlayModeTests
         }
 
         [UnityTest]
-        public IEnumerator Gamepad_LeftStickFlies_LeftTriggerDashes()
+        public IEnumerator Gamepad_LeftStickFlies_ReleaseStops()
         {
             yield return OpenHarness();
             ShipMovement ship = ShipPlaytestDriver.Instance.Ship;
@@ -81,16 +81,8 @@ namespace CQC.Game.Ship.PlayModeTests
 
             Assert.That(ship.Body.linearVelocity.x, Is.GreaterThan(0.9f * profile.topSpeed * profile.strafeEfficiency), "left stick should fly the ship right");
 
-            Press(m_Gamepad.leftTrigger);
-            yield return new WaitForFixedUpdate();
-            yield return new WaitForFixedUpdate();
-
-            Assert.That(ship.IsDashing || ship.Speed > profile.topSpeed * 1.2f, Is.True, "left trigger should dash");
-            Assert.That(ship.Energy01, Is.LessThan(1f));
-
-            Release(m_Gamepad.leftTrigger);
             Set(m_Gamepad.leftStick, Vector2.zero);
-            yield return WaitSeconds(profile.dashDuration + profile.dashRecoverTime + profile.stopTime + 0.3f);
+            yield return WaitSeconds(profile.stopTime + 0.3f);
 
             float finalSpeed = ship.Speed;
             yield return CloseHarness();

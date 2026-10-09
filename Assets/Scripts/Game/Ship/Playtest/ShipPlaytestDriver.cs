@@ -170,7 +170,7 @@ namespace CQC.Game.Ship.Playtest
 
             ShipFlightStep step = m_Current.StepAt(m_Step * Time.fixedDeltaTime);
             ship.SetFlightAssist(step.flightAssist);
-            ship.UpdateMovement(step.aim, step.move, step.boost);
+            ship.UpdateMovement(step.aim, step.move);
         }
 
         private void Begin(ShipFlightScenario scenario)
@@ -220,7 +220,7 @@ namespace CQC.Game.Ship.Playtest
             }
 
             ship.transform.SetPositionAndRotation(spawnPosition, Quaternion.identity);
-            ship.ResetBoost();
+            ship.ResetFlightState();
         }
 
         private void OnAfterSimulate()
@@ -252,10 +252,7 @@ namespace CQC.Game.Ship.Playtest
                 position = ShipMovement.WorldCenterOfMass(body) - origin,
                 velocity = body.linearVelocity,
                 heading = body.rotation.degrees,
-                angularVelocity = body.angularVelocity,
-                energy01 = ship.Energy01,
-                boosting = ship.IsBoosting,
-                dashing = ship.IsDashing
+                angularVelocity = body.angularVelocity
             };
         }
 

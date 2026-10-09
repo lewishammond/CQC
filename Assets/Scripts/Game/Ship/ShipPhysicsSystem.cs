@@ -89,7 +89,7 @@ namespace CQC.Game.Ship
             forces.Dispose();
         }
 
-        [BurstCompile]
+        [BurstCompile(CompileSynchronously = true)]
         private struct ShipFlightJob : IJobParallelFor
         {
             [ReadOnly] public NativeArray<ShipFlightRequest> Requests;

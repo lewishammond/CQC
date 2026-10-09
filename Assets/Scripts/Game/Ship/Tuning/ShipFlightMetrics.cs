@@ -92,10 +92,6 @@ namespace CQC.Game.Ship.Tuning
         public const string PeakTurnRate = "peakTurnRate";
         public const string SpeedRatio = "speedRatio";
         public const string TurnaroundTime = "turnaroundTime";
-        public const string DashPeakSpeed = "dashPeakSpeed";
-        public const string DashExtraDistance = "dashExtraDistance";
-        public const string BoostSpeed = "boostSpeed";
-        public const string BoostDuration = "boostDuration";
         public const string DriftTopSpeed = "driftTopSpeed";
         public const string DriftCarry = "driftCarry";
         public const string DriftSlip = "driftSlip";
@@ -170,41 +166,6 @@ namespace CQC.Game.Ship.Tuning
                     }
 
                     Add(result, TurnaroundTime, "turnaround time", reached - flip, "s");
-                    break;
-                }
-
-                case ShipScenarioKind.Dash:
-                {
-                    float tap = scenario.StepStart(1);
-                    float end = scenario.Duration;
-                    float cruise = SpeedAt(samples, tap);
-                    float extra = Distance(samples, tap, end) - cruise * (end - tap);
-                    Add(result, DashPeakSpeed, "dash peak speed", MaxSpeed(samples, tap, end), "u/s", expected: profile.dashSpeed);
-                    Add(result, DashExtraDistance, "dash extra distance", extra, "u", targets.dashExtraDistance, true);
-                    break;
-                }
-
-                case ShipScenarioKind.HoldBoost:
-                {
-                    float boosting = 0f;
-                    float boostSpeed = 0f;
-                    float previous = 0f;
-                    foreach (ShipFlightSample sample in samples)
-                    {
-                        if (sample.boosting)
-                        {
-                            boosting += sample.time - previous;
-                            if (sample.time > profile.dashDuration + profile.dashRecoverTime)
-                                boostSpeed = Mathf.Max(boostSpeed, sample.Speed);
-                        }
-
-                        previous = sample.time;
-                    }
-
-                    float boostEnergy = profile.energyMax - profile.dashCost;
-                    Add(result, BoostSpeed, "boosted speed", boostSpeed, "u/s", expected: profile.topSpeed * profile.boostSpeedMultiplier);
-                    Add(result, BoostDuration, "boost duration", boosting, "s", targets.boostDuration, true,
-                        expected: profile.boostDrainPerSecond > 0f ? boostEnergy / profile.boostDrainPerSecond : float.NaN);
                     break;
                 }
 

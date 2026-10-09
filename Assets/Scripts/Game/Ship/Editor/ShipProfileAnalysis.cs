@@ -41,7 +41,6 @@ namespace CQC.Game.Ship.Editor
         public static List<Vector2> VelocityX(IReadOnlyList<ShipFlightSample> samples) => Map(samples, s => new Vector2(s.time, s.velocity.x));
         public static List<Vector2> Heading(IReadOnlyList<ShipFlightSample> samples) => Map(samples, s => new Vector2(s.time, Mathf.Abs(s.heading)));
         public static List<Vector2> TurnRate(IReadOnlyList<ShipFlightSample> samples) => Map(samples, s => new Vector2(s.time, Mathf.Abs(s.angularVelocity)));
-        public static List<Vector2> Energy(IReadOnlyList<ShipFlightSample> samples) => Map(samples, s => new Vector2(s.time, s.energy01 * 100f));
         public static List<Vector2> Path(IReadOnlyList<ShipFlightSample> samples) => Map(samples, s => s.position);
 
         private static List<Vector2> Map(IReadOnlyList<ShipFlightSample> samples, Func<ShipFlightSample, Vector2> map)

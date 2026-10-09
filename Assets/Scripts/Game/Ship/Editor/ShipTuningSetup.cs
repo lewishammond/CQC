@@ -10,12 +10,19 @@ namespace CQC.Game.Ship.Editor
         [MenuItem("CQC/Ship Tuning/Create Starter Presets", priority = 21)]
         public static void CreateStarterPresets()
         {
-            // Slider order: Speed, Snappiness, Slide, Turn Agility, Strafe Freedom, Boost Punch, Stamina, Drift Freedom,
-            //               Carving, Weight, Launch, Brake Style, Wall Slide.
-            CreatePreset("Interceptor", 0.75f, 0.8f, 0.45f, 0.85f, 0.75f, 0.55f, 0.3f, 0.75f, 0.8f, 0.15f, 0.8f, 0.6f, 0.85f);
-            CreatePreset("Brawler", 0.4f, 0.7f, 0.2f, 0.6f, 0.55f, 0.8f, 0.5f, 0.4f, 0.35f, 0.65f, 0.9f, 0.9f, 0.4f);
-            CreatePreset("Tank", 0.2f, 0.4f, 0.15f, 0.3f, 0.3f, 0.35f, 0.8f, 0.25f, 0.15f, 0.95f, 0.15f, 0.3f, 0.2f);
-            CreatePreset("Drifter", 0.6f, 0.55f, 0.75f, 0.7f, 0.6f, 0.5f, 0.55f, 1f, 0.9f, 0.3f, 0.5f, 0.1f, 0.95f);
+            // Sliders not listed (e.g. Swing, Knockback) keep whatever the preset already has.
+            CreatePreset("Interceptor", ("Speed", 0.75f), ("Acceleration", 0.8f), ("Braking", 0.8f), ("Slide", 0.45f),
+                ("Turn Agility", 0.85f), ("Strafe Freedom", 0.75f), ("Drift Freedom", 0.75f), ("Carving", 0.8f),
+                ("Weight", 0.15f), ("Launch", 0.8f), ("Brake Style", 0.6f), ("Wall Slide", 0.85f));
+            CreatePreset("Brawler", ("Speed", 0.4f), ("Acceleration", 0.7f), ("Braking", 0.7f), ("Slide", 0.2f),
+                ("Turn Agility", 0.6f), ("Strafe Freedom", 0.55f), ("Drift Freedom", 0.4f), ("Carving", 0.35f),
+                ("Weight", 0.65f), ("Launch", 0.9f), ("Brake Style", 0.9f), ("Wall Slide", 0.4f));
+            CreatePreset("Tank", ("Speed", 0.2f), ("Acceleration", 0.4f), ("Braking", 0.4f), ("Slide", 0.15f),
+                ("Turn Agility", 0.3f), ("Strafe Freedom", 0.3f), ("Drift Freedom", 0.25f), ("Carving", 0.15f),
+                ("Weight", 0.95f), ("Launch", 0.15f), ("Brake Style", 0.3f), ("Wall Slide", 0.2f));
+            CreatePreset("Drifter", ("Speed", 0.6f), ("Acceleration", 0.55f), ("Braking", 0.55f), ("Slide", 0.75f),
+                ("Turn Agility", 0.7f), ("Strafe Freedom", 0.6f), ("Drift Freedom", 1f), ("Carving", 0.9f),
+                ("Weight", 0.3f), ("Launch", 0.5f), ("Brake Style", 0.1f), ("Wall Slide", 0.95f));
             AssetDatabase.SaveAssets();
         }
 
@@ -49,7 +56,7 @@ namespace CQC.Game.Ship.Editor
             AssetDatabase.SaveAssets();
         }
 
-        private static void CreatePreset(string name, params float[] sliders)
+        private static void CreatePreset(string name, params (string slider, float value)[] sliders)
         {
             string path = $"{ShipTuningSession.PresetFolder}/{name}.asset";
             var preset = AssetDatabase.LoadAssetAtPath<ShipMovementProfile>(path);
@@ -57,8 +64,21 @@ namespace CQC.Game.Ship.Editor
             if (isNew)
                 preset = ScriptableObject.CreateInstance<ShipMovementProfile>();
 
-            for (int i = 0; i < sliders.Length && i < ShipFeelMacros.All.Count; i++)
-                ShipFeelMacros.All[i].Write(preset, sliders[i]);
+            // Sliders are matched by name so adding or reordering them never shifts a preset's values onto the wrong one.
+            foreach ((string slider, float value) in sliders)
+            {
+                ShipFeelMacros.Macro macro = null;
+                foreach (ShipFeelMacros.Macro candidate in ShipFeelMacros.All)
+                {
+                    if (candidate.Name == slider)
+                        macro = candidate;
+                }
+
+                if (macro == null)
+                    Debug.LogError($"Preset {name}: no feel slider named '{slider}'.");
+                else
+                    macro.Write(preset, value);
+            }
 
             if (isNew)
             {

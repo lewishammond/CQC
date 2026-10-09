@@ -37,10 +37,6 @@ namespace CQC.Game.Ship.Editor
             ("Strafe ratio", ShipScenarioKind.Strafe, ShipFlightMetrics.SpeedRatio),
             ("Reverse ratio", ShipScenarioKind.Reverse, ShipFlightMetrics.SpeedRatio),
             ("Turnaround", ShipScenarioKind.Reversal, ShipFlightMetrics.TurnaroundTime),
-            ("Dash peak", ShipScenarioKind.Dash, ShipFlightMetrics.DashPeakSpeed),
-            ("Dash extra", ShipScenarioKind.Dash, ShipFlightMetrics.DashExtraDistance),
-            ("Boost speed", ShipScenarioKind.HoldBoost, ShipFlightMetrics.BoostSpeed),
-            ("Boost lasts", ShipScenarioKind.HoldBoost, ShipFlightMetrics.BoostDuration),
             ("Drift speed", ShipScenarioKind.Drift, ShipFlightMetrics.DriftTopSpeed),
             ("Drift carry 1s", ShipScenarioKind.Drift, ShipFlightMetrics.DriftCarry),
             ("Slalom avg speed", ShipScenarioKind.Slalom, ShipFlightMetrics.AverageSpeed),
@@ -215,7 +211,6 @@ namespace CQC.Game.Ship.Editor
             EditorGUILayout.Space(8f);
             CompareGraph("Accelerate & stop (u/s)", analyses, ShipScenarioKind.Stop, ShipProfileAnalysis.Speed, profiles);
             CompareGraph("180° turn (heading °)", analyses, ShipScenarioKind.Turn180, ShipProfileAnalysis.Heading, profiles);
-            CompareGraph("Dash (u/s)", analyses, ShipScenarioKind.Dash, ShipProfileAnalysis.Speed, profiles);
             CompareGraph("Carve: 90° stick swing at speed (u/s)", analyses, ShipScenarioKind.Carve, ShipProfileAnalysis.Speed, profiles);
             CompareGraph("Carve path (top-down)", analyses, ShipScenarioKind.Carve, ShipProfileAnalysis.Path, profiles, equalAspect: true);
             CompareGraph("Slalom path (top-down)", analyses, ShipScenarioKind.Slalom, ShipProfileAnalysis.Path, profiles, equalAspect: true);
@@ -259,7 +254,7 @@ namespace CQC.Game.Ship.Editor
                     Selection.activeObject = profile;
             }
 
-            EditorGUILayout.LabelField($"Speed {ship.Speed:0.0} u/s   Energy {ship.Energy01 * 100f:0}%   FA {(ship.FlightAssistOn ? "on" : "off")}   {(ship.IsDashing ? "DASH" : ship.IsBoosting ? "BOOST" : "")}");
+            EditorGUILayout.LabelField($"Speed {ship.Speed:0.0} u/s   FA {(ship.FlightAssistOn ? "on" : "off")}");
 
             IReadOnlyList<ShipFlightSample> trace = driver.LiveTrace;
             if (trace.Count < 2)
@@ -274,11 +269,9 @@ namespace CQC.Game.Ship.Editor
             }
 
             LiveGraph("Speed (u/s)", Shift(ShipProfileAnalysis.Speed(trace)), Superficial35Palette.Cyan,
-                new GraphMarker("top", profile.topSpeed, false, Superficial35Palette.Violet),
-                new GraphMarker("boost", profile.topSpeed * profile.boostSpeedMultiplier, false, Superficial35Palette.Orange));
+                new GraphMarker("top", profile.topSpeed, false, Superficial35Palette.Violet));
             LiveGraph("Turn rate (°/s)", Shift(ShipProfileAnalysis.TurnRate(trace)), Superficial35Palette.Magenta,
                 new GraphMarker("max", profile.maxTurnRate, false, Superficial35Palette.Violet));
-            LiveGraph("Energy (%)", Shift(ShipProfileAnalysis.Energy(trace)), Superficial35Palette.Green);
             LiveGraph("Path (last 6s, top-down)", ShipProfileAnalysis.Path(trace), Superficial35Palette.Gold, equalAspect: true);
         }
 

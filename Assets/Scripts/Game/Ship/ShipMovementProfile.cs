@@ -53,32 +53,6 @@ namespace CQC.Game.Ship
         [Tooltip("Fraction of speed lost per second while drifting. 0 = pure Newtonian.")]
         [SerializeField, Range(0f, 3f)] internal float driftDrag = 0.15f;
 
-        [Header("Boost (Hold)")]
-        [Tooltip("Top speed and acceleration multiplier while boost is held.")]
-        [SerializeField, Range(1f, 3f)] internal float boostSpeedMultiplier = 1.5f;
-        [Tooltip("Energy drained per second while boosting.")]
-        [SerializeField, Min(0f)] internal float boostDrainPerSecond = 40f;
-        [Tooltip("Seconds the button must be held before boost starts (the dash plays first).")]
-        [SerializeField, Min(0f)] internal float boostHoldDelay = 0.15f;
-
-        [Header("Dash (Press)")]
-        [Tooltip("Speed snapped to at the start of a dash.")]
-        [SerializeField, Min(0f)] internal float dashSpeed = 30f;
-        [Tooltip("Seconds the dash holds its speed.")]
-        [SerializeField, Min(0.01f)] internal float dashDuration = 0.15f;
-        [Tooltip("Energy spent per dash.")]
-        [SerializeField, Min(0f)] internal float dashCost = 35f;
-        [Tooltip("Seconds after a dash ends before another dash is allowed.")]
-        [SerializeField, Min(0f)] internal float dashCooldown = 0.4f;
-        [Tooltip("Seconds to bleed back from dash speed to top speed after the dash.")]
-        [SerializeField, Min(0.01f)] internal float dashRecoverTime = 0.45f;
-
-        [Header("Energy")]
-        [SerializeField, Min(1f)] internal float energyMax = 100f;
-        [SerializeField, Min(0f)] internal float energyRegenPerSecond = 30f;
-        [Tooltip("Seconds after boosting or dashing before energy starts refilling.")]
-        [SerializeField, Min(0f)] internal float regenDelay = 0.6f;
-
         [Header("Personality: Momentum")]
         [Tooltip("How much speed survives a change of direction. 0 = sideways speed is scrubbed off; 1 = it swings into the new heading (carving).")]
         [SerializeField, Range(0f, 1f)] internal float momentumCarry = 0.7f;
@@ -145,8 +119,6 @@ namespace CQC.Game.Ship
                 DriftAcceleration = driftThrustAccel,
                 DriftMaxSpeed = driftMaxSpeed,
                 DriftDrag = driftDrag,
-                DashSpeed = dashSpeed,
-                OverspeedDeceleration = Mathf.Max(0f, dashSpeed - topSpeed) / Mathf.Max(0.01f, dashRecoverTime),
                 MomentumCarry = momentumCarry,
                 TurnSpeedPenalty = turnSpeedPenalty,
                 AccelCurve = accelCurve,
@@ -156,22 +128,6 @@ namespace CQC.Game.Ship
                 DriftSteering = driftSteering,
                 DriftTurnMultiplier = driftTurnMultiplier,
                 DriftAssist = driftAssist
-            };
-        }
-
-        internal ShipBoostTuning CreateBoostTuning()
-        {
-            return new ShipBoostTuning
-            {
-                EnergyMax = energyMax,
-                RegenPerSecond = energyRegenPerSecond,
-                RegenDelay = regenDelay,
-                DrainPerSecond = boostDrainPerSecond,
-                HoldDelay = boostHoldDelay,
-                BoostMultiplier = boostSpeedMultiplier,
-                DashCost = dashCost,
-                DashDuration = dashDuration,
-                DashCooldown = dashCooldown
             };
         }
 
@@ -192,19 +148,13 @@ namespace CQC.Game.Ship
         public float turn180Time;
         [Tooltip("Max overshoot in degrees on a 180° turn.")]
         public float turnOvershoot;
-        [Tooltip("Min seconds of continuous boost on a full energy bar.")]
-        public float boostDuration;
-        [Tooltip("Min extra distance a dash covers compared to cruising for the same time.")]
-        public float dashExtraDistance;
 
         public static ShipFeelTargets Default => new()
         {
             timeToTopSpeed = 1.65f,
             stopTime = 2.1f,
             turn180Time = 1.2f,
-            turnOvershoot = 20f,
-            boostDuration = 1.5f,
-            dashExtraDistance = 1.5f
+            turnOvershoot = 20f
         };
     }
 }

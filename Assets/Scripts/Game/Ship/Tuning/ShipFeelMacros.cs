@@ -49,40 +49,69 @@ namespace CQC.Game.Ship.Tuning
             return lowerHalf ? Mathf.InverseLerp(low, mid, v) * 0.5f : 0.5f + Mathf.InverseLerp(mid, high, v) * 0.5f;
         }
 
+        // Log-scale lerp through a pivot value placed at slider position pivotT, so a play-tested value can sit wherever
+        // the slider should read it (50% for most, leaving even room either side).
+        private static float LogPivotLerp(float low, float pivot, float high, float pivotT, float t)
+        {
+            float a = Mathf.Log(low), m = Mathf.Log(pivot), b = Mathf.Log(high);
+            return Mathf.Exp(t < pivotT ? Mathf.Lerp(a, m, t / pivotT) : Mathf.Lerp(m, b, (t - pivotT) / (1f - pivotT)));
+        }
+
+        private static float InverseLogPivotLerp(float low, float pivot, float high, float pivotT, float v)
+        {
+            float a = Mathf.Log(low), m = Mathf.Log(pivot), b = Mathf.Log(high), x = Mathf.Log(Mathf.Max(0.0001f, v));
+            bool lowerHalf = a < b ? x < m : x > m;
+            return lowerHalf ? Mathf.InverseLerp(a, m, x) * pivotT : pivotT + Mathf.InverseLerp(m, b, x) * (1f - pivotT);
+        }
+
+        private static float LogMidLerp(float low, float mid, float high, float t) => LogPivotLerp(low, mid, high, 0.5f, t);
+        private static float InverseLogMidLerp(float low, float mid, float high, float v) => InverseLogPivotLerp(low, mid, high, 0.5f, v);
+
+        // Play-tested sweet spots. Acceleration/Braking: the old Snappiness slider's 35%. Turn Agility: the old slider's 10%.
+        // Speed: Aries' cruise speed, read as 80% so most of the range explores slower ships.
+        internal const float AccelTimeMid = 2.1f;
+        internal const float StopTimeMid = 2.65f;
+        internal const float TurnSettleTimeMid = 0.613f;
+        internal const float MaxTurnRateMid = 181f;
+        internal const float TurnAuthorityMid = 605f;
+        private const float k_TopSpeedPivot = 12f;
+        private const float k_TopSpeedPivotT = 0.8f;
+
         public static readonly IReadOnlyList<Macro> All = new[]
         {
             new Macro("Speed", "Slow", "Fast",
-                "Cruise speed. Dash speed and drift cap scale with it so the ship keeps its character.",
-                p => InverseLogLerp(6f, 24f, p.topSpeed),
+                "Cruise speed. The drift cap scales with it so the ship keeps its character.",
+                p => InverseLogPivotLerp(3f, k_TopSpeedPivot, 24f, k_TopSpeedPivotT, p.topSpeed),
                 (p, v) =>
                 {
-                    float dashRatio = p.dashSpeed / Mathf.Max(0.1f, p.topSpeed);
                     float driftRatio = p.driftMaxSpeed / Mathf.Max(0.1f, p.topSpeed);
-                    p.topSpeed = LogLerp(6f, 24f, v);
-                    p.dashSpeed = p.topSpeed * dashRatio;
+                    p.topSpeed = LogPivotLerp(3f, k_TopSpeedPivot, 24f, k_TopSpeedPivotT, v);
                     p.driftMaxSpeed = p.topSpeed * driftRatio;
                 }),
-            new Macro("Snappiness", "Floaty", "Instant",
-                "How quickly the ship gets up to speed and glides to a stop.",
-                p => InverseLogLerp(4.5f, 0.5f, p.accelTime),
+            new Macro("Acceleration", "Floaty", "Instant",
+                "How quickly the ship gets up to speed.",
+                p => InverseLogMidLerp(6f, AccelTimeMid, 0.5f, p.accelTime),
                 (p, v) =>
                 {
-                    p.accelTime = LogLerp(4.5f, 0.5f, v);
-                    p.stopTime = p.accelTime * 1.27f;
+                    p.accelTime = LogMidLerp(6f, AccelTimeMid, 0.5f, v);
                     p.thrustAuthority = 3.5f * p.topSpeed * Mathf.Log(10f) / p.accelTime;
                 }),
+            new Macro("Braking", "Coasts", "Stops dead",
+                "How quickly the ship stops when you let go of the stick.",
+                p => InverseLogMidLerp(7.6f, StopTimeMid, 0.64f, p.stopTime),
+                (p, v) => p.stopTime = LogMidLerp(7.6f, StopTimeMid, 0.64f, v)),
             new Macro("Slide", "Grippy", "Slippery",
                 "How much momentum the ship keeps sliding with when you change direction.",
                 p => InverseLogLerp(1.5f, 0.06f, p.grip),
                 (p, v) => p.grip = LogLerp(1.5f, 0.06f, v)),
             new Macro("Turn Agility", "Heavy", "Twitchy",
                 "How fast the nose follows the aim stick.",
-                p => InverseLogLerp(0.75f, 0.1f, p.turnSettleTime),
+                p => InverseLogMidLerp(2f, TurnSettleTimeMid, 0.1f, p.turnSettleTime),
                 (p, v) =>
                 {
-                    p.turnSettleTime = LogLerp(0.75f, 0.1f, v);
-                    p.maxTurnRate = LogLerp(150f, 970f, v);
-                    p.turnAuthority = LogLerp(500f, 3400f, v);
+                    p.turnSettleTime = LogMidLerp(2f, TurnSettleTimeMid, 0.1f, v);
+                    p.maxTurnRate = LogMidLerp(45f, MaxTurnRateMid, 970f, v);
+                    p.turnAuthority = LogMidLerp(120f, TurnAuthorityMid, 3400f, v);
                 }),
             new Macro("Swing", "Locked", "Loose",
                 "How far the nose swings past the aim before settling, like a heavy hull carrying its spin.",
@@ -104,22 +133,6 @@ namespace CQC.Game.Ship.Tuning
                 {
                     p.strafeEfficiency = Mathf.Lerp(0.3f, 1f, v);
                     p.reverseEfficiency = Mathf.Lerp(0.1f, 0.9f, v);
-                }),
-            new Macro("Boost Punch", "Gentle", "Explosive",
-                "Dash speed and held-boost speed.",
-                p => Mathf.InverseLerp(1.5f, 3.5f, p.dashSpeed / Mathf.Max(0.1f, p.topSpeed)),
-                (p, v) =>
-                {
-                    p.dashSpeed = p.topSpeed * Mathf.Lerp(1.5f, 3.5f, v);
-                    p.boostSpeedMultiplier = Mathf.Lerp(1.1f, 1.9f, v);
-                }),
-            new Macro("Stamina", "Short bursts", "Endless",
-                "How long boost lasts and how fast energy comes back.",
-                p => InverseLogLerp(100f, 16f, p.boostDrainPerSecond),
-                (p, v) =>
-                {
-                    p.boostDrainPerSecond = LogLerp(100f, 16f, v);
-                    p.energyRegenPerSecond = Mathf.Lerp(10f, 50f, v);
                 }),
             new Macro("Drift Freedom", "Draggy", "Newtonian",
                 "Flight assist off: how far the ship coasts and how fast it can drift.",

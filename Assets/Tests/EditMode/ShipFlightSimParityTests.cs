@@ -49,7 +49,7 @@ namespace CQC.Game.Ship.Tests
             {
                 ShipFlightStep step = scenario.StepAt(i * dt);
                 movement.SetFlightAssist(step.flightAssist);
-                movement.UpdateMovement(step.aim, step.move, step.boost);
+                movement.UpdateMovement(step.aim, step.move);
                 PhysicsStepper2D.Step(dt);
 
                 string label = $"{kind} step {i} (t={expected[i].time:0.00}s)";

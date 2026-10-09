@@ -34,10 +34,6 @@ namespace CQC.Game.Ship
         public float DriftMaxSpeed;
         public float DriftDrag;
 
-        // Boost / dash
-        public float DashSpeed;
-        public float OverspeedDeceleration;
-
         // Personality
         public float MomentumCarry;
         public float TurnSpeedPenalty;
@@ -63,9 +59,6 @@ namespace CQC.Game.Ship
         public Vector2 Move;
         public float ThrustMultiplier;
         public float FacingDot;
-        public float BoostMultiplier;
-        public bool DashActive;
-        public Vector2 DashDirection;
         /// <summary>0 = engines at full authority, 1 = just knocked back by a hit.</summary>
         public float Stagger01;
     }
@@ -93,6 +86,7 @@ namespace CQC.Game.Ship
     {
         private const float k_InputDeadZoneSqr = 0.0001f;
         private const float k_StopEpsilon = 0.001f;
+        private const float k_SafetyCapHeadroom = 2.5f;
 
         // The physics engine caps how far a body may rotate in one step (~45°); stay under it so turns stay exact.
         private const float k_MaxDegreesPerStep = 40f;
@@ -156,8 +150,7 @@ namespace CQC.Game.Ship
 
         internal static ShipFlightCommand Solve(in ShipFlightState state, in ShipFlightInput input, in ShipFlightTuning tuning, float deltaTime)
         {
-            float boost = Mathf.Max(1f, input.BoostMultiplier);
-            float safetyCap = Mathf.Max(Mathf.Max(tuning.TopSpeed * boost, tuning.DriftMaxSpeed * boost), tuning.DashSpeed);
+            float safetyCap = SafetySpeedCap(tuning);
 
             // Hard limits snap the velocity before the step; everything else is pushed by the engines during it.
             ShipFlightState start = state;
@@ -176,16 +169,11 @@ namespace CQC.Game.Ship
 
             SolveRotation(start, input, tuning, deltaTime, ref command);
 
-            if (input.DashActive)
-                SolveDash(input, tuning, ref command);
+            if (tuning.FlightAssist)
+                SolveAssisted(start, input, tuning, deltaTime, ref command);
             else
-            {
-                if (tuning.FlightAssist)
-                    SolveAssisted(start, input, tuning, deltaTime, ref command);
-                else
-                    SolveDrift(start, input, tuning, deltaTime, ref command);
-                ApplyThrustAuthority(start, input, tuning, deltaTime, ref command);
-            }
+                SolveDrift(start, input, tuning, deltaTime, ref command);
+            ApplyThrustAuthority(start, input, tuning, deltaTime, ref command);
 
             if (safetyCap > 0f && command.LinearVelocity.sqrMagnitude > safetyCap * safetyCap)
                 command.LinearVelocity = command.LinearVelocity.normalized * safetyCap;
@@ -193,6 +181,13 @@ namespace CQC.Game.Ship
             command.LinearAcceleration = (command.LinearVelocity - command.BaseVelocity) / deltaTime;
             return command;
         }
+
+        /// <summary>
+        /// Hard speed limit that only stops runaway physics. Hits and explosions may throw a ship well past cruise, so
+        /// it sits a long way above top speed; the engines and drag bring the ship back down from there.
+        /// </summary>
+        internal static float SafetySpeedCap(in ShipFlightTuning tuning) =>
+            Mathf.Max(tuning.TopSpeed, tuning.DriftMaxSpeed) * k_SafetyCapHeadroom;
 
         /// <summary>Authority multiplier while staggered: drops to <see cref="ShipFlightTuning.StaggerAuthority"/> right after a hit.</summary>
         internal static float AuthorityScale(float stagger01, in ShipFlightTuning tuning) =>
@@ -205,7 +200,7 @@ namespace CQC.Game.Ship
                 return;
 
             Vector2 change = command.LinearVelocity - state.LinearVelocity;
-            float maxChange = tuning.ThrustAuthority * Mathf.Max(1f, input.BoostMultiplier) * AuthorityScale(input.Stagger01, tuning) * deltaTime;
+            float maxChange = tuning.ThrustAuthority * AuthorityScale(input.Stagger01, tuning) * deltaTime;
             if (change.sqrMagnitude > maxChange * maxChange)
                 command.LinearVelocity = state.LinearVelocity + change.normalized * maxChange;
             command.LinearAssistForce = (command.LinearVelocity - state.LinearVelocity) / deltaTime;
@@ -263,21 +258,11 @@ namespace CQC.Game.Ship
             command.AngularVelocity = Mathf.Abs(newOmega) < k_StopEpsilon ? 0f : newOmega;
         }
 
-        // A dash snaps velocity to the dash vector; afterwards the normal solver bleeds the excess off.
-        private static void SolveDash(in ShipFlightInput input, in ShipFlightTuning tuning, ref ShipFlightCommand command)
-        {
-            command.MoveDirection = input.DashDirection;
-            command.BaseVelocity = input.DashDirection * tuning.DashSpeed;
-            command.LinearVelocity = command.BaseVelocity;
-            command.Thrust01 = 1f;
-        }
-
         // Flight assist on: thrust against assist drag. Speed builds and fades exponentially, the old velocity carries
         // through direction changes (the ship arcs instead of snapping onto the stick), and a stabiliser damps the slide.
         private static void SolveAssisted(in ShipFlightState state, in ShipFlightInput input, in ShipFlightTuning tuning, float deltaTime, ref ShipFlightCommand command)
         {
             Vector2 velocity = command.LinearVelocity;
-            float boost = Mathf.Max(1f, input.BoostMultiplier);
             float authority = AuthorityScale(input.Stagger01, tuning);
 
             if (!HasInput(input.Move))
@@ -299,7 +284,7 @@ namespace CQC.Game.Ship
             Vector2 direction = input.Move / input.Move.magnitude;
             float facingDot = Vector2.Dot(Forward(state.RotationDegrees), direction);
             float turnLoad = tuning.MaxTurnRate > 0f ? Mathf.Clamp01(Mathf.Abs(command.AngularVelocity) / tuning.MaxTurnRate) : 0f;
-            float terminalSpeed = tuning.TopSpeed * throttle * boost
+            float terminalSpeed = tuning.TopSpeed * throttle
                 * FacingEfficiency(facingDot, tuning.StrafeEfficiency, tuning.ReverseEfficiency)
                 * (1f - tuning.TurnSpeedPenalty * turnLoad);
 
@@ -311,15 +296,11 @@ namespace CQC.Game.Ship
 
             // Thrust T against drag k settles at T/k: exact exponential approach to the terminal speed.
             // Launch shape tilts the drag: punchy pulls harder early and eases late; build-up the reverse.
-            float progress = Mathf.Clamp01(Mathf.Max(0f, along) / Mathf.Max(0.01f, tuning.TopSpeed * boost));
+            float progress = Mathf.Clamp01(Mathf.Max(0f, along) / Mathf.Max(0.01f, tuning.TopSpeed));
             float drag = tuning.Drag * (1f + 0.5f * Mathf.Clamp(tuning.AccelCurve, -1f, 1f) * (1f - 2f * progress)) * authority;
             // Flying against the stick, grippy ships (grip above 1) bite harder than drag alone.
             float alongDrag = along < 0f ? drag * Mathf.Max(1f, tuning.Grip) : drag;
             along = terminalSpeed + (along - terminalSpeed) * Mathf.Exp(-alongDrag * deltaTime);
-
-            // Overspeed after a dash bleeds back over Dash Recover Time rather than waiting on drag.
-            if (along > terminalSpeed && tuning.OverspeedDeceleration > 0f)
-                along = Mathf.Max(terminalSpeed, along - tuning.OverspeedDeceleration * authority * deltaTime);
 
             // Sideways slide fades at Grip × drag: below 1 the ship holds its old momentum through a direction change.
             // Momentum Carry swings part of what fades into the new heading.
@@ -340,8 +321,7 @@ namespace CQC.Game.Ship
         private static void SolveDrift(in ShipFlightState state, in ShipFlightInput input, in ShipFlightTuning tuning, float deltaTime, ref ShipFlightCommand command)
         {
             Vector2 velocity = command.LinearVelocity;
-            float boost = Mathf.Max(1f, input.BoostMultiplier);
-            float cap = tuning.DriftMaxSpeed * boost;
+            float cap = tuning.DriftMaxSpeed;
 
             // Thrust pushes along the stick; the main engine is strongest when the nose points that way.
             if (HasInput(input.Move))
@@ -349,7 +329,7 @@ namespace CQC.Game.Ship
                 float throttle = Mathf.Min(1f, input.Move.magnitude);
                 Vector2 direction = input.Move / input.Move.magnitude;
                 float efficiency = FacingEfficiency(Vector2.Dot(Forward(state.RotationDegrees), direction), tuning.StrafeEfficiency, tuning.ReverseEfficiency);
-                Vector2 thrusted = velocity + direction * (tuning.DriftAcceleration * boost * throttle * efficiency * deltaTime);
+                Vector2 thrusted = velocity + direction * (tuning.DriftAcceleration * throttle * efficiency * deltaTime);
 
                 // Thrust can steer an at-cap ship but never push it past the cap.
                 float limit = Mathf.Max(cap, velocity.magnitude);
@@ -385,7 +365,7 @@ namespace CQC.Game.Ship
             float speed = velocity.magnitude;
             if (speed > cap)
             {
-                float newSpeed = Mathf.Max(cap, speed - Mathf.Max(tuning.Deceleration, tuning.OverspeedDeceleration) * deltaTime);
+                float newSpeed = Mathf.Max(cap, speed - tuning.Deceleration * deltaTime);
                 velocity *= newSpeed / speed;
             }
 

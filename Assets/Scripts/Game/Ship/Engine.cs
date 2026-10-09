@@ -1,11 +1,13 @@
 using CQC.Game.ParticleSim;
 using CQC.Game.Physics;
+using CQC.Game.UI.Palette;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Jobs;
 using Unity.Mathematics;
 using Unity.U2D.Physics;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 namespace CQC.Game.Ship
 {
@@ -83,6 +85,14 @@ namespace CQC.Game.Ship
         [Header("Response")]
         [SerializeField] private float throttleResponse = 12f;
 
+        [Header("Nozzle Light")]
+        [SerializeField, Tooltip("Optional 2D light at the nozzle that glows on the hull with throttle.")]
+        private Light2D nozzleLight;
+        [SerializeField, Min(0f)] private float idleLightIntensity;
+        [SerializeField, Min(0f)] private float maxLightIntensity = 1.5f;
+        [SerializeField, Range(0f, 1f), Tooltip("How much the light flickers, as a fraction of its intensity.")]
+        private float lightFlicker = 0.15f;
+
         [Header("Sorting")]
         [SerializeField, Tooltip("The flame draws one order below this sprite. Empty: the first SpriteRenderer on the owning ship.")]
         private SpriteRenderer drawUnder;
@@ -122,6 +132,8 @@ namespace CQC.Game.Ship
         {
             if (m_Spawner != null)
                 m_Spawner.Stop(true);
+            if (nozzleLight != null)
+                nozzleLight.enabled = false;
         }
 
         private void OnDestroy()
@@ -140,6 +152,7 @@ namespace CQC.Game.Ship
                 Mathf.Max(particleSizePixelsRange.x, particleSizePixelsRange.y));
             maxEmissionRate = Mathf.Max(idleEmissionRate, maxEmissionRate);
             maxIntensity = Mathf.Max(idleIntensity, maxIntensity);
+            maxLightIntensity = Mathf.Max(idleLightIntensity, maxLightIntensity);
 
             if (isActiveAndEnabled && m_Spawner != null)
                 ConfigureSpawner();
@@ -151,6 +164,18 @@ namespace CQC.Game.Ship
                 m_DisplayedThrottle, m_TargetThrottle, throttleResponse, Time.deltaTime);
 
             EmitFlame(Time.deltaTime);
+            UpdateNozzleLight();
+        }
+
+        private void UpdateNozzleLight()
+        {
+            if (nozzleLight == null)
+                return;
+
+            float intensity = EngineFlameMath.Lerp01ByThrottle(idleLightIntensity, maxLightIntensity, m_DisplayedThrottle);
+            float flicker = 1f + (Mathf.PerlinNoise(Time.time * 18f, m_RandomSeed % 1000) * 2f - 1f) * lightFlicker;
+            nozzleLight.intensity = intensity * flicker;
+            nozzleLight.enabled = intensity > 0.001f;
         }
 
         /// <summary>Sets the engine's throttle. Clamped to 0-1; 0 keeps a small idle flicker.</summary>
@@ -187,6 +212,7 @@ namespace CQC.Game.Ship
                 AnimationCurve.Linear(0f, 1f, 1f, 1f),
                 flameColour);
             m_Spawner.ConfigureCollisions(collide, collisionMask, particleRadius, bounciness);
+            m_Spawner.SizeSnap = EngineFlameMath.PixelsToUnits(1f, pixelsPerUnit);
             m_Spawner.IgnoredBody = ignoreOwnerHull && m_OwnerPose != null ? m_OwnerPose.body : default;
 
             SpriteRenderer hull = drawUnder != null
@@ -282,7 +308,8 @@ namespace CQC.Game.Ship
                 Seed = m_RandomSeed,
                 Output = m_EmissionBuffer
             };
-            job.Schedule(count, 32).Complete();
+            // A few dozen particles a frame: scheduling across workers costs more than the work, so run inline (still Burst).
+            job.Run(count);
 
             m_Spawner.Emit(m_EmissionBuffer.GetSubArray(0, count).AsReadOnlySpan());
         }
@@ -376,22 +403,26 @@ namespace CQC.Game.Ship
                     Lifetime = lifetime,
                     // Edge particles barely live (taper), so at full size they'd sit at the nozzle
                     // corners as fat dots; shrink them toward one pixel like the lifetime narrows.
-                    Size = math.lerp(random.NextFloat(MinSize, MaxSize), PixelSize, math.abs(u)),
+                    Size = math.max(PixelSize, math.round(
+                        math.lerp(random.NextFloat(MinSize, MaxSize), PixelSize, math.abs(u)) / PixelSize) * PixelSize),
                     StartColour = new Color(Intensity, Intensity, Intensity, 1f)
                 };
             }
         }
 
-        private static Gradient DefaultFlameColour()
+        // Palette swatches only: the hull's accent yellow at the nozzle cooling to wine. The HDR glow comes from the
+        // throttle-driven intensity multiplier (idle/max intensity), not from off-palette keys.
+        internal static Gradient DefaultFlameColour()
         {
             var gradient = new Gradient();
             gradient.SetKeys(
                 new[]
                 {
-                    new GradientColorKey(Color.white, 0f),
-                    new GradientColorKey(new Color(1f, 0.85f, 0.3f), 0.35f),
-                    new GradientColorKey(new Color(1f, 0.45f, 0.1f), 0.75f),
-                    new GradientColorKey(new Color(0.6f, 0.1f, 0.05f), 1f)
+                    new GradientColorKey(Superficial35Palette.Yellow, 0f),
+                    new GradientColorKey(Superficial35Palette.Gold, 0.25f),
+                    new GradientColorKey(Superficial35Palette.Orange, 0.55f),
+                    new GradientColorKey(Superficial35Palette.Red, 0.8f),
+                    new GradientColorKey(Superficial35Palette.Wine, 1f)
                 },
                 new[]
                 {

@@ -87,7 +87,7 @@ namespace CQC.Game.Ship.Tests
             SetValue(profile, "accelCurve", 0f);
             SetValue(profile, "momentumCarry", 0f);
             var state = new ShipFlightState { LinearVelocity = new Vector2(3f, 1f) };
-            var input = new ShipFlightInput { Move = Vector2.right, Rotation = Vector2.up, BoostMultiplier = 1f };
+            var input = new ShipFlightInput { Move = Vector2.right, Rotation = Vector2.up };
             ShipFlightCommand a = ShipFlightModel.Solve(state, input, profile.CreateTuning(true), k_Dt);
             ShipFlightCommand b = ShipFlightModel.Solve(state, input, profile.CreateTuning(true), k_Dt);
 
@@ -103,7 +103,7 @@ namespace CQC.Game.Ship.Tests
         {
             SetValue(profile, "thrustAuthority", 10f);
             var state = new ShipFlightState { LinearVelocity = new Vector2(0f, -10f) };
-            var input = new ShipFlightInput { Move = Vector2.up, BoostMultiplier = 1f };
+            var input = new ShipFlightInput { Move = Vector2.up };
             ShipFlightCommand command = ShipFlightModel.Solve(state, input, profile.CreateTuning(true), k_Dt);
 
             Assert.That((command.LinearVelocity - state.LinearVelocity).magnitude, Is.EqualTo(profile.thrustAuthority * k_Dt).Within(0.001f));
@@ -115,7 +115,7 @@ namespace CQC.Game.Ship.Tests
         {
             SetValue(profile, "thrustAuthority", 10f);
             var state = new ShipFlightState { LinearVelocity = new Vector2(0f, -10f) };
-            var steady = new ShipFlightInput { Move = Vector2.up, Rotation = Vector2.right, BoostMultiplier = 1f };
+            var steady = new ShipFlightInput { Move = Vector2.up, Rotation = Vector2.right };
             ShipFlightInput staggered = steady;
             staggered.Stagger01 = 1f;
 
@@ -159,28 +159,6 @@ namespace CQC.Game.Ship.Tests
 
             Assert.That(result.Get(ShipFlightMetrics.DriftCarry), Is.EqualTo(1f).Within(0.001f));
             Assert.That(result.Get(ShipFlightMetrics.DriftSlip), Is.LessThan(0.5f), "coasting velocity should not follow the nose");
-        }
-
-        [Test]
-        public void Dash_HitsDashSpeedThenBleedsBackToTopSpeed()
-        {
-            ShipFlightScenario scenario = ShipFlightScenarios.Get(ShipScenarioKind.Dash);
-            List<ShipFlightSample> samples = ShipFlightSimulator.Run(profile, scenario, k_Dt);
-            ShipScenarioResult result = ShipFlightMetrics.Evaluate(scenario, samples, profile, "sim");
-
-            Assert.That(result.Get(ShipFlightMetrics.DashPeakSpeed), Is.EqualTo(profile.dashSpeed).Within(0.001f));
-            Assert.That(samples[samples.Count - 1].Speed, Is.EqualTo(profile.topSpeed).Within(0.01f));
-            Assert.That(result.Get(ShipFlightMetrics.DashExtraDistance), Is.GreaterThan(0f));
-        }
-
-        [Test]
-        public void HoldBoost_LastsForRemainingEnergyOverDrain()
-        {
-            ShipScenarioResult result = Fly(ShipScenarioKind.HoldBoost);
-            float expected = (profile.energyMax - profile.dashCost) / profile.boostDrainPerSecond;
-
-            Assert.That(result.Get(ShipFlightMetrics.BoostDuration), Is.EqualTo(expected).Within(2f * k_Dt));
-            Assert.That(result.Get(ShipFlightMetrics.BoostSpeed), Is.EqualTo(profile.topSpeed * profile.boostSpeedMultiplier).Within(0.05f));
         }
 
         [Test]
