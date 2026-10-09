@@ -25,6 +25,12 @@ namespace CQC.Game.Ship
         // Impact stagger: a hit shows up as the body's velocity differing from what the engines asked for last step.
         private const float k_ImpactThreshold = 2.5f;
         private const float k_ImpactSpinThreshold = 30f;
+        // Brake deceleration (u/s²) that fires support thrusters at full throttle.
+        private const float k_FullBrakeAcceleration = 20f;
+        // Spin-up (°/s²) treated as full support throttle when the profile turns with no authority limit.
+        private const float k_FallbackTurnAuthority = 720f;
+        // Spin rate (°/s) treated as full support throttle when the profile has no turn-rate cap.
+        private const float k_FallbackTurnRate = 360f;
         private Vector2 m_ExpectedVelocity;
         private float m_ExpectedAngularVelocity;
         private bool m_WasKicked;
@@ -224,11 +230,53 @@ namespace CQC.Game.Ship
                 ? 1f
                 : command.Thrust01 * Mathf.Clamp01(forwardDot + 0.25f);
 
+            // Support thrusters answer the rest of the motion: whatever push or spin-up the solver asked for this step.
+            Vector2 linearDemand = SupportLinearDemand(input, command);
+            float spinDemand = SupportSpinDemand(body, command);
+            Vector2 centerOfMass = WorldCenterOfMass(body);
+
             foreach (Engine engine in m_Engines)
             {
-                if (engine != null)
+                if (engine == null)
+                    continue;
+
+                if (engine.Role == Engine.EngineRole.Main)
+                {
                     engine.SetThrottle(throttle);
+                    continue;
+                }
+
+                Vector2 leverArm = (Vector2)engine.transform.position - centerOfMass;
+                engine.SetThrottle(EngineFlameMath.SupportThrottle(engine.ThrustDirection, leverArm, linearDemand,
+                    spinDemand, engine.FiresForMovement, engine.FiresForRotation));
             }
+        }
+
+        // Thrusting: along the stick at the stick's strength. Coasting with assist on: the brake push, scaled by how hard.
+        private static Vector2 SupportLinearDemand(in ShipFlightInput input, in ShipFlightCommand command)
+        {
+            if (command.Thrust01 > 0f && command.MoveDirection != Vector2.zero)
+                return command.MoveDirection.normalized * command.Thrust01;
+
+            float brake = command.LinearAssistForce.magnitude;
+            return brake > 0.001f
+                ? command.LinearAssistForce / brake * Mathf.Clamp01(brake / k_FullBrakeAcceleration)
+                : Vector2.zero;
+        }
+
+        // Spin the thrusters should show (-1..1, + = counter-clockwise): the spin-up this step as a fraction of the most the
+        // engines can change spin in one step, plus the spin being held as a fraction of the top turn rate. So they fire
+        // through the whole turn, and counter-fire when the ship brakes its spin hard.
+        private float SupportSpinDemand(PhysicsBody body, in ShipFlightCommand command)
+        {
+            if (!body.isValid)
+                return 0f;
+
+            ShipFlightTuning tuning = movementProfile.CreateTuning(m_FlightAssist);
+            float fullSpinUp = (tuning.TurnAuthority > 0f ? tuning.TurnAuthority : k_FallbackTurnAuthority) * Time.fixedDeltaTime;
+            float spinUp = (command.AngularVelocity - body.angularVelocity) / fullSpinUp;
+            float spinning = command.AngularVelocity / (tuning.MaxTurnRate > 0f ? tuning.MaxTurnRate : k_FallbackTurnRate);
+            return Mathf.Clamp(spinUp + spinning, -1f, 1f);
         }
 
         partial void DebugRecordMovement(Vector2 direction, float facingDot, float assistAmount);

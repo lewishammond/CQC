@@ -84,6 +84,10 @@ namespace CQC.Game.ParticleSim
         [SerializeField, Tooltip("The particle prefab. Its SpriteRenderer supplies the sprite for all particles.")]
         private SpriteRenderer particlePrefab;
         [SerializeField] private Material particleMaterial;
+        [SerializeField, Tooltip("2D sorting layer the particles draw in, like a SpriteRenderer's.")]
+        private int sortingLayerID;
+        [SerializeField, Tooltip("Order within the sorting layer; lower draws underneath.")]
+        private int sortingOrder;
 
         [Header("Emission")]
         [SerializeField] private bool playOnEnable;
@@ -230,6 +234,14 @@ namespace CQC.Game.ParticleSim
         /// (e.g. the ship a flame's exhaust is attached to). Default (invalid) excludes nothing.
         /// </summary>
         public PhysicsBody IgnoredBody { get; set; }
+
+        /// <summary>Sets the 2D sorting layer and order the particles draw at, like a SpriteRenderer's.</summary>
+        public void SetSorting(int layerID, int order)
+        {
+            sortingLayerID = layerID;
+            sortingOrder = order;
+        }
+
         public float ParticleRadius { get => particleRadius; set => particleRadius = Mathf.Max(0.001f, value); }
         public float Bounciness { get => bounciness; set => bounciness = Mathf.Max(0f, value); }
         public float CollisionSkin { get => collisionSkin; set => collisionSkin = Mathf.Max(0f, value); }
@@ -729,6 +741,8 @@ namespace CQC.Game.ParticleSim
             var renderParams = new RenderParams(m_RuntimeParticleMaterial)
             {
                 layer = gameObject.layer,
+                sortingLayerID = sortingLayerID,
+                sortingOrder = sortingOrder,
                 renderingLayerMask = 1,
                 shadowCastingMode = ShadowCastingMode.Off,
                 receiveShadows = false,

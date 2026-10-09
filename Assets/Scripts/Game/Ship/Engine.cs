@@ -27,6 +27,21 @@ namespace CQC.Game.Ship
             Square
         }
 
+        public enum EngineRole
+        {
+            /// <summary>Main drive: follows the ship's forward thrust.</summary>
+            Main,
+            /// <summary>Manoeuvring thruster: fires when its push helps the current strafe, reverse, brake or turn.</summary>
+            Support
+        }
+
+        [Header("Role")]
+        [SerializeField] private EngineRole role = EngineRole.Main;
+        [SerializeField, Tooltip("Support only: fires to push the ship (strafe, reverse, braking).")]
+        private bool fireForMovement = true;
+        [SerializeField, Tooltip("Support only: fires to spin the ship (turning).")]
+        private bool fireForRotation = true;
+
         [Header("Nozzle")]
         [SerializeField] private EmitShape emitShape = EmitShape.Point;
         [SerializeField] private Vector2Int nozzleSizePixels = new(6, 1);
@@ -68,6 +83,10 @@ namespace CQC.Game.Ship
         [Header("Response")]
         [SerializeField] private float throttleResponse = 12f;
 
+        [Header("Sorting")]
+        [SerializeField, Tooltip("The flame draws one order below this sprite. Empty: the first SpriteRenderer on the owning ship.")]
+        private SpriteRenderer drawUnder;
+
         private Spawner m_Spawner;
         private PhysicsPose m_OwnerPose;
         private NativeArray<Spawner.ParticleEmission> m_EmissionBuffer;
@@ -80,6 +99,11 @@ namespace CQC.Game.Ship
         private uint m_RandomSeed;
 
         public float Throttle => m_TargetThrottle;
+        public EngineRole Role => role;
+        public bool FiresForMovement => fireForMovement;
+        public bool FiresForRotation => fireForRotation;
+        /// <summary>World-space push this engine gives the hull: opposite its exhaust.</summary>
+        public Vector2 ThrustDirection => transform.up;
 
         private void Awake()
         {
@@ -164,6 +188,12 @@ namespace CQC.Game.Ship
                 flameColour);
             m_Spawner.ConfigureCollisions(collide, collisionMask, particleRadius, bounciness);
             m_Spawner.IgnoredBody = ignoreOwnerHull && m_OwnerPose != null ? m_OwnerPose.body : default;
+
+            SpriteRenderer hull = drawUnder != null
+                ? drawUnder
+                : m_OwnerPose != null ? m_OwnerPose.GetComponentInChildren<SpriteRenderer>() : null;
+            if (hull != null)
+                m_Spawner.SetSorting(hull.sortingLayerID, hull.sortingOrder - 1);
         }
 
         private void EmitFlame(float deltaTime)
@@ -178,7 +208,20 @@ namespace CQC.Game.Ship
                 m_HasPreviousPosition = true;
             }
 
-            Vector2 emitterVelocity = (nozzleWorldPos - m_PreviousPosition) / deltaTime;
+            // A physics-driven hull only moves its transform on frames with a fixed step, so the
+            // transform delta alternates between zero and a spike; particles emitted on the zero
+            // frames get left behind as a dotted trail. Read the nozzle's true velocity off the body.
+            PhysicsBody ownerBody = m_OwnerPose != null ? m_OwnerPose.body : default;
+            Vector2 emitterVelocity;
+            if (ownerBody.isValid)
+            {
+                emitterVelocity = ownerBody.GetWorldPointVelocity(nozzleWorldPos);
+                m_PreviousPosition = nozzleWorldPos - emitterVelocity * deltaTime;
+            }
+            else
+            {
+                emitterVelocity = (nozzleWorldPos - m_PreviousPosition) / deltaTime;
+            }
 
             float rate = EngineFlameMath.Lerp01ByThrottle(idleEmissionRate, maxEmissionRate, m_DisplayedThrottle);
             m_EmissionAccumulator += rate * deltaTime;
@@ -234,6 +277,7 @@ namespace CQC.Game.Ship
                 DeltaTime = deltaTime,
                 MinSize = EngineFlameMath.PixelsToUnits(particleSizePixelsRange.x, pixelsPerUnit),
                 MaxSize = EngineFlameMath.PixelsToUnits(particleSizePixelsRange.y, pixelsPerUnit),
+                PixelSize = EngineFlameMath.PixelsToUnits(1f, pixelsPerUnit),
                 Intensity = intensity,
                 Seed = m_RandomSeed,
                 Output = m_EmissionBuffer
@@ -284,6 +328,7 @@ namespace CQC.Game.Ship
             public float DeltaTime;
             public float MinSize;
             public float MaxSize;
+            public float PixelSize;
             public float Intensity;
             public uint Seed;
 
@@ -329,7 +374,9 @@ namespace CQC.Game.Ship
                     Velocity = direction * speed,
                     InheritedVelocity = EmitterVelocity * InheritVelocityFactor,
                     Lifetime = lifetime,
-                    Size = random.NextFloat(MinSize, MaxSize),
+                    // Edge particles barely live (taper), so at full size they'd sit at the nozzle
+                    // corners as fat dots; shrink them toward one pixel like the lifetime narrows.
+                    Size = math.lerp(random.NextFloat(MinSize, MaxSize), PixelSize, math.abs(u)),
                     StartColour = new Color(Intensity, Intensity, Intensity, 1f)
                 };
             }

@@ -31,6 +31,39 @@ namespace CQC.Game.Ship.Tests
         }
 
         [Test]
+        public void SupportThrottle_FiresWhenPushAlignsWithDemand_AndNotAgainstIt()
+        {
+            float along = EngineFlameMath.SupportThrottle(Vector2.right, Vector2.zero, Vector2.right * 0.8f, 0f, true, false);
+            float against = EngineFlameMath.SupportThrottle(Vector2.left, Vector2.zero, Vector2.right * 0.8f, 0f, true, false);
+
+            Assert.AreEqual(0.8f, along, 0.0001f);
+            Assert.AreEqual(0f, against);
+        }
+
+        [Test]
+        public void SupportThrottle_NoseThrusterPushingLeft_FiresForCounterClockwiseSpinOnly()
+        {
+            // Nose ahead of the centre of mass pushed left turns the ship counter-clockwise.
+            var noseArm = new Vector2(0f, 0.5f);
+
+            float ccw = EngineFlameMath.SupportThrottle(Vector2.left, noseArm, Vector2.zero, 0.6f, false, true);
+            float cw = EngineFlameMath.SupportThrottle(Vector2.left, noseArm, Vector2.zero, -0.6f, false, true);
+
+            Assert.AreEqual(0.6f, ccw, 0.0001f);
+            Assert.AreEqual(0f, cw);
+        }
+
+        [Test]
+        public void SupportThrottle_IgnoresDemandsItIsNotRoutedTo()
+        {
+            var noseArm = new Vector2(0f, 0.5f);
+
+            Assert.AreEqual(0f, EngineFlameMath.SupportThrottle(Vector2.left, noseArm, Vector2.left, 1f, false, false));
+            Assert.AreEqual(0f, EngineFlameMath.SupportThrottle(Vector2.left, Vector2.zero, Vector2.zero, 1f, false, true),
+                "A thruster through the centre of mass has no torque to turn with.");
+        }
+
+        [Test]
         public void PixelsToUnits_ConvertsUsingPixelsPerUnit()
         {
             float units = EngineFlameMath.PixelsToUnits(50f, 100f);

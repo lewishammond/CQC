@@ -38,6 +38,33 @@ namespace CQC.Game.Ship
             Mathf.LerpUnclamped(idleValue, maxValue, ClampThrottle(throttle));
 
         /// <summary>
+        /// Throttle (0-1) for a support thruster, from what its thrust would do to the ship right now.
+        /// <paramref name="thrustDirection"/> is the unit push on the hull (opposite the exhaust),
+        /// <paramref name="leverArm"/> the nozzle's offset from the centre of mass,
+        /// <paramref name="linearDemand"/> the acceleration the ship wants (direction × 0-1 strength) and
+        /// <paramref name="spinDemand"/> the spin-up it wants (-1..1, positive = counter-clockwise).
+        /// It fires when its push points along the demand, or its torque turns the way the ship is spinning up.
+        /// </summary>
+        internal static float SupportThrottle(Vector2 thrustDirection, Vector2 leverArm, Vector2 linearDemand,
+            float spinDemand, bool forMovement, bool forRotation)
+        {
+            float throttle = 0f;
+            if (forMovement)
+                throttle = Vector2.Dot(thrustDirection, linearDemand);
+
+            if (forRotation)
+            {
+                float torque = leverArm.x * thrustDirection.y - leverArm.y * thrustDirection.x;
+                if (Mathf.Abs(torque) > k_MinTorqueArm)
+                    throttle = Mathf.Max(throttle, Mathf.Sign(torque) * spinDemand);
+            }
+
+            return Mathf.Clamp01(throttle);
+        }
+
+        private const float k_MinTorqueArm = 0.01f;
+
+        /// <summary>
         /// The signed, centred position (-1 at the leftmost stream, +1 at the rightmost, 0 for a
         /// single stream) of a stream index across the nozzle width.
         /// </summary>
