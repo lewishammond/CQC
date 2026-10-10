@@ -79,6 +79,12 @@ namespace CQC.Game.Ship.Playtest
             // The Background sorting layer sits beneath SpeedLines, so the grid stays under the speed lines.
             spriteRenderer.sortingLayerName = "Background";
             spriteRenderer.sortingOrder = -1000;
+
+            // The Background layer keeps the grid out of the speed lines' occlusion mask, which would otherwise
+            // treat the whole view as solid. Only at play time, so opening the scene doesn't dirty it.
+            var backgroundLayer = LayerMask.NameToLayer("Background");
+            if (Application.isPlaying && backgroundLayer >= 0)
+                gameObject.layer = backgroundLayer;
         }
 
         private void OnDisable()

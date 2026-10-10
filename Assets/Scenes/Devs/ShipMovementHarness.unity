@@ -299,8 +299,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: 195849741
+  m_SortingLayer: -2
   m_SortingOrder: -1000
   m_MaskInteraction: 0
   m_Sprite: {fileID: 0}
@@ -2328,6 +2328,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 4929371702831109920, guid: 8503a3a1488150242a769ea59ab9208c, type: 3}
+      propertyPath: opacity
+      value: 0.272
+      objectReference: {fileID: 0}
     - target: {fileID: 6849652155294076254, guid: 8503a3a1488150242a769ea59ab9208c, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

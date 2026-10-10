@@ -32,7 +32,7 @@ namespace CQC.Game.Ship
         [Tooltip("Below this speed (u/s) lines spawn, age and fade more slowly, easing into the frozen field you get at rest.")]
         [SerializeField, Min(0.1f)] private float slowTimeSpeed = 3f;
         [Tooltip("Seconds over which the direction lines aim at is smoothed, so small wobbles in the ship's course don't make lines shrink and regrow. Particles still move along the true direction instantly.")]
-        [SerializeField, Min(0f)] private float lineAimSmoothing = 0.25f;
+        [SerializeField, Min(0f)] private float lineAimSmoothing = 0.4f;
         [Tooltip("Smallest course change (degrees) that makes a line shrink away and re-form. Each line picks its own value between this and the max, so they don't all re-form at once.")]
         [SerializeField, Range(1f, 89f)] private float reformAngleMin = 25f;
         [Tooltip("Largest course change (degrees) a line tolerates before it shrinks away and re-forms.")]
@@ -49,6 +49,8 @@ namespace CQC.Game.Ship
         [SerializeField, Min(0.1f)] private float maxLineLength = 2.5f;
         [Tooltip("Seconds simulated up front when the effect gets its camera, so the view starts full of lines. Keep it below Lifetime so none die mid-sweep.")]
         [SerializeField, Min(0.1f)] private float prewarmTime = 3f;
+        [Tooltip("Overall line opacity. Lower sits them further into the background.")]
+        [SerializeField, Range(0f, 1f)] private float opacity = 0.45f;
 
         [NoAutoStaticsCleanup] private static readonly int s_SpeedId = Shader.PropertyToID("Speed");
         [NoAutoStaticsCleanup] private static readonly int s_SpeedScaleId = Shader.PropertyToID("Speed Scale");
@@ -58,6 +60,7 @@ namespace CQC.Game.Ship
         [NoAutoStaticsCleanup] private static readonly int s_ReformAngleMinId = Shader.PropertyToID("Reform Angle Min");
         [NoAutoStaticsCleanup] private static readonly int s_ReformAngleMaxId = Shader.PropertyToID("Reform Angle Max");
         [NoAutoStaticsCleanup] private static readonly int s_RegrowTimeId = Shader.PropertyToID("Regrow Time");
+        [NoAutoStaticsCleanup] private static readonly int s_OpacityId = Shader.PropertyToID("Opacity");
 
         private const float k_PrewarmStep = 1f / 30f;
         // Below this speed (u/s) the ship counts as idle: the direction of travel is noise, so the lines
@@ -161,7 +164,7 @@ namespace CQC.Game.Ship
 
             // Every live particle reads Speed each frame, so the whole field changes speed with the ship.
             // A slowed clock also slows particle movement, so Speed is raised to compensate and the
-            // stretch (which reads Speed, not the clock) is scaled back down to match.
+            // stretch (which reads the particle's speed, not the clock) is scaled back down to match.
             var speed = SpeedLinesMath.CompensatedSpeed(shipSpeed, timeScale, slowTimeSpeed);
             m_ParticleSpeed = speed;
             if (m_HasSpeed)
@@ -178,6 +181,8 @@ namespace CQC.Game.Ship
 
         private void ApplyReformSettings()
         {
+            if (visualEffect.HasFloat(s_OpacityId))
+                visualEffect.SetFloat(s_OpacityId, opacity);
             if (visualEffect.HasFloat(s_ReformAngleMinId))
                 visualEffect.SetFloat(s_ReformAngleMinId, Mathf.Min(reformAngleMin, reformAngleMax));
             if (visualEffect.HasFloat(s_ReformAngleMaxId))
