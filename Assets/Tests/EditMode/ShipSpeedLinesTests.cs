@@ -56,6 +56,44 @@ namespace CQC.Game.Ship.Tests
         }
 
         [Test]
+        public void TryIntersectPlaneZ_HitsPlaneInFront_RejectsParallelAndBehind()
+        {
+            Assert.IsTrue(SpeedLinesMath.TryIntersectPlaneZ(new Ray(new Vector3(1f, 2f, -10f), new Vector3(0.5f, 0f, 1f)), 0f, out var hit));
+            Assert.AreEqual(6f, hit.x, 1e-4f);
+            Assert.AreEqual(2f, hit.y, 1e-4f);
+
+            Assert.IsFalse(SpeedLinesMath.TryIntersectPlaneZ(new Ray(new Vector3(0f, 0f, -10f), Vector3.right), 0f, out _));
+            Assert.IsFalse(SpeedLinesMath.TryIntersectPlaneZ(new Ray(new Vector3(0f, 0f, -10f), Vector3.back), 0f, out _));
+        }
+
+        [Test]
+        public void ViewSpanFromCorners_ViewAheadOfShip_OffsetsCentreAndCoversWholeView()
+        {
+            // A 30 x 16 view whose centre sits 4 units above the ship, travelling up.
+            SpeedLinesMath.ViewSpanFromCorners(Vector2.zero, Vector2.up,
+                new Vector2(-15f, -4f), new Vector2(15f, -4f), new Vector2(-15f, 12f), new Vector2(15f, 12f),
+                out float centreOffset, out float halfLength, out float halfWidth);
+
+            Assert.AreEqual(4f, centreOffset, 1e-4f);
+            Assert.AreEqual(8f, halfLength, 1e-4f);
+            Assert.AreEqual(15f, halfWidth, 1e-4f);
+        }
+
+        [Test]
+        public void ViewSpanFromCorners_ViewBesideTravelAxis_HalfWidthReachesFurthestSide()
+        {
+            // Travelling right with the view shifted up: the spawn line is centred on the travel axis, so it must
+            // reach the far (top) edge.
+            SpeedLinesMath.ViewSpanFromCorners(Vector2.zero, Vector2.right,
+                new Vector2(-10f, -2f), new Vector2(10f, -2f), new Vector2(-10f, 6f), new Vector2(10f, 6f),
+                out float centreOffset, out float halfLength, out float halfWidth);
+
+            Assert.AreEqual(0f, centreOffset, 1e-4f);
+            Assert.AreEqual(10f, halfLength, 1e-4f);
+            Assert.AreEqual(6f, halfWidth, 1e-4f);
+        }
+
+        [Test]
         public void SpawnBandLength_WholeViewAtRest_FrontEdgeWhenLinesCrossTheView()
         {
             Assert.AreEqual(40f, SpeedLinesMath.SpawnBandLength(40f, 0f), 1e-4f);

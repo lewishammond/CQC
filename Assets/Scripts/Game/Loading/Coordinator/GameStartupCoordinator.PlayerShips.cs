@@ -161,6 +161,7 @@ namespace CQC.Game.Loading
                         ships.Add(ship);
                         shipsByPlayer.Add(player, ship);
                         player.SpawnedShip = ship;
+                        AssignPilot(player, ship);
 
                         playerIndex++;
                         m_OnProgress?.Invoke(playerIndex / (float)players.Count, ship.name);
@@ -186,6 +187,19 @@ namespace CQC.Game.Loading
 
                     throw;
                 }
+            }
+
+            // The ship is flown through the pilot's own InputUser, paired with their devices when they joined.
+            private static void AssignPilot(IPlayer player, GameObject ship)
+            {
+                if (!player.InputUser.valid)
+                    return;
+
+                var shipInput = ship.GetComponentInChildren<ShipInput>(true);
+                if (shipInput == null)
+                    throw new InvalidOperationException($"Ship {ship.name} has no ShipInput to assign player {player.PlayerID}'s input to.");
+
+                shipInput.AssignUser(player.InputUser);
             }
 
             private void SetShipSpawn(IPlayer player, IEnumerable<IStartingSpawner> spawners)

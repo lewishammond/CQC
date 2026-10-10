@@ -10,7 +10,7 @@ namespace CQC.Game.Ship
 {
     public class ShipController : MonoBehaviour
     {
-        [SerializeField] PlayerInput input;
+        [SerializeField] ShipInput input;
 
         [Header("Components")] 
         [SerializeField] ShipMovement shipMovement;
@@ -25,17 +25,17 @@ namespace CQC.Game.Ship
 
         private void OnEnable()
         {
-            input.actions["FlightAssistToggle"].started += OnToggleFlightAssist;
-            input.actions["PrimaryFire"].started += OnPrimaryFire;
+            input.Actions["FlightAssistToggle"].started += OnToggleFlightAssist;
+            input.Actions["PrimaryFire"].started += OnPrimaryFire;
         }
 
         private void OnDisable()
         {
-            if (input == null || input.actions == null)
+            if (input == null)
                 return;
 
-            input.actions["FlightAssistToggle"].started -= OnToggleFlightAssist;
-            input.actions["PrimaryFire"].started -= OnPrimaryFire;
+            input.Actions["FlightAssistToggle"].started -= OnToggleFlightAssist;
+            input.Actions["PrimaryFire"].started -= OnPrimaryFire;
         }
 
         private void OnPrimaryFire(InputAction.CallbackContext obj)
@@ -55,8 +55,8 @@ namespace CQC.Game.Ship
 
         private void UpdatePlayerInput()
         {
-            lastInput.rotation = input.actions["Rotate"].ReadValue<Vector2>();
-            lastInput.move = input.actions["Move"].ReadValue<Vector2>();
+            lastInput.rotation = input.Actions["Rotate"].ReadValue<Vector2>();
+            lastInput.move = input.Actions["Move"].ReadValue<Vector2>();
         }
         
         private void OnToggleFlightAssist(InputAction.CallbackContext obj)

@@ -6,16 +6,16 @@ namespace CQC.Game.Ship
 {
     public class ShipShooting : MonoBehaviour
     {
-        [SerializeField] private PlayerInput input;
+        [SerializeField] private ShipInput input;
 
         [SerializeField] private Weapon[] weapons; 
         
         private void Start()
         {
-            input.actions["PrimaryFire"].performed += OnPrimaryFire;
-            input.actions["PrimaryFire"].started += OnPrimaryFire;
-            input.actions["PrimaryFire"].canceled += OnPrimaryFire;
-            //input.actions["SecondaryFire"].started += OnPrimaryFire;
+            input.Actions["PrimaryFire"].performed += OnPrimaryFire;
+            input.Actions["PrimaryFire"].started += OnPrimaryFire;
+            input.Actions["PrimaryFire"].canceled += OnPrimaryFire;
+            //input.Actions["SecondaryFire"].started += OnPrimaryFire;
         }
 
         private void OnPrimaryFire(InputAction.CallbackContext obj)

@@ -2437,10 +2437,10 @@ GameObject:
   - component: {fileID: 6849652155294076254}
   - component: {fileID: 9198180150989161380}
   - component: {fileID: 5724181849932774701}
-  - component: {fileID: 3138704583374140194}
   - component: {fileID: 2959312204961287718}
   - component: {fileID: 4657681684682346047}
   - component: {fileID: 1572537494999867924}
+  - component: {fileID: 5327815069567628756}
   m_Layer: 0
   m_Name: Ship-Aries
   m_TagString: Untagged
@@ -2489,7 +2489,7 @@ MonoBehaviour:
   controls:
   - {fileID: 2959312204961287718}
   - {fileID: 4657681684682346047}
-  - {fileID: 3138704583374140194}
+  - {fileID: 5327815069567628756}
   mechanics: []
   shipPose: {fileID: 1572537494999867924}
 --- !u!114 &5724181849932774701
@@ -2504,39 +2504,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9a360307520dfa144a90f1248511d34d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.Ship::ShipController
-  input: {fileID: 3138704583374140194}
+  input: {fileID: 5327815069567628756}
   shipMovement: {fileID: 2959312204961287718}
   pose: {fileID: 1572537494999867924}
---- !u!114 &3138704583374140194
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8810542678088090448}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 62899f850307741f2a39c98a8b639597, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.PlayerInput
-  m_Actions: {fileID: -944628639613478452, guid: 9493d8923cd790d49b16cd8c9e043744, type: 3}
-  m_NotificationBehavior: 3
-  m_UIInputModule: {fileID: 0}
-  m_DeviceLostEvent:
-    m_PersistentCalls:
-      m_Calls: []
-  m_DeviceRegainedEvent:
-    m_PersistentCalls:
-      m_Calls: []
-  m_ControlsChangedEvent:
-    m_PersistentCalls:
-      m_Calls: []
-  m_ActionEvents: []
-  m_NeverAutoSwitchControlSchemes: 0
-  m_DefaultControlScheme: Gamepad
-  m_DefaultActionMap: Player
-  m_SplitScreenIndex: -1
-  m_Camera: {fileID: 0}
 --- !u!114 &2959312204961287718
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2567,7 +2537,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94dd4fc8ed0240d689cdf4e18d4a6c1a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.Ship::Game.Ship.ShipShooting
-  input: {fileID: 3138704583374140194}
+  input: {fileID: 5327815069567628756}
   weapons:
   - {fileID: 8451803382120784336}
   - {fileID: 7364391676484353175}
@@ -2622,12 +2592,26 @@ MonoBehaviour:
     m_Awake: 1
     m_Enabled: 1
     m_WorldDrawing: 1
-    m_MassOverride: 7
+    m_MassOverride: -1
     m_MassConfiguration:
       m_Mass: 2000
       m_Center: {x: -0.00012734687, y: 0.064048626}
       m_RotationalInertia: 433.18823
   m_Composite: {fileID: 0}
+--- !u!114 &5327815069567628756
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810542678088090448}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 29e42d7c15dbaeb46af17be997f1f9f9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Ship::CQC.Game.Ship.ShipInput
+  actionsTemplate: {fileID: -944628639613478452, guid: 9493d8923cd790d49b16cd8c9e043744, type: 3}
+  actionMap: Player
 --- !u!1 &9084950357874191170
 GameObject:
   m_ObjectHideFlags: 0

@@ -41,7 +41,7 @@ namespace CQC.Game.Ship
         [SerializeField, Min(0.01f)] private float regrowTime = 0.15f;
         [Tooltip("Extra units around the owner camera's view that lines spawn in, so they don't pop in at the edges.")]
         [SerializeField, Min(0f)] private float viewMargin = 1f;
-        [Tooltip("Half-size (units) of the spawn area when the owner camera isn't orthographic.")]
+        [Tooltip("Half-size (units) of the spawn area when the owner camera's view can't be measured (no camera, or a perspective view that reaches the horizon).")]
         [SerializeField, Min(1f)] private float fallbackHalfSize = 22f;
         [Tooltip("Seconds each line lives. The graph spawns 64 lines a second into a pool of 256, so keep this under 4.")]
         [SerializeField, Range(0.5f, 3.9f)] private float lifetime = 3.5f;
@@ -248,6 +248,14 @@ namespace CQC.Game.Ship
             var across = new Vector2(-travel.y, travel.x);
 
             var camera = OwnerCamera;
+            if (camera != null && !camera.orthographic &&
+                TryGetPerspectiveViewSpan(camera, travel, out centreOffset, out halfLength, out halfWidth))
+            {
+                halfLength += viewMargin;
+                halfWidth += viewMargin;
+                return;
+            }
+
             if (camera == null || !camera.orthographic)
             {
                 centreOffset = 0f;
@@ -262,6 +270,27 @@ namespace CQC.Game.Ship
             centreOffset = Vector2.Dot(toCamera, travel);
             halfLength = SpeedLinesMath.ViewHalfExtent(travel, viewHalfWidth, viewHalfHeight) + viewMargin;
             halfWidth = SpeedLinesMath.ViewHalfExtent(across, viewHalfWidth, viewHalfHeight) + viewMargin;
+        }
+
+        /// <summary>
+        /// A perspective camera sees a footprint on the play plane that depends on its distance, field of view and
+        /// tilt, and its look-ahead puts that footprint off-centre from the ship. Measure it from where the view's
+        /// corners land on the lines' plane. Fails if a corner never reaches the plane (it looks above the horizon).
+        /// </summary>
+        private bool TryGetPerspectiveViewSpan(Camera camera, Vector2 travel, out float centreOffset,
+            out float halfLength, out float halfWidth)
+        {
+            centreOffset = halfLength = halfWidth = 0f;
+            float planeZ = transform.position.z;
+            if (!SpeedLinesMath.TryIntersectPlaneZ(camera.ViewportPointToRay(new Vector3(0f, 0f, 0f)), planeZ, out var c0) ||
+                !SpeedLinesMath.TryIntersectPlaneZ(camera.ViewportPointToRay(new Vector3(1f, 0f, 0f)), planeZ, out var c1) ||
+                !SpeedLinesMath.TryIntersectPlaneZ(camera.ViewportPointToRay(new Vector3(0f, 1f, 0f)), planeZ, out var c2) ||
+                !SpeedLinesMath.TryIntersectPlaneZ(camera.ViewportPointToRay(new Vector3(1f, 1f, 0f)), planeZ, out var c3))
+                return false;
+
+            SpeedLinesMath.ViewSpanFromCorners(movement.CenterOfMass, travel, c0, c1, c2, c3,
+                out centreOffset, out halfLength, out halfWidth);
+            return true;
         }
 
         /// <summary>
