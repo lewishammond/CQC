@@ -45,6 +45,7 @@ GameObject:
   - component: {fileID: 851301044474367389}
   - component: {fileID: 227191921588434084}
   - component: {fileID: 6821684122251259773}
+  - component: {fileID: 1258031270744412455}
   m_Layer: 9
   m_Name: Plane
   m_TagString: Untagged
@@ -100,7 +101,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 37a2412338b22744ab2e7676ad822a89, type: 2}
+  - {fileID: 2100000, guid: f603f5f47778f0843a765944c45a0eef, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -146,6 +147,19 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1258031270744412455
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5745664094556267191}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c15e3c64a76d1f4bb370723c3a10b6a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Background::CQC.Game.Background.SpaceBackground
+  theme: {fileID: 11400000, guid: 460a7cda17059da49b74731fc157162f, type: 2}
 --- !u!1 &8961665263318060226
 GameObject:
   m_ObjectHideFlags: 0

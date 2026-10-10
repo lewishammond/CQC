@@ -10,7 +10,8 @@ namespace CQC.Game.Ship
     /// player's camera.
     /// <para>
     /// Speedlines.vfx spawns along a unit line on local X and, every frame, moves every live particle
-    /// along local +Y at <c>Speed</c> (times a fixed per-particle 0.75-1.25), stretching it with speed
+    /// along local +Y at <c>Speed</c> times (its parallax - 1), so each particle moves across the screen at
+    /// its own fixed multiple of the ship's speed (its depth), stretching it with that speed
     /// from a dot into a line. This component sets <c>Speed</c> to the ship's speed (0 at rest, so the
     /// particles are still dots), stretches the spawn line across the view and turns local +Y back
     /// along the direction of travel, so the whole field changes speed and direction at once:
@@ -51,6 +52,19 @@ namespace CQC.Game.Ship
         [SerializeField, Min(0.1f)] private float prewarmTime = 3f;
         [Tooltip("Overall line opacity. Lower sits them further into the background.")]
         [SerializeField, Range(0f, 1f)] private float opacity = 0.45f;
+        [Header("Depth")]
+        [Tooltip("On-screen speed of the farthest dust, as a multiple of the ship's speed. Each bit of dust picks its own depth between min and max once, at spawn. Below 1 the dust drifts along with the ship in the world, so it slides past slowly like something far away; 1 is dust standing still in the world.")]
+        [SerializeField, Range(0f, 4f)] private float parallaxMin = 0.25f;
+        [Tooltip("On-screen speed of the nearest dust, as a multiple of the ship's speed. Above 1 it streams backwards past the ship.")]
+        [SerializeField, Range(0f, 4f)] private float parallaxMax = 2.5f;
+        [Tooltip("Line thickness (units x10) of the farthest dust.")]
+        [SerializeField, Range(0.01f, 1f)] private float farThickness = 0.12f;
+        [Tooltip("Line thickness (units x10) of the nearest dust.")]
+        [SerializeField, Range(0.01f, 1f)] private float nearThickness = 0.45f;
+        [Tooltip("Opacity multiplier for the farthest dust.")]
+        [SerializeField, Range(0f, 1f)] private float farOpacity = 0.3f;
+        [Tooltip("Opacity multiplier for the nearest dust.")]
+        [SerializeField, Range(0f, 1f)] private float nearOpacity = 1f;
 
         [NoAutoStaticsCleanup] private static readonly int s_SpeedId = Shader.PropertyToID("Speed");
         [NoAutoStaticsCleanup] private static readonly int s_SpeedScaleId = Shader.PropertyToID("Speed Scale");
@@ -61,6 +75,13 @@ namespace CQC.Game.Ship
         [NoAutoStaticsCleanup] private static readonly int s_ReformAngleMaxId = Shader.PropertyToID("Reform Angle Max");
         [NoAutoStaticsCleanup] private static readonly int s_RegrowTimeId = Shader.PropertyToID("Regrow Time");
         [NoAutoStaticsCleanup] private static readonly int s_OpacityId = Shader.PropertyToID("Opacity");
+        [NoAutoStaticsCleanup] private static readonly int s_ParallaxMinId = Shader.PropertyToID("Parallax Min");
+        [NoAutoStaticsCleanup] private static readonly int s_ParallaxMaxId = Shader.PropertyToID("Parallax Max");
+        [NoAutoStaticsCleanup] private static readonly int s_ParallaxBlendId = Shader.PropertyToID("Parallax Blend");
+        [NoAutoStaticsCleanup] private static readonly int s_FarThicknessId = Shader.PropertyToID("Far Thickness");
+        [NoAutoStaticsCleanup] private static readonly int s_NearThicknessId = Shader.PropertyToID("Near Thickness");
+        [NoAutoStaticsCleanup] private static readonly int s_FarOpacityId = Shader.PropertyToID("Far Opacity");
+        [NoAutoStaticsCleanup] private static readonly int s_NearOpacityId = Shader.PropertyToID("Near Opacity");
 
         private const float k_PrewarmStep = 1f / 30f;
         // Below this speed (u/s) the ship counts as idle: the direction of travel is noise, so the lines
@@ -174,7 +195,8 @@ namespace CQC.Game.Ship
             ApplyReformSettings();
             if (m_HasSpeedScale && maxSpeed > 0f)
             {
-                var stretch = SpeedLinesMath.SpeedScaleForLength(maxLineLength, maxSpeed) * timeScale * timeScale;
+                GetParallaxRange(out _, out var maxParallax);
+                var stretch = SpeedLinesMath.SpeedScaleForLength(maxLineLength, maxSpeed, maxParallax) * timeScale * timeScale;
                 visualEffect.SetFloat(s_SpeedScaleId, stretch);
             }
         }
@@ -189,6 +211,34 @@ namespace CQC.Game.Ship
                 visualEffect.SetFloat(s_ReformAngleMaxId, Mathf.Max(reformAngleMin, reformAngleMax));
             if (visualEffect.HasFloat(s_RegrowTimeId))
                 visualEffect.SetFloat(s_RegrowTimeId, regrowTime);
+            ApplyDepthSettings(1f);
+        }
+
+        /// <param name="parallaxBlend">1 = dust moves at its own depth's speed; 0 = all dust moves
+        /// at Speed, which the pre-warm sweep needs to spread lines evenly.</param>
+        private void ApplyDepthSettings(float parallaxBlend)
+        {
+            GetParallaxRange(out var min, out var max);
+            SetFloatIfPresent(s_ParallaxMinId, min);
+            SetFloatIfPresent(s_ParallaxMaxId, max);
+            SetFloatIfPresent(s_ParallaxBlendId, parallaxBlend);
+            SetFloatIfPresent(s_FarThicknessId, farThickness);
+            SetFloatIfPresent(s_NearThicknessId, nearThickness);
+            SetFloatIfPresent(s_FarOpacityId, farOpacity);
+            SetFloatIfPresent(s_NearOpacityId, nearOpacity);
+        }
+
+        // The graph remaps depth from this range, so keep it ordered and non-empty.
+        private void GetParallaxRange(out float min, out float max)
+        {
+            min = Mathf.Min(parallaxMin, parallaxMax);
+            max = Mathf.Max(Mathf.Max(parallaxMin, parallaxMax), min + 0.01f);
+        }
+
+        private void SetFloatIfPresent(int id, float value)
+        {
+            if (visualEffect.HasFloat(id))
+                visualEffect.SetFloat(id, value);
         }
 
         /// <summary>
@@ -308,6 +358,7 @@ namespace CQC.Game.Ship
             if (m_HasLifetime)
                 visualEffect.SetFloat(s_LifetimeId, lifetime);
             ApplyReformSettings();
+            ApplyDepthSettings(0f);
 
             PlaceSpawnLine(centreOffset + halfLength);
             visualEffect.playRate = 1f;

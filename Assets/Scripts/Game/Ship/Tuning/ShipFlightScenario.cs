@@ -36,7 +36,8 @@ namespace CQC.Game.Ship.Tuning
         Carve,
         TurnAtSpeed,
         DriftSteer,
-        WallGraze
+        WallGraze,
+        Diagonal
     }
 
     /// <summary>A static wall the harness spawns for a scenario, relative to the spawn point.</summary>
@@ -155,7 +156,9 @@ namespace CQC.Game.Ship.Tuning
                 new ShipFlightStep(1.0f, s_Right, s_Right, flightAssist: false)),
             new ShipFlightScenario(ShipScenarioKind.WallGraze, "Fly diagonally into a wall and keep pushing along it.",
                 new ShipScenarioWall(new Vector2(4.5f, 12f), new Vector2(1f, 40f)),
-                new ShipFlightStep(2.5f, s_UpRight, s_UpRight))
+                new ShipFlightStep(2.5f, s_UpRight, s_UpRight)),
+            new ShipFlightScenario(ShipScenarioKind.Diagonal, "Aim right, move diagonally up-right (main and side thrusters both firing).",
+                new ShipFlightStep(4.0f, s_UpRight, s_Right))
         };
 
         public static ShipFlightScenario Get(ShipScenarioKind kind)

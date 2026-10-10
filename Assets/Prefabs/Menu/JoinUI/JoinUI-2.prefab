@@ -450,7 +450,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5876585564070659291, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_text
-      value: "Change Letter <size=140%><sprite name=\"xbox_xbox_dpad_vertical\"> or <sprite name=\"xbox_xbox_stick_l_vertical\"></size> / Navigate <size=140%><sprite name=\"xbox_xbox_dpad_horizontal\"> or <sprite name=\"xbox_xbox_stick_l_horizontal\"></size> \nConfirm <size=140%><sprite name=\"xbox_xbox_button_a\"></size> / Exit <size=140%><sprite name=\"xbox_xbox_button_b\"></size>"
+      value: "Change Letter <size=140%><sprite name=\"xbox_xbox_stick_l_vertical\"></size> / Navigate <size=140%><sprite name=\"xbox_xbox_stick_l_horizontal\"></size> \nConfirm <size=140%><sprite name=\"xbox_xbox_button_a\"></size> / Exit <size=140%><sprite name=\"xbox_xbox_button_b\"></size>"
       objectReference: {fileID: 0}
     - target: {fileID: 6154019269944472059, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_text

@@ -32,7 +32,7 @@ namespace CQC.Game.Ship
         internal static float CompensatedSpeed(float shipSpeed, float timeScale, float slowTimeSpeed) =>
             timeScale > 0f ? shipSpeed / timeScale : Mathf.Max(0f, slowTimeSpeed);
 
-        // Speedlines.vfx gives each particle a fixed random 0.75-1.25x of the Speed property.
+        // Default fastest per-particle parallax (multiple of the Speed property) when none is given.
         private const float k_MaxParticleSpeedFactor = 1.25f;
         // The graph never sets size, so particles keep VFX Graph's default of 0.1 and scale multiplies that.
         internal const float k_ParticleSize = 0.1f;
@@ -42,11 +42,12 @@ namespace CQC.Game.Ship
         /// <summary>
         /// The graph's "Speed Scale" that makes the longest line <paramref name="maxLength"/> world units
         /// at <paramref name="maxSpeed"/>. The graph sets a line's Y scale to
-        /// dot + particleSpeed² × Speed Scale × a random 0.01-1, on top of the default particle size.
+        /// dot + (Speed × particle parallax)² × Speed Scale × a random 0.01-1, on top of the default
+        /// particle size; <paramref name="maxParallax"/> is the largest parallax a particle can get.
         /// </summary>
-        internal static float SpeedScaleForLength(float maxLength, float maxSpeed)
+        internal static float SpeedScaleForLength(float maxLength, float maxSpeed, float maxParallax = k_MaxParticleSpeedFactor)
         {
-            float fastest = Mathf.Max(0.01f, maxSpeed * k_MaxParticleSpeedFactor);
+            float fastest = Mathf.Max(0.01f, maxSpeed * maxParallax);
             float stretch = Mathf.Max(0f, maxLength / k_ParticleSize - k_DotScale);
             return stretch / (fastest * fastest);
         }

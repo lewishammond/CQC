@@ -21,6 +21,12 @@ namespace CQC.Game.UI.Palette
             Superficial35Palette.Blush, Superficial35Palette.White,
         };
 
+        /// <summary>The colour of a named swatch.</summary>
+        public static Color Get(Superficial35Swatch swatch)
+        {
+            return All[(int)swatch];
+        }
+
         /// <summary>The swatch closest to <paramref name="color"/> (luma-weighted RGB), keeping its alpha.</summary>
         public static Color Nearest(Color color)
         {

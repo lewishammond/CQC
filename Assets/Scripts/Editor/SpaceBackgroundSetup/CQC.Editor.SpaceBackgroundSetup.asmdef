@@ -3,7 +3,9 @@
   "rootNamespace": "CQC.Editor.SpaceBackgroundSetup",
   "references": [
     "Unity.Pipeline",
-    "Unity.ShaderGraph.Editor"
+    "CQC.Game.Background",
+    "CQC.Game.Palette",
+    "Unity.RenderPipelines.Universal.Runtime"
   ],
   "includePlatforms": [
     "Editor"

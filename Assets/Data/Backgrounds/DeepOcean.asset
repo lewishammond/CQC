@@ -1,0 +1,99 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a68ccfe61210b04da225ce701505871, type: 3}
+  m_Name: DeepOcean
+  m_EditorClassIdentifier: CQC.Game.Background::CQC.Game.Background.SpaceBackgroundTheme
+  pixelSize: 0.08
+  seed: 7
+  featureScale: 2.5
+  dimming: 0
+  space:
+    deep: 18
+    haze: 17
+    hazeAmount: 0.35
+  nebula:
+    ramp0: 17
+    ramp1: 20
+    ramp2: 21
+    ramp3: 22
+    accent0: 14
+    accent1: 23
+    scale: 0.012
+    coverage: 0.58
+    warp: 2.2
+    rimLight: 3
+    dither: 0.7
+    accentAmount: 0.35
+    driftSpeed: 0.003
+    driftFps: 6
+    parallax: 0.08
+  band:
+    enabled: 1
+    glow: 17
+    core: 19
+    dust: 18
+    angle: -35
+    offset: 0
+    width: 70
+    dustAmount: 0.6
+    starDensity: 0
+    parallax: 0.03
+  galaxy:
+    enabled: 1
+    arms: 20
+    inner: 22
+    core: 24
+    position: {x: 160, y: -60}
+    radius: 26
+    tilt: 0.45
+    angle: -25
+    armWind: 2.6
+  midLayer:
+    far:
+      color: 19
+      litEdge: 20
+      amount: 0.3
+      scale: 0.009
+      parallax: 0.38
+    mid:
+      color: 17
+      litEdge: 19
+      amount: 0.28
+      scale: 0.007
+      parallax: 0.52
+    near:
+      color: 18
+      litEdge: 17
+      amount: 0.22
+      scale: 0.005
+      parallax: 0.7
+    asteroidsEnabled: 0
+    asteroidShadow: 18
+    asteroidBase: 17
+    asteroidLit: 25
+    asteroidDensity: 0.14
+    asteroidRadius: {x: 3, y: 9}
+    asteroidSpinFps: 1
+    asteroidParallax: 0.65
+  stars:
+    far: 27
+    mid: 24
+    tintA: 23
+    tintB: 32
+    hero: 34
+    farDensity: 0
+    midDensity: 0.35
+    heroDensity: 0.25
+    twinkleFps: 1.5
+    twinkleAmount: 0.12
+    heroBloom: 1.35
+    parallax: {x: 0.12, y: 0.2, z: 0.32}
