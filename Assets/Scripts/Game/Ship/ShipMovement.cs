@@ -40,6 +40,11 @@ namespace CQC.Game.Ship
 
         public float Speed => Body.isValid ? Body.linearVelocity.magnitude : 0f;
 
+        public Vector2 Velocity => Body.isValid ? Body.linearVelocity : Vector2.zero;
+
+        /// <summary>Cruise top speed from the movement profile, or 0 when no profile is assigned.</summary>
+        internal float TopSpeed => movementProfile != null ? movementProfile.topSpeed : 0f;
+
         internal PhysicsBody Body => pose != null ? pose.body : default;
 
         /// <summary>World centre of mass: the point the ship actually translates and rotates about.</summary>

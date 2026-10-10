@@ -50,7 +50,15 @@ namespace CQC.Game.Loading
                     SetupPlayerCameras(loadingParams.Players);
 
                     foreach (var (player, ship) in m_Coordinator.m_PlayerShipsByPlayer)
-                        m_Coordinator.m_PlayerCamerasByPlayer[player].SetShipTarget(ship.transform);
+                    {
+                        var camera = m_Coordinator.m_PlayerCamerasByPlayer[player];
+                        camera.SetShipTarget(ship.transform);
+
+                        // Speed lines belong to the pilot's own view; other players' cameras skip them.
+                        var speedLines = ship.GetComponentInChildren<ShipSpeedLines>(true);
+                        if (speedLines != null)
+                            speedLines.SetOwnerCamera(camera.WorldCamera);
+                    }
 
                     return true;
                 }

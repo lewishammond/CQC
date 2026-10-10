@@ -76,6 +76,8 @@ namespace CQC.Game.Ship.Playtest
             spriteRenderer.sprite = m_Sprite;
             spriteRenderer.drawMode = SpriteDrawMode.Tiled;
             spriteRenderer.size = size;
+            // The Background sorting layer sits beneath SpeedLines, so the grid stays under the speed lines.
+            spriteRenderer.sortingLayerName = "Background";
             spriteRenderer.sortingOrder = -1000;
         }
 

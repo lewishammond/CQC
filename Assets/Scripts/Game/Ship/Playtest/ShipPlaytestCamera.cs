@@ -10,6 +10,14 @@ namespace CQC.Game.Ship.Playtest
         [Tooltip("Seconds of velocity to lead the ship by. 0 = dead centre.")]
         [SerializeField, Min(0f)] private float lookAhead;
 
+        private void OnEnable()
+        {
+            // Outside a match nothing assigns ships to cameras, so claim the target's speed lines here.
+            var speedLines = target != null ? target.GetComponentInChildren<ShipSpeedLines>(true) : null;
+            if (speedLines != null)
+                speedLines.SetOwnerCamera(GetComponent<Camera>());
+        }
+
         private void LateUpdate()
         {
             if (target == null)
