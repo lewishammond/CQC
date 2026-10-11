@@ -580,6 +580,14 @@ MonoBehaviour:
     m_Localized: <size=125%>[Input:UI/Cancel]</size> Discard
     m_Metadata:
       m_Items: []
+  - m_Id: 146989987835904
+    m_Localized: <size=125%>[Input:UI/ResetRules]</size> Reset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 146991204184064
+    m_Localized: Unlimited
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

@@ -28,6 +28,8 @@ namespace CQC.Game.GameModes.Modes.Rules
     {
         private readonly Func<float> m_Get;
         private readonly Action<float> m_Set;
+        private Func<bool> m_GetUnlimited;
+        private Action<bool> m_SetUnlimited;
 
         /// <summary>Stable key for <see cref="MatchRuleOverrides"/>; never shown or localised.</summary>
         public string Id { get; }
@@ -38,6 +40,46 @@ namespace CQC.Game.GameModes.Modes.Rules
         public float Step { get; }
         /// <summary>Choice names in index order; empty unless <see cref="Kind"/> is <see cref="RuleSettingKind.Choice"/>.</summary>
         public IReadOnlyList<LocalizedString> Choices { get; }
+        /// <summary>True when the value can step past <see cref="Max"/> to unlimited (<see cref="float.PositiveInfinity"/>).</summary>
+        public bool AllowsUnlimited => m_GetUnlimited != null;
+        /// <summary>Settings sharing a group can't all be unlimited at once (e.g. a match needs some way to end). Null for none.</summary>
+        public string LimitGroup { get; private set; }
+        /// <summary>The settings in <see cref="LimitGroup"/>, this one included; linked by <see cref="RuleStore"/>.</summary>
+        internal IReadOnlyList<RuleSetting> Group { get; set; }
+
+        public bool IsUnlimited => m_GetUnlimited != null && m_GetUnlimited();
+
+        /// <summary>True when stepping to unlimited would leave another setting in the group limited.</summary>
+        public bool CanBeUnlimited
+        {
+            get
+            {
+                if (!AllowsUnlimited)
+                    return false;
+                if (Group == null)
+                    return true;
+                foreach (RuleSetting other in Group)
+                {
+                    if (other != this && !other.IsUnlimited)
+                        return true;
+                }
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Lets the value step past <see cref="Max"/> to unlimited. The rule keeps its own flag through
+        /// <paramref name="getUnlimited"/>/<paramref name="setUnlimited"/>; the numeric value is kept for when it's limited again.
+        /// </summary>
+        public RuleSetting WithUnlimited(Func<bool> getUnlimited, Action<bool> setUnlimited, string limitGroup = null)
+        {
+            if (Kind == RuleSettingKind.Choice)
+                throw new InvalidOperationException("Choice settings can't be unlimited.");
+            m_GetUnlimited = getUnlimited ?? throw new ArgumentNullException(nameof(getUnlimited));
+            m_SetUnlimited = setUnlimited ?? throw new ArgumentNullException(nameof(setUnlimited));
+            LimitGroup = limitGroup;
+            return this;
+        }
 
         private RuleSetting(string id, LocalizedString label, RuleSettingKind kind, float min, float max, float step,
             IReadOnlyList<LocalizedString> choices, Func<float> get, Action<float> set)
@@ -59,13 +101,23 @@ namespace CQC.Game.GameModes.Modes.Rules
         /// <summary>The current value, clamped to [<see cref="Min"/>, <see cref="Max"/>] and rounded for whole-number kinds when set.</summary>
         public float Value
         {
-            get => m_Get();
-            set => m_Set(Sanitize(value));
+            get => IsUnlimited ? float.PositiveInfinity : m_Get();
+            set
+            {
+                if (float.IsPositiveInfinity(value) && AllowsUnlimited) {
+                    m_SetUnlimited(true);
+                    return;
+                }
+                m_SetUnlimited?.Invoke(false);
+                m_Set(Sanitize(value));
+            }
         }
 
         // Choices wrap, so they can always step while there is more than one.
-        public bool CanDecrease => Kind == RuleSettingKind.Choice ? Choices.Count > 1 : Value > Min;
-        public bool CanIncrease => Kind == RuleSettingKind.Choice ? Choices.Count > 1 : Value < Max;
+        public bool CanDecrease => Kind == RuleSettingKind.Choice ? Choices.Count > 1 : IsUnlimited || Value > Min;
+        public bool CanIncrease => Kind == RuleSettingKind.Choice
+            ? Choices.Count > 1
+            : !IsUnlimited && (Value < Max || CanBeUnlimited);
 
         /// <summary>Moves the value <paramref name="direction"/> steps (choices wrap). Returns false if it didn't change.</summary>
         public bool StepBy(int direction)
@@ -75,13 +127,24 @@ namespace CQC.Game.GameModes.Modes.Rules
             if (Kind == RuleSettingKind.Choice && Choices.Count > 0) {
                 int count = Choices.Count;
                 next = (((int)current + direction) % count + count) % count;
+            } else if (IsUnlimited) {
+                // Left from unlimited comes back to the largest limit.
+                if (direction >= 0)
+                    return false;
+                Value = Max;
+                return true;
+            } else if (direction > 0 && current >= Max) {
+                if (!CanBeUnlimited)
+                    return false;
+                Value = float.PositiveInfinity;
+                return true;
             } else {
                 next = Sanitize(current + direction * Step);
             }
 
             if (Mathf.Approximately(next, current))
                 return false;
-            m_Set(next);
+            Value = next;
             return true;
         }
 

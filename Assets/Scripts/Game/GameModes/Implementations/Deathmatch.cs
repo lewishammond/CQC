@@ -10,16 +10,19 @@ namespace CQC.Game.GameModes.Implementations
     public class Deathmatch : AbstractGameModeImplementation
     {
         private TimeLimitRule m_TimeLimit;
+        private KillLimitRule m_KillLimit;
 
         protected override IScoreboard CreateScoreboard() => new IntScoreboard();
 
         protected override Awaitable PrepareGameMode_Internal()
         {
             m_TimeLimit = GetRule<TimeLimitRule>();
+            m_KillLimit = GetRule<KillLimitRule>();
             return Awaitable.EndOfFrameAsync();
         }
 
-        protected override bool ShouldEndMatch_Internal() => m_TimeLimit != null && m_TimeLimit.IsExpired;
+        protected override bool ShouldEndMatch_Internal()
+            => (m_TimeLimit != null && m_TimeLimit.IsExpired) || (m_KillLimit != null && m_KillLimit.IsReached);
 
         protected override void TickGameMode_Internal()
         {

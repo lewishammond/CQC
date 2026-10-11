@@ -26,6 +26,7 @@ MonoBehaviour:
         minSeconds: 60
         maxSeconds: 1200
         stepSeconds: 60
+        unlimited: 0
         labelText:
           m_TableReference:
             m_TableCollectionName: UI
@@ -42,6 +43,7 @@ MonoBehaviour:
         minKills: 5
         maxKills: 100
         stepKills: 5
+        unlimited: 1
         labelText:
           m_TableReference:
             m_TableCollectionName: UI

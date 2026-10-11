@@ -28,6 +28,8 @@ namespace CQC.Game.Menu.GameModeSelect
         private GameModeImplementationRegistry registry;
         [SerializeField, Tooltip("UI/EditRules: opens the dialog for the highlighted mode, and closes it.")]
         private InputActionReference editRulesAction;
+        [SerializeField, Tooltip("UI/ResetRules: puts every setting in the open dialog back to the mode's defaults.")]
+        private InputActionReference resetAction;
 
         [Header("Dialog")]
         [SerializeField, Tooltip("Shown while open; covers the screen so the mode list behind can't be hovered.")]
@@ -38,6 +40,8 @@ namespace CQC.Game.Menu.GameModeSelect
         [SerializeField, Tooltip("Row per setting; the themed game mode button.")]
         private GameModeSelectButton rowPrefab;
         [SerializeField] private RectTransform rowParent;
+        [SerializeField, Tooltip("Shown for a setting with no limit. Edit the text in the UI string table.")]
+        private LocalizedString unlimitedText = new();
         [SerializeField, Tooltip("Alpha of an arrow that can't step any further.")] private string dimArrowAlpha = "#40";
 
         [Header("Hints")]
@@ -72,12 +76,18 @@ namespace CQC.Game.Menu.GameModeSelect
                 editRulesAction.action.performed += OnEditRules;
                 editRulesAction.action.Enable();
             }
+            if (resetAction != null && resetAction.action != null) {
+                resetAction.action.performed += OnReset;
+                resetAction.action.Enable();
+            }
         }
 
         private void OnDisable()
         {
             if (editRulesAction != null && editRulesAction.action != null)
                 editRulesAction.action.performed -= OnEditRules;
+            if (resetAction != null && resetAction.action != null)
+                resetAction.action.performed -= OnReset;
             Close(false, false);
         }
 
@@ -103,6 +113,24 @@ namespace CQC.Game.Menu.GameModeSelect
                 Close(true, false);
             else
                 Open(FocusedModeButton());
+        }
+
+        private void OnReset(InputAction.CallbackContext _)
+        {
+            if (!Busy && IsOpen)
+                ResetToDefaults();
+        }
+
+        // Drops this mode's pending values and reads the defaults from a fresh copy of the asset. Like any edit, it is
+        // only kept on Submit.
+        private void ResetToDefaults()
+        {
+            foreach (var setting in m_Settings)
+                m_Pending.Remove(setting.Id);
+            Destroy(m_Preview);
+            m_Preview = registry.GetImplementation(m_ModeButton.GameMode).CreateSettingsPreview();
+            m_Preview.GetRuleSettings(m_Settings);
+            RefreshAll();
         }
 
         private static GameModeSelectButton FocusedModeButton()
@@ -238,7 +266,14 @@ namespace CQC.Game.Menu.GameModeSelect
             if (!setting.StepBy(direction))
                 return;
             m_Pending.Set(setting.Id, setting.Value);
-            Refresh(index);
+            // Linked settings (e.g. time and kill limits) change which way each other can step.
+            RefreshAll();
+        }
+
+        private void RefreshAll()
+        {
+            for (int i = 0; i < m_Settings.Count; i++)
+                Refresh(i);
         }
 
         private void Refresh(int index)
@@ -250,8 +285,10 @@ namespace CQC.Game.Menu.GameModeSelect
                 value.text = Stepper(FormatValue(setting), setting.CanDecrease, setting.CanIncrease);
         }
 
-        private static string FormatValue(RuleSetting setting)
+        private string FormatValue(RuleSetting setting)
         {
+            if (setting.IsUnlimited)
+                return unlimitedText.Resolve();
             float value = setting.Value;
             switch (setting.Kind) {
                 case RuleSettingKind.Integer:

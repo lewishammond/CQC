@@ -20,20 +20,24 @@ namespace CQC.Game.GameModes.Modes.Rules
         private float maxSeconds = 1200f;
         [SerializeField, Min(1f), Tooltip("Step between choices, in seconds.")]
         private float stepSeconds = 60f;
+        [SerializeField, Tooltip("No time limit. A mode with a kill limit too can't have both unlimited.")]
+        private bool unlimited;
         [SerializeField, Tooltip("Row label in the rules dialog. Edit the text in the UI string table.")]
         private LocalizedString labelText = new(TextTables.UI, "Rules.TimeLimit");
 
         [NonSerialized] private float m_StartTime;
         [NonSerialized] private bool m_IsBound;
 
+        public bool IsUnlimited => unlimited;
         public float DurationSeconds => durationSeconds;
         public float ElapsedSeconds => m_IsBound ? Time.time - m_StartTime : 0f;
-        public float RemainingSeconds => Mathf.Max(0f, durationSeconds - ElapsedSeconds);
-        public bool IsExpired => m_IsBound && ElapsedSeconds >= durationSeconds;
+        public float RemainingSeconds => unlimited ? float.PositiveInfinity : Mathf.Max(0f, durationSeconds - ElapsedSeconds);
+        public bool IsExpired => m_IsBound && !unlimited && ElapsedSeconds >= durationSeconds;
 
         public void GetSettings(List<RuleSetting> results)
             => results.Add(RuleSetting.Time(SettingId, labelText, minSeconds, maxSeconds, stepSeconds,
-                () => durationSeconds, v => durationSeconds = v));
+                () => durationSeconds, v => durationSeconds = v)
+                .WithUnlimited(() => unlimited, v => unlimited = v, MatchEndLimits.Group));
 
         public void Bind(MatchRuleContext ctx)
         {

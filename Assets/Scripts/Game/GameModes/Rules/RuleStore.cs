@@ -54,6 +54,26 @@ namespace CQC.Game.GameModes.Modes.Rules
                 if (rule is IModifiableRule modifiable)
                     modifiable.GetSettings(results);
             }
+            LinkLimitGroups(results);
+        }
+
+        // Settings sharing a LimitGroup see each other, so none can step to unlimited while the rest already are.
+        private static void LinkLimitGroups(List<RuleSetting> settings)
+        {
+            foreach (RuleSetting setting in settings)
+            {
+                if (setting.LimitGroup == null || setting.Group != null)
+                    continue;
+                var group = new List<RuleSetting>();
+                foreach (RuleSetting other in settings)
+                {
+                    if (other.LimitGroup == setting.LimitGroup)
+                    {
+                        group.Add(other);
+                        other.Group = group;
+                    }
+                }
+            }
         }
 
         /// <summary>Writes player-chosen values into the rules. Only before binding.</summary>
@@ -68,6 +88,18 @@ namespace CQC.Game.GameModes.Modes.Rules
             GetSettings(settings);
             foreach (RuleSetting setting in settings)
                 overrides.ApplyTo(setting);
+
+            // Overrides saved against another mode could leave a whole group unlimited; limit its first setting again.
+            foreach (RuleSetting setting in settings)
+            {
+                if (setting.Group == null || setting.Group[0] != setting)
+                    continue;
+                bool allUnlimited = true;
+                foreach (RuleSetting member in setting.Group)
+                    allUnlimited &= member.IsUnlimited;
+                if (allUnlimited)
+                    setting.Value = setting.Max;
+            }
         }
 
         /// <summary>Adds any rule <paramref name="ownerType"/> requires but lacks. Call from the owner's OnValidate.</summary>

@@ -159,6 +159,7 @@ namespace CQC.Game.Menu.GameModeSelect.Editor
             CloneHint(startHint, dialogHints, "ChangeHint", "Rules.ChangeHint",
                 "<size=125%>[Input:UI/Previous]</size><size=125%>[Input:UI/Next]</size> Change");
             CloneHint(startHint, dialogHints, "DoneHint", "Rules.DoneHint", "<size=125%>[Input:UI/Submit]</size> Done");
+            CloneHint(startHint, dialogHints, "ResetHint", "Rules.ResetHint", "<size=125%>[Input:UI/ResetRules]</size> Reset");
             CloneHint(startHint, dialogHints, "DiscardHint", "Rules.DiscardHint", "<size=125%>[Input:UI/Cancel]</size> Discard");
 
             // Y / R hint at the right end of the details title row, beside the mode it edits. The control bar has no
@@ -173,10 +174,18 @@ namespace CQC.Game.Menu.GameModeSelect.Editor
             var openHint = CloneHint(startHint, detailsTitle.parent, OpenHintName, "Rules.OpenHint", "<size=125%>[Input:UI/EditRules]</size> Rules");
             var openHintRect = (RectTransform)openHint;
             const float openHintWidth = 220f;
-            openHintRect.anchorMin = new Vector2(detailsTitle.anchorMax.x, detailsTitle.anchorMin.y);
-            openHintRect.anchorMax = detailsTitle.anchorMax;
+            // Right edge flush with the banner image above; vertically on the title row. Measured from the banner rather
+            // than the title, which is narrowed for the hint below.
+            var titleRowParent = (RectTransform)detailsTitle.parent;
+            var banner = canvas.GetComponentInChildren<GameModeDetailsPanel>(true).GetComponentsInChildren<RectTransform>(true)
+                .First(t => t.name == "Banner");
+            var bannerCorners = new Vector3[4];
+            banner.GetWorldCorners(bannerCorners);
+            float bannerRight = titleRowParent.InverseTransformPoint(bannerCorners[2]).x;
+            openHintRect.anchorMin = new Vector2(titleRowParent.pivot.x, detailsTitle.anchorMin.y);
+            openHintRect.anchorMax = new Vector2(titleRowParent.pivot.x, detailsTitle.anchorMax.y);
             openHintRect.pivot = new Vector2(1f, detailsTitle.pivot.y);
-            openHintRect.anchoredPosition = new Vector2(detailsTitle.offsetMax.x, detailsTitle.anchoredPosition.y);
+            openHintRect.anchoredPosition = new Vector2(bannerRight, detailsTitle.anchoredPosition.y);
             openHintRect.sizeDelta = new Vector2(openHintWidth, detailsTitle.sizeDelta.y);
             if (openHint.TryGetComponent(out TMP_Text openHintText))
                 openHintText.alignment = TextAlignmentOptions.Right;
@@ -196,6 +205,8 @@ namespace CQC.Game.Menu.GameModeSelect.Editor
                 .Select(g => AssetDatabase.LoadAssetAtPath<GameModeImplementationRegistry>(AssetDatabase.GUIDToAssetPath(g)))
                 .FirstOrDefault());
             Set(so, "editRulesAction", ActionReference("UI/EditRules"));
+            Set(so, "resetAction", ActionReference("UI/ResetRules"));
+            so.FindProperty("unlimitedText").boxedValue = LocalizedTextAuthoring.UiEntry("Rules.Unlimited", "Unlimited");
             Set(so, "dialog", dialog.gameObject);
             Set(so, "title", title);
             so.FindProperty("titleFormatText").boxedValue = LocalizedTextAuthoring.UiEntry("Rules.TitleFormat", "{0} Rules");

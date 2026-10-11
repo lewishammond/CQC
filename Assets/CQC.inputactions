@@ -423,6 +423,16 @@
                     "priority": 0
                 },
                 {
+                    "name": "ResetRules",
+                    "type": "Button",
+                    "id": "f58bf798-0da4-4dbb-a9b8-ccb296b7c4fa",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
                     "name": "Remove",
                     "type": "Button",
                     "id": "2918dc51-a615-46ca-9f62-5bb0cabf00c6",
@@ -981,6 +991,28 @@
                     "processors": "",
                     "groups": ";Gamepad",
                     "action": "EditRules",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "5599876a-07ec-4a22-92c2-673429fbcb96",
+                    "path": "<Gamepad>/buttonWest",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Gamepad",
+                    "action": "ResetRules",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "e3cc8837-20fd-4a44-ac7e-6931dcd7c7b5",
+                    "path": "<Keyboard>/backspace",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "ResetRules",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
