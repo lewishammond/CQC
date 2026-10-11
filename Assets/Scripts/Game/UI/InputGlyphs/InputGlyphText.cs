@@ -2,8 +2,11 @@ using System.Collections.Generic;
 using System.Text;
 using System.Text.RegularExpressions;
 using TMPro;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using CQC.Game.Localization;
+using UnityEngine.Localization;
 
 namespace CQC.Game.UI.InputGlyphs
 {
@@ -13,17 +16,21 @@ namespace CQC.Game.UI.InputGlyphs
         [SerializeField] private TMP_Text text;
         [SerializeField] private PlayerInput playerInput;
         [SerializeField] private InputGlyphCatalog catalog;
-        [TextArea]
-        [SerializeField] private string template = "Press [Input:UI/Select] to start";
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString templateText = new();
         [SerializeField, SingleGlyphSet] private InputGlyphSet previewControllerType;
 
         private void OnEnable()
         {
             ControlGlyphs.ControlsChanged += Refresh;
+            LocaleEvents.Changed += Refresh;
             Refresh();
         }
 
-        private void OnDisable() => ControlGlyphs.ControlsChanged -= Refresh;
+        private void OnDisable()
+        {
+            ControlGlyphs.ControlsChanged -= Refresh;
+            LocaleEvents.Changed -= Refresh;
+        }
         private void OnValidate() => Refresh();
 
         public void Refresh()
@@ -31,7 +38,7 @@ namespace CQC.Game.UI.InputGlyphs
             if (text == null)
                 return;
 
-            if (!InputGlyphTextFormatter.TryGetAsset(template, playerInput, catalog,
+            if (!InputGlyphTextFormatter.TryGetAsset(templateText.Resolve(), playerInput, catalog,
                     previewControllerType, out var asset))
             {
                 return;
@@ -39,10 +46,11 @@ namespace CQC.Game.UI.InputGlyphs
 
             text.spriteAsset = asset;
             text.text = InputGlyphTextFormatter.Replace(
-                template, playerInput, catalog, previewControllerType);
+                templateText.Resolve(), playerInput, catalog, previewControllerType);
         }
     }
 
+    [NoAutoStaticsCleanup] // Token is immutable; Paths/Tags/Ranked are scratch lists cleared before each use.
     public static class InputGlyphTextFormatter
     {
         private static readonly Regex Token = new(
@@ -268,11 +276,11 @@ namespace CQC.Game.UI.InputGlyphs
             for (var i = 0; i < items.Count - 1; i++)
             {
                 if (i > 0)
-                    sb.Append(", ");
+                    sb.Append(TextTables.Ui("Common.ListSeparator"));
                 sb.Append(items[i]);
             }
 
-            return sb.Append(" or ").Append(items[items.Count - 1]).ToString();
+            return sb.Append(TextTables.Ui("Common.ListOr")).Append(items[items.Count - 1]).ToString();
         }
 
         private static bool TryResolveAll(string name, PlayerInput input,

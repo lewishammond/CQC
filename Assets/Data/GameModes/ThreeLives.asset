@@ -16,23 +16,107 @@ MonoBehaviour:
   implementation: {fileID: 0}
   <Icon>k__BackingField: {fileID: 21300000, guid: 6e6c85f7377cf6744864f3624b589b90, type: 3}
   <Animation>k__BackingField: {fileID: 11400000, guid: d0e526a7823acde479d203e0e28d7e5b, type: 2}
-  <Name>k__BackingField: Three Lives
-  <Description>k__BackingField: Three lives each. Last ship standing wins.
-  <ExtendedDescription>k__BackingField: 'Three ships, three chances to prove yourself. Each time you''re shot down you lose a life, and when they''re all gone, so are you.
-
-
-    You can afford a mistake or two, but not many. Play aggressive while you''ve got lives to spare, play it safe on your last one, and outlast everyone else.'
-  <ShortName>k__BackingField: 3L
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+    m_TableEntryReference:
+      m_KeyId: 119358279680
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  descriptionText:
+    m_TableReference:
+      m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+    m_TableEntryReference:
+      m_KeyId: 119358279681
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  extendedDescriptionText:
+    m_TableReference:
+      m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+    m_TableEntryReference:
+      m_KeyId: 119358279682
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  shortNameText:
+    m_TableReference:
+      m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+    m_TableEntryReference:
+      m_KeyId: 119358279683
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   <ThemeColor>k__BackingField: {r: 0.87058824, g: 0.5058824, b: 0.6745098, a: 1}
   <ModeFlags>k__BackingField: 0
   <UIMode>k__BackingField: 0
   <MinPlayers>k__BackingField: 2
   <MaxPlayers>k__BackingField: 4
-  <WinCondition>k__BackingField: Last ship with lives left wins
+  winConditionText:
+    m_TableReference:
+      m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+    m_TableEntryReference:
+      m_KeyId: 119358279684
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   details:
-  - label: Score
+  - labelText:
+      m_TableReference:
+        m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+      m_TableEntryReference:
+        m_KeyId: 119207284737
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    valueText:
+      m_TableReference:
+        m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+      m_TableEntryReference:
+        m_KeyId: 119299559429
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    label: Score
     value: Survival
-  - label: Lives
+  - labelText:
+      m_TableReference:
+        m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+      m_TableEntryReference:
+        m_KeyId: 119207284739
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    valueText:
+      m_TableReference:
+        m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+      m_TableEntryReference:
+        m_KeyId: 119291170821
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    label: Lives
     value: 3
+  <LegacyName>k__BackingField: Three Lives
+  <LegacyDescription>k__BackingField: Three lives each. Last ship standing wins.
+  <LegacyExtendedDescription>k__BackingField: 'Three ships, three chances to prove yourself. Each time you''re shot down you lose a life, and when they''re all gone, so are you.
+
+
+    You can afford a mistake or two, but not many. Play aggressive while you''ve got lives to spare, play it safe on your last one, and outlast everyone else.'
+  <LegacyShortName>k__BackingField: 3L
+  <LegacyWinCondition>k__BackingField: Last ship with lives left wins
   <InRelease>k__BackingField: 0
   allowedMaps: []
+  references:
+    version: 2
+    RefIds: []

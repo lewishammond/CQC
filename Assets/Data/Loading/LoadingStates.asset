@@ -14,20 +14,104 @@ MonoBehaviour:
   m_EditorClassIdentifier: CQC.Game.Loading::CQC.Game.Loading.LoadingStateConfiguration
   states:
   - state: 0
+    descriptionText:
+      m_TableReference:
+        m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+      m_TableEntryReference:
+        m_KeyId: 121828724736
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
     description: Preparing game
   - state: 10
+    descriptionText:
+      m_TableReference:
+        m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+      m_TableEntryReference:
+        m_KeyId: 121828724737
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
     description: Loading game
   - state: 20
+    descriptionText:
+      m_TableReference:
+        m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+      m_TableEntryReference:
+        m_KeyId: 121828724738
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
     description: Preparing loading requirements
   - state: 30
+    descriptionText:
+      m_TableReference:
+        m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+      m_TableEntryReference:
+        m_KeyId: 121828724739
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
     description: Loading UI
   - state: 40
+    descriptionText:
+      m_TableReference:
+        m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+      m_TableEntryReference:
+        m_KeyId: 121828724740
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
     description: Loading {0}
   - state: 50
+    descriptionText:
+      m_TableReference:
+        m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+      m_TableEntryReference:
+        m_KeyId: 121837113344
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
     description: Starting {0}
   - state: 55
+    descriptionText:
+      m_TableReference:
+        m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+      m_TableEntryReference:
+        m_KeyId: 121837113345
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
     description: 'Spawning player ship: {0}'
   - state: 60
+    descriptionText:
+      m_TableReference:
+        m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+      m_TableEntryReference:
+        m_KeyId: 121837113346
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
     description: Preparing {0}
   - state: 100
+    descriptionText:
+      m_TableReference:
+        m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+      m_TableEntryReference:
+        m_KeyId: 121837113347
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
     description: Loading complete
+  references:
+    version: 2
+    RefIds: []

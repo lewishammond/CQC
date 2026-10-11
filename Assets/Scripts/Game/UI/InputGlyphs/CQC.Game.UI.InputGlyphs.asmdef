@@ -4,7 +4,9 @@
   "references": [
     "Unity.InputSystem",
     "Unity.TextMeshPro",
-    "Unity.ugui"
+    "Unity.ugui",
+    "CQC.Game.Localization",
+    "Unity.Localization"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

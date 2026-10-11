@@ -3,6 +3,8 @@
   "rootNamespace": "CQC.Game.Menu.GameModeSelect",
   "references": [
     "CQC.Game.Playlists",
+    "CQC.Game.Localization",
+    "Unity.Localization",
     "CQC.Game.Maps",
     "Unity.ugui",
     "Unity.TextMeshPro",

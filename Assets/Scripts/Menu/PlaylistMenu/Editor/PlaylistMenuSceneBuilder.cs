@@ -8,6 +8,7 @@ using CQC.Game.UI.InputGlyphs;
 using CQC.Game.UI.Palette;
 using Eflatun.SceneReference;
 using TMPro;
+using CQC.Editor.Localization;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -410,7 +411,7 @@ namespace CQC.Game.Menu.PlaylistMenu.Editor
             hint.name = name;
             var glyph = hint.GetComponent<EventSystemGlyphText>();
             var so = new SerializedObject(glyph);
-            so.FindProperty("template").stringValue = template;
+            so.FindProperty("templateText").boxedValue = LocalizedTextAuthoring.UiEntry($"PlaylistMenu.{name}", template);
             so.ApplyModifiedPropertiesWithoutUndo();
             glyph.Refresh();
         }

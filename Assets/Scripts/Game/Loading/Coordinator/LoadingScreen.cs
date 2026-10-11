@@ -1,5 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
+using CQC.Game.Localization;
+using UnityEngine.Localization;
 
 namespace CQC.Game.Loading
 {
@@ -20,9 +22,10 @@ namespace CQC.Game.Loading
         [SerializeField] private Text loadingInfoText;
 
         [Header("Copy")]
-        [SerializeField] private string loadingPrefix = "LOADING //";
-        [SerializeField] private string completeText = "READY //";
-        [SerializeField] private string failedPrefix = "ERROR //";
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString loadingPrefixText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString completeTextText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString failedPrefixText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString waitingTextText = new();
 
         [Header("Scene Fade")]
         [SerializeField, Min(0.01f)] private float fadeInDuration = 0.35f;
@@ -87,7 +90,7 @@ namespace CQC.Game.Loading
             if (coordinator == null)
             {
                 if (loadingInfoText != null)
-                    loadingInfoText.text = $"{loadingPrefix} WAITING FOR COORDINATOR";
+                    loadingInfoText.text = $"{loadingPrefixText.Resolve()} {waitingTextText.Resolve()}";
                 return;
             }
 
@@ -148,10 +151,12 @@ namespace CQC.Game.Loading
             if (loadingInfoText == null)
                 return;
 
-            var prefix = failed ? failedPrefix : isComplete ? completeText : loadingPrefix;
+            var prefix = failed ? failedPrefixText.Resolve()
+                : isComplete ? completeTextText.Resolve()
+                : loadingPrefixText.Resolve();
             loadingInfoText.text = string.IsNullOrWhiteSpace(status)
                 ? prefix
-                : $"{prefix} {status.ToUpperInvariant()}";
+                : $"{prefix} {status.ToUpperForLocale()}";
         }
     }
 }

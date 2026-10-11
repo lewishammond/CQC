@@ -18,6 +18,15 @@ MonoBehaviour:
     m_SubObjectType: 
     m_SubObjectGUID: 
     m_EditorAssetChanged: 0
+  displayNameText:
+    m_TableReference:
+      m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+    m_TableEntryReference:
+      m_KeyId: 120180363264
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   displayName: Test 2
   stats:
     speed: 3
@@ -33,3 +42,6 @@ MonoBehaviour:
     m_EditorAssetChanged: 0
   shipMovement: {fileID: 11400000, guid: 23d44c9530d83f843a3b28a33c1e74d0, type: 2}
   includeInDemo: 1
+  references:
+    version: 2
+    RefIds: []

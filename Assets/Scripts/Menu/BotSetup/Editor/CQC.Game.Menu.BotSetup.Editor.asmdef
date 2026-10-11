@@ -2,6 +2,8 @@
     "name": "CQC.Game.Menu.BotSetup.Editor",
     "rootNamespace": "CQC.Game.Menu.BotSetup.Editor",
     "references": [
+        "CQC.Editor.Localization",
+        "Unity.Localization",
         "Unity.ugui",
         "Unity.TextMeshPro",
         "Unity.InputSystem",

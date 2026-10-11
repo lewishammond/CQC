@@ -17,5 +17,17 @@ MonoBehaviour:
   <Scene>k__BackingField:
     asset: {fileID: 102900000, guid: 8c9cfa26abfee488c85f1582747f6a02, type: 3}
     guid: 8c9cfa26abfee488c85f1582747f6a02
+  variantNameText:
+    m_TableReference:
+      m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+    m_TableEntryReference:
+      m_KeyId: 313034461184
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   variantName: 
   previewOverride: {fileID: 0}
+  references:
+    version: 2
+    RefIds: []

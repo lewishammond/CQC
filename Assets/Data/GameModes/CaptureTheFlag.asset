@@ -16,23 +16,107 @@ MonoBehaviour:
   implementation: {fileID: 0}
   <Icon>k__BackingField: {fileID: 21300000, guid: 71f70ebb68c2cff41b69908496139b59, type: 3}
   <Animation>k__BackingField: {fileID: 11400000, guid: 92679b5b27dc67349bee3216aac88dbd, type: 2}
-  <Name>k__BackingField: Capture The Flag
-  <Description>k__BackingField: Steal the enemy flag and bring it home.
-  <ExtendedDescription>k__BackingField: 'Sneak into enemy territory, snatch their flag, and haul it back to base! Every flag you bring home scores a capture for your team.
-
-
-    Carrying the flag paints a big target on your ship, so stick together. Escort your flag runner, hunt down anyone who grabs yours, and stop them before they make it home.'
-  <ShortName>k__BackingField: CTF
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+    m_TableEntryReference:
+      m_KeyId: 119177924608
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  descriptionText:
+    m_TableReference:
+      m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+    m_TableEntryReference:
+      m_KeyId: 119198896128
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  extendedDescriptionText:
+    m_TableReference:
+      m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+    m_TableEntryReference:
+      m_KeyId: 119198896129
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  shortNameText:
+    m_TableReference:
+      m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+    m_TableEntryReference:
+      m_KeyId: 119198896130
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   <ThemeColor>k__BackingField: {r: 0.21176471, g: 0.47058824, b: 0.70980394, a: 1}
   <ModeFlags>k__BackingField: 1
   <UIMode>k__BackingField: 0
   <MinPlayers>k__BackingField: 2
   <MaxPlayers>k__BackingField: 4
-  <WinCondition>k__BackingField: Team with the most flag captures wins
+  winConditionText:
+    m_TableReference:
+      m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+    m_TableEntryReference:
+      m_KeyId: 119207284736
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   details:
-  - label: Score
+  - labelText:
+      m_TableReference:
+        m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+      m_TableEntryReference:
+        m_KeyId: 119207284737
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    valueText:
+      m_TableReference:
+        m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+      m_TableEntryReference:
+        m_KeyId: 119207284738
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    label: Score
     value: Captures
-  - label: Lives
+  - labelText:
+      m_TableReference:
+        m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+      m_TableEntryReference:
+        m_KeyId: 119207284739
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    valueText:
+      m_TableReference:
+        m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+      m_TableEntryReference:
+        m_KeyId: 119207284740
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    label: Lives
     value: Unlimited
+  <LegacyName>k__BackingField: Capture The Flag
+  <LegacyDescription>k__BackingField: Steal the enemy flag and bring it home.
+  <LegacyExtendedDescription>k__BackingField: 'Sneak into enemy territory, snatch their flag, and haul it back to base! Every flag you bring home scores a capture for your team.
+
+
+    Carrying the flag paints a big target on your ship, so stick together. Escort your flag runner, hunt down anyone who grabs yours, and stop them before they make it home.'
+  <LegacyShortName>k__BackingField: CTF
+  <LegacyWinCondition>k__BackingField: Team with the most flag captures wins
   <InRelease>k__BackingField: 4
   allowedMaps: []
+  references:
+    version: 2
+    RefIds: []

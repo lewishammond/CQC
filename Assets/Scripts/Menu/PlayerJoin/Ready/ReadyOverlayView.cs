@@ -1,3 +1,4 @@
+using CQC.Game.Localization;
 using System.Collections.Generic;
 using Game.Player;
 using TMPro;
@@ -17,7 +18,6 @@ namespace CQC.Game.Menu.PlayerJoin
 
         private const string OverlayName = "ReadyOverlay";
         private const string NameTextName = "Name";
-        private const string NamePrefix = "callsign ";
 
         private readonly List<GameObject> overlays = new();
         private readonly List<TMP_Text> nameTexts = new();
@@ -82,7 +82,7 @@ namespace CQC.Game.Menu.PlayerJoin
                 foreach (var text in nameTexts)
                 {
                     if (text != null)
-                        text.text = NamePrefix + player.PilotName;
+                        text.text = TextTables.Ui("Join.ReadyCallsign", player.PilotName);
                 }
             }
 

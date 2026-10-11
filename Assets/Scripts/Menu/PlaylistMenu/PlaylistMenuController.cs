@@ -15,6 +15,8 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using CQC.Game.Localization;
+using UnityEngine.Localization;
 
 namespace CQC.Game.Menu.PlaylistMenu
 {
@@ -29,21 +31,21 @@ namespace CQC.Game.Menu.PlaylistMenu
         [Header("List")]
         [SerializeField, Tooltip("Row per entry; the themed game mode button.")] private GameModeSelectButton rowPrefab;
         [SerializeField] private RectTransform rowParent;
-        [SerializeField, Tooltip("{0} is the 1-based position, {1} the mode, {2} the map.")]
-        private string rowFormat = "{0}.  {1}  ›  {2}";
-        [SerializeField] private string randomMapName = "Random";
+        [SerializeField, Tooltip("{0} is the 1-based position, {1} the mode, {2} the map. Edit the text in the UI string table.")] private LocalizedString rowFormatText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString randomMapNameText = new();
 
         [Header("Header")]
         [SerializeField, Tooltip("Plate with the playlist's name, or the unsaved text.")] private TMP_Text playlistName;
-        [SerializeField] private string unsavedName = "New Playlist";
-        [SerializeField, Tooltip("Suggested when naming an unsaved playlist.")] private string defaultName = "My Playlist";
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString unsavedNameText = new();
+        [SerializeField, Tooltip("Suggested when naming an unsaved playlist. Edit the text in the UI string table.")] private LocalizedString defaultNameText = new();
         [SerializeField, Tooltip("How many matches the playlist has.")] private TMP_Text matchCount;
-        [SerializeField] private string matchCountFormat = "{0} matches";
-        [SerializeField] private string matchCountFormatSingle = "1 match";
+        [SerializeField, Tooltip("Smart String; {0} is the number of matches. Edit the text in the UI string table.")]
+        private LocalizedString matchCountLabelText = new();
+        [SerializeField, Tooltip("{0} is the map, {1} the variant. Edit the text in the UI string table.")] private LocalizedString mapWithVariantFormatText = new();
         [SerializeField, Tooltip("Players every entry allows.")] private TMP_Text players;
-        [SerializeField, Tooltip("{0} is the player range.")] private string playersFormat = "{0} players";
+        [SerializeField, Tooltip("{0} is the player range. Edit the text in the UI string table.")] private LocalizedString playersFormatText = new();
         [SerializeField, Tooltip("Selected entry's position, under the preview.")] private TMP_Text position;
-        [SerializeField, Tooltip("{0} is the 1-based position, {1} the entry count.")] private string positionFormat = "{0} / {1}";
+        [SerializeField, Tooltip("{0} is the 1-based position, {1} the entry count. Edit the text in the UI string table.")] private LocalizedString positionFormatText = new();
 
         [Header("Selected Entry")]
         [SerializeField] private Image preview;
@@ -55,10 +57,10 @@ namespace CQC.Game.Menu.PlaylistMenu
         [Header("Status")]
         [SerializeField, Tooltip("Save progress and results. Optional.")] private TMP_Text status;
         [SerializeField, Min(0f)] private float statusDuration = 3f;
-        [SerializeField] private string savingText = "Saving…";
-        [SerializeField, Tooltip("{0} is the playlist name.")] private string savedFormat = "Saved \"{0}\"";
-        [SerializeField] private string saveFailedText = "Couldn't save playlist";
-        [SerializeField] private string nameTitle = "Name Playlist";
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString savingTextText = new();
+        [SerializeField, Tooltip("{0} is the playlist name. Edit the text in the UI string table.")] private LocalizedString savedFormatText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString saveFailedTextText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString nameTitleText = new();
         [SerializeField, Min(1)] private int maxNameLength = 24;
 
         [Header("Flow")]
@@ -154,11 +156,11 @@ namespace CQC.Game.Menu.PlaylistMenu
             MatchRowTextSizes();
 
             if (playlistName != null)
-                playlistName.text = string.IsNullOrWhiteSpace(m_Playlist.Name) ? unsavedName : m_Playlist.Name;
+                playlistName.text = string.IsNullOrWhiteSpace(m_Playlist.Name) ? unsavedNameText.Resolve() : m_Playlist.Name;
             if (matchCount != null)
-                matchCount.text = string.Format(m_Playlist.Count == 1 ? matchCountFormatSingle : matchCountFormat, m_Playlist.Count);
+                matchCount.text = matchCountLabelText.Resolve(m_Playlist.Count);
             if (players != null)
-                players.text = string.Format(playersFormat, m_Playlist.PlayerRange);
+                players.text = playersFormatText.Resolve(m_Playlist.PlayerRange.ToDisplayString());
 
             m_SelectedIndex = Mathf.Clamp(m_SelectedIndex, 0, Mathf.Max(0, m_Playlist.Count - 1));
             SelectRow(m_SelectedIndex);
@@ -168,7 +170,7 @@ namespace CQC.Game.Menu.PlaylistMenu
         private void SetRow(GameModeSelectButton row, int index, PlaylistEntry entry)
         {
             row.name = $"Entry {index + 1}";
-            row.SetContent(string.Format(rowFormat, index + 1, entry.Mode.Name, MapNameOf(entry)), entry.Mode.Icon);
+            row.SetContent(rowFormatText.Resolve(index + 1, entry.Mode.Name, MapNameOf(entry)), entry.Mode.Icon);
             row.Locked = false;
         }
 
@@ -201,7 +203,7 @@ namespace CQC.Game.Menu.PlaylistMenu
                 preview.enabled = sprite != null;
             }
             if (position != null)
-                position.text = entry != null ? string.Format(positionFormat, index + 1, m_Playlist.Count) : string.Empty;
+                position.text = entry != null ? positionFormatText.Resolve(index + 1, m_Playlist.Count) : string.Empty;
             if (backgroundTint != null && entry != null)
                 backgroundTint.SetTheme(entry.IsRandomMap ? randomThemeColor : entry.Map.ThemeColor, true);
         }
@@ -231,12 +233,14 @@ namespace CQC.Game.Menu.PlaylistMenu
         private string MapNameOf(PlaylistEntry entry)
         {
             if (entry.IsRandomMap)
-                return randomMapName;
+                return randomMapNameText.Resolve();
             entry.Mode.GetMapChoices(m_Choices);
             var choice = m_Choices.Find(c => c.Map == entry.Map);
             bool namesVariant = choice != null && choice.Variants.Count > 1;
             m_Choices.Clear();
-            return namesVariant ? $"{entry.Map.DisplayName} ({entry.Variant.VariantName})" : entry.Map.DisplayName;
+            return namesVariant
+                ? mapWithVariantFormatText.Resolve(entry.Map.DisplayName, entry.Variant.VariantName)
+                : entry.Map.DisplayName;
         }
 
         // Same rule as Map Select: the variant's own preview, else the chosen map's (maps can share variants).
@@ -309,23 +313,23 @@ namespace CQC.Game.Menu.PlaylistMenu
             m_SaveCts = CancellationTokenSource.CreateLinkedTokenSource(destroyCancellationToken);
             var token = m_SaveCts.Token;
             try {
-                var initial = string.IsNullOrWhiteSpace(m_Playlist.Name) ? defaultName : m_Playlist.Name;
-                var result = await TextInputService.RequestAsync(new TextInputRequest(nameTitle, initial, maxNameLength), token);
+                var initial = string.IsNullOrWhiteSpace(m_Playlist.Name) ? defaultNameText.Resolve() : m_Playlist.Name;
+                var result = await TextInputService.RequestAsync(new TextInputRequest(nameTitleText.Resolve(), initial, maxNameLength), token);
                 await Awaitable.MainThreadAsync();
                 if (token.IsCancellationRequested || !result.Submitted || string.IsNullOrWhiteSpace(result.Text))
                     return;
 
                 m_Playlist.Name = result.Text;
                 Rebuild();
-                SetStatus(savingText, false);
+                SetStatus(savingTextText.Resolve(), false);
                 await m_Storage.SaveAsync(m_Playlist, token);
                 await Awaitable.MainThreadAsync();
-                SetStatus(string.Format(savedFormat, m_Playlist.Name));
+                SetStatus(savedFormatText.Resolve(m_Playlist.Name));
             } catch (OperationCanceledException) {
             } catch (Exception e) {
                 Debug.LogException(e, this);
                 if (this != null)
-                    SetStatus(saveFailedText);
+                    SetStatus(saveFailedTextText.Resolve());
             } finally {
                 m_Saving = false;
                 if (this != null)

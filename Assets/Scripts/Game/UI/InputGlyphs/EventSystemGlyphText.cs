@@ -1,5 +1,7 @@
 using TMPro;
+using CQC.Game.Localization;
 using UnityEngine;
+using UnityEngine.Localization;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
@@ -17,29 +19,33 @@ namespace CQC.Game.UI.InputGlyphs
         [Tooltip("Leave empty to use EventSystem.current.")]
         [SerializeField] private EventSystem eventSystem;
         [SerializeField] private InputGlyphCatalog catalog;
-        [TextArea]
-        [SerializeField] private string template = "Press [Input:UI/Submit] to start";
+        [SerializeField, Tooltip("Text with [Input:Map/Action] tokens. Edit the text in the UI string table.")]
+        private LocalizedString templateText = new();
         [SerializeField, SingleGlyphSet] private InputGlyphSet previewControllerType;
 
         private InputActionAsset actions;
         private InputGlyphSet currentSet = InputGlyphSet.None;
 
         /// <summary>The text with its [Input:Map/Action] tokens; setting it re-renders the glyphs.</summary>
+        /// <remarks>Setting it overrides the table entry; callers pass text they resolved from a table themselves.</remarks>
         public string Template
         {
-            get => template;
+            get => m_TemplateOverride ?? templateText.Resolve();
             set
             {
-                if (template == value)
+                if (m_TemplateOverride == value)
                     return;
-                template = value;
+                m_TemplateOverride = value;
                 Refresh();
             }
         }
 
+        private string m_TemplateOverride;
+
         private void OnEnable()
         {
             ControlGlyphs.ControlsChanged += Refresh;
+            LocaleEvents.Changed += Refresh;
             InputSystem.onActionChange += OnActionChange;
             currentSet = GetMostRecentGlyphSet();
             Refresh();
@@ -48,6 +54,7 @@ namespace CQC.Game.UI.InputGlyphs
         private void OnDisable()
         {
             ControlGlyphs.ControlsChanged -= Refresh;
+            LocaleEvents.Changed -= Refresh;
             InputSystem.onActionChange -= OnActionChange;
         }
 
@@ -60,11 +67,12 @@ namespace CQC.Game.UI.InputGlyphs
 
             actions = ResolveActions();
             InputGlyphSet set = GetDisplayedGlyphSet();
-            if (!InputGlyphTextFormatter.TryGetAsset(template, actions, catalog, set, out var asset))
+            string current = Template;
+            if (!InputGlyphTextFormatter.TryGetAsset(current, actions, catalog, set, out var asset))
                 return;
 
             text.spriteAsset = asset;
-            text.text = InputGlyphTextFormatter.Replace(template, actions, catalog, set);
+            text.text = InputGlyphTextFormatter.Replace(current, actions, catalog, set);
         }
 
         private InputActionAsset ResolveActions()

@@ -366,7 +366,19 @@ MonoBehaviour:
   eventSystem: {fileID: 1568830139}
   catalog: {fileID: 11400000, guid: ca4c02d05bc87084e91079a0068f05f0, type: 2}
   template: '[Input:UI/PreviousTab]'
+  templateText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 207338000384
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   previewControllerType: 0
+  references:
+    version: 2
+    RefIds: []
 --- !u!114 &71669604
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1042,7 +1054,19 @@ MonoBehaviour:
   eventSystem: {fileID: 1568830139}
   catalog: {fileID: 11400000, guid: ca4c02d05bc87084e91079a0068f05f0, type: 2}
   template: '[Input:UI/NextTab]'
+  templateText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 207350583296
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   previewControllerType: 0
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &184913224
 GameObject:
   m_ObjectHideFlags: 0
@@ -2729,7 +2753,19 @@ MonoBehaviour:
   eventSystem: {fileID: 1568830139}
   catalog: {fileID: 11400000, guid: ca4c02d05bc87084e91079a0068f05f0, type: 2}
   template: <size=125%>[Input:UI/Navigate:left,right]</size> Browse
+  templateText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 207384137728
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   previewControllerType: 0
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &863842854
 GameObject:
   m_ObjectHideFlags: 0
@@ -2920,7 +2956,19 @@ MonoBehaviour:
   eventSystem: {fileID: 1568830139}
   catalog: {fileID: 11400000, guid: ca4c02d05bc87084e91079a0068f05f0, type: 2}
   template: <size=125%>[Input:UI/Submit]</size> Select
+  templateText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 189847752704
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   previewControllerType: 0
+  references:
+    version: 2
+    RefIds: []
 --- !u!114 &867938996
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3525,21 +3573,75 @@ MonoBehaviour:
   carousel: {fileID: 863842858}
   backdrop: {fileID: 394287845}
   strip: {fileID: 76407255}
+  counterFormat: '{0} / {1}'
+  counterFormatText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 189789032451
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   details: {fileID: 1991599787}
   modeName: {fileID: 318682087}
   modeNameFormat: "{0}  \u203A  Select Map"
+  modeNameFormatText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 207228948480
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   backgroundTint: {fileID: 1522226739}
   randomThemeColor: {r: 0.30980393, g: 0.654902, b: 0.72156864, a: 1}
   emptyState: {fileID: 1328309254}
   offerRandom: 1
   randomThumbnailName: Random
+  randomThumbnailNameText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 207245725696
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   randomPreview: {fileID: 0}
   lockedOverlay: {fileID: 202926488}
   lockedMessage: {fileID: 1974989869}
   lockedText: Only in Full Game
+  lockedTextText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 195233239042
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   demoOnlyText: Only in Demo
+  demoOnlyTextText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 207245725697
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   unreleasedText: Coming Soon
-  playlistLockedFormat: "Needs {0} players \xB7 Playlist: {1}"
+  unreleasedTextText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 207245725698
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   selectPrompt: {fileID: 867938993}
   next: {fileID: 2066311399}
   back: {fileID: 1157510590}
@@ -3548,6 +3650,9 @@ MonoBehaviour:
   previousVariant: {fileID: -728301276797384747, guid: 9493d8923cd790d49b16cd8c9e043744, type: 3}
   nextVariant: {fileID: -1273359597876174322, guid: 9493d8923cd790d49b16cd8c9e043744, type: 3}
   previewMode: {fileID: 11400000, guid: ea86915ef498c4549bdf4d4c33f327a5, type: 2}
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &1039331357
 GameObject:
   m_ObjectHideFlags: 0
@@ -4703,7 +4808,19 @@ MonoBehaviour:
   eventSystem: {fileID: 1568830139}
   catalog: {fileID: 11400000, guid: ca4c02d05bc87084e91079a0068f05f0, type: 2}
   template: <size=125%>[Input:UI/Cancel]</size> Back
+  templateText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 189805809669
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   previewControllerType: 0
+  references:
+    version: 2
+    RefIds: []
 --- !u!114 &1909584425
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5186,12 +5303,77 @@ MonoBehaviour:
   chipRow: {fileID: 826761274}
   chipTemplate: {fileID: 130452688}
   playersFormat: "{0}\u2013{1} Players"
+  playersFormatText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 207296057344
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   exactPlayersFormat: '{0} Players'
+  exactPlayersFormatText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 207296057345
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  sizeNames:
+  - Small
+  - Medium
+  - Large
+  sizeNamesText:
+  - m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 207296057347
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  - m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 207296057348
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  - m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 207296057349
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   variantRow: {fileID: 94887059}
   tabParent: {fileID: 94887060}
   tabTemplate: {fileID: 270979370}
   randomTitle: Random
+  randomTitleText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 207245725696
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   randomDescription: Any of the {0} maps, picked when the match starts.
+  randomDescriptionText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 207296057346
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   transitionParts:
   - {fileID: 863842855}
   - {fileID: 590275231}
@@ -5201,6 +5383,9 @@ MonoBehaviour:
   transitionDuration: 0.28
   transitionStagger: 0.04
   transitionEase: 9
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &2066311397
 GameObject:
   m_ObjectHideFlags: 0
@@ -5348,6 +5533,7 @@ GameObject:
   - component: {fileID: 2121015863}
   - component: {fileID: 2121015865}
   - component: {fileID: 2121015864}
+  - component: {fileID: 2121015866}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -5476,6 +5662,46 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2121015862}
   m_CullTransparentMesh: 1
+--- !u!114 &2121015866
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2121015862}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 207296057348
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 2121015864}
+        m_TargetAssemblyTypeName: TMPro.TMP_Text, Unity.TextMeshPro
+        m_MethodName: set_text
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 1
+  references:
+    version: 2
+    RefIds: []
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

@@ -30,7 +30,7 @@ namespace CQC.Game.Release
         /// <summary>True when content allowed in <paramref name="allowed"/> can be played in this build.</summary>
         public static bool Allows(ReleaseFlags allowed) => (allowed & Flags) != 0;
 
-        /// <summary>Player-facing name of this build, e.g. for "Not available in Demo".</summary>
-        public static string DisplayName => Flags == ReleaseFlags.Demo ? "Demo" : "Full Game";
+        /// <summary>UI string table key of this build's player-facing name, e.g. for "Not available in Demo".</summary>
+        public static string DisplayNameKey => Flags == ReleaseFlags.Demo ? "Release.Demo" : "Release.FullGame";
     }
 }

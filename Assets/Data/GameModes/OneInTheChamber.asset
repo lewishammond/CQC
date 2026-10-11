@@ -16,23 +16,107 @@ MonoBehaviour:
   implementation: {fileID: 0}
   <Icon>k__BackingField: {fileID: 21300000, guid: aae1a3a915fb01843917cd3ef5d72516, type: 3}
   <Animation>k__BackingField: {fileID: 11400000, guid: fd0a1d114c20c9d42826c9decc43185e, type: 2}
-  <Name>k__BackingField: One In The Chamber
-  <Description>k__BackingField: One shot, one kill. Make it count.
-  <ExtendedDescription>k__BackingField: 'One bullet. One kill. Make it count! Every shot is lethal, but you only ever get a single round.
-
-
-    Miss and you''re flying empty until you earn another. Take down a rival to reload, dodge everything coming your way, and be the last pilot with lives left.'
-  <ShortName>k__BackingField: OITC
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+    m_TableEntryReference:
+      m_KeyId: 119286976512
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  descriptionText:
+    m_TableReference:
+      m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+    m_TableEntryReference:
+      m_KeyId: 119286976513
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  extendedDescriptionText:
+    m_TableReference:
+      m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+    m_TableEntryReference:
+      m_KeyId: 119291170816
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  shortNameText:
+    m_TableReference:
+      m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+    m_TableEntryReference:
+      m_KeyId: 119291170817
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   <ThemeColor>k__BackingField: {r: 0.8901961, g: 0.46666667, b: 0.23921569, a: 1}
   <ModeFlags>k__BackingField: 0
   <UIMode>k__BackingField: 0
   <MinPlayers>k__BackingField: 2
   <MaxPlayers>k__BackingField: 4
-  <WinCondition>k__BackingField: One shot per kill. Last ship standing wins
+  winConditionText:
+    m_TableReference:
+      m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+    m_TableEntryReference:
+      m_KeyId: 119291170818
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   details:
-  - label: Ammo
+  - labelText:
+      m_TableReference:
+        m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+      m_TableEntryReference:
+        m_KeyId: 119291170819
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    valueText:
+      m_TableReference:
+        m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+      m_TableEntryReference:
+        m_KeyId: 119291170820
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    label: Ammo
     value: 1 Bullet
-  - label: Lives
+  - labelText:
+      m_TableReference:
+        m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+      m_TableEntryReference:
+        m_KeyId: 119207284739
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    valueText:
+      m_TableReference:
+        m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+      m_TableEntryReference:
+        m_KeyId: 119291170821
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    label: Lives
     value: 3
+  <LegacyName>k__BackingField: One In The Chamber
+  <LegacyDescription>k__BackingField: One shot, one kill. Make it count.
+  <LegacyExtendedDescription>k__BackingField: 'One bullet. One kill. Make it count! Every shot is lethal, but you only ever get a single round.
+
+
+    Miss and you''re flying empty until you earn another. Take down a rival to reload, dodge everything coming your way, and be the last pilot with lives left.'
+  <LegacyShortName>k__BackingField: OITC
+  <LegacyWinCondition>k__BackingField: One shot per kill. Last ship standing wins
   <InRelease>k__BackingField: 0
   allowedMaps: []
+  references:
+    version: 2
+    RefIds: []

@@ -1,7 +1,9 @@
 using System;
+using CQC.Game.Localization;
 using CQC.Game.Ship;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
+using UnityEngine.Localization;
 using UnityEngine.ResourceManagement.AsyncOperations;
 
 namespace CQC.Game.ShipDefinition
@@ -19,8 +21,8 @@ namespace CQC.Game.ShipDefinition
         [SerializeField] private AssetReferenceShipPreview previewSpriteRef;
 
         [Header("Display")]
-        [Tooltip("Name shown in the ship browser. Falls back to the asset name when empty.")]
-        [SerializeField] private string displayName;
+        [Tooltip("Name shown in the ship browser. Edit the text in the Content string table.")]
+        [SerializeField] private LocalizedString displayNameText = new();
         [SerializeField] private ShipDisplayStats stats;
 
         [Header("Runtime")]
@@ -34,7 +36,9 @@ namespace CQC.Game.ShipDefinition
 
         public AssetReferenceGameObject ShipGameObject => shipGameObject;
         public AssetReferenceShipPreview PreviewSprite => previewSpriteRef;
-        public string DisplayName => string.IsNullOrWhiteSpace(displayName) ? name : displayName;
+        public string DisplayName => displayNameText.Resolve();
+        /// <summary>False when no table entry is picked for the ship's name.</summary>
+        public bool HasDisplayName => displayNameText.IsSet();
         public ShipDisplayStats Stats => stats;
         public bool IncludeInDemo => includeInDemo;
 

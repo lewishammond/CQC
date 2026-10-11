@@ -1,12 +1,14 @@
 using Game.Player;
 using TMPro;
 using UnityEngine;
+using CQC.Game.Localization;
+using UnityEngine.Localization;
 
 namespace CQC.Game.Menu.PlayerJoin
 {
     public class PlayerIdText : MonoBehaviour
     {
-        [SerializeField] private string beforeLetter = "P";
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString beforeLetterText = new();
         [SerializeField] private TMP_Text idText;
 
         private PlayerJoinUI m_PlayerJoinUI;
@@ -37,8 +39,8 @@ namespace CQC.Game.Menu.PlayerJoin
                 return;
 
             idText.text = m_SubscribedPlayer != null
-                ? $"{beforeLetter}{m_SubscribedPlayer.PlayerID.ToString()}"
-                : $"{beforeLetter}?";
+                ? $"{beforeLetterText.Resolve()}{m_SubscribedPlayer.PlayerID.ToString()}"
+                : $"{beforeLetterText.Resolve()}?";
         }
 
         private void OnDisable()

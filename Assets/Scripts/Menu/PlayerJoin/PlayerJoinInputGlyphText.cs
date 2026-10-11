@@ -6,6 +6,8 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
+using CQC.Game.Localization;
+using UnityEngine.Localization;
 
 namespace CQC.Game.Menu.PlayerJoin
 {
@@ -18,8 +20,7 @@ namespace CQC.Game.Menu.PlayerJoin
         [SerializeField] private TMP_Text text;
         [SerializeField] private InputActionAsset actions;
         [SerializeField] private InputGlyphCatalog catalog;
-        [TextArea]
-        [SerializeField] private string template = "Press [Input:UI/Select] to start";
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString templateText = new();
         [SerializeField, SingleGlyphSet] private InputGlyphSet previewControllerType;
         [Tooltip("Label this glyph sits beside. The glyph is sized relative to it, like an inline glyph in a line of text.")]
         [SerializeField] private TMP_Text matchFontSizeOf;
@@ -38,6 +39,8 @@ namespace CQC.Game.Menu.PlayerJoin
                 playerJoinUI = GetComponentInParent<PlayerJoinUI>();
 
             ControlGlyphs.ControlsChanged += Refresh;
+
+            LocaleEvents.Changed += Refresh;
             if (playerJoinUI != null)
                 playerJoinUI.PlayerChanged += Refresh;
             Refresh();
@@ -46,6 +49,7 @@ namespace CQC.Game.Menu.PlayerJoin
         private void OnDisable()
         {
             ControlGlyphs.ControlsChanged -= Refresh;
+            LocaleEvents.Changed -= Refresh;
             if (playerJoinUI != null)
                 playerJoinUI.PlayerChanged -= Refresh;
         }
@@ -56,7 +60,7 @@ namespace CQC.Game.Menu.PlayerJoin
             if (text == null || actions == null || catalog == null)
                 return;
 
-            text.text = Token.Replace(template, match =>
+            text.text = Token.Replace(templateText.Resolve(), match =>
             {
                 string actionName = match.Groups["action"].Value;
                 if (!TryResolveAll(actionName, out InputGlyphSet set, paths)
@@ -67,8 +71,8 @@ namespace CQC.Game.Menu.PlayerJoin
                 return tags;
             });
 
-            if (Token.IsMatch(template)
-                && TryResolve(Token.Match(template).Groups["action"].Value, out GlyphRequest request)
+            if (Token.IsMatch(templateText.Resolve())
+                && TryResolve(Token.Match(templateText.Resolve()).Groups["action"].Value, out GlyphRequest request)
                 && catalog.TryGetTextGlyph(request.Set, request.Path, out _, out TMP_SpriteAsset asset))
                 text.spriteAsset = asset;
 

@@ -2,6 +2,8 @@
   "name": "CQC.Game.Loading.Tests",
   "rootNamespace": "CQC.Game.Loading.Tests",
   "references": [
+    "CQC.Game.Localization",
+    "Unity.Localization",
     "CQC.Game.Loading",
     "CQC.Game.Loading.Coordinator",
     "CQC.Game.Loading.PlayerCount",

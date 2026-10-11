@@ -1,8 +1,11 @@
 using CQC.Game.GameModes;
+using CQC.Game.Playlists;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using CQC.Game.Localization;
+using UnityEngine.Localization;
 
 namespace CQC.Game.Menu.GameModeSelect
 {
@@ -34,14 +37,16 @@ namespace CQC.Game.Menu.GameModeSelect
         [SerializeField, Tooltip("Label/value pairs filled from GameModeDescription.Details, in order.")]
         private TMP_Text[] detailLabels = new TMP_Text[0];
         [SerializeField] private TMP_Text[] detailValues = new TMP_Text[0];
+        [SerializeField, Tooltip("Format cell for team modes. Edit the text in the UI string table.")] private LocalizedString teamsFormatText = new();
+        [SerializeField, Tooltip("Format cell for single-player modes. Edit the text in the UI string table.")] private LocalizedString soloFormatText = new();
+        [SerializeField, Tooltip("Format cell for everyone-for-themselves modes. Edit the text in the UI string table.")] private LocalizedString freeForAllFormatText = new();
+        [SerializeField, Tooltip("Value shown in detail cells the mode doesn't fill. Edit the text in the UI string table.")] private LocalizedString missingDetailTextText = new();
 
         [Header("Locked")]
         [SerializeField, Tooltip("Grey cover shown over the banner when the mode isn't in this build.")]
         private GameObject lockedOverlay;
         [SerializeField] private TMP_Text lockedMessage;
-        [SerializeField] private string lockedText = "Only in Full Game";
-        [SerializeField, Tooltip("Shown when the mode's players don't fit the playlist's. {0} is what the mode needs, {1} what the playlist allows.")]
-        private string playlistLockedFormat = "Needs {0} players · Playlist: {1}";
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString lockedTextText = new();
         [SerializeField, Tooltip("\"Press Enter to start\" hint; hidden while the shown mode can't be played.")]
         private GameObject startPrompt;
 
@@ -102,24 +107,24 @@ namespace CQC.Game.Menu.GameModeSelect
             Set(title, mode.Name);
             Set(description, string.IsNullOrWhiteSpace(mode.ExtendedDescription) ? mode.Description : mode.ExtendedDescription);
             Set(winCondition, mode.WinCondition);
-            Set(players, mode.MinPlayers == mode.MaxPlayers ? mode.MinPlayers.ToString() : $"{mode.MinPlayers}-{mode.MaxPlayers}");
+            Set(players, PlaylistRules.RangeOf(mode).ToDisplayString());
             Set(format, FormatOf(mode));
 
             var details = mode.Details;
             for (int i = 0; i < detailValues.Length; i++) {
                 bool has = i < details.Count;
-                Set(i < detailLabels.Length ? detailLabels[i] : null, has ? details[i].label : string.Empty);
-                Set(detailValues[i], has ? details[i].value : "-");
+                Set(i < detailLabels.Length ? detailLabels[i] : null, has ? details[i].Label : string.Empty);
+                Set(detailValues[i], has ? details[i].Value : missingDetailTextText.Resolve());
             }
 
-            string lockReason = GamemodePopulator.LockReason(mode, playlistLockedFormat);
+            string lockReason = GamemodePopulator.LockReason(mode);
             bool locked = lockReason != null;
             if (lockedOverlay != null)
                 lockedOverlay.SetActive(locked);
             if (startPrompt != null)
                 startPrompt.SetActive(!locked);
             if (locked)
-                Set(lockedMessage, mode.IsAvailableInCurrentRelease ? lockReason : lockedText);
+                Set(lockedMessage, mode.IsAvailableInCurrentRelease ? lockReason : lockedTextText.Resolve());
 
             if (animate)
                 PlayTransition();
@@ -176,11 +181,11 @@ namespace CQC.Game.Menu.GameModeSelect
             }
         }
 
-        private static string FormatOf(GameModeDescription mode)
+        private string FormatOf(GameModeDescription mode)
         {
             if ((mode.ModeFlags & IGameModeDescription.GameModeFlags.TeamBased) != 0)
-                return "Teams";
-            return mode.MaxPlayers == 1 ? "Solo" : "Free For All";
+                return teamsFormatText.Resolve();
+            return mode.MaxPlayers == 1 ? soloFormatText.Resolve() : freeForAllFormatText.Resolve();
         }
 
         private static void Set(TMP_Text text, string value)

@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
 using CQC.Game.Animation;
+using CQC.Game.Localization;
 using CQC.Game.Maps;
 using CQC.Game.Release;
 using CQC.Game.UI.Palette;
 using UnityEngine;
+using UnityEngine.Localization;
 
 namespace CQC.Game.GameModes
 {
@@ -23,11 +25,18 @@ namespace CQC.Game.GameModes
         [field: SerializeField] public Sprite Icon { get; private set; }
         [field: SerializeField, Tooltip("Looping banner that explains how the mode works. Empty for no animation.")]
         public SpriteAnimation Animation { get; private set; }
-        [field: SerializeField] public string Name { get; private set; } = "Placeholder Name";
-        [field: SerializeField, TextArea] public string Description { get; private set; } = "Placeholder Description";
-        [field: SerializeField, TextArea(4, 12), Tooltip("Longer, player-facing pitch for the mode. Paragraphs separated by a blank line.")]
-        public string ExtendedDescription { get; private set; } = "";
-        [field: SerializeField] public string ShortName { get; private set; } = "PD";
+        [SerializeField, Tooltip("Mode name. Edit the text in the Content string table.")]
+        private LocalizedString nameText = new();
+        [SerializeField, Tooltip("One-line summary. Edit the text in the Content string table.")]
+        private LocalizedString descriptionText = new();
+        [SerializeField, Tooltip("Longer, player-facing pitch for the mode. Paragraphs separated by a blank line. Optional.")]
+        private LocalizedString extendedDescriptionText = new();
+        [SerializeField, Tooltip("Abbreviation, e.g. \"DM\".")]
+        private LocalizedString shortNameText = new();
+        public string Name => nameText.Resolve();
+        public string Description => descriptionText.Resolve();
+        public string ExtendedDescription => extendedDescriptionText.Resolve();
+        public string ShortName => shortNameText.Resolve();
         [field: SerializeField, Tooltip("Tints the menu background while this mode is highlighted.")]
         public Color ThemeColor { get; private set; } = Superficial35Palette.Cyan;
 
@@ -36,8 +45,9 @@ namespace CQC.Game.GameModes
         [field: SerializeField] public IGameModeDescription.UIFlags UIMode { get; private set; }
         [field: SerializeField, Range(1, 4)] public int MinPlayers { get; private set; } = 1;
         [field: SerializeField, Range(1, 4)] public int MaxPlayers { get; private set; } = 4;
-        [field: SerializeField, Tooltip("Short line shown in the mode details, e.g. \"Most kills wins\".")]
-        public string WinCondition { get; private set; } = "Placeholder Win Condition";
+        [SerializeField, Tooltip("Short line shown in the mode details, e.g. \"Most kills wins\". Edit the text in the Content string table.")]
+        private LocalizedString winConditionText = new();
+        public string WinCondition => winConditionText.Resolve();
         [SerializeField, Tooltip("Mode-specific facts shown next to Players and Format, e.g. Score: Kills, Lives: 3. The details panel shows the first two.")]
         private DetailEntry[] details = Array.Empty<DetailEntry>();
         public IReadOnlyList<DetailEntry> Details => details;
@@ -45,15 +55,13 @@ namespace CQC.Game.GameModes
         [Serializable]
         public struct DetailEntry
         {
-            public string label;
-            public string value;
+            public LocalizedString labelText;
+            public LocalizedString valueText;
 
-            public DetailEntry(string label, string value)
-            {
-                this.label = label;
-                this.value = value;
-            }
+            public string Label => labelText.Resolve();
+            public string Value => valueText.Resolve();
         }
+
 
         [field: Header("Release Type")]
         [field: SerializeField]
@@ -62,7 +70,9 @@ namespace CQC.Game.GameModes
         public bool IsAvailableInCurrentRelease => CurrentRelease.Allows(InRelease);
 
         /// <summary>Why the mode can't be played in this build (e.g. "Not available in Demo"), or null when it can.</summary>
-        public string UnavailableReason => IsAvailableInCurrentRelease ? null : $"Not available in {CurrentRelease.DisplayName}";
+        public string UnavailableReason => IsAvailableInCurrentRelease
+            ? null
+            : TextTables.Ui("Release.NotAvailableIn", TextTables.Ui(CurrentRelease.DisplayNameKey));
 
         [Header("Maps")]
         [SerializeField] private MapSelection[] allowedMaps = Array.Empty<MapSelection>();

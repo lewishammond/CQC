@@ -76,7 +76,7 @@ namespace CQC.Game.Playlists.Tests
 
             Assert.That(loaded.Count, Is.EqualTo(1));
             Assert.That(loaded[0].Mode, Is.SameAs(kept));
-            Assert.That(warnings, Has.Count.EqualTo(1).And.Some.Contains("Removed"));
+            Assert.That(warnings, Has.Count.EqualTo(1).And.Some.Contains("game mode not found"));
         }
 
         [TestCase("")]

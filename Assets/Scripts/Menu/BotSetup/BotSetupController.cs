@@ -12,6 +12,8 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using CQC.Game.Localization;
+using UnityEngine.Localization;
 
 namespace CQC.Game.Menu.BotSetup
 {
@@ -31,19 +33,19 @@ namespace CQC.Game.Menu.BotSetup
         [SerializeField, Tooltip("Row per option and the Start button; the themed game mode button.")]
         private GameModeSelectButton rowPrefab;
         [SerializeField] private RectTransform rowParent;
-        [SerializeField] private string flightAssistLabel = "Flight Assist";
-        [SerializeField] private string assistOnText = "On";
-        [SerializeField] private string assistOffText = "Off";
-        [SerializeField] private string shipHealthLabel = "Ship Health";
-        [SerializeField, Tooltip("{0} is the health percentage.")] private string shipHealthFormat = "{0}%";
-        [SerializeField] private string collisionDamageLabel = "Collision Damage";
-        [SerializeField] private string friendlyFireLabel = "Friendly Fire";
-        [SerializeField] private string botsLabel = "Bots";
-        [SerializeField] private string requiredSuffix = "  (REQUIRED)";
-        [SerializeField] private string leaderboardLabel = "Bots on Leaderboard";
-        [SerializeField] private string onText = "Yes";
-        [SerializeField] private string offText = "No";
-        [SerializeField] private string startText = "Start";
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString flightAssistLabelText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString assistOnTextText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString assistOffTextText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString shipHealthLabelText = new();
+        [SerializeField, Tooltip("{0} is the health percentage. Edit the text in the UI string table.")] private LocalizedString shipHealthFormatText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString collisionDamageLabelText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString friendlyFireLabelText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString botsLabelText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString requiredSuffixText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString leaderboardLabelText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString onTextText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString offTextText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString startTextText = new();
         [SerializeField, Tooltip("Alpha of an arrow that can't step any further.")] private string dimArrowAlpha = "#40";
         [SerializeField, Tooltip("Start's colours while the roster can't start.")]
         private GameModeSelectButton.StateColors blockedIdle = new(Superficial35Palette.Wine, Superficial35Palette.Ice);
@@ -58,16 +60,18 @@ namespace CQC.Game.Menu.BotSetup
         [SerializeField] private RectTransform slotParent;
         [SerializeField, Tooltip("Filled slots out of the playlist's max; red while the roster can't start.")]
         private TMP_Text slotCount;
-        [SerializeField, Tooltip("{0} filled, {1} slots.")] private string slotCountFormat = "{0} / {1}";
-        [SerializeField, Tooltip("{0} is the player ID.")] private string pilotTagFormat = "P{0}";
-        [SerializeField] private string unnamedPilotFormat = "Pilot {0}";
-        [SerializeField] private string noShipText = "-";
-        [SerializeField, Tooltip("{0} is the 1-based bot number.")] private string botTagFormat = "BOT {0}";
-        [SerializeField, Tooltip("{0} is the difficulty with its arrows.")] private string botDetailFormat = "AI  ·  {0}";
-        [SerializeField] private string requiredDetail = "  ·  Required";
-        [SerializeField] private string openTag = "OPEN";
-        [SerializeField] private string openTitle = "Open Slot";
-        [SerializeField] private string openDetail = "Add a bot to fill";
+        [SerializeField, Tooltip("{0} filled, {1} slots. Edit the text in the UI string table.")] private LocalizedString slotCountFormatText = new();
+        [SerializeField, Tooltip("{0} is the player ID. Edit the text in the UI string table.")] private LocalizedString pilotTagFormatText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString unnamedPilotFormatText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString noShipTextText = new();
+        [SerializeField, Tooltip("{0} is the 1-based bot number. Edit the text in the UI string table.")] private LocalizedString botTagFormatText = new();
+        [SerializeField, Tooltip("Bot difficulty names, in BotDifficulty order (Easy, Normal, Hard). Edit the text in the UI string table.")]
+        private LocalizedString[] difficultyNamesText = System.Array.Empty<LocalizedString>();
+        [SerializeField, Tooltip("{0} is the difficulty with its arrows. Edit the text in the UI string table.")] private LocalizedString botDetailFormatText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString requiredDetailText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString openTagText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString openTitleText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString openDetailText = new();
         [SerializeField] private Color pilotPlate = Superficial35Palette.Forest;
         [SerializeField] private Color botPlate = Superficial35Palette.Ocean;
         [SerializeField] private Color botAccent = Superficial35Palette.Cyan;
@@ -80,16 +84,16 @@ namespace CQC.Game.Menu.BotSetup
 
         [Header("Summary")]
         [SerializeField] private TMP_Text summary;
-        [SerializeField] private string summaryText = "Set the rules and fill open slots with AI pilots.";
-        [SerializeField, Tooltip("{0} is how many bots the match needs.")] private string requiredFormat = "Needs {0} more to start: add bots.";
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString summaryTextText = new();
+        [SerializeField, Tooltip("{0} is how many bots the match needs. Edit the text in the UI string table.")] private LocalizedString requiredFormatText = new();
         [SerializeField, Tooltip("Players the playlist allows.")] private TMP_Text players;
-        [SerializeField, Tooltip("{0} is the player range.")] private string playersFormat = "{0} players";
+        [SerializeField, Tooltip("{0} is the player range. Edit the text in the UI string table.")] private LocalizedString playersFormatText = new();
 
         [Header("Start Criteria")]
         [SerializeField, Tooltip("Why the match can't start; hidden while it can.")] private TMP_Text blockedMessage;
-        [SerializeField, Tooltip("{0} pilots needed, {1} short.")] private string tooFewFormat = "Can't start: the playlist needs {0} pilots. Add {1} more bots.";
-        [SerializeField, Tooltip("{0} is the playlist's max.")] private string tooManyFormat = "Can't start: the playlist allows at most {0} pilots.";
-        [SerializeField] private string noPilotsText = "Can't start: no pilots have joined.";
+        [SerializeField, Tooltip("{0} pilots needed, {1} short. Edit the text in the UI string table.")] private LocalizedString tooFewFormatText = new();
+        [SerializeField, Tooltip("{0} is the playlist's max. Edit the text in the UI string table.")] private LocalizedString tooManyFormatText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString noPilotsTextText = new();
 
         [Header("Preview")]
         [SerializeField, Min(0), Tooltip("Editor only: pilots shown when the scene is played with nobody joined.")]
@@ -108,18 +112,18 @@ namespace CQC.Game.Menu.BotSetup
         [SerializeField, Tooltip("Left/Right hint; reworded for the focused row, hidden on Start.")] private EventSystemGlyphText changeHint;
         [SerializeField, Tooltip("Cancel hint; reworded while editing the roster.")] private EventSystemGlyphText backHint;
         [SerializeField, Tooltip("Next to the Match Roster title; hidden while there are no bots.")] private EventSystemGlyphText rosterHint;
-        [SerializeField] private string startHintText = "<size=125%>[Input:UI/Submit]</size> Start Match";
-        [SerializeField] private string continueHintText = "<size=125%>[Input:UI/Submit]</size> Continue";
-        [SerializeField] private string toggleHintText = "<size=125%>[Input:UI/Submit]</size> Toggle";
-        [SerializeField] private string doneHintText = "<size=125%>[Input:UI/Submit]</size> Done";
-        [SerializeField] private string countHintText = "<size=125%>[Input:UI/Previous]</size><size=125%>[Input:UI/Next]</size> Add / Remove Bots";
-        [SerializeField] private string difficultyHintText = "<size=125%>[Input:UI/Previous]</size><size=125%>[Input:UI/Next]</size> Bot Difficulty";
-        [SerializeField] private string changeHintText = "<size=125%>[Input:UI/Previous]</size><size=125%>[Input:UI/Next]</size> Change";
-        [SerializeField] private string leaderboardHintText = "<size=125%>[Input:UI/Previous]</size><size=125%>[Input:UI/Next]</size> Toggle";
-        [SerializeField] private string backHintText = "<size=125%>[Input:UI/Cancel]</size> Back";
-        [SerializeField] private string backToMenuHintText = "<size=125%>[Input:UI/Cancel]</size> Back to Menu";
-        [SerializeField] private string rosterEditHintText = "<size=125%>[Input:UI/NextTab]</size> Edit";
-        [SerializeField] private string rosterDoneHintText = "<size=125%>[Input:UI/NextTab]</size> Done";
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString startHintTextText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString continueHintTextText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString toggleHintTextText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString doneHintTextText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString countHintTextText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString difficultyHintTextText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString changeHintTextText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString leaderboardHintTextText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString backHintTextText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString backToMenuHintTextText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString rosterEditHintTextText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString rosterDoneHintTextText = new();
 
         private readonly List<BotSetupSlot> m_Slots = new();
         private readonly List<BotSetupSlot> m_BotSlots = new();
@@ -174,7 +178,7 @@ namespace CQC.Game.Menu.BotSetup
             if (slotCount != null)
                 m_SlotCountColor = slotCount.color;
             if (players != null)
-                players.text = string.Format(playersFormat, GameStartupInfo.AllowedPlayerCounts);
+                players.text = playersFormatText.Resolve(GameStartupInfo.AllowedPlayerCounts.ToDisplayString());
 
             // Bots first, then the rules; rows lay out in creation order.
             m_CountRow = CreateRow("Bots", StepCount, null);
@@ -186,7 +190,7 @@ namespace CQC.Game.Menu.BotSetup
             m_StartRow = CreateRow("Start", null, StartMatch);
             m_StartIdle = m_StartRow.Idle;
             m_StartHighlighted = m_StartRow.Highlighted;
-            SetRow(m_StartRow, startText, null);
+            SetRow(m_StartRow, startTextText.Resolve(), null);
 
             Refresh();
             Select(m_CountRow);
@@ -353,21 +357,21 @@ namespace CQC.Game.Menu.BotSetup
         {
             int min = m_BotRange.IsEmpty ? 0 : m_BotRange.Min;
             int max = m_BotRange.IsEmpty ? 0 : m_BotRange.Max;
-            SetRow(m_FlightAssistRow, flightAssistLabel, OnOff(m_Match.FlightAssist));
+            SetRow(m_FlightAssistRow, flightAssistLabelText.Resolve(), OnOff(m_Match.FlightAssist));
             int health = System.Array.IndexOf(s_HealthSteps, m_Match.ShipHealth);
-            SetRow(m_ShipHealthRow, shipHealthLabel, Stepper(string.Format(shipHealthFormat, (int)m_Match.ShipHealth),
+            SetRow(m_ShipHealthRow, shipHealthLabelText.Resolve(), Stepper(shipHealthFormatText.Resolve((int)m_Match.ShipHealth),
                 health > 0, health < s_HealthSteps.Length - 1));
-            SetRow(m_CollisionDamageRow, collisionDamageLabel, OnOff(m_Match.CollisionDamage));
-            SetRow(m_FriendlyFireRow, friendlyFireLabel, OnOff(m_Match.FriendlyFire));
-            SetRow(m_CountRow, min > 0 ? botsLabel + requiredSuffix : botsLabel,
+            SetRow(m_CollisionDamageRow, collisionDamageLabelText.Resolve(), OnOff(m_Match.CollisionDamage));
+            SetRow(m_FriendlyFireRow, friendlyFireLabelText.Resolve(), OnOff(m_Match.FriendlyFire));
+            SetRow(m_CountRow, min > 0 ? botsLabelText.Resolve() + requiredSuffixText.Resolve() : botsLabelText.Resolve(),
                 Stepper(m_Bots.Count.ToString(), m_Bots.Count > min, m_Bots.Count < max));
 
             // Bot options mean nothing without bots; each bot's difficulty is set on its roster slot.
-            SetRow(m_LeaderboardRow, leaderboardLabel, Stepper(m_Bots.CountsForLeaderboard ? onText : offText, true, true));
+            SetRow(m_LeaderboardRow, leaderboardLabelText.Resolve(), Stepper(m_Bots.CountsForLeaderboard ? onTextText.Resolve() : offTextText.Resolve(), true, true));
             m_LeaderboardRow.gameObject.SetActive(m_Bots.Count > 0);
 
             if (summary != null)
-                summary.text = min > 0 ? string.Format(requiredFormat, min) : summaryText;
+                summary.text = min > 0 ? requiredFormatText.Resolve(min) : summaryTextText.Resolve();
             RebuildRoster();
             RefreshStartCriteria();
             RebuildNavigation();
@@ -386,9 +390,9 @@ namespace CQC.Game.Menu.BotSetup
             var allowed = GameStartupInfo.AllowedPlayerCounts;
             int humans = HumanCount;
             int total = humans + m_Bots.Count;
-            string reason = humans < 1 ? noPilotsText
-                : allowed.IsEmpty || total > allowed.Max ? string.Format(tooManyFormat, allowed.Max)
-                : total < allowed.Min ? string.Format(tooFewFormat, allowed.Min, allowed.Min - total)
+            string reason = humans < 1 ? noPilotsTextText.Resolve()
+                : allowed.IsEmpty || total > allowed.Max ? tooManyFormatText.Resolve(allowed.Max)
+                : total < allowed.Min ? tooFewFormatText.Resolve(allowed.Min, allowed.Min - total)
                 : null;
             m_CanStart = reason == null;
 
@@ -412,7 +416,13 @@ namespace CQC.Game.Menu.BotSetup
             text.text = value ?? string.Empty;
         }
 
-        private string OnOff(bool on) => Stepper(on ? assistOnText : assistOffText, true, true);
+        private string DifficultyName(BotDifficulty difficulty)
+        {
+            int index = (int)difficulty;
+            return index >= 0 && index < difficultyNamesText.Length ? difficultyNamesText[index].Resolve() : string.Empty;
+        }
+
+        private string OnOff(bool on) => Stepper(on ? assistOnTextText.Resolve() : assistOffTextText.Resolve(), true, true);
 
         // "< 2 >" with an arrow dimmed once it can't step any further.
         private string Stepper(string value, bool canDecrease, bool canIncrease)
@@ -502,32 +512,32 @@ namespace CQC.Game.Menu.BotSetup
                     SetPilotSlot(index++, player.PlayerID, PilotName(player), ShipName(player), player.PlayerColor);
             }
             for (int i = 0; i < m_PreviewPilots; i++)
-                SetPilotSlot(index++, i + 1, string.Format(unnamedPilotFormat, i + 1), noShipText, PlayerColors.ForId(i + 1));
+                SetPilotSlot(index++, i + 1, unnamedPilotFormatText.Resolve(i + 1), noShipTextText.Resolve(), PlayerColors.ForId(i + 1));
 
             for (int i = 0; i < m_Bots.Count; i++) {
                 var bot = m_Bots.Bots[i];
                 int difficulty = (int)bot.Difficulty;
-                string detail = string.Format(botDetailFormat, Stepper(bot.Difficulty.ToString(),
+                string detail = botDetailFormatText.Resolve(Stepper(DifficultyName(bot.Difficulty),
                     difficulty > (int)BotDifficulty.Easy, difficulty < (int)BotDifficulty.Hard));
                 if (i < required)
-                    detail += $"<color=#{ColorUtility.ToHtmlStringRGB(requiredColor)}>{requiredDetail}</color>";
+                    detail += $"<color=#{ColorUtility.ToHtmlStringRGB(requiredColor)}>{requiredDetailText.Resolve()}</color>";
                 var slot = Slot(index++, true);
-                slot.Set(string.Format(botTagFormat, i + 1), bot.Name, detail, botPlate, botAccent, titleColor, detailColor, false);
+                slot.Set(botTagFormatText.Resolve(i + 1), bot.Name, detail, botPlate, botAccent, titleColor, detailColor, false);
                 m_BotSlots.Add(slot);
             }
 
             int filled = index;
             while (index < slots)
-                Slot(index++, false).Set(openTag, openTitle, openDetail, openPlate, openAccent, titleColor, detailColor, true);
+                Slot(index++, false).Set(openTagText.Resolve(), openTitleText.Resolve(), openDetailText.Resolve(), openPlate, openAccent, titleColor, detailColor, true);
             for (int i = index; i < m_Slots.Count; i++)
                 m_Slots[i].gameObject.SetActive(false);
 
             if (slotCount != null)
-                slotCount.text = string.Format(slotCountFormat, filled, slots);
+                slotCount.text = slotCountFormatText.Resolve(filled, slots);
         }
 
         private void SetPilotSlot(int index, int playerId, string pilot, string ship, Color color)
-            => Slot(index, false).Set(string.Format(pilotTagFormat, playerId), pilot, ship, pilotPlate, color, titleColor, detailColor, false);
+            => Slot(index, false).Set(pilotTagFormatText.Resolve(playerId), pilot, ship, pilotPlate, color, titleColor, detailColor, false);
 
         // Only bot slots can be focused; the rest are display only.
         private BotSetupSlot Slot(int index, bool selectable)
@@ -569,17 +579,17 @@ namespace CQC.Game.Menu.BotSetup
             m_Focused = focused;
             bool editing = EditingRoster;
 
-            SetHint(selectHint, editing ? doneHintText
-                : focused == m_StartRow ? (m_CanStart ? startHintText : null)
-                : IsToggle(focused) ? toggleHintText
-                : continueHintText);
-            SetHint(changeHint, editing ? difficultyHintText
-                : focused == m_CountRow ? countHintText
-                : IsToggle(focused) ? leaderboardHintText
-                : focused == m_ShipHealthRow ? changeHintText
+            SetHint(selectHint, editing ? doneHintTextText.Resolve()
+                : focused == m_StartRow ? (m_CanStart ? startHintTextText.Resolve() : null)
+                : IsToggle(focused) ? toggleHintTextText.Resolve()
+                : continueHintTextText.Resolve());
+            SetHint(changeHint, editing ? difficultyHintTextText.Resolve()
+                : focused == m_CountRow ? countHintTextText.Resolve()
+                : IsToggle(focused) ? leaderboardHintTextText.Resolve()
+                : focused == m_ShipHealthRow ? changeHintTextText.Resolve()
                 : null);
-            SetHint(backHint, editing ? backToMenuHintText : backHintText);
-            SetHint(rosterHint, m_BotSlots.Count == 0 ? null : editing ? rosterDoneHintText : rosterEditHintText);
+            SetHint(backHint, editing ? backToMenuHintTextText.Resolve() : backHintTextText.Resolve());
+            SetHint(rosterHint, m_BotSlots.Count == 0 ? null : editing ? rosterDoneHintTextText.Resolve() : rosterEditHintTextText.Resolve());
         }
 
         private bool IsToggle(Selectable row)
@@ -595,10 +605,10 @@ namespace CQC.Game.Menu.BotSetup
         }
 
         private string PilotName(IPlayer player)
-            => string.IsNullOrWhiteSpace(player.PilotName) ? string.Format(unnamedPilotFormat, player.PlayerID) : player.PilotName;
+            => string.IsNullOrWhiteSpace(player.PilotName) ? unnamedPilotFormatText.Resolve(player.PlayerID) : player.PilotName;
 
         private string ShipName(IPlayer player)
-            => player.SelectedShip is ShipDefinition.ShipDefinition ship ? ship.DisplayName : noShipText;
+            => player.SelectedShip is ShipDefinition.ShipDefinition ship ? ship.DisplayName : noShipTextText.Resolve();
 
         private void Select(Selectable row)
         {
