@@ -317,7 +317,7 @@ namespace CQC.Game.Loading.Editor
                 mode.Description.MinPlayers,
                 mode.Description.MaxPlayers);
 
-            var hasImplementation = mode.Description.Implementation != null;
+            var hasImplementation = FindImplementation(mode.Description) != null;
             var modeName = GetModeShortName(mode);
             var label = $"{modeName} | {mapName} | {playerCount}";
             var tooltip = "Play the selected game configuration through LoadingScene";
@@ -344,7 +344,7 @@ namespace CQC.Game.Loading.Editor
                 SessionState.SetString(SelectedGameModeKey, selectedMode.AssetPath);
             }
 
-            if (selectedMode.Description.Implementation == null)
+            if (FindImplementation(selectedMode.Description) == null)
                 return null;
 
             var maps = FindSupportedMaps(selectedMode.Description);
@@ -387,7 +387,7 @@ namespace CQC.Game.Loading.Editor
             var configuration = new GameLoadingParams(playerDatabase)
             {
                 GameModeDescription = selectedMode.Description,
-                GameModeImplementationPrefab = selectedMode.Description.Implementation,
+                GameModeImplementationPrefab = FindImplementation(selectedMode.Description),
                 Map = selectedMap
             };
 
@@ -439,7 +439,7 @@ namespace CQC.Game.Loading.Editor
                 }
 
             var selectedMode = modes.FirstOrDefault(mode => mode.AssetPath == selectedModePath);
-            if (selectedMode != null && selectedMode.Description.Implementation == null)
+            if (selectedMode != null && FindImplementation(selectedMode.Description) == null)
                 menu.AddDisabledItem(new GUIContent("⚠ Warning: no implementation assigned"));
 
             menu.AddSeparator(string.Empty);
@@ -545,6 +545,15 @@ namespace CQC.Game.Loading.Editor
             SessionState.EraseString(SelectedMapKey);
             SessionState.SetInt(SelectedPlayerCountKey, mode.Description.MinPlayers);
             UpdateToolbar();
+        }
+
+        private static AbstractGameModeImplementation FindImplementation(GameModeDescription description)
+        {
+            var registry = AssetDatabase.FindAssets("t:GameModeImplementationRegistry", new[] { GameModesFolder })
+                .Select(AssetDatabase.GUIDToAssetPath)
+                .Select(AssetDatabase.LoadAssetAtPath<GameModeImplementationRegistry>)
+                .FirstOrDefault(asset => asset != null);
+            return registry != null ? registry.GetImplementation(description) : null;
         }
 
         private static GameModeOption[] FindGameModes()

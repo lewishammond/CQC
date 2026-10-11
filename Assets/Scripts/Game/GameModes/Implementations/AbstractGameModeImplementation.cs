@@ -7,7 +7,7 @@ namespace CQC.Game.GameModes
 {
     public abstract class AbstractGameModeImplementation : ScriptableObject, IGameModeImplementation, IMustCreateRuntimeInstance
     {
-        internal const string EditorMenuLocation = "CQC/Game Mode/Impl/";
+        protected const string EditorMenuLocation = "CQC/Game Mode/Impl/";
         private bool m_IsRuntimeInstance;
 
         public T CreateRuntimeInstance<T>(T asset)

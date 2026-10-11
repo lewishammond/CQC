@@ -170,12 +170,6 @@ namespace CQC.Game.Loading
             }
 
             var mode = m_GameModes[m_SelectedMode];
-            if (mode.Implementation == null)
-            {
-                m_Status = $"{GetModeName(mode)} has no implementation";
-                DM.Root.RequestRepaint();
-                return;
-            }
 
             GameStartupInfo.SetGameMode(mode);
             GameStartupInfo.SetMap(m_MapVariants[m_SelectedMap]);

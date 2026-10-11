@@ -2,6 +2,7 @@
   "name": "CQC.Game.Loading.Editor",
   "rootNamespace": "CQC.Game.Loading.Editor",
   "references": [
+        "CQC.Game.GameModes.Implementations",
     "GUID:6f42c43b9c6e4bf6a2e5d1c8b7a4e903",
     "GUID:25cdce9f8c1a93447b84c837cd4fe03e",
     "GUID:24e922ffde38413eae3dfb774cbb662a",

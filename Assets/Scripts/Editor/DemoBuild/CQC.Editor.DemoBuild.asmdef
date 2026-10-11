@@ -2,6 +2,7 @@
     "name": "CQC.Editor.DemoBuild",
     "rootNamespace": "CQC.Editor.DemoBuild",
     "references": [
+        "CQC.Game.GameModes.Implementations",
         "CQC.Game.ShipDefinition",
         "CQC.Game.GameModes",
         "CQC.Game.Maps",

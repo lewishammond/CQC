@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using Unity.Collections;
 using Unity.U2D.Physics;
 using UnityEngine;
@@ -30,7 +30,8 @@ namespace CQC.Game.Physics
             public float PreviousDegrees;
             public Vector2 CurrentPosition;
             public float CurrentDegrees;
-            // The pose last written by the per-frame interpolation, to tell it apart from a teleport.
+            // The pose last written to the transform (by the step or the per-frame interpolation), to tell it
+            // apart from a teleport.
             public Vector3 DrawnPosition;
             public Quaternion DrawnRotation;
         }
@@ -47,7 +48,9 @@ namespace CQC.Game.Physics
             using NativeArray<PhysicsBody> bodies = world.GetBodies(Allocator.Temp);
             foreach (PhysicsBody body in bodies)
             {
-                if (!body.isValid || body.transformWriteMode != PhysicsBody.TransformWriteMode.Interpolate)
+                // Static bodies never move on their own, so there is nothing to interpolate.
+                if (!body.isValid || body.type == PhysicsBody.BodyType.Static ||
+                    body.transformWriteMode != PhysicsBody.TransformWriteMode.Interpolate)
                     continue;
 
                 Transform transform = body.transformObject;
@@ -78,6 +81,8 @@ namespace CQC.Game.Physics
 
                 pose.CurrentPosition = pose.Body.position;
                 pose.CurrentDegrees = pose.Body.rotation.degrees;
+                pose.DrawnPosition = pose.Transform.position;
+                pose.DrawnRotation = pose.Transform.rotation;
                 s_Interpolated[i] = pose;
             }
         }
@@ -92,11 +97,19 @@ namespace CQC.Game.Physics
                 ? Mathf.Clamp01((Time.time - Time.fixedTime) / Time.fixedDeltaTime)
                 : 1f;
 
-            for (int i = 0; i < s_Interpolated.Count; i++)
+            for (int i = s_Interpolated.Count - 1; i >= 0; i--)
             {
                 InterpolatedPose pose = s_Interpolated[i];
                 if (pose.Transform == null)
                     continue;
+
+                // Moved by something else since the last write (a teleport): stop interpolating it so the
+                // change check sees the new pose instead of it being drawn over.
+                if (WasMovedExternally(pose))
+                {
+                    s_Interpolated.RemoveAt(i);
+                    continue;
+                }
 
                 Vector2 position = Vector2.LerpUnclamped(pose.PreviousPosition, pose.CurrentPosition, alpha);
                 float degrees = Mathf.LerpAngle(pose.PreviousDegrees, pose.CurrentDegrees, alpha);
@@ -112,6 +125,9 @@ namespace CQC.Game.Physics
             s_DrawnInterpolated = true;
         }
 
+        private static bool WasMovedExternally(in InterpolatedPose pose) =>
+            pose.Transform.position != pose.DrawnPosition || pose.Transform.rotation != pose.DrawnRotation;
+
         private static void RestoreTruePoses()
         {
             if (!s_DrawnInterpolated)
@@ -124,7 +140,7 @@ namespace CQC.Game.Physics
                     continue;
 
                 // Moved by something else since it was drawn: that's a teleport for the change check, keep it.
-                if (pose.Transform.position != pose.DrawnPosition || pose.Transform.rotation != pose.DrawnRotation)
+                if (WasMovedExternally(pose))
                     continue;
 
                 var position = new Vector3(pose.CurrentPosition.x, pose.CurrentPosition.y, pose.DrawnPosition.z);

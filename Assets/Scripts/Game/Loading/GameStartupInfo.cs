@@ -110,7 +110,6 @@ namespace CQC.Game.Loading
                 loadingParams = new GameLoadingParams(playerDatabase)
                 {
                     GameModeDescription = entry.Mode,
-                    GameModeImplementationPrefab = entry.Mode.Implementation,
                     Map = entry.Variant != null
                         ? entry.Variant
                         : PlaylistRules.PickRandomMap(entry.Mode, humans + bots.Count, info.m_Random),
@@ -123,7 +122,6 @@ namespace CQC.Game.Loading
                 loadingParams = new GameLoadingParams(playerDatabase)
                 {
                     GameModeDescription = info.m_GameMode,
-                    GameModeImplementationPrefab = info.m_GameMode.Implementation,
                     Map = info.m_Map
                 };
             }

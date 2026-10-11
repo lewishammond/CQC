@@ -16,10 +16,8 @@ namespace CQC.Game.GameModes
         [field: Header("Game Mode")] 
         [SerializeField, Tooltip("Stable ID saved playlists use. Kept equal to this asset's GUID by the editor.")]
         private string contentId;
-        [SerializeField] private AbstractGameModeImplementation implementation;
         /// <summary>Stable ID saved playlists use; survives renames and moves.</summary>
         public string ContentId => contentId;
-        public IGameModeImplementation Implementation => implementation;
         
         [field: Header("Description")]
         [field: SerializeField] public Sprite Icon { get; private set; }

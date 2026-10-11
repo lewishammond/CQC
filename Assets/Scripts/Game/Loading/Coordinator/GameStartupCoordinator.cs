@@ -1,8 +1,9 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Eflatun.SceneReference;
 using Game.Player;
 using UnityEngine;
+using CQC.Game.GameModes;
 using CQC.Game.Localization;
 
 namespace CQC.Game.Loading
@@ -14,6 +15,8 @@ namespace CQC.Game.Loading
 
         [SerializeField] private SceneReference GameScene;
         [SerializeField] private LoadingStateConfiguration LoadingStates;
+        [SerializeField, Tooltip("Resolves the selected game mode description to the implementation that runs it.")]
+        private GameModeImplementationRegistry implementationRegistry;
 
         private readonly List<IMustLoadBeforePlay> m_Loaders = new();
         private readonly LoadingTimeProfiler m_LoadingTimeProfiler = new();
@@ -57,6 +60,7 @@ namespace CQC.Game.Loading
                 HasLoadingFailed = false;
                 SetLoadingState(LoadingState.PreparingGame);
 
+                ResolveImplementation(loadingParams);
                 ValidateLoadingParams(loadingParams);
                 InitializeSceneSetup(loadingParams.PlayerCount, loadingParams.GameModeDescription.UIMode);
                 await LoadGameAsync(loadingParams);
@@ -70,6 +74,16 @@ namespace CQC.Game.Loading
             {
                 m_LoadingTimeProfiler.Stop(HasLoadingFailed, this);
             }
+        }
+
+        /// <summary>Fills in the implementation from the registry unless the caller (e.g. the editor toolbar) chose one.</summary>
+        private void ResolveImplementation(GameLoadingParams loadingParams)
+        {
+            if (loadingParams.GameModeImplementationPrefab != null || implementationRegistry == null)
+                return;
+
+            loadingParams.GameModeImplementationPrefab =
+                implementationRegistry.GetImplementation(loadingParams.GameModeDescription);
         }
 
         private static void ValidateLoadingParams(GameLoadingParams loadingParams)

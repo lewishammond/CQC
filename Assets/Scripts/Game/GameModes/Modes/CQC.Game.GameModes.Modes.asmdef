@@ -1,0 +1,18 @@
+{
+    "name": "CQC.Game.GameModes.Modes",
+    "rootNamespace": "CQC.Game.GameModes.Implementations",
+    "references": [
+        "CQC.Game.GameModes",
+        "CQC.Game.GameModes.Implementations",
+        "CQC.Game.GameModes.MatchContext"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

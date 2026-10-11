@@ -5,7 +5,7 @@ namespace CQC.Game.GameModes
 {
     /// <summary>
     /// Every game mode in the game. Modes not available in the current release are still listed so menus can
-    /// show them locked ("Not available in Demo"); Demo builds strip their implementation and maps.
+    /// show them locked ("Not available in Demo"); Demo builds strip their maps and their entry in the GameModeImplementationRegistry.
     /// </summary>
     [CreateAssetMenu(fileName = "GameModeDB", menuName = "CQC/Game Mode/Game Mode DB", order = 1999)]
     public class GameModeDatabase : ScriptableObject

@@ -31,8 +31,6 @@ namespace CQC.Game.GameModes
         public string ShortName { get; }
         public string Description { get; }
 
-        public IGameModeImplementation Implementation { get; }
-
         public HashSet<IMapVariant> GetSupportedMapVariants();
 
         /// <summary>Allowed maps in inspector order, each with its allowed variants. Clears <paramref name="results"/> first.</summary>

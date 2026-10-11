@@ -60,7 +60,7 @@ namespace CQC.Game.Loading.Tests
 
             Assert.That(GameStartupInfo.TryCreateLoadingParams(m_Database, out var loadingParams), Is.True);
             Assert.That(loadingParams.GameModeDescription, Is.SameAs(m_GameMode));
-            Assert.That(loadingParams.GameModeImplementationPrefab, Is.SameAs(m_GameMode.Implementation));
+            Assert.That(loadingParams.GameModeImplementationPrefab, Is.Null, "The coordinator resolves the implementation from the registry.");
             Assert.That(loadingParams.Map, Is.SameAs(m_Map));
         }
 

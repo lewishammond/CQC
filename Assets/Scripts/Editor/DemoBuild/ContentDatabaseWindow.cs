@@ -37,6 +37,7 @@ namespace CQC.Editor.DemoBuild
         [SerializeField] private Filter filter;
         [SerializeField] private ShipDatabase shipDatabase;
         [SerializeField] private GameModeDatabase gameModeDatabase;
+        [SerializeField] private GameModeImplementationRegistry implementationRegistry;
         [SerializeField] private ShipRoster roster;
         [SerializeField] private Object selected;
         [SerializeField] private string search = string.Empty;
@@ -750,6 +751,9 @@ namespace CQC.Editor.DemoBuild
                 detail.Add(box);
             }
 
+            if (selected is GameModeDescription mode)
+                AddImplementationDetail(mode);
+
             var serialized = new SerializedObject(selected);
             var inspector = new InspectorElement(serialized);
             inspector.AddToClassList("cdb-inspector");
@@ -759,6 +763,59 @@ namespace CQC.Editor.DemoBuild
 
             if (selected is Map map)
                 AddMapDetail(map);
+        }
+
+        /// <summary>The registry entry that links the mode to the implementation that runs it.</summary>
+        private void AddImplementationDetail(GameModeDescription mode)
+        {
+            detail.Add(SectionHeader("Implementation"));
+
+            var registryField = new ObjectField("Registry")
+            {
+                objectType = typeof(GameModeImplementationRegistry),
+                allowSceneObjects = false,
+                value = implementationRegistry,
+                tooltip = "Registry that links game mode descriptions to their implementations"
+            };
+            registryField.RegisterValueChangedCallback(evt =>
+            {
+                implementationRegistry = evt.newValue as GameModeImplementationRegistry;
+                RebuildList();
+                RebuildDetail();
+            });
+            detail.Add(registryField);
+
+            if (implementationRegistry == null)
+            {
+                detail.Add(new Button(() =>
+                {
+                    var created = CreateAsset<GameModeImplementationRegistry>(GameModeFolder, "GameModeImplementationRegistry");
+                    if (created == null)
+                        return;
+                    implementationRegistry = created;
+                    RebuildList();
+                    RebuildDetail();
+                }) { text = "Create Registry" });
+                return;
+            }
+
+            var implementationField = new ObjectField("Implementation")
+            {
+                objectType = typeof(AbstractGameModeImplementation),
+                allowSceneObjects = false,
+                value = implementationRegistry.GetImplementation(mode),
+                tooltip = "Runs this mode in a match. Stored in the registry, not on the description"
+            };
+            var registry = implementationRegistry;
+            implementationField.RegisterValueChangedCallback(evt =>
+            {
+                Undo.RecordObject(registry, "Assign Game Mode Implementation");
+                registry.SetImplementation(mode, evt.newValue as AbstractGameModeImplementation);
+                EditorUtility.SetDirty(registry);
+                RebuildList();
+                RebuildDetail();
+            });
+            detail.Add(implementationField);
         }
 
         /// <summary>Each variant's inspector inline, then the game modes that allow the map.</summary>
@@ -882,7 +939,7 @@ namespace CQC.Editor.DemoBuild
             }
             else if (entry is GameModeDescription mode)
             {
-                if (mode.Implementation == null)
+                if (implementationRegistry == null || implementationRegistry.GetImplementation(mode) == null)
                     warnings.Add("No game mode implementation.");
                 if (mode.GetSupportedMapVariants().Count == 0)
                     warnings.Add("No maps selected.");
@@ -1219,6 +1276,8 @@ namespace CQC.Editor.DemoBuild
                 shipDatabase = FindFirst<ShipDatabase>();
             if (gameModeDatabase == null)
                 gameModeDatabase = FindFirst<GameModeDatabase>();
+            if (implementationRegistry == null)
+                implementationRegistry = FindFirst<GameModeImplementationRegistry>();
             if (roster == null)
                 roster = FindFirst<ShipRoster>();
         }

@@ -53,14 +53,28 @@ namespace CQC.Game.Menu.PlayerJoin
             if (playerJoinUI != null)
                 playerJoinUI.PlayerChanged -= Refresh;
         }
-        private void OnValidate() => Refresh();
+        // Localization reads (SelectedLocale) call SendMessage, which is illegal inside OnValidate, so defer a frame.
+        private void OnValidate()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.delayCall += () =>
+            {
+                if (this != null)
+                    Refresh();
+            };
+#endif
+        }
 
         public void Refresh()
         {
             if (text == null || actions == null || catalog == null)
                 return;
 
-            text.text = Token.Replace(templateText.Resolve(), match =>
+            string template = templateText.Resolve();
+            if (template == null)
+                return;
+
+            text.text = Token.Replace(template, match =>
             {
                 string actionName = match.Groups["action"].Value;
                 if (!TryResolveAll(actionName, out InputGlyphSet set, paths)
@@ -71,8 +85,9 @@ namespace CQC.Game.Menu.PlayerJoin
                 return tags;
             });
 
-            if (Token.IsMatch(templateText.Resolve())
-                && TryResolve(Token.Match(templateText.Resolve()).Groups["action"].Value, out GlyphRequest request)
+            Match first = Token.Match(template);
+            if (first.Success
+                && TryResolve(first.Groups["action"].Value, out GlyphRequest request)
                 && catalog.TryGetTextGlyph(request.Set, request.Path, out _, out TMP_SpriteAsset asset))
                 text.spriteAsset = asset;
 

@@ -2,6 +2,7 @@
   "name": "CQC.Game.Loading",
   "rootNamespace": "CQC.Game.Loading",
   "references": [
+        "CQC.Game.GameModes.Implementations",
     "CQC.Game.Localization",
     "Unity.Localization",
     "GUID:a1a7b328458643c99e8913c65a417479",

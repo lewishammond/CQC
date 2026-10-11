@@ -17,7 +17,7 @@ namespace CQC.Editor.DemoBuild
     /// <summary>
     /// Strips non-demo content before a Demo (CQC_DEMO) build and restores it afterwards:
     /// non-demo ships are removed from every ShipDatabase/ShipRoster along with their Addressable entries,
-    /// and non-demo game modes keep their name/description but lose their implementation and maps.
+    /// and non-demo game modes keep their name/description but lose their maps and their implementation registry entry.
     /// A backup lives in Library so an interrupted build is restored on the next domain reload.
     /// </summary>
     [InitializeOnLoad]
@@ -87,6 +87,10 @@ namespace CQC.Editor.DemoBuild
             foreach (var roster in LoadAll<ShipRoster>())
                 StripShips(roster, strippedShips, backup);
 
+            var registries = LoadAll<GameModeImplementationRegistry>().ToList();
+            foreach (var registry in registries)
+                BackupAsset(registry, backup);
+
             foreach (var mode in LoadAll<GameModeDescription>())
             {
                 if ((mode.InRelease & ReleaseFlags.Demo) != 0)
@@ -94,9 +98,14 @@ namespace CQC.Editor.DemoBuild
 
                 BackupAsset(mode, backup);
                 var so = new SerializedObject(mode);
-                so.FindProperty("implementation").objectReferenceValue = null;
                 so.FindProperty("allowedMaps").ClearArray();
                 so.ApplyModifiedPropertiesWithoutUndo();
+
+                foreach (var registry in registries)
+                {
+                    registry.SetImplementation(mode, null);
+                    EditorUtility.SetDirty(registry);
+                }
             }
 
             StripAddressables(demoShips, strippedShips, backup);
