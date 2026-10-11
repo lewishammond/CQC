@@ -33,7 +33,8 @@ namespace CQC.Game.Weapons
             PhysicsBody body = pose.body;
             body.transform = new PhysicsTransform(launchTransform.position, new PhysicsRotate(launchTransform.rotation, body.world.transformPlane));
             IgnoreOwnerCollisions(owner);
-            body.linearVelocity = launchTransform.right * speed;
+            Vector2 inheritedVelocity = owner.Body.isValid ? owner.Body.linearVelocity : Vector2.zero;
+            body.linearVelocity = (Vector2)launchTransform.right * speed + inheritedVelocity;
             StartCoroutine(DestroyAfterLifeTime(lifeTime));
         }
 

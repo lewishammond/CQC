@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CQC.Game.Utils.ObjectPools;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 
@@ -12,7 +13,8 @@ namespace CQC.Game.ParticleSim
     /// </summary>
     [DefaultExecutionOrder(-999)]
     [DisallowMultipleComponent]
-    public sealed class GlobalParticleEmitter : MonoBehaviour
+    [AutoStaticsCleanup]
+    public sealed partial class GlobalParticleEmitter : MonoBehaviour
     {
         private static GlobalParticleEmitter s_instance;
 

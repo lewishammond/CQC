@@ -58,7 +58,7 @@ namespace CQC.Game.Ship
         private void ReleaseUser()
         {
             // Only let go of the user if it still drives this ship; something else may have taken it since.
-            if (user.valid && user.actions == actions)
+            if (user.valid && ReferenceEquals(user.actions, actions))
                 user.AssociateActionsWithUser(null);
 
             user = default;

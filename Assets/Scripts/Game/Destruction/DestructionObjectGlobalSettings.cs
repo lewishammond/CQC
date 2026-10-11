@@ -1,11 +1,13 @@
 using System;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace CQC.Game.Destruction
 {
     [DefaultExecutionOrder(-1000)]
     [DisallowMultipleComponent]
-    public sealed class DestructionObjectGlobalSettings : MonoBehaviour
+    [AutoStaticsCleanup]
+    public sealed partial class DestructionObjectGlobalSettings : MonoBehaviour
     {
         private static DestructionObjectGlobalSettings s_instance;
 

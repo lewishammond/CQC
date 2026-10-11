@@ -29,6 +29,8 @@ namespace CQC.Game.Physics
 
         internal static void BeginStep()
         {
+            // Fixed-update code must see the real body poses, not this frame's interpolated drawing.
+            RestoreTruePoses();
             ScheduleReads?.Invoke();
         }
 
@@ -37,8 +39,10 @@ namespace CQC.Game.Physics
             BeforeSimulate?.Invoke();
 
             PhysicsWorld world = World;
+            CaptureInterpolationStart(world);
             PhysicsWorld.CheckTransformChanges();
             world.Simulate(deltaTime);
+            CaptureInterpolationEnd();
 
             AfterSimulate?.Invoke();
 
@@ -56,6 +60,7 @@ namespace CQC.Game.Physics
             UnityEngine.Object.DontDestroyOnLoad(stepper);
             stepper.AddComponent<PhysicsStepBegin>();
             stepper.AddComponent<PhysicsStepEnd>();
+            stepper.AddComponent<PhysicsInterpolationDraw>();
         }
     }
 

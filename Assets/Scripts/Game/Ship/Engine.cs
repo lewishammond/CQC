@@ -73,8 +73,6 @@ namespace CQC.Game.Ship
         [SerializeField] private float idleEmissionRate = 90f;
         [SerializeField] private float maxEmissionRate = 400f;
         [SerializeField, Range(0f, 1f)] private float inheritVelocity = 1f;
-        [SerializeField, Range(0f, 1f), Tooltip("How much of the hull's spin the exhaust inherits (the nozzle's swing around the centre of mass). 0 keeps the flame steady through small aim corrections; 1 makes it whip around with the hull.")]
-        private float inheritSpin;
 
         [Header("Collision")]
         [SerializeField] private bool collide = true;
@@ -243,12 +241,7 @@ namespace CQC.Game.Ship
             Vector2 emitterVelocity;
             if (ownerBody.isValid)
             {
-                // Tiny aim corrections barely turn the hull but swing the nozzle sideways, and particles keep that
-                // velocity for life, so inheriting it makes the flame shake. Inherit the travel, and only as much
-                // of the spin as asked for.
-                Vector2 travelVelocity = ownerBody.linearVelocity;
-                emitterVelocity = Vector2.LerpUnclamped(travelVelocity,
-                    ownerBody.GetWorldPointVelocity(nozzleWorldPos), inheritSpin);
+                emitterVelocity = ownerBody.GetWorldPointVelocity(nozzleWorldPos);
                 m_PreviousPosition = nozzleWorldPos - emitterVelocity * deltaTime;
             }
             else

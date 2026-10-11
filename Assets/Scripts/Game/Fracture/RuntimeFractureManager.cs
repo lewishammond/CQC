@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using CQC.Game.Destruction;
+using Unity.Scripting.LifecycleManagement;
 using Unity.U2D.Physics;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -12,6 +13,8 @@ namespace CQC.Game.Fracture
         private const float FadeDurationSeconds = 3f;
         private const string PreparedRootName = "Prepared Fragments";
 
+        // Cleared manually in ResetStatics.
+        [NoAutoStaticsCleanup]
         private static readonly Dictionary<ulong, RuntimeFractureManager>
             s_Managers = new();
 

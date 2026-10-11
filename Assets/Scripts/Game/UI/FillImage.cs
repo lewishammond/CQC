@@ -11,6 +11,10 @@ namespace CQC.Game.UI {
 
         [SerializeField, Range(0f, 1f)] private float fillAmount = 1f;
         [SerializeField] private FillDirection direction;
+        [Tooltip("Pitch of the dot-matrix cells in canvas units. Zero draws a continuous bar.")]
+        [SerializeField, Min(0f)] private float cellSize;
+        [Tooltip("Fraction of each cell left empty between dots.")]
+        [SerializeField, Range(0f, 0.9f)] private float cellGap = 0.2f;
 
         private UnityEngine.UI.Image m_Image;
 
@@ -69,6 +73,11 @@ namespace CQC.Game.UI {
             Rect rect = m_Image.GetPixelAdjustedRect();
             bool horizontal = direction == FillDirection.LeftToRight || direction == FillDirection.RightToLeft;
             bool reverse = direction == FillDirection.RightToLeft || direction == FillDirection.TopToBottom;
+            if (cellSize > 0f && vertices.currentVertCount > 0) {
+                BuildCells(vertices, rect, horizontal, reverse);
+                return;
+            }
+
             float origin = horizontal ? (reverse ? rect.xMax : rect.xMin) : (reverse ? rect.yMax : rect.yMin);
             var vertex = new UIVertex();
             for (int index = 0; index < vertices.currentVertCount; index++) {
@@ -78,6 +87,43 @@ namespace CQC.Game.UI {
                 else
                     vertex.position.y = Mathf.Lerp(origin, vertex.position.y, fillAmount);
                 vertices.SetUIVertex(vertex, index);
+            }
+        }
+
+        // Replaces the quad with a grid of square dots; fill lights whole columns along the fill axis.
+        private void BuildCells(UnityEngine.UI.VertexHelper vertices, Rect rect, bool horizontal, bool reverse) {
+            var vertex = new UIVertex();
+            vertices.PopulateUIVertex(ref vertex, 0);
+            vertices.Clear();
+
+            float dot = cellSize * (1f - cellGap);
+            float inset = (cellSize - dot) * 0.5f;
+            int columns = Mathf.FloorToInt((rect.width + cellSize * cellGap) / cellSize);
+            int rows = Mathf.FloorToInt((rect.height + cellSize * cellGap) / cellSize);
+            int lineCount = horizontal ? columns : rows;
+            int litLines = Mathf.CeilToInt(lineCount * fillAmount - 0.0001f);
+            for (int x = 0; x < columns; x++) {
+                for (int y = 0; y < rows; y++) {
+                    int line = horizontal ? x : y;
+                    if (reverse)
+                        line = lineCount - 1 - line;
+                    if (line >= litLines)
+                        continue;
+
+                    float xMin = rect.xMin + x * cellSize + inset;
+                    float yMin = rect.yMin + y * cellSize + inset;
+                    int start = vertices.currentVertCount;
+                    vertex.position = new Vector3(xMin, yMin);
+                    vertices.AddVert(vertex);
+                    vertex.position = new Vector3(xMin, yMin + dot);
+                    vertices.AddVert(vertex);
+                    vertex.position = new Vector3(xMin + dot, yMin + dot);
+                    vertices.AddVert(vertex);
+                    vertex.position = new Vector3(xMin + dot, yMin);
+                    vertices.AddVert(vertex);
+                    vertices.AddTriangle(start, start + 1, start + 2);
+                    vertices.AddTriangle(start + 2, start + 3, start);
+                }
             }
         }
 

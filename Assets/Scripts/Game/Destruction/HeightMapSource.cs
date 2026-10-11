@@ -15,7 +15,8 @@ namespace CQC.Game.Destruction
         public const string HeightMapName = "_HeightMap";
 
         [NoAutoStaticsCleanup] private static readonly int s_HeightMapId = Shader.PropertyToID(HeightMapName);
-        private static SecondarySpriteTexture[] s_SecondaryScratch;
+        // Reusable scratch buffer; safe to survive a domain-reload-free play mode entry.
+        [NoAutoStaticsCleanup] private static SecondarySpriteTexture[] s_SecondaryScratch;
 
         /// <summary>
         /// Height map aligned with the renderer's sprite texture: the sprite's
