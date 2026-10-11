@@ -1,4 +1,5 @@
 using System;
+using Game.Player;
 using UnityEngine;
 
 namespace CQC.Game.GameModes.Modes.Rules
@@ -9,11 +10,11 @@ namespace CQC.Game.GameModes.Modes.Rules
         [SerializeField] private int killPoints = 1;
         [SerializeField] private int suicidePoints = -1;
 
-        [NonSerialized] private IntScoreboard<int> m_Scores;
+        [NonSerialized] private IntScoreboard m_Scores;
 
         public void Bind(MatchRuleContext ctx)
         {
-            m_Scores = ctx.GetScoreboard<IntScoreboard<int>>();
+            m_Scores = ctx.GetScoreboard<IntScoreboard>();
             ctx.Match.PlayerKilled += OnPlayerKilled;
         }
 
@@ -26,9 +27,15 @@ namespace CQC.Game.GameModes.Modes.Rules
         private void OnPlayerKilled(PlayerKilledEvent e)
         {
             if (e.IsSuicide)
-                m_Scores.Add(e.VictimId, suicidePoints);
+                AddScore(e.VictimId, suicidePoints);
             else
-                m_Scores.Add(e.KillerId, killPoints);
+                AddScore(e.KillerId, killPoints);
+        }
+
+        private void AddScore(int playerId, int points)
+        {
+            if (IPlayerDatabase.Get().TryGetPlayer(playerId, out IPlayer player))
+                m_Scores.Add(player, points);
         }
     }
 }

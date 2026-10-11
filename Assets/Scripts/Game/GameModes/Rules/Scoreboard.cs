@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Game.Player;
 
 namespace CQC.Game.GameModes.Modes.Rules
 {
@@ -10,23 +11,23 @@ namespace CQC.Game.GameModes.Modes.Rules
     }
 
     /// <summary>
-    /// Per-match scores. Only <see cref="IntScoreboard{TKey}"/> and <see cref="FloatScoreboard{TKey}"/> can exist:
+    /// Per-match scores, kept against each <see cref="IScoreable"/> (player or team). Only <see cref="IntScoreboard"/> and <see cref="FloatScoreboard"/> can exist:
     /// the constructor is private protected, so no other assembly can add a value type.
     /// </summary>
-    public abstract class Scoreboard<TKey, TValue> : IScoreboard
+    public abstract class Scoreboard<TValue> : IScoreboard
         where TValue : struct, IComparable<TValue>
     {
-        private readonly Dictionary<TKey, TValue> m_Scores = new();
+        private readonly Dictionary<IScoreable, TValue> m_Scores = new();
 
-        public event Action<TKey, TValue> ScoreChanged;
+        public event Action<IScoreable, TValue> ScoreChanged;
 
         private protected Scoreboard() { }
 
-        public IReadOnlyDictionary<TKey, TValue> Scores => m_Scores;
+        public IReadOnlyDictionary<IScoreable, TValue> Scores => m_Scores;
 
-        public TValue Get(TKey key) => m_Scores.GetValueOrDefault(key);
+        public TValue Get(IScoreable key) => m_Scores.GetValueOrDefault(key);
 
-        public void Add(TKey key, TValue amount)
+        public void Add(IScoreable key, TValue amount)
         {
             TValue score = AddValues(Get(key), amount);
             m_Scores[key] = score;
@@ -38,12 +39,12 @@ namespace CQC.Game.GameModes.Modes.Rules
         protected abstract TValue AddValues(TValue a, TValue b);
     }
 
-    public sealed class IntScoreboard<TKey> : Scoreboard<TKey, int>
+    public sealed class IntScoreboard : Scoreboard<int>
     {
         protected override int AddValues(int a, int b) => a + b;
     }
 
-    public sealed class FloatScoreboard<TKey> : Scoreboard<TKey, float>
+    public sealed class FloatScoreboard : Scoreboard<float>
     {
         protected override float AddValues(float a, float b) => a + b;
     }

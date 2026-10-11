@@ -1,6 +1,7 @@
 using System.Reflection;
 using CQC.Game.GameModes;
 using NUnit.Framework;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace CQC.Game.Loading.Tests
@@ -21,6 +22,7 @@ namespace CQC.Game.Loading.Tests
         }
     }
 
+    [NoAutoStaticsCleanup] // Immutable reflection lookup only.
     public sealed class SceneSetupTests
     {
         private static readonly MethodInfo InitializeSceneSetupMethod = typeof(GameStartupCoordinator)

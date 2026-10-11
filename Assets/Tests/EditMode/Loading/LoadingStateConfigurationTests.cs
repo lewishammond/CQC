@@ -1,9 +1,11 @@
 using System.Reflection;
 using NUnit.Framework;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace CQC.Game.Loading.Tests
 {
+    [NoAutoStaticsCleanup] // Immutable reflection lookup only.
     public sealed class LoadingStateConfigurationTests
     {
         private static readonly FieldInfo StatesField = typeof(LoadingStateConfiguration)

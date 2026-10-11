@@ -8,7 +8,7 @@ using UnityEngine.InputSystem.Users;
 
 namespace Game.Player
 {
-    public interface IPlayer
+    public interface IPlayer : IScoreable
     {
         event Action PlayerInfoUpdated;
         int PlayerID { get; }
@@ -25,6 +25,9 @@ namespace Game.Player
 
         /// <summary>The ship the player locked in by readying up in the join menu; null while not ready.</summary>
         IShipDefinition SelectedShip { get; set; }
+
+        string IScoreable.DisplayName => PilotName;
+        Color IScoreable.DisplayColor => PlayerColor;
     }
 
     public class Player : IPlayer, IEquatable<Player>

@@ -7,7 +7,7 @@ namespace CQC.Game.GameModes.Implementations
     [CreateAssetMenu(fileName = "New Deathmatch", menuName = EditorMenuLocation + "Deathmatch", order = 2001)]
     public class Deathmatch : AbstractGameModeImplementation
     {
-        protected override IScoreboard CreateScoreboard() => new IntScoreboard<int>();
+        protected override IScoreboard CreateScoreboard() => new IntScoreboard();
 
         protected override Awaitable PrepareGameMode_Internal()
         {

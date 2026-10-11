@@ -10,7 +10,7 @@ namespace CQC.Game.Loading.Tests
         private sealed class TestImplementation : AbstractGameModeImplementation
         {
             protected override Awaitable PrepareGameMode_Internal() => Awaitable.EndOfFrameAsync();
-            protected override IScoreboard CreateScoreboard() => new IntScoreboard<int>();
+            protected override IScoreboard CreateScoreboard() => new IntScoreboard();
             protected override bool ShouldEndMatch_Internal() => false;
             protected override void TickGameMode_Internal() { }
         }

@@ -3,7 +3,8 @@
     "rootNamespace": "CQC.Game.GameModes.Modes.Rules",
     "references": [
         "GUID:b1d315fbbba5487ba3c1ba33ec69bd3f",
-        "CQC.Game.Utils.Singleton"
+        "CQC.Game.GameModes.Rules",
+        "CQC.Game.Player"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
