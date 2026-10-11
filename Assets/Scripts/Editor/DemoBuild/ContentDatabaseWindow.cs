@@ -855,7 +855,7 @@ namespace CQC.Editor.DemoBuild
                 else if (settings != null && settings.FindAssetEntry(ship.ShipGameObject.AssetGUID, true) == null)
                     warnings.Add("Ship prefab isn't Addressable.");
 
-                if (string.IsNullOrWhiteSpace(new SerializedObject(ship).FindProperty("displayName").stringValue))
+                if (!ship.HasDisplayName)
                     warnings.Add("No display name (the asset name is used).");
             }
             else if (entry is Map map)

@@ -1,7 +1,9 @@
 using System.Collections.Generic;
+using CQC.Game.Localization;
 using CQC.Game.Release;
 using CQC.Game.UI.Palette;
 using UnityEngine;
+using UnityEngine.Localization;
 
 namespace CQC.Game.Maps
 {
@@ -10,11 +12,12 @@ namespace CQC.Game.Maps
     {
         [SerializeField, Tooltip("Stable ID saved playlists use. Kept equal to this asset's GUID by the editor.")]
         private string contentId;
-        [SerializeField] private string displayName;
+        [SerializeField, Tooltip("Map name. Edit the text in the Content string table.")]
+        private LocalizedString displayNameText = new();
         [SerializeField, Tooltip("Hero image shown in the map selector. Variants can override it.")]
         private Sprite preview;
-        [SerializeField, TextArea(2, 6), Tooltip("Short player-facing blurb shown in the map selector.")]
-        private string description;
+        [SerializeField, Tooltip("Short player-facing blurb shown in the map selector. Edit the text in the Content string table.")]
+        private LocalizedString descriptionText = new();
         [SerializeField] private MapVariant[] variants = System.Array.Empty<MapVariant>();
 
         [Header("Release")]
@@ -29,21 +32,23 @@ namespace CQC.Game.Maps
         [SerializeField] private MapSize size = MapSize.Medium;
         [SerializeField, Range(1, 4)] private int minPlayers = 2;
         [SerializeField, Range(1, 4)] private int maxPlayers = 4;
-        [SerializeField, Tooltip("Short feature tags shown as chips, e.g. \"Hazards\".")]
-        private string[] tags = System.Array.Empty<string>();
+        [SerializeField, Tooltip("Short feature tags shown as chips, e.g. \"Hazards\". Edit the text in the Content string table.")]
+        private LocalizedString[] tagsText = System.Array.Empty<LocalizedString>();
+
 
         /// <summary>Stable ID saved playlists use; survives renames and moves.</summary>
         public string ContentId => contentId;
-        public string DisplayName => displayName;
+        public string DisplayName => displayNameText.Resolve();
         public Sprite Preview => preview;
-        public string Description => description;
+        public string Description => descriptionText.Resolve();
         public IReadOnlyList<MapVariant> Variants => variants;
         public Color ThemeColor => themeColor;
         public UnityEngine.Video.VideoClip PreviewVideo => previewVideo;
         public MapSize Size => size;
         public int MinPlayers => minPlayers;
         public int MaxPlayers => maxPlayers;
-        public IReadOnlyList<string> Tags => tags;
+        public int TagCount => tagsText.Length;
+        public string GetTag(int index) => tagsText[index].Resolve();
         public ReleaseFlags InRelease => inRelease;
         public bool IsAvailableInCurrentRelease => CurrentRelease.Allows(inRelease);
 

@@ -4,7 +4,9 @@
     "references": [
         "GUID:caca889fed6088d40b22c2d7e2909c31",
         "GUID:7a5641cf6c594cd78fa854686907676a",
-        "CQC.Game.Release"
+        "CQC.Game.Release",
+        "CQC.Game.Localization",
+        "Unity.Localization"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

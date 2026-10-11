@@ -1,5 +1,7 @@
 using System;
 using UnityEngine;
+using CQC.Game.Localization;
+using UnityEngine.Localization;
 
 namespace CQC.Game.Loading
 {
@@ -38,19 +40,23 @@ namespace CQC.Game.Loading
     public struct LoadingStateDefinition
     {
         [SerializeField] private LoadingState state;
-        [SerializeField, TextArea] private string description;
+        [SerializeField, Tooltip("Status shown on the loading screen; {0} is the loader's detail. Edit the text in the UI string table.")]
+        private LocalizedString descriptionText;
 
         public LoadingState State => state;
-        public string Description => description;
+        public string Description => descriptionText.Resolve();
 
-        public string GetDescription(string detail)
+        public string GetDescription(string detail) => Format(Description, detail);
+
+        /// <summary><paramref name="description"/> with {0} replaced by <paramref name="detail"/>, when there is one.</summary>
+        public static string Format(string description, string detail)
         {
             if (string.IsNullOrWhiteSpace(detail))
-                return Description;
+                return description;
 
-            return string.IsNullOrWhiteSpace(Description)
+            return string.IsNullOrWhiteSpace(description)
                 ? detail
-                : Description.Replace("{0}", detail);
+                : description.Replace("{0}", detail);
         }
     }
 }

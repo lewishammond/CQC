@@ -2,10 +2,13 @@ using System;
 using System.Collections.Generic;
 using CQC.Game.GameModes;
 using CQC.Game.Maps;
+using CQC.Game.Localization;
+using Unity.Scripting.LifecycleManagement;
 
 namespace CQC.Game.Playlists
 {
     /// <summary>Player-count rules shared by the menus, the playlist and match loading.</summary>
+    [NoAutoStaticsCleanup] // s_Choices/s_Candidates are scratch buffers, cleared before each use.
     public static class PlaylistRules
     {
         private static readonly List<MapChoice> s_Choices = new();
@@ -112,8 +115,8 @@ namespace CQC.Game.Playlists
         }
 
         /// <summary>Text for why a mode/map can't join the playlist, e.g. "Needs 2-4 players · Playlist: 1".</summary>
-        public static string IncompatibleReason(PlayerRange needed, PlayerRange allowed, string format = "Needs {0} players · Playlist: {1}")
-            => string.Format(format, needed, allowed);
+        public static string IncompatibleReason(PlayerRange needed, PlayerRange allowed)
+            => TextTables.Ui("Playlist.IncompatibleReason", needed.ToDisplayString(), allowed.ToDisplayString());
 
         private static MapVariant Pick(GameModeDescription mode, int playerCount, Random random, bool requireFit)
         {

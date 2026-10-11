@@ -123,7 +123,7 @@ namespace CQC.Game.Menu.GameModeSelect
         /// Why <paramref name="mode"/> can't be picked: not in this build, or its player range shares no count with the
         /// active playlist (e.g. a 1-player mode in a 2-4 player playlist). Null when it can be picked.
         /// </summary>
-        public static string LockReason(GameModeDescription mode, string playlistFormat = "Needs {0} players · Playlist: {1}")
+        public static string LockReason(GameModeDescription mode)
         {
             if (mode == null)
                 return string.Empty;
@@ -133,7 +133,7 @@ namespace CQC.Game.Menu.GameModeSelect
             var modeRange = PlaylistRules.RangeOf(mode);
             if (playlist == null || playlist.IsEmpty || modeRange.Overlaps(playlist.PlayerRange))
                 return null;
-            return PlaylistRules.IncompatibleReason(modeRange, playlist.PlayerRange, playlistFormat);
+            return PlaylistRules.IncompatibleReason(modeRange, playlist.PlayerRange);
         }
 
         private static GameModeSelectButton SetupButton(GameObject instance, GameModeDescription mode)

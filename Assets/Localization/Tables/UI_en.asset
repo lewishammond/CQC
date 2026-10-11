@@ -1,0 +1,571 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e9620f8c34305754d8cc9a7e49e852d9, type: 3}
+  m_Name: UI_en
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.StringTable
+  m_LocaleId:
+    m_Code: en
+  m_SharedData: {fileID: 11400000, guid: 5bc5a82956f359a42afd9a4ed1c901b1, type: 2}
+  m_Metadata:
+    m_Items:
+    - rid: 2003796429262815377
+  m_TableData:
+  - m_Id: 4547596288
+    m_Localized: Demo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4597927936
+    m_Localized: Full Game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4610510848
+    m_Localized: Not available in {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4610510849
+    m_Localized: "Needs {0} players \xB7 Playlist: {1}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4610510850
+    m_Localized: '{0}-{1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4610510851
+    m_Localized: '{0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4610510852
+    m_Localized: '-'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4610510853
+    m_Localized: ', '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4610510854
+    m_Localized: ' or '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4610510855
+    m_Localized: callsign {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4610510856
+    m_Localized: Loading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4610510857
+    m_Localized: Failed to Load Game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 121828724736
+    m_Localized: Preparing game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 121828724737
+    m_Localized: Loading game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 121828724738
+    m_Localized: Preparing loading requirements
+    m_Metadata:
+      m_Items: []
+  - m_Id: 121828724739
+    m_Localized: Loading UI
+    m_Metadata:
+      m_Items: []
+  - m_Id: 121828724740
+    m_Localized: Loading {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 121837113344
+    m_Localized: Starting {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 121837113345
+    m_Localized: 'Spawning player ship: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 121837113346
+    m_Localized: Preparing {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 121837113347
+    m_Localized: Loading complete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 126706700288
+    m_Localized: Leave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 126836723712
+    m_Localized: '[Input:JoinLeave/Leave]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 152182902784
+    m_Localized: P
+    m_Metadata:
+      m_Items: []
+  - m_Id: 152208068608
+    m_Localized: '[Input:JoinUI/PrevShip]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 152229040128
+    m_Localized: '[Input:JoinUI/NextShip]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 152291954688
+    m_Localized: to change
+    m_Metadata:
+      m_Items: []
+  - m_Id: 152291954689
+    m_Localized: '[Input:JoinUI/ChangeName]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 152388423680
+    m_Localized: "Change Letter [Input:NameUI/ChangeLetter] / Navigate [Input:NameUI/Navigate] \nConfirm [Input:NameUI/Confirm] / Exit [Input:NameUI/Exit]"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 182809710592
+    m_Localized: LOADING //
+    m_Metadata:
+      m_Items: []
+  - m_Id: 182809710593
+    m_Localized: READY //
+    m_Metadata:
+      m_Items: []
+  - m_Id: 182813904896
+    m_Localized: ERROR //
+    m_Metadata:
+      m_Items: []
+  - m_Id: 182813904897
+    m_Localized: WAITING FOR COORDINATOR
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189763866624
+    m_Localized: Flight Assist
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189776449536
+    m_Localized: On
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189776449537
+    m_Localized: Off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189776449538
+    m_Localized: Ship Health
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189776449539
+    m_Localized: '{0}%'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189776449540
+    m_Localized: Collision Damage
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189776449541
+    m_Localized: Friendly Fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189776449542
+    m_Localized: Bots
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189776449543
+    m_Localized: '  (REQUIRED)'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189776449544
+    m_Localized: Bots on Leaderboard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189789032448
+    m_Localized: Yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189789032449
+    m_Localized: No
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189789032450
+    m_Localized: Start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189789032451
+    m_Localized: '{0} / {1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189789032452
+    m_Localized: P{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189789032453
+    m_Localized: Pilot {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189789032454
+    m_Localized: BOT {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189789032455
+    m_Localized: "AI  \xB7  {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189789032456
+    m_Localized: "  \xB7  Required"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189789032457
+    m_Localized: OPEN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189797421056
+    m_Localized: Open Slot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189797421057
+    m_Localized: Add a bot to fill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189797421058
+    m_Localized: Set the rules and fill open slots with AI pilots.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189797421059
+    m_Localized: 'Needs {0} more to start: add bots.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189797421060
+    m_Localized: '{0} players'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189797421061
+    m_Localized: 'Can''t start: the playlist needs {0} pilots. Add {1} more bots.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189797421062
+    m_Localized: 'Can''t start: the playlist allows at most {0} pilots.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189797421063
+    m_Localized: 'Can''t start: no pilots have joined.'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189797421064
+    m_Localized: <size=125%>[Input:UI/Submit]</size> Start Match
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189797421065
+    m_Localized: <size=125%>[Input:UI/Submit]</size> Continue
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189797421066
+    m_Localized: <size=125%>[Input:UI/Submit]</size> Toggle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189805809664
+    m_Localized: <size=125%>[Input:UI/Submit]</size> Done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189805809665
+    m_Localized: <size=125%>[Input:UI/Previous]</size><size=125%>[Input:UI/Next]</size> Add / Remove Bots
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189805809666
+    m_Localized: <size=125%>[Input:UI/Previous]</size><size=125%>[Input:UI/Next]</size> Bot Difficulty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189805809667
+    m_Localized: <size=125%>[Input:UI/Previous]</size><size=125%>[Input:UI/Next]</size> Change
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189805809668
+    m_Localized: <size=125%>[Input:UI/Previous]</size><size=125%>[Input:UI/Next]</size> Toggle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189805809669
+    m_Localized: <size=125%>[Input:UI/Cancel]</size> Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189805809670
+    m_Localized: <size=125%>[Input:UI/Cancel]</size> Back to Menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189805809671
+    m_Localized: <size=125%>[Input:UI/NextTab]</size> Edit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189805809672
+    m_Localized: <size=125%>[Input:UI/NextTab]</size> Done
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189805809673
+    m_Localized: Easy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189805809674
+    m_Localized: Normal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189805809675
+    m_Localized: Hard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189847752704
+    m_Localized: <size=125%>[Input:UI/Submit]</size> Select
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195216461824
+    m_Localized: Teams
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195233239040
+    m_Localized: Solo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195233239041
+    m_Localized: Free For All
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195233239042
+    m_Localized: Only in Full Game
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195291959296
+    m_Localized: <size=125%>[Input:UI/Navigate:up,down]</size> Browse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195300347904
+    m_Localized: <size=125%>[Input:UI/Submit]</size> Start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201923153920
+    m_Localized: Press [input] to join
+    m_Metadata:
+      m_Items: []
+  - m_Id: 207228948480
+    m_Localized: "{0}  \u203A  Select Map"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 207245725696
+    m_Localized: Random
+    m_Metadata:
+      m_Items: []
+  - m_Id: 207245725697
+    m_Localized: Only in Demo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 207245725698
+    m_Localized: Coming Soon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 207296057344
+    m_Localized: "{0}\u2013{1} Players"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 207296057345
+    m_Localized: '{0} Players'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 207296057346
+    m_Localized: Any of the {0} maps, picked when the match starts.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 207296057347
+    m_Localized: Small
+    m_Metadata:
+      m_Items: []
+  - m_Id: 207296057348
+    m_Localized: Medium
+    m_Metadata:
+      m_Items: []
+  - m_Id: 207296057349
+    m_Localized: Large
+    m_Metadata:
+      m_Items: []
+  - m_Id: 207338000384
+    m_Localized: '[Input:UI/PreviousTab]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 207350583296
+    m_Localized: '[Input:UI/NextTab]'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 207384137728
+    m_Localized: <size=125%>[Input:UI/Navigate:left,right]</size> Browse
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212744458240
+    m_Localized: "{0}.  {1}  \u203A  {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212782206976
+    m_Localized: New Playlist
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212782206977
+    m_Localized: My Playlist
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212782206978
+    m_Localized: '{0:plural:{} match|{} matches}'
+    m_Metadata:
+      m_Items:
+      - rid: 2003796429262815377
+  - m_Id: 212794789888
+    m_Localized: '{0} ({1})'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212794789889
+    m_Localized: "Saving\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212798984192
+    m_Localized: Saved "{0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212798984193
+    m_Localized: Couldn't save playlist
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212798984194
+    m_Localized: Name Playlist
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212866093056
+    m_Localized: <size=125%>[Input:UI/AddMore]</size> Add More
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212866093057
+    m_Localized: <size=125%>[Input:UI/Save]</size> Save
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212866093058
+    m_Localized: <size=125%>[Input:UI/Remove]</size> Remove
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212891258880
+    m_Localized: SHIFT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212891258881
+    m_Localized: SPACE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212891258882
+    m_Localized: DEL
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212891258883
+    m_Localized: DONE
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212891258884
+    m_Localized: '{0}/{1}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212920619008
+    m_Localized: <size=125%>[Input:UI/AddMore]</size> Delete   <size=125%>[Input:UI/Save]</size> Space   <size=125%>[Input:UI/Cancel]</size> Cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 363869425664
+    m_Localized: CALLSIGN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 363928145920
+    m_Localized: agility
+    m_Metadata:
+      m_Items: []
+  - m_Id: 363928145921
+    m_Localized: dmg
+    m_Metadata:
+      m_Items: []
+  - m_Id: 363932340224
+    m_Localized: fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 363932340225
+    m_Localized: hp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 363978477568
+    m_Localized: set your callsign
+    m_Metadata:
+      m_Items: []
+  - m_Id: 363978477569
+    m_Localized: callsign ace
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384153079808
+    m_Localized: Speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397201559552
+    m_Localized: '<mspace=0.6em>99:59 '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 401949511680
+    m_Localized: Match Roster
+    m_Metadata:
+      m_Items: []
+  - m_Id: 401953705984
+    m_Localized: Match Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 407653765120
+    m_Localized: Players
+    m_Metadata:
+      m_Items: []
+  - m_Id: 407666348032
+    m_Localized: Format
+    m_Metadata:
+      m_Items: []
+  - m_Id: 407666348033
+    m_Localized: Win Condition
+    m_Metadata:
+      m_Items: []
+  - m_Id: 407666348034
+    m_Localized: Select Game Mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 414255599616
+    m_Localized: NO PLAYERS CONNECTED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 414284959744
+    m_Localized: AWAITING <B>PILOT</B>
+    m_Metadata:
+      m_Items: []
+  - m_Id: 421440442368
+    m_Localized: Playlist
+    m_Metadata:
+      m_Items: []
+  - m_Id: 719336689664
+    m_Localized: ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 742141120512
+    m_Localized: th
+    m_Metadata:
+      m_Items: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 2003796429262815377
+      type: {class: SmartFormatTag, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_Entries: 
+        m_SharedEntries:
+        - id: 212782206978

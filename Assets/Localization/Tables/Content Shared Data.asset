@@ -1,0 +1,380 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: Content Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: Content
+  m_TableCollectionNameGuidString: 8c7a98c843dd0414a8dbef08eca9893c
+  m_Entries:
+  - m_Id: 119177924608
+    m_Key: GameModeDescription.CaptureTheFlag.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119198896128
+    m_Key: GameModeDescription.CaptureTheFlag.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119198896129
+    m_Key: GameModeDescription.CaptureTheFlag.extendedDescription
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119198896130
+    m_Key: GameModeDescription.CaptureTheFlag.shortName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119207284736
+    m_Key: GameModeDescription.CaptureTheFlag.winCondition
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119207284737
+    m_Key: GameModeDescription.CaptureTheFlag.details.0.label
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119207284738
+    m_Key: GameModeDescription.CaptureTheFlag.details.0.value
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119207284739
+    m_Key: GameModeDescription.CaptureTheFlag.details.1.label
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119207284740
+    m_Key: GameModeDescription.CaptureTheFlag.details.1.value
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119224061952
+    m_Key: GameModeDescription.CheckpointRace.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119224061953
+    m_Key: GameModeDescription.CheckpointRace.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119224061954
+    m_Key: GameModeDescription.CheckpointRace.extendedDescription
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119224061955
+    m_Key: GameModeDescription.CheckpointRace.shortName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119224061956
+    m_Key: GameModeDescription.CheckpointRace.winCondition
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119224061957
+    m_Key: GameModeDescription.CheckpointRace.details.0.value
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119224061958
+    m_Key: GameModeDescription.CheckpointRace.details.1.label
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119224061959
+    m_Key: GameModeDescription.CheckpointRace.details.1.value
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119245033472
+    m_Key: GameModeDescription.Deathmatch.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119245033473
+    m_Key: GameModeDescription.Deathmatch.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119245033474
+    m_Key: GameModeDescription.Deathmatch.extendedDescription
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119245033475
+    m_Key: GameModeDescription.Deathmatch.shortName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119245033476
+    m_Key: GameModeDescription.Deathmatch.winCondition
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119249227776
+    m_Key: GameModeDescription.Deathmatch.details.0.value
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119257616384
+    m_Key: GameModeDescription.KingOfTheHill.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119257616385
+    m_Key: GameModeDescription.KingOfTheHill.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119257616386
+    m_Key: GameModeDescription.KingOfTheHill.extendedDescription
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119257616387
+    m_Key: GameModeDescription.KingOfTheHill.shortName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119257616388
+    m_Key: GameModeDescription.KingOfTheHill.winCondition
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119257616389
+    m_Key: GameModeDescription.KingOfTheHill.details.0.value
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119257616390
+    m_Key: GameModeDescription.MoneyHeist.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119257616391
+    m_Key: GameModeDescription.MoneyHeist.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119278587904
+    m_Key: GameModeDescription.MoneyHeist.extendedDescription
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119278587905
+    m_Key: GameModeDescription.MoneyHeist.shortName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119278587906
+    m_Key: GameModeDescription.MoneyHeist.winCondition
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119278587907
+    m_Key: GameModeDescription.MoneyHeist.details.0.value
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119286976512
+    m_Key: GameModeDescription.OneInTheChamber.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119286976513
+    m_Key: GameModeDescription.OneInTheChamber.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119291170816
+    m_Key: GameModeDescription.OneInTheChamber.extendedDescription
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119291170817
+    m_Key: GameModeDescription.OneInTheChamber.shortName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119291170818
+    m_Key: GameModeDescription.OneInTheChamber.winCondition
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119291170819
+    m_Key: GameModeDescription.OneInTheChamber.details.0.label
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119291170820
+    m_Key: GameModeDescription.OneInTheChamber.details.0.value
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119291170821
+    m_Key: GameModeDescription.OneInTheChamber.details.1.value
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119299559424
+    m_Key: GameModeDescription.OneLife.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119299559425
+    m_Key: GameModeDescription.OneLife.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119299559426
+    m_Key: GameModeDescription.OneLife.extendedDescription
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119299559427
+    m_Key: GameModeDescription.OneLife.shortName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119299559428
+    m_Key: GameModeDescription.OneLife.winCondition
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119299559429
+    m_Key: GameModeDescription.OneLife.details.0.value
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119299559430
+    m_Key: GameModeDescription.OneLife.details.1.value
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119320530944
+    m_Key: GameModeDescription.Race.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119320530945
+    m_Key: GameModeDescription.Race.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119324725248
+    m_Key: GameModeDescription.Race.extendedDescription
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119324725249
+    m_Key: GameModeDescription.Race.shortName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119324725250
+    m_Key: GameModeDescription.Race.winCondition
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119324725251
+    m_Key: GameModeDescription.Race.details.0.value
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119324725252
+    m_Key: GameModeDescription.Race.details.1.label
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119324725253
+    m_Key: GameModeDescription.Race.details.1.value
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119337308160
+    m_Key: GameModeDescription.TeamDeathmatch.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119337308161
+    m_Key: GameModeDescription.TeamDeathmatch.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119337308162
+    m_Key: GameModeDescription.TeamDeathmatch.extendedDescription
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119337308163
+    m_Key: GameModeDescription.TeamDeathmatch.shortName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119337308164
+    m_Key: GameModeDescription.TeamDeathmatch.winCondition
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119358279680
+    m_Key: GameModeDescription.ThreeLives.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119358279681
+    m_Key: GameModeDescription.ThreeLives.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119358279682
+    m_Key: GameModeDescription.ThreeLives.extendedDescription
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119358279683
+    m_Key: GameModeDescription.ThreeLives.shortName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119358279684
+    m_Key: GameModeDescription.ThreeLives.winCondition
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119370862592
+    m_Key: GameModeDescription.TimeTrial.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119370862593
+    m_Key: GameModeDescription.TimeTrial.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119370862594
+    m_Key: GameModeDescription.TimeTrial.extendedDescription
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119375056896
+    m_Key: GameModeDescription.TimeTrial.shortName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119375056897
+    m_Key: GameModeDescription.TimeTrial.winCondition
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119375056898
+    m_Key: GameModeDescription.TimeTrial.details.0.value
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119375056899
+    m_Key: GameModeDescription.TimeTrial.details.1.label
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119375056900
+    m_Key: GameModeDescription.TimeTrial.details.1.value
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119437971456
+    m_Key: Map.TestMap1.displayName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119437971457
+    m_Key: Map.TestMap1.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119437971458
+    m_Key: Map.TestMap1.tags.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119437971459
+    m_Key: Map.TestMap1.tags.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119437971460
+    m_Key: Map.TestMap.displayName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119437971461
+    m_Key: Map.TestMap.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119437971462
+    m_Key: Map.TestMap.tags.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 119437971463
+    m_Key: Map.TestMap.tags.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 120180363264
+    m_Key: ShipDefinition.TestShip-TEST2.displayName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 120188751872
+    m_Key: ShipDefinition.TestShip.displayName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 312996712448
+    m_Key: MapVariant.TestLevel1.variantName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 313034461184
+    m_Key: MapVariant.TestLevel.variantName
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 2003796429262815376
+  references:
+    version: 2
+    RefIds:
+    - rid: 2003796429262815376
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1791715827991

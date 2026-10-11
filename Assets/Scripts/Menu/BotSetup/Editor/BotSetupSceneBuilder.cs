@@ -8,6 +8,7 @@ using CQC.Game.Player.Names;
 using CQC.Game.UI.InputGlyphs;
 using Eflatun.SceneReference;
 using TMPro;
+using CQC.Editor.Localization;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -316,7 +317,7 @@ namespace CQC.Game.Menu.BotSetup.Editor
             hint.name = name;
             var glyph = hint.GetComponent<EventSystemGlyphText>();
             var so = new SerializedObject(glyph);
-            so.FindProperty("template").stringValue = template;
+            so.FindProperty("templateText").boxedValue = LocalizedTextAuthoring.UiEntry($"BotSetup.{name}", template);
             so.ApplyModifiedPropertiesWithoutUndo();
             glyph.Refresh();
         }

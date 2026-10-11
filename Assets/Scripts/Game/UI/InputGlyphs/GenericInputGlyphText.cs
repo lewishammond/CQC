@@ -4,6 +4,8 @@ using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using CQC.Game.Localization;
+using UnityEngine.Localization;
 
 namespace CQC.Game.UI.InputGlyphs
 {
@@ -12,7 +14,7 @@ namespace CQC.Game.UI.InputGlyphs
     {
         [SerializeField] private TMP_Text text;
         [SerializeField] private InputGlyphCatalog catalog;
-        [TextArea] [SerializeField] private string template = "Press [input] to join";
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString templateText = new();
         [SerializeField] private InputActionReference action;
         [SerializeField] private InputGlyphSet glyphSets = InputGlyphSet.KeyboardMouse | InputGlyphSet.Xbox | InputGlyphSet.PlayStation | InputGlyphSet.Switch;
         [SerializeField] private string separator = " / ";
@@ -24,12 +26,14 @@ namespace CQC.Game.UI.InputGlyphs
         private void OnEnable()
         {
             ControlGlyphs.ControlsChanged += Refresh;
+            LocaleEvents.Changed += Refresh;
             Refresh();
         }
 
         private void OnDisable()
         {
             ControlGlyphs.ControlsChanged -= Refresh;
+            LocaleEvents.Changed -= Refresh;
         }
 
         private void Reset()
@@ -87,7 +91,7 @@ namespace CQC.Game.UI.InputGlyphs
             }
 
             text.spriteAsset = spriteAsset;
-            text.text = template.Replace("[input]", tags.ToString(), StringComparison.Ordinal);
+            text.text = templateText.Resolve().Replace("[input]", tags.ToString(), StringComparison.Ordinal);
         }
     }
 }

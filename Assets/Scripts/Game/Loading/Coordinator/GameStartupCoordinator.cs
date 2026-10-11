@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Eflatun.SceneReference;
 using Game.Player;
 using UnityEngine;
+using CQC.Game.Localization;
 
 namespace CQC.Game.Loading
 {
@@ -18,7 +19,7 @@ namespace CQC.Game.Loading
         private readonly LoadingTimeProfiler m_LoadingTimeProfiler = new();
 
         public float LoadingProgress { get; private set; }
-        public string LoadingStatus { get; private set; } = "Preparing game";
+        public string LoadingStatus { get; private set; }
         public bool IsLoading { get; private set; }
         public bool HasLoadingFailed { get; private set; }
         public double LastLoadingDurationMilliseconds => m_LoadingTimeProfiler.LastDurationMilliseconds;
@@ -85,7 +86,7 @@ namespace CQC.Game.Loading
         {
             IsLoading = false;
             HasLoadingFailed = true;
-            LoadingStatus = "Failed to Load Game";
+            LoadingStatus = TextTables.Ui("Loading.Failed");
             DebugLoadingFailed(error);
             Debug.LogError(error, this);
         }
@@ -101,12 +102,12 @@ namespace CQC.Game.Loading
             {
                 LoadingProgress = LoadingStates.GetProgress(index, progressWithinState);
                 var description = definition.GetDescription(detail);
-                LoadingStatus = string.IsNullOrWhiteSpace(description) ? "Loading" : description;
+                LoadingStatus = string.IsNullOrWhiteSpace(description) ? TextTables.Ui("Loading.Generic") : description;
                 return;
             }
 
             LoadingProgress = Mathf.Clamp01(progressWithinState);
-            LoadingStatus = string.IsNullOrWhiteSpace(detail) ? "Loading" : detail;
+            LoadingStatus = string.IsNullOrWhiteSpace(detail) ? TextTables.Ui("Loading.Generic") : detail;
             Debug.LogWarning($"No loading state definition was found for '{state}'.", this);
         }
     }

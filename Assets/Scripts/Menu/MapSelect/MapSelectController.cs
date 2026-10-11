@@ -10,6 +10,8 @@ using CQC.Game.UI.Palette;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using CQC.Game.Localization;
+using UnityEngine.Localization;
 
 namespace CQC.Game.Menu.MapSelect
 {
@@ -25,9 +27,11 @@ namespace CQC.Game.Menu.MapSelect
         [SerializeField, Tooltip("The focus target; sits on the name plate.")] private MapCarousel carousel;
         [SerializeField] private MapBackdrop backdrop;
         [SerializeField] private MapStrip strip;
+        [SerializeField, Tooltip("Strip counter. {0} is the shown entry, {1} the total. Edit the text in the UI string table.")]
+        private LocalizedString counterFormatText = new();
         [SerializeField] private MapDetailsPanel details;
         [SerializeField, Tooltip("Header showing the chosen game mode's name.")] private TMP_Text modeName;
-        [SerializeField, Tooltip("{0} is the game mode's name.")] private string modeNameFormat = "{0}  ›  Select Map";
+        [SerializeField, Tooltip("{0} is the game mode's name. Edit the text in the UI string table.")] private LocalizedString modeNameFormatText = new();
         [SerializeField, Tooltip("Menu background re-coloured with the shown map's theme colour. Optional.")]
         private GameModeSelect.MenuBackgroundTint backgroundTint;
         [SerializeField, Tooltip("Background colour while Random is selected.")]
@@ -38,7 +42,7 @@ namespace CQC.Game.Menu.MapSelect
         [Header("Random")]
         [SerializeField, Tooltip("Offer a Random entry first in the strip when the mode allows two or more maps.")]
         private bool offerRandom = true;
-        [SerializeField] private string randomThumbnailName = "Random";
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString randomThumbnailNameText = new();
         [SerializeField, Tooltip("Backdrop shown while Random is selected. Optional; empty shows what is behind.")]
         private Sprite randomPreview;
 
@@ -46,12 +50,9 @@ namespace CQC.Game.Menu.MapSelect
         [SerializeField, Tooltip("Cover shown over the preview while the shown map isn't in this build. Optional.")]
         private GameObject lockedOverlay;
         [SerializeField] private TMP_Text lockedMessage;
-        [SerializeField, Tooltip("Shown on maps that are in the Full Game but not this build.")]
-        private string lockedText = "Only in Full Game";
-        [SerializeField, Tooltip("Shown on Demo-only maps outside the Demo.")] private string demoOnlyText = "Only in Demo";
-        [SerializeField, Tooltip("Shown on maps that aren't in any release yet.")] private string unreleasedText = "Coming Soon";
-        [SerializeField, Tooltip("Shown on maps that share no player count with the playlist. {0} is what the map needs, {1} what the playlist allows.")]
-        private string playlistLockedFormat = "Needs {0} players · Playlist: {1}";
+        [SerializeField, Tooltip("Shown on maps that are in the Full Game but not this build. Edit the text in the UI string table.")] private LocalizedString lockedTextText = new();
+        [SerializeField, Tooltip("Shown on Demo-only maps outside the Demo. Edit the text in the UI string table.")] private LocalizedString demoOnlyTextText = new();
+        [SerializeField, Tooltip("Shown on maps that aren't in any release yet. Edit the text in the UI string table.")] private LocalizedString unreleasedTextText = new();
         [SerializeField, Tooltip("\"Select\" hint; hidden while the shown map can't be played.")]
         private GameObject selectPrompt;
 
@@ -105,7 +106,7 @@ namespace CQC.Game.Menu.MapSelect
                 Debug.LogWarning($"[MapSelect] '{mode.Name}' allows no maps.", this);
 
             if (modeName != null)
-                modeName.text = mode != null ? string.Format(modeNameFormat, mode.Name) : string.Empty;
+                modeName.text = mode != null ? modeNameFormatText.Resolve(mode.Name) : string.Empty;
 
             m_VariantIndices.Clear();
             for (int i = 0; i < m_Choices.Count; i++)
@@ -287,7 +288,7 @@ namespace CQC.Game.Menu.MapSelect
             strip.SetCount(EntryCount);
             for (int entry = 0; entry < EntryCount; entry++) {
                 if (IsRandom(entry)) {
-                    strip.SetEntry(entry, null, randomThumbnailName, true);
+                    strip.SetEntry(entry, null, randomThumbnailNameText.Resolve(), true);
                     continue;
                 }
                 int choiceIndex = ChoiceIndex(entry);
@@ -325,7 +326,7 @@ namespace CQC.Game.Menu.MapSelect
                 if (details != null)
                     details.Show(choice, variantIndex, animate);
                 if (strip != null)
-                    strip.SetCounter($"{choiceIndex + 1} / {m_Choices.Count}");
+                    strip.SetCounter(counterFormatText.Resolve(choiceIndex + 1, m_Choices.Count));
             }
 
             bool locked = IsLocked(Current);
@@ -344,10 +345,12 @@ namespace CQC.Game.Menu.MapSelect
         {
             if (map.IsAvailableInCurrentRelease)
                 return PlaylistRules.IncompatibleReason(PlaylistRules.RangeOf(m_Mode).Intersect(PlaylistRules.RangeOf(map)),
-                    m_PlaylistRange, playlistLockedFormat);
+                    m_PlaylistRange);
             if ((map.InRelease & ReleaseFlags.FullGame) != 0)
-                return lockedText;
-            return (map.InRelease & ReleaseFlags.Demo) != 0 ? demoOnlyText : unreleasedText;
+                return lockedTextText.Resolve();
+            return (map.InRelease & ReleaseFlags.Demo) != 0
+                ? demoOnlyTextText.Resolve()
+                : unreleasedTextText.Resolve();
         }
 
         // Falls back to the shown map's preview rather than the variant's own map, since maps can share variants.

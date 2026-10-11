@@ -16,23 +16,107 @@ MonoBehaviour:
   implementation: {fileID: 0}
   <Icon>k__BackingField: {fileID: 21300000, guid: b06c9b8f399afa7489470d846602994f, type: 3}
   <Animation>k__BackingField: {fileID: 11400000, guid: cd7710ed2b4e2f64fa3b867e4ed1c641, type: 2}
-  <Name>k__BackingField: King Of The Hill
-  <Description>k__BackingField: Hold the zone to score.
-  <ExtendedDescription>k__BackingField: 'Claim the zone and hold it at all costs! Every second you spend inside it adds to your score.
-
-
-    Everyone else wants it too, so expect company. Blast intruders out of the zone, dodge whatever they throw at you, and fly straight back in after a respawn. Whoever holds it longest takes the crown.'
-  <ShortName>k__BackingField: KOH
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+    m_TableEntryReference:
+      m_KeyId: 119257616384
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  descriptionText:
+    m_TableReference:
+      m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+    m_TableEntryReference:
+      m_KeyId: 119257616385
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  extendedDescriptionText:
+    m_TableReference:
+      m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+    m_TableEntryReference:
+      m_KeyId: 119257616386
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  shortNameText:
+    m_TableReference:
+      m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+    m_TableEntryReference:
+      m_KeyId: 119257616387
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   <ThemeColor>k__BackingField: {r: 0.5411765, g: 0.27058825, b: 0.4627451, a: 1}
   <ModeFlags>k__BackingField: 0
   <UIMode>k__BackingField: 0
   <MinPlayers>k__BackingField: 2
   <MaxPlayers>k__BackingField: 4
-  <WinCondition>k__BackingField: Hold the zone longest to win
+  winConditionText:
+    m_TableReference:
+      m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+    m_TableEntryReference:
+      m_KeyId: 119257616388
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   details:
-  - label: Score
+  - labelText:
+      m_TableReference:
+        m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+      m_TableEntryReference:
+        m_KeyId: 119207284737
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    valueText:
+      m_TableReference:
+        m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+      m_TableEntryReference:
+        m_KeyId: 119257616389
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    label: Score
     value: Zone Time
-  - label: Lives
+  - labelText:
+      m_TableReference:
+        m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+      m_TableEntryReference:
+        m_KeyId: 119207284739
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    valueText:
+      m_TableReference:
+        m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+      m_TableEntryReference:
+        m_KeyId: 119207284740
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    label: Lives
     value: Unlimited
+  <LegacyName>k__BackingField: King Of The Hill
+  <LegacyDescription>k__BackingField: Hold the zone to score.
+  <LegacyExtendedDescription>k__BackingField: 'Claim the zone and hold it at all costs! Every second you spend inside it adds to your score.
+
+
+    Everyone else wants it too, so expect company. Blast intruders out of the zone, dodge whatever they throw at you, and fly straight back in after a respawn. Whoever holds it longest takes the crown.'
+  <LegacyShortName>k__BackingField: KOH
+  <LegacyWinCondition>k__BackingField: Hold the zone longest to win
   <InRelease>k__BackingField: 0
   allowedMaps: []
+  references:
+    version: 2
+    RefIds: []

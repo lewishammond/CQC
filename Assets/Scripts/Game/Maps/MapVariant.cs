@@ -1,5 +1,7 @@
+using CQC.Game.Localization;
 using Eflatun.SceneReference;
 using UnityEngine;
+using UnityEngine.Localization;
 
 namespace CQC.Game.Maps
 {
@@ -10,8 +12,8 @@ namespace CQC.Game.Maps
         private string contentId;
         [SerializeField] private Map map;
         [field: SerializeField] public SceneReference Scene { get; private set; }
-        [SerializeField, Tooltip("Shown on the variant tabs, e.g. \"Night\". Falls back to the asset name.")]
-        private string variantName;
+        [SerializeField, Tooltip("Shown on the variant tabs, e.g. \"Night\". Edit the text in the Content string table.")]
+        private LocalizedString variantNameText = new();
         [SerializeField, Tooltip("Replaces the Map's preview for this variant. Optional.")]
         private Sprite previewOverride;
 
@@ -24,7 +26,7 @@ namespace CQC.Game.Maps
             ? map.DisplayName
             : name;
 
-        public string VariantName => string.IsNullOrWhiteSpace(variantName) ? name : variantName;
+        public string VariantName => variantNameText.Resolve();
 
         /// <summary>This variant's own preview, or null when it uses its map's.</summary>
         public Sprite PreviewOverride => previewOverride;

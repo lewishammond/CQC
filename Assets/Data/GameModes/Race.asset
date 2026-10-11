@@ -16,23 +16,107 @@ MonoBehaviour:
   implementation: {fileID: 0}
   <Icon>k__BackingField: {fileID: 21300000, guid: f12784c1ffa58de47850f0103dd353a9, type: 3}
   <Animation>k__BackingField: {fileID: 11400000, guid: 6c10556f8ad95bb47896b38071ec53f3, type: 2}
-  <Name>k__BackingField: Race
-  <Description>k__BackingField: First across the line wins.
-  <ExtendedDescription>k__BackingField: 'Hit the throttle and leave everyone in your dust! Weave through the course and be the first across the finish line.
-
-
-    Weapons stay hot the whole way, so flying clean isn''t the only way to win. Blast rivals out of your path, dodge incoming fire, and hold your line all the way to the end.'
-  <ShortName>k__BackingField: RC
+  nameText:
+    m_TableReference:
+      m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+    m_TableEntryReference:
+      m_KeyId: 119320530944
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  descriptionText:
+    m_TableReference:
+      m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+    m_TableEntryReference:
+      m_KeyId: 119320530945
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  extendedDescriptionText:
+    m_TableReference:
+      m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+    m_TableEntryReference:
+      m_KeyId: 119324725248
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  shortNameText:
+    m_TableReference:
+      m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+    m_TableEntryReference:
+      m_KeyId: 119324725249
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   <ThemeColor>k__BackingField: {r: 0.30980393, g: 0.654902, b: 0.72156864, a: 1}
   <ModeFlags>k__BackingField: 0
   <UIMode>k__BackingField: 0
   <MinPlayers>k__BackingField: 1
   <MaxPlayers>k__BackingField: 4
-  <WinCondition>k__BackingField: First across the finish line wins
+  winConditionText:
+    m_TableReference:
+      m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+    m_TableEntryReference:
+      m_KeyId: 119324725250
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   details:
-  - label: Score
+  - labelText:
+      m_TableReference:
+        m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+      m_TableEntryReference:
+        m_KeyId: 119207284737
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    valueText:
+      m_TableReference:
+        m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+      m_TableEntryReference:
+        m_KeyId: 119324725251
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    label: Score
     value: Position
-  - label: Combat
+  - labelText:
+      m_TableReference:
+        m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+      m_TableEntryReference:
+        m_KeyId: 119324725252
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    valueText:
+      m_TableReference:
+        m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+      m_TableEntryReference:
+        m_KeyId: 119324725253
+        m_Key: 
+      m_FallbackState: 0
+      m_WaitForCompletion: 0
+      m_LocalVariables: []
+    label: Combat
     value: On
+  <LegacyName>k__BackingField: Race
+  <LegacyDescription>k__BackingField: First across the line wins.
+  <LegacyExtendedDescription>k__BackingField: 'Hit the throttle and leave everyone in your dust! Weave through the course and be the first across the finish line.
+
+
+    Weapons stay hot the whole way, so flying clean isn''t the only way to win. Blast rivals out of your path, dodge incoming fire, and hold your line all the way to the end.'
+  <LegacyShortName>k__BackingField: RC
+  <LegacyWinCondition>k__BackingField: First across the finish line wins
   <InRelease>k__BackingField: 0
   allowedMaps: []
+  references:
+    version: 2
+    RefIds: []

@@ -26,7 +26,6 @@ namespace CQC.Game.Playlists.Tests
 
             var so = new SerializedObject(map);
             so.FindProperty("contentId").stringValue = $"map-{map.name}-{m_Created.Count}";
-            so.FindProperty("displayName").stringValue = map.name;
             so.FindProperty("minPlayers").intValue = minPlayers;
             so.FindProperty("maxPlayers").intValue = maxPlayers;
             so.FindProperty("inRelease").intValue = (int)release;
@@ -44,7 +43,6 @@ namespace CQC.Game.Playlists.Tests
             var mode = Create<GameModeDescription>(name);
             var so = new SerializedObject(mode);
             so.FindProperty("contentId").stringValue = $"mode-{name}";
-            so.FindProperty("<Name>k__BackingField").stringValue = name;
             so.FindProperty("<MinPlayers>k__BackingField").intValue = minPlayers;
             so.FindProperty("<MaxPlayers>k__BackingField").intValue = maxPlayers;
             so.FindProperty("<InRelease>k__BackingField").intValue = (int)(ReleaseFlags.Demo | ReleaseFlags.FullGame);

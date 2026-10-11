@@ -97,9 +97,9 @@ MonoBehaviour:
   m_fontSize: 62
   m_fontSizeBase: 62
   m_fontWeight: 400
-  m_enableAutoSizing: 0
-  m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 21.5
+  m_fontSizeMax: 86
   m_fontStyle: 16
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -156,8 +156,22 @@ MonoBehaviour:
   actions: {fileID: -944628639613478452, guid: 9493d8923cd790d49b16cd8c9e043744, type: 3}
   catalog: {fileID: 11400000, guid: ca4c02d05bc87084e91079a0068f05f0, type: 2}
   template: '[Input:JoinLeave/Leave]'
+  templateText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 126836723712
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   previewControllerType: 4
   matchFontSizeOf: {fileID: 6246663638157371530}
+  maxGlyphScale: 2
+  glyphSizePercent: 100
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &8438339235259002486
 GameObject:
   m_ObjectHideFlags: 0
@@ -314,7 +328,22 @@ MonoBehaviour:
   actions: {fileID: -944628639613478452, guid: 9493d8923cd790d49b16cd8c9e043744, type: 3}
   catalog: {fileID: 11400000, guid: ca4c02d05bc87084e91079a0068f05f0, type: 2}
   template: Leave
+  templateText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 126706700288
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   previewControllerType: 4
+  matchFontSizeOf: {fileID: 0}
+  maxGlyphScale: 2
+  glyphSizePercent: 100
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &8444769205187253709
 GameObject:
   m_ObjectHideFlags: 0

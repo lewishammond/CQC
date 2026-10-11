@@ -1057,6 +1057,7 @@ GameObject:
   - component: {fileID: 1171932375}
   - component: {fileID: 1171932377}
   - component: {fileID: 1171932376}
+  - component: {fileID: 1171932378}
   m_Layer: 5
   m_Name: AwaitingPilot
   m_TagString: Untagged
@@ -1185,6 +1186,46 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1171932374}
   m_CullTransparentMesh: 1
+--- !u!114 &1171932378
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1171932374}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 414284959744
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1171932376}
+        m_TargetAssemblyTypeName: TMPro.TMP_Text, Unity.TextMeshPro
+        m_MethodName: set_text
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 1
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &1217694173 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 8961665263318060226, guid: cbd2dc7b6d8006f488dcb16a51fe8d3e, type: 3}
@@ -1373,10 +1414,22 @@ MonoBehaviour:
   text: {fileID: 1481386858}
   catalog: {fileID: 11400000, guid: ca4c02d05bc87084e91079a0068f05f0, type: 2}
   template: Press [input] to join
+  templateText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 201923153920
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   action: {fileID: 258106733025487245, guid: 9493d8923cd790d49b16cd8c9e043744, type: 3}
   glyphSets: 15
   separator: ' / '
   showAllBindingsPerType: 1
+  references:
+    version: 2
+    RefIds: []
 --- !u!114 &1481386858
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1642,10 +1695,22 @@ MonoBehaviour:
   text: {fileID: 1515343531}
   catalog: {fileID: 11400000, guid: ca4c02d05bc87084e91079a0068f05f0, type: 2}
   template: Press [input] to join
+  templateText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 201923153920
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   action: {fileID: 258106733025487245, guid: 9493d8923cd790d49b16cd8c9e043744, type: 3}
   glyphSets: 15
   separator: ' / '
   showAllBindingsPerType: 1
+  references:
+    version: 2
+    RefIds: []
 --- !u!114 &1515343531
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2560,6 +2625,7 @@ GameObject:
   - component: {fileID: 2086363954}
   - component: {fileID: 2086363956}
   - component: {fileID: 2086363955}
+  - component: {fileID: 2086363957}
   m_Layer: 5
   m_Name: NoPlayers
   m_TagString: Untagged
@@ -2688,6 +2754,46 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2086363953}
   m_CullTransparentMesh: 1
+--- !u!114 &2086363957
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2086363953}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 414255599616
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 2086363955}
+        m_TargetAssemblyTypeName: TMPro.TMP_Text, Unity.TextMeshPro
+        m_MethodName: set_text
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 1
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &2098318314
 GameObject:
   m_ObjectHideFlags: 0
@@ -2742,10 +2848,22 @@ MonoBehaviour:
   text: {fileID: 2098318317}
   catalog: {fileID: 11400000, guid: ca4c02d05bc87084e91079a0068f05f0, type: 2}
   template: Press [input] to join
+  templateText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 201923153920
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   action: {fileID: 258106733025487245, guid: 9493d8923cd790d49b16cd8c9e043744, type: 3}
   glyphSets: 15
   separator: ' / '
   showAllBindingsPerType: 1
+  references:
+    version: 2
+    RefIds: []
 --- !u!114 &2098318317
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3401,10 +3519,22 @@ MonoBehaviour:
   text: {fileID: 7700000000000011}
   catalog: {fileID: 11400000, guid: ca4c02d05bc87084e91079a0068f05f0, type: 2}
   template: Press [input] to join
+  templateText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 201923153920
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   action: {fileID: 258106733025487245, guid: 9493d8923cd790d49b16cd8c9e043744, type: 3}
   glyphSets: 15
   separator: ' / '
   showAllBindingsPerType: 1
+  references:
+    version: 2
+    RefIds: []
 --- !u!222 &833725677958602427
 CanvasRenderer:
   m_ObjectHideFlags: 0

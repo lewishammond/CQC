@@ -7,6 +7,8 @@ using CQC.Game.Menu.GameModeSelect;
 using CQC.Game.UI.TextInput;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Localization;
+using CQC.Game.Localization;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -42,6 +44,14 @@ namespace CQC.Game.Menu.PlaylistMenu
         [SerializeField, Tooltip("Characters a physical keyboard may also type, besides letters and digits.")]
         private string extraCharacters = " '-!&.";
         [SerializeField] private string caret = "_";
+
+        [Header("Labels")]
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString shiftLabelText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString spaceLabelText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString deleteLabelText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString doneLabelText = new();
+        [SerializeField, Tooltip("Character counter. {0} is the length, {1} the maximum. Edit the text in the UI string table.")]
+        private LocalizedString counterFormatText = new();
         [SerializeField, Min(0.05f)] private float caretBlinkInterval = 0.5f;
 
         [Header("Input")]
@@ -149,10 +159,10 @@ namespace CQC.Game.Menu.PlaylistMenu
                 foreach (char c in row)
                     m_CharacterKeys.Add(CreateKey(keyGrid, c.ToString()));
             }
-            CreateKey(actionRow, ShiftKey);
-            CreateKey(actionRow, SpaceKey);
-            CreateKey(actionRow, DeleteKey);
-            CreateKey(actionRow, DoneKey);
+            CreateKey(actionRow, ShiftKey, shiftLabelText.Resolve());
+            CreateKey(actionRow, SpaceKey, spaceLabelText.Resolve());
+            CreateKey(actionRow, DeleteKey, deleteLabelText.Resolve());
+            CreateKey(actionRow, DoneKey, doneLabelText.Resolve());
 
             if (keyGrid != null)
                 LayoutRebuilder.ForceRebuildLayoutImmediate(keyGrid);
@@ -160,11 +170,11 @@ namespace CQC.Game.Menu.PlaylistMenu
                 LayoutRebuilder.ForceRebuildLayoutImmediate(actionRow);
         }
 
-        private GameModeSelectButton CreateKey(RectTransform parent, string value)
+        private GameModeSelectButton CreateKey(RectTransform parent, string value, string label = null)
         {
             var key = Instantiate(keyPrefab, parent != null ? parent : (RectTransform)transform);
             key.name = $"Key {value}";
-            key.SetContent(value, null);
+            key.SetContent(label ?? value, null);
             key.Locked = false;
             key.Submitted += OnKeySubmitted;
             key.Cancelled += OnKeyCancelled;
@@ -311,7 +321,7 @@ namespace CQC.Game.Menu.PlaylistMenu
                 field.text = caretOn ? $"{m_Text}{caret}" : $"{m_Text}<alpha=#00>{caret}</alpha>";
             }
             if (counter != null)
-                counter.text = $"{m_Text.Length}/{m_MaxLength}";
+                counter.text = counterFormatText.Resolve(m_Text.Length, m_MaxLength);
         }
 
         private void SelectFirstKey()

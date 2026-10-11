@@ -4,6 +4,8 @@ using CQC.Game.GameModes;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
+using CQC.Game.Localization;
+using UnityEngine.Localization;
 
 namespace CQC.Game.Menu.MapSelect
 {
@@ -19,9 +21,11 @@ namespace CQC.Game.Menu.MapSelect
         [SerializeField, Tooltip("Size, recommended players, then the map's tags.")] private GameObject chipRow;
         [SerializeField, Tooltip("Inactive template cloned per chip; its child TMP_Text shows the chip's text.")]
         private GameObject chipTemplate;
-        [SerializeField, Tooltip("{0} is the fewest players, {1} the most.")] private string playersFormat = "{0}–{1} Players";
-        [SerializeField, Tooltip("Used when the fewest and most players match. {0} is the count.")]
-        private string exactPlayersFormat = "{0} Players";
+        [SerializeField, Tooltip("{0} is the fewest players, {1} the most. Edit the text in the UI string table.")] private LocalizedString playersFormatText = new();
+        [SerializeField, Tooltip("Used when the fewest and most players match. {0} is the count. Edit the text in the UI string table.")] private LocalizedString exactPlayersFormatText = new();
+
+        [SerializeField, Tooltip("Chip text for each map size, in MapSize order (Small, Medium, Large). Edit the text in the UI string table.")]
+        private LocalizedString[] sizeNamesText = Array.Empty<LocalizedString>();
 
         [Header("Variants")]
         [SerializeField, Tooltip("Hidden when the map has a single allowed variant.")]
@@ -30,9 +34,8 @@ namespace CQC.Game.Menu.MapSelect
         [SerializeField, Tooltip("Inactive template cloned per variant.")] private MapVariantTab tabTemplate;
 
         [Header("Random")]
-        [SerializeField] private string randomTitle = "Random";
-        [SerializeField, Tooltip("{0} is the number of maps it picks from.")]
-        private string randomDescription = "Any of the {0} maps, picked when the match starts.";
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString randomTitleText = new();
+        [SerializeField, Tooltip("{0} is the number of maps it picks from. Edit the text in the UI string table.")] private LocalizedString randomDescriptionText = new();
 
         [Header("Transition")]
         [SerializeField, Tooltip("Parts that fade and slide in, in stagger order, when the shown map changes.")]
@@ -92,8 +95,8 @@ namespace CQC.Game.Menu.MapSelect
         /// <summary>Shows the Random entry: no chips or variants, just what it picks from.</summary>
         public void ShowRandom(int mapCount, bool animate)
         {
-            Set(title, randomTitle);
-            Set(description, string.Format(randomDescription, mapCount));
+            Set(title, randomTitleText.Resolve());
+            Set(description, randomDescriptionText.Resolve(mapCount));
             ClearChips();
             HideTabs();
 
@@ -123,14 +126,14 @@ namespace CQC.Game.Menu.MapSelect
                 return;
             }
             m_ChipCount = 0;
-            AddChip(map.Size.ToString());
+            AddChip(SizeName(map.Size));
             AddChip(map.MinPlayers == map.MaxPlayers
-                ? string.Format(exactPlayersFormat, map.MaxPlayers)
-                : string.Format(playersFormat, map.MinPlayers, map.MaxPlayers));
-            var tags = map.Tags;
-            for (int i = 0; i < tags.Count; i++) {
-                if (!string.IsNullOrWhiteSpace(tags[i]))
-                    AddChip(tags[i]);
+                ? exactPlayersFormatText.Resolve(map.MaxPlayers)
+                : playersFormatText.Resolve(map.MinPlayers, map.MaxPlayers));
+            for (int i = 0; i < map.TagCount; i++) {
+                string tag = map.GetTag(i);
+                if (!string.IsNullOrWhiteSpace(tag))
+                    AddChip(tag);
             }
             for (int i = m_ChipCount; i < m_Chips.Count; i++)
                 m_Chips[i].SetActive(false);
@@ -150,6 +153,12 @@ namespace CQC.Game.Menu.MapSelect
             m_Chips[m_ChipCount].SetActive(true);
             Set(m_ChipLabels[m_ChipCount], text);
             m_ChipCount++;
+        }
+
+        private string SizeName(Maps.MapSize size)
+        {
+            int index = (int)size;
+            return index >= 0 && index < sizeNamesText.Length ? sizeNamesText[index].Resolve() : string.Empty;
         }
 
         private void ClearChips()

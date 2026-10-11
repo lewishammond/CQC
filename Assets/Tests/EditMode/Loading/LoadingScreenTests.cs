@@ -1,4 +1,7 @@
+using System.Reflection;
+using CQC.Game.Localization;
 using NUnit.Framework;
+using UnityEngine.Localization;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -18,6 +21,9 @@ namespace CQC.Game.Loading.Tests
             var screenObject = new GameObject("Screen");
             screenObject.transform.SetParent(m_Root.transform);
             m_Screen = screenObject.AddComponent<LoadingScreen>();
+            // Point the copy at the same UI table entries the Loading scene uses.
+            foreach (var field in new[] { "loadingPrefix", "completeText", "failedPrefix", "waitingText" })
+                SetText(field + "Text", $"LoadingScene.LoadingScreen.{field}");
 
             m_Percentage = CreateText("Percentage");
             m_Status = CreateText("Status");
@@ -54,6 +60,12 @@ namespace CQC.Game.Loading.Tests
 
             Assert.That(m_Percentage.text, Is.EqualTo("060%"));
             Assert.That(m_Status.text, Is.EqualTo("ERROR // COULD NOT LOAD"));
+        }
+
+        private void SetText(string field, string key)
+        {
+            typeof(LoadingScreen).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)
+                .SetValue(m_Screen, new LocalizedString(TextTables.UI, key));
         }
 
         private Text CreateText(string name)

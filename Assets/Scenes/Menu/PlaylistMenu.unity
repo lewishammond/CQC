@@ -521,9 +521,62 @@ MonoBehaviour:
   - ZXCVBNM-!&
   extraCharacters: ' ''-!&.'
   caret: _
+  shiftLabel: SHIFT
+  shiftLabelText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 212891258880
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  spaceLabel: SPACE
+  spaceLabelText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 212891258881
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  deleteLabel: DEL
+  deleteLabelText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 212891258882
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  doneLabel: DONE
+  doneLabelText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 212891258883
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  counterFormat: '{0}/{1}'
+  counterFormatText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 212891258884
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   caretBlinkInterval: 0.5
   backspaceAction: {fileID: -8147799415574394092, guid: 9493d8923cd790d49b16cd8c9e043744, type: 3}
   spaceAction: {fileID: 1518996650145317940, guid: 9493d8923cd790d49b16cd8c9e043744, type: 3}
+  references:
+    version: 2
+    RefIds: []
 --- !u!114 &297773695
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -549,6 +602,7 @@ GameObject:
   - component: {fileID: 318682086}
   - component: {fileID: 318682088}
   - component: {fileID: 318682087}
+  - component: {fileID: 318682089}
   m_Layer: 5
   m_Name: Header
   m_TagString: Untagged
@@ -677,6 +731,46 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 318682085}
   m_CullTransparentMesh: 1
+--- !u!114 &318682089
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 318682085}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56eb0353ae6e5124bb35b17aff880f16, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Components.LocalizeStringEvent
+  m_StringReference:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 421440442368
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  m_FormatArguments: []
+  m_UpdateString:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 318682087}
+        m_TargetAssemblyTypeName: TMPro.TMP_Text, Unity.TextMeshPro
+        m_MethodName: set_text
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 1
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &338389480
 GameObject:
   m_ObjectHideFlags: 0
@@ -782,7 +876,19 @@ MonoBehaviour:
   eventSystem: {fileID: 1568830139}
   catalog: {fileID: 11400000, guid: ca4c02d05bc87084e91079a0068f05f0, type: 2}
   template: <size=125%>[Input:UI/AddMore]</size> Delete   <size=125%>[Input:UI/Save]</size> Space   <size=125%>[Input:UI/Cancel]</size> Cancel
+  templateText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 212920619008
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   previewControllerType: 0
+  references:
+    version: 2
+    RefIds: []
 --- !u!114 &349310275
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1992,7 +2098,19 @@ MonoBehaviour:
   eventSystem: {fileID: 1568830139}
   catalog: {fileID: 11400000, guid: ca4c02d05bc87084e91079a0068f05f0, type: 2}
   template: <size=125%>[Input:UI/Save]</size> Save
+  templateText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 212866093057
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   previewControllerType: 0
+  references:
+    version: 2
+    RefIds: []
 --- !u!114 &653148083
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2404,7 +2522,19 @@ MonoBehaviour:
   eventSystem: {fileID: 1568830139}
   catalog: {fileID: 11400000, guid: ca4c02d05bc87084e91079a0068f05f0, type: 2}
   template: <size=125%>[Input:UI/Submit]</size> Start
+  templateText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 195300347904
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   previewControllerType: 0
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &863842854
 GameObject:
   m_ObjectHideFlags: 0
@@ -2537,7 +2667,19 @@ MonoBehaviour:
   eventSystem: {fileID: 1568830139}
   catalog: {fileID: 11400000, guid: ca4c02d05bc87084e91079a0068f05f0, type: 2}
   template: <size=125%>[Input:UI/AddMore]</size> Add More
+  templateText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 212866093056
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   previewControllerType: 0
+  references:
+    version: 2
+    RefIds: []
 --- !u!114 &867938996
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2804,17 +2946,91 @@ MonoBehaviour:
   rowPrefab: {fileID: 3155921881954201811, guid: 81a0b05b3f9beb9478b285dbffa0293d, type: 3}
   rowParent: {fileID: 1746145768}
   rowFormat: "{0}.  {1}  \u203A  {2}"
+  rowFormatText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 212744458240
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   randomMapName: Random
+  randomMapNameText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 207245725696
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   playlistName: {fileID: 134554866}
   unsavedName: New Playlist
+  unsavedNameText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 212782206976
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   defaultName: My Playlist
+  defaultNameText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 212782206977
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   matchCount: {fileID: 590275232}
   matchCountFormat: '{0} matches'
   matchCountFormatSingle: 1 match
+  matchCountLabel: '{0:plural:{} match|{} matches}'
+  matchCountLabelText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 212782206978
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  mapWithVariantFormat: '{0} ({1})'
+  mapWithVariantFormatText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 212794789888
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   players: {fileID: 2121015864}
   playersFormat: '{0} players'
+  playersFormatText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 189797421060
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   position: {fileID: 634591673}
   positionFormat: '{0} / {1}'
+  positionFormatText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 189789032451
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   preview: {fileID: 989357414}
   randomPreview: {fileID: 0}
   backgroundTint: {fileID: 1522226739}
@@ -2822,9 +3038,45 @@ MonoBehaviour:
   status: {fileID: 531505864}
   statusDuration: 3
   savingText: "Saving\u2026"
+  savingTextText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 212794789889
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   savedFormat: Saved "{0}"
+  savedFormatText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 212798984192
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   saveFailedText: Couldn't save playlist
+  saveFailedTextText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 212798984193
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   nameTitle: Name Playlist
+  nameTitleText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 212798984194
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   maxNameLength: 24
   start: {fileID: 2066311399}
   gameModeSelect: {fileID: 1157510590}
@@ -2834,6 +3086,9 @@ MonoBehaviour:
   previewModes:
   - {fileID: 11400000, guid: ea86915ef498c4549bdf4d4c33f327a5, type: 2}
   - {fileID: 11400000, guid: 8b46fa24820c49038c648fe228ef393e, type: 2}
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &1089421236
 GameObject:
   m_ObjectHideFlags: 0
@@ -3844,7 +4099,19 @@ MonoBehaviour:
   eventSystem: {fileID: 1568830139}
   catalog: {fileID: 11400000, guid: ca4c02d05bc87084e91079a0068f05f0, type: 2}
   template: <size=125%>[Input:UI/Remove]</size> Remove
+  templateText:
+    m_TableReference:
+      m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
+    m_TableEntryReference:
+      m_KeyId: 212866093058
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
   previewControllerType: 0
+  references:
+    version: 2
+    RefIds: []
 --- !u!114 &1849528508
 MonoBehaviour:
   m_ObjectHideFlags: 0

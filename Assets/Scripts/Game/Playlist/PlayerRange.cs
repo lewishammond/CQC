@@ -1,4 +1,5 @@
 using System;
+using CQC.Game.Localization;
 
 namespace CQC.Game.Playlists
 {
@@ -46,5 +47,10 @@ namespace CQC.Game.Playlists
 
         /// <summary>"2", "1-4", or "-" when empty.</summary>
         public override string ToString() => IsEmpty ? "-" : Min == Max ? Min.ToString() : $"{Min}-{Max}";
+
+        /// <summary>Player-facing text, e.g. "2-4" or "3". Formats come from the UI string table.</summary>
+        public string ToDisplayString() => IsEmpty
+            ? TextTables.Ui("Players.RangeEmpty")
+            : Min == Max ? TextTables.Ui("Players.RangeExact", Min) : TextTables.Ui("Players.Range", Min, Max);
     }
 }

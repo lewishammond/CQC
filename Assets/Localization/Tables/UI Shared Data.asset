@@ -1,0 +1,568 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: UI Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: UI
+  m_TableCollectionNameGuidString: 5bc5a82956f359a42afd9a4ed1c901b1
+  m_Entries:
+  - m_Id: 4547596288
+    m_Key: Release.Demo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4597927936
+    m_Key: Release.FullGame
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4610510848
+    m_Key: Release.NotAvailableIn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4610510849
+    m_Key: Playlist.IncompatibleReason
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4610510850
+    m_Key: Players.Range
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4610510851
+    m_Key: Players.RangeExact
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4610510852
+    m_Key: Players.RangeEmpty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4610510853
+    m_Key: Common.ListSeparator
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4610510854
+    m_Key: Common.ListOr
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4610510855
+    m_Key: Join.ReadyCallsign
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4610510856
+    m_Key: Loading.Generic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 4610510857
+    m_Key: Loading.Failed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 121828724736
+    m_Key: LoadingStateConfiguration.LoadingStates.states.0.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 121828724737
+    m_Key: LoadingStateConfiguration.LoadingStates.states.1.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 121828724738
+    m_Key: LoadingStateConfiguration.LoadingStates.states.2.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 121828724739
+    m_Key: LoadingStateConfiguration.LoadingStates.states.3.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 121828724740
+    m_Key: LoadingStateConfiguration.LoadingStates.states.4.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 121837113344
+    m_Key: LoadingStateConfiguration.LoadingStates.states.5.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 121837113345
+    m_Key: LoadingStateConfiguration.LoadingStates.states.6.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 121837113346
+    m_Key: LoadingStateConfiguration.LoadingStates.states.7.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 121837113347
+    m_Key: LoadingStateConfiguration.LoadingStates.states.8.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 126706700288
+    m_Key: ButtonPrompt.PlayerJoinInputGlyphText.template
+    m_Metadata:
+      m_Items: []
+  - m_Id: 126836723712
+    m_Key: ButtonPrompt.PlayerJoinInputGlyphText.template.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 152182902784
+    m_Key: JoinUI-1.PlayerIdText.beforeLetter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 152208068608
+    m_Key: JoinUI-1.PlayerJoinInputGlyphText.template
+    m_Metadata:
+      m_Items: []
+  - m_Id: 152229040128
+    m_Key: JoinUI-1.PlayerJoinInputGlyphText.template.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 152291954688
+    m_Key: JoinUI-1.PlayerJoinInputGlyphText.template.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 152291954689
+    m_Key: JoinUI-1.PlayerJoinInputGlyphText.template.4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 152388423680
+    m_Key: JoinUI-1.PlayerJoinInputGlyphText.template.5
+    m_Metadata:
+      m_Items: []
+  - m_Id: 182809710592
+    m_Key: LoadingScene.LoadingScreen.loadingPrefix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 182809710593
+    m_Key: LoadingScene.LoadingScreen.completeText
+    m_Metadata:
+      m_Items: []
+  - m_Id: 182813904896
+    m_Key: LoadingScene.LoadingScreen.failedPrefix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 182813904897
+    m_Key: LoadingScene.LoadingScreen.waitingText
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189763866624
+    m_Key: BotSetup.BotSetupController.flightAssistLabel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189776449536
+    m_Key: BotSetup.BotSetupController.assistOnText
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189776449537
+    m_Key: BotSetup.BotSetupController.assistOffText
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189776449538
+    m_Key: BotSetup.BotSetupController.shipHealthLabel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189776449539
+    m_Key: BotSetup.BotSetupController.shipHealthFormat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189776449540
+    m_Key: BotSetup.BotSetupController.collisionDamageLabel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189776449541
+    m_Key: BotSetup.BotSetupController.friendlyFireLabel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189776449542
+    m_Key: BotSetup.BotSetupController.botsLabel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189776449543
+    m_Key: BotSetup.BotSetupController.requiredSuffix
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189776449544
+    m_Key: BotSetup.BotSetupController.leaderboardLabel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189789032448
+    m_Key: BotSetup.BotSetupController.onText
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189789032449
+    m_Key: BotSetup.BotSetupController.offText
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189789032450
+    m_Key: BotSetup.BotSetupController.startText
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189789032451
+    m_Key: BotSetup.BotSetupController.slotCountFormat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189789032452
+    m_Key: BotSetup.BotSetupController.pilotTagFormat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189789032453
+    m_Key: BotSetup.BotSetupController.unnamedPilotFormat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189789032454
+    m_Key: BotSetup.BotSetupController.botTagFormat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189789032455
+    m_Key: BotSetup.BotSetupController.botDetailFormat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189789032456
+    m_Key: BotSetup.BotSetupController.requiredDetail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189789032457
+    m_Key: BotSetup.BotSetupController.openTag
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189797421056
+    m_Key: BotSetup.BotSetupController.openTitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189797421057
+    m_Key: BotSetup.BotSetupController.openDetail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189797421058
+    m_Key: BotSetup.BotSetupController.summaryText
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189797421059
+    m_Key: BotSetup.BotSetupController.requiredFormat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189797421060
+    m_Key: BotSetup.BotSetupController.playersFormat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189797421061
+    m_Key: BotSetup.BotSetupController.tooFewFormat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189797421062
+    m_Key: BotSetup.BotSetupController.tooManyFormat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189797421063
+    m_Key: BotSetup.BotSetupController.noPilotsText
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189797421064
+    m_Key: BotSetup.BotSetupController.startHintText
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189797421065
+    m_Key: BotSetup.BotSetupController.continueHintText
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189797421066
+    m_Key: BotSetup.BotSetupController.toggleHintText
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189805809664
+    m_Key: BotSetup.BotSetupController.doneHintText
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189805809665
+    m_Key: BotSetup.BotSetupController.countHintText
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189805809666
+    m_Key: BotSetup.BotSetupController.difficultyHintText
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189805809667
+    m_Key: BotSetup.BotSetupController.changeHintText
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189805809668
+    m_Key: BotSetup.BotSetupController.leaderboardHintText
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189805809669
+    m_Key: BotSetup.BotSetupController.backHintText
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189805809670
+    m_Key: BotSetup.BotSetupController.backToMenuHintText
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189805809671
+    m_Key: BotSetup.BotSetupController.rosterEditHintText
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189805809672
+    m_Key: BotSetup.BotSetupController.rosterDoneHintText
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189805809673
+    m_Key: BotSetup.BotSetupController.difficultyNames.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189805809674
+    m_Key: BotSetup.BotSetupController.difficultyNames.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189805809675
+    m_Key: BotSetup.BotSetupController.difficultyNames.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 189847752704
+    m_Key: BotSetup.EventSystemGlyphText.template
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195216461824
+    m_Key: GameModeSelect.GameModeDetailsPanel.teamsFormat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195233239040
+    m_Key: GameModeSelect.GameModeDetailsPanel.soloFormat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195233239041
+    m_Key: GameModeSelect.GameModeDetailsPanel.freeForAllFormat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195233239042
+    m_Key: GameModeSelect.GameModeDetailsPanel.lockedText
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195291959296
+    m_Key: GameModeSelect.EventSystemGlyphText.template
+    m_Metadata:
+      m_Items: []
+  - m_Id: 195300347904
+    m_Key: GameModeSelect.EventSystemGlyphText.template.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 201923153920
+    m_Key: JoinMenu.GenericInputGlyphText.template
+    m_Metadata:
+      m_Items: []
+  - m_Id: 207228948480
+    m_Key: MapSelect.MapSelectController.modeNameFormat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 207245725696
+    m_Key: MapSelect.MapSelectController.randomThumbnailName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 207245725697
+    m_Key: MapSelect.MapSelectController.demoOnlyText
+    m_Metadata:
+      m_Items: []
+  - m_Id: 207245725698
+    m_Key: MapSelect.MapSelectController.unreleasedText
+    m_Metadata:
+      m_Items: []
+  - m_Id: 207296057344
+    m_Key: MapSelect.MapDetailsPanel.playersFormat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 207296057345
+    m_Key: MapSelect.MapDetailsPanel.exactPlayersFormat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 207296057346
+    m_Key: MapSelect.MapDetailsPanel.randomDescription
+    m_Metadata:
+      m_Items: []
+  - m_Id: 207296057347
+    m_Key: MapSelect.MapDetailsPanel.sizeNames.0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 207296057348
+    m_Key: MapSelect.MapDetailsPanel.sizeNames.1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 207296057349
+    m_Key: MapSelect.MapDetailsPanel.sizeNames.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 207338000384
+    m_Key: MapSelect.EventSystemGlyphText.template
+    m_Metadata:
+      m_Items: []
+  - m_Id: 207350583296
+    m_Key: MapSelect.EventSystemGlyphText.template.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 207384137728
+    m_Key: MapSelect.EventSystemGlyphText.template.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212744458240
+    m_Key: PlaylistMenu.PlaylistMenuController.rowFormat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212782206976
+    m_Key: PlaylistMenu.PlaylistMenuController.unsavedName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212782206977
+    m_Key: PlaylistMenu.PlaylistMenuController.defaultName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212782206978
+    m_Key: PlaylistMenu.PlaylistMenuController.matchCountLabel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212794789888
+    m_Key: PlaylistMenu.PlaylistMenuController.mapWithVariantFormat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212794789889
+    m_Key: PlaylistMenu.PlaylistMenuController.savingText
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212798984192
+    m_Key: PlaylistMenu.PlaylistMenuController.savedFormat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212798984193
+    m_Key: PlaylistMenu.PlaylistMenuController.saveFailedText
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212798984194
+    m_Key: PlaylistMenu.PlaylistMenuController.nameTitle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212866093056
+    m_Key: PlaylistMenu.EventSystemGlyphText.template
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212866093057
+    m_Key: PlaylistMenu.EventSystemGlyphText.template.2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212866093058
+    m_Key: PlaylistMenu.EventSystemGlyphText.template.3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212891258880
+    m_Key: PlaylistMenu.OnScreenKeyboard.shiftLabel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212891258881
+    m_Key: PlaylistMenu.OnScreenKeyboard.spaceLabel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212891258882
+    m_Key: PlaylistMenu.OnScreenKeyboard.deleteLabel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212891258883
+    m_Key: PlaylistMenu.OnScreenKeyboard.doneLabel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212891258884
+    m_Key: PlaylistMenu.OnScreenKeyboard.counterFormat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 212920619008
+    m_Key: PlaylistMenu.EventSystemGlyphText.template.4
+    m_Metadata:
+      m_Items: []
+  - m_Id: 363869425664
+    m_Key: JoinUI-1.CALLSIGN
+    m_Metadata:
+      m_Items: []
+  - m_Id: 363928145920
+    m_Key: JoinUI-1.Agility
+    m_Metadata:
+      m_Items: []
+  - m_Id: 363928145921
+    m_Key: JoinUI-1.Dmg
+    m_Metadata:
+      m_Items: []
+  - m_Id: 363932340224
+    m_Key: JoinUI-1.Fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 363932340225
+    m_Key: JoinUI-1.Hp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 363978477568
+    m_Key: JoinUI-1.SetYourCallsign
+    m_Metadata:
+      m_Items: []
+  - m_Id: 363978477569
+    m_Key: JoinUI-1.CallsignAce
+    m_Metadata:
+      m_Items: []
+  - m_Id: 384153079808
+    m_Key: ShipBlips.Speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 397201559552
+    m_Key: Timer.9959
+    m_Metadata:
+      m_Items: []
+  - m_Id: 401949511680
+    m_Key: BotSetup.MatchRoster
+    m_Metadata:
+      m_Items: []
+  - m_Id: 401953705984
+    m_Key: BotSetup.MatchSettings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 407653765120
+    m_Key: GameModeSelect.Players
+    m_Metadata:
+      m_Items: []
+  - m_Id: 407666348032
+    m_Key: GameModeSelect.Format
+    m_Metadata:
+      m_Items: []
+  - m_Id: 407666348033
+    m_Key: GameModeSelect.WinCondition
+    m_Metadata:
+      m_Items: []
+  - m_Id: 407666348034
+    m_Key: GameModeSelect.SelectGameMode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 414255599616
+    m_Key: JoinMenu.NOPLAYERSCONNECTED
+    m_Metadata:
+      m_Items: []
+  - m_Id: 414284959744
+    m_Key: JoinMenu.AWAITINGPILOT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 421440442368
+    m_Key: PlaylistMenu.Playlist
+    m_Metadata:
+      m_Items: []
+  - m_Id: 719336689664
+    m_Key: JoinUI-1.Ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 742141120512
+    m_Key: SplitScreenPlayerUi.Th
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 2003796429262815375
+  references:
+    version: 2
+    RefIds:
+    - rid: 2003796429262815375
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1791715827409

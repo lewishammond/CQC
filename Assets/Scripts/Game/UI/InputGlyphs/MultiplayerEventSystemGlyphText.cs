@@ -2,6 +2,8 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
+using CQC.Game.Localization;
+using UnityEngine.Localization;
 
 namespace CQC.Game.UI.InputGlyphs
 {
@@ -15,8 +17,7 @@ namespace CQC.Game.UI.InputGlyphs
         [SerializeField] private TMP_Text text;
         [SerializeField] private MultiplayerEventSystem eventSystem;
         [SerializeField] private InputGlyphCatalog catalog;
-        [TextArea]
-        [SerializeField] private string template = "Press [Input:UI/Select] to start";
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString templateText = new();
         [SerializeField, SingleGlyphSet] private InputGlyphSet previewControllerType;
 
         private PlayerInput playerInput;
@@ -24,12 +25,14 @@ namespace CQC.Game.UI.InputGlyphs
         private void OnEnable()
         {
             ControlGlyphs.ControlsChanged += Refresh;
+            LocaleEvents.Changed += Refresh;
             Refresh();
         }
 
         private void OnDisable()
         {
             ControlGlyphs.ControlsChanged -= Refresh;
+            LocaleEvents.Changed -= Refresh;
             UnsubscribeFromPlayerInput();
         }
 
@@ -42,7 +45,7 @@ namespace CQC.Game.UI.InputGlyphs
 
             RefreshPlayerInputSubscription();
 
-            if (!InputGlyphTextFormatter.TryGetAsset(template, playerInput, catalog,
+            if (!InputGlyphTextFormatter.TryGetAsset(templateText.Resolve(), playerInput, catalog,
                     previewControllerType, out var asset))
             {
                 return;
@@ -50,7 +53,7 @@ namespace CQC.Game.UI.InputGlyphs
 
             text.spriteAsset = asset;
             text.text = InputGlyphTextFormatter.Replace(
-                template, playerInput, catalog, previewControllerType);
+                templateText.Resolve(), playerInput, catalog, previewControllerType);
         }
 
         private void RefreshPlayerInputSubscription()
