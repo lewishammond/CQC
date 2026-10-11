@@ -2,7 +2,10 @@
     "name": "CQC.Game.GameModes.Implementations",
     "rootNamespace": "CQC.Game.GameModes",
     "references": [
-        "CQC.Game.GameModes"
+        "CQC.Game.GameModes",
+        "CQC.Game.GameModes.Modes.Rules",
+        "CQC.Game.GameModes.MatchContext",
+        "CQC.Game.Utils.Singleton"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -3,6 +3,8 @@
   "rootNamespace": "CQC.Game.GameModes.Editor",
   "references": [
     "CQC.Game.GameModes",
+    "CQC.Game.GameModes.Implementations",
+    "CQC.Game.GameModes.Modes.Rules",
     "CQC.Game.Maps",
     "CQC.Game.Animation",
     "CQC.Game.Animation.Editor"

@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 
 namespace CQC.Game.GameModes
@@ -8,5 +8,6 @@ namespace CQC.Game.GameModes
         public Awaitable PrepareGameMode(); 
         public bool ShouldEndMatch();
         public void TickGameMode();
+        public void EndGameMode();
     }
 }

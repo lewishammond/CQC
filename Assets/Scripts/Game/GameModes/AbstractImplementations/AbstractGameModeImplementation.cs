@@ -1,14 +1,22 @@
-﻿using System;
+using System;
 using System.Collections;
+using System.Collections.Generic;
 using CQC.Game.GameModes.Game.GameModes.Implementations;
+using CQC.Game.GameModes.Modes.Rules;
 using UnityEngine;
 
 namespace CQC.Game.GameModes
 {
     public abstract class AbstractGameModeImplementation : ScriptableObject, IGameModeImplementation, IMustCreateRuntimeInstance
     {
+        [SerializeReference, MatchRulePicker] protected List<IMatchRule> rules = new();
+        
         protected const string EditorMenuLocation = "CQC/Game Mode/Impl/";
         private bool m_IsRuntimeInstance;
+        private MatchRuleContext m_BoundContext;
+
+        /// <summary>The bound match's rule context; null outside a match. Use it to read scoreboards.</summary>
+        protected MatchRuleContext RuleContext => m_BoundContext;
 
         public T CreateRuntimeInstance<T>(T asset)
             where T : AbstractGameModeImplementation
@@ -49,8 +57,45 @@ namespace CQC.Game.GameModes
             EnsureRuntimeInstance();
 
             await Awaitable.MainThreadAsync();
-            
+
+            MatchContext match = MatchContext.Instance;
+            if (match == null)
+                throw new InvalidOperationException($"{name}: no {nameof(MatchContext)} in the loaded scene.");
+
+            BindRules(new MatchRuleContext(match, CreateScoreboard()));
+
             await PrepareGameMode_Internal();
+        }
+
+        public void EndGameMode()
+        {
+            EnsureRuntimeInstance();
+            UnbindRules();
+        }
+
+        // Safety net: a runtime instance destroyed mid-match must not leave handlers on MatchContext.
+        private void OnDestroy() => UnbindRules();
+
+        private void BindRules(MatchRuleContext ctx)
+        {
+            if (m_BoundContext != null)
+                throw new InvalidOperationException($"{name}: rules are already bound.");
+
+            m_BoundContext = ctx;
+            foreach (IMatchRule rule in rules)
+                rule?.Bind(ctx);
+        }
+
+        private void UnbindRules()
+        {
+            if (m_BoundContext == null)
+                return;
+
+            // Unbind in reverse so rules that depend on earlier ones tear down first.
+            for (int i = rules.Count - 1; i >= 0; i--)
+                rules[i]?.Unbind(m_BoundContext);
+
+            m_BoundContext = null;
         }
 
         public bool ShouldEndMatch()
@@ -65,6 +110,8 @@ namespace CQC.Game.GameModes
             TickGameMode_Internal();
         }
         
+        /// <summary>Creates this mode's scoreboard, e.g. int for kill-based modes, float for timed modes.</summary>
+        protected abstract IScoreboard CreateScoreboard();
         protected abstract Awaitable PrepareGameMode_Internal();
         protected abstract bool ShouldEndMatch_Internal();
         protected abstract void TickGameMode_Internal();

@@ -1,4 +1,5 @@
 using CQC.Game.GameModes;
+using CQC.Game.GameModes.Modes.Rules;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -9,6 +10,7 @@ namespace CQC.Game.Loading.Tests
         private sealed class TestImplementation : AbstractGameModeImplementation
         {
             protected override Awaitable PrepareGameMode_Internal() => Awaitable.EndOfFrameAsync();
+            protected override IScoreboard CreateScoreboard() => new IntScoreboard<int>();
             protected override bool ShouldEndMatch_Internal() => false;
             protected override void TickGameMode_Internal() { }
         }
