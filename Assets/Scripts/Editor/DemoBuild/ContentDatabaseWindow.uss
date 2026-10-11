@@ -440,8 +440,56 @@
     margin-right: 4px;
 }
 
-.cdb-inspector {
-    padding: 0;
+.cdb-actions--detail > Button {
+    padding: 3px 10px;
+    border-radius: 4px;
+}
+
+.cdb-preview--mode {
+    width: 64px;
+    height: 64px;
+}
+
+.cdb-preview--mode > Label {
+    font-size: 20px;
+}
+
+/* Inspector and implementation sit in matching panels so their labels line up. */
+.cdb-inspector,
+.cdb-panel {
+    padding: 6px 8px 8px 8px;
+    border-radius: 6px;
+    background-color: var(--cdb-surface);
+}
+
+.cdb-inspector .unity-header-drawer__label {
+    margin-top: 10px;
+    padding-bottom: 2px;
+    color: var(--cdb-accent);
+    font-size: 11px;
+}
+
+.cdb-panel-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.cdb-panel-message {
+    flex-grow: 1;
+    flex-shrink: 1;
+    white-space: normal;
+    color: var(--cdb-muted);
+}
+
+.cdb-secondary-field > .unity-label {
+    color: var(--cdb-muted);
+}
+
+.cdb-badge--warn {
+    opacity: 1;
+    border-color: rgba(240, 180, 60, 0.8);
+    background-color: rgba(240, 180, 60, 0.18);
+    color: rgb(240, 190, 90);
 }
 
 /* ---------- empty states ---------- */
@@ -489,4 +537,9 @@
 
 .cdb-variant > Toggle {
     -unity-font-style: bold;
+}
+
+.cdb-danger:hover {
+    background-color: rgba(230, 80, 80, 0.3);
+    color: rgb(255, 150, 150);
 }

@@ -34,7 +34,6 @@ MonoBehaviour:
     m_LocalVariables: []
   variants:
   - {fileID: 11400000, guid: 3296c840470525d46955d0daaf1d18ae, type: 2}
-  - {fileID: 11400000, guid: 98eaeac97c575194a9a8783f76fdbf25, type: 2}
   inRelease: 4
   themeColor: {r: 0.21176471, g: 0.47058824, b: 0.70980394, a: 1}
   previewVideo: {fileID: 0}
@@ -58,11 +57,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  displayName: Test Map
-  description: Weave through a ring of drifting rocks. Tight lanes reward precise flying; the open centre punishes hesitation.
-  tags:
-  - Asteroids
-  - Tight Lanes
   references:
     version: 2
     RefIds: []

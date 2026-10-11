@@ -35,7 +35,7 @@ namespace CQC.Game.GameModes
             return (T)(object)CreateRuntimeInstance(gameModeImplementation);
         }
 
-        protected void EnsureRuntimeInstance()
+        private void EnsureRuntimeInstance()
         {
             if (Application.isPlaying && !m_IsRuntimeInstance)
             {

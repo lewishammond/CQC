@@ -503,7 +503,7 @@ namespace CQC.Editor.DemoBuild
         private VisualElement BuildModeCard(GameModeDescription mode)
         {
             var card = Card(mode);
-            card.Add(Thumbnail(null, string.IsNullOrEmpty(mode.ShortName) ? "?" : mode.ShortName));
+            card.Add(ModeThumbnail(mode));
 
             var body = new VisualElement();
             body.AddToClassList("cdb-card-body");
@@ -713,7 +713,14 @@ namespace CQC.Editor.DemoBuild
             var header = new VisualElement();
             header.AddToClassList("cdb-detail-header");
 
-            if (selected is ShipDefinition or Map)
+            if (selected is GameModeDescription selectedMode)
+            {
+                var preview = ModeThumbnail(selectedMode);
+                preview.AddToClassList("cdb-preview");
+                preview.AddToClassList("cdb-preview--mode");
+                header.Add(preview);
+            }
+            else if (selected is ShipDefinition or Map)
             {
                 var preview = new VisualElement();
                 preview.AddToClassList("cdb-preview");
@@ -734,6 +741,7 @@ namespace CQC.Editor.DemoBuild
 
             var actions = new VisualElement();
             actions.AddToClassList("cdb-actions");
+            actions.AddToClassList("cdb-actions--detail");
             var target = selected;
             actions.Add(new Button(() => EditorGUIUtility.PingObject(target)) { text = "Ping" });
             actions.Add(new Button(() => Selection.activeObject = target) { text = "Select" });
@@ -757,6 +765,9 @@ namespace CQC.Editor.DemoBuild
             var serialized = new SerializedObject(selected);
             var inspector = new InspectorElement(serialized);
             inspector.AddToClassList("cdb-inspector");
+            HideScriptField(inspector);
+            if (selected is GameModeDescription)
+                detail.Add(SectionHeader("Description"));
             // Keep the cards (name, sprite, stats, badges, warnings) in sync with edits made here.
             inspector.TrackSerializedObjectValue(serialized, _ => RebuildList());
             detail.Add(inspector);
@@ -768,26 +779,27 @@ namespace CQC.Editor.DemoBuild
         /// <summary>The registry entry that links the mode to the implementation that runs it.</summary>
         private void AddImplementationDetail(GameModeDescription mode)
         {
-            detail.Add(SectionHeader("Implementation"));
+            var implementation = implementationRegistry != null ? implementationRegistry.GetImplementation(mode) : null;
 
-            var registryField = new ObjectField("Registry")
-            {
-                objectType = typeof(GameModeImplementationRegistry),
-                allowSceneObjects = false,
-                value = implementationRegistry,
-                tooltip = "Registry that links game mode descriptions to their implementations"
-            };
-            registryField.RegisterValueChangedCallback(evt =>
-            {
-                implementationRegistry = evt.newValue as GameModeImplementationRegistry;
-                RebuildList();
-                RebuildDetail();
-            });
-            detail.Add(registryField);
+            var section = SectionHeader("Implementation");
+            var status = new Label(implementation != null ? "LINKED" : "MISSING");
+            status.AddToClassList("cdb-badge");
+            status.AddToClassList(implementation != null ? "cdb-badge--on" : "cdb-badge--warn");
+            section.Add(status);
+            detail.Add(section);
+
+            var panel = new VisualElement();
+            panel.AddToClassList("cdb-panel");
+            detail.Add(panel);
 
             if (implementationRegistry == null)
             {
-                detail.Add(new Button(() =>
+                var row = new VisualElement();
+                row.AddToClassList("cdb-panel-row");
+                var message = new Label("No implementation registry found. Modes can't start without one.");
+                message.AddToClassList("cdb-panel-message");
+                row.Add(message);
+                var create = new Button(() =>
                 {
                     var created = CreateAsset<GameModeImplementationRegistry>(GameModeFolder, "GameModeImplementationRegistry");
                     if (created == null)
@@ -795,7 +807,10 @@ namespace CQC.Editor.DemoBuild
                     implementationRegistry = created;
                     RebuildList();
                     RebuildDetail();
-                }) { text = "Create Registry" });
+                }) { text = "Create Registry" };
+                create.AddToClassList("cdb-primary");
+                row.Add(create);
+                panel.Add(row);
                 return;
             }
 
@@ -803,9 +818,10 @@ namespace CQC.Editor.DemoBuild
             {
                 objectType = typeof(AbstractGameModeImplementation),
                 allowSceneObjects = false,
-                value = implementationRegistry.GetImplementation(mode),
+                value = implementation,
                 tooltip = "Runs this mode in a match. Stored in the registry, not on the description"
             };
+            implementationField.AddToClassList(BaseField<Object>.alignedFieldUssClassName);
             var registry = implementationRegistry;
             implementationField.RegisterValueChangedCallback(evt =>
             {
@@ -815,7 +831,24 @@ namespace CQC.Editor.DemoBuild
                 RebuildList();
                 RebuildDetail();
             });
-            detail.Add(implementationField);
+            panel.Add(implementationField);
+
+            var registryField = new ObjectField("Registry")
+            {
+                objectType = typeof(GameModeImplementationRegistry),
+                allowSceneObjects = false,
+                value = implementationRegistry,
+                tooltip = "Registry that links game mode descriptions to their implementations"
+            };
+            registryField.AddToClassList(BaseField<Object>.alignedFieldUssClassName);
+            registryField.AddToClassList("cdb-secondary-field");
+            registryField.RegisterValueChangedCallback(evt =>
+            {
+                implementationRegistry = evt.newValue as GameModeImplementationRegistry;
+                RebuildList();
+                RebuildDetail();
+            });
+            panel.Add(registryField);
         }
 
         /// <summary>Each variant's inspector inline, then the game modes that allow the map.</summary>
@@ -848,6 +881,10 @@ namespace CQC.Editor.DemoBuild
                             EditorSceneManager.OpenScene(scenePath);
                     }) { text = "Open Scene" });
                 }
+                var index = i;
+                var remove = new Button(() => RemoveVariant(map, index)) { text = "Remove", tooltip = "Remove this variant from the map" };
+                remove.AddToClassList("cdb-danger");
+                actions.Add(remove);
                 foldout.Add(actions);
 
                 var warnings = new List<string>();
@@ -862,6 +899,7 @@ namespace CQC.Editor.DemoBuild
                 var serialized = new SerializedObject(variant);
                 var inspector = new InspectorElement(serialized);
                 inspector.AddToClassList("cdb-inspector");
+                HideScriptField(inspector);
                 inspector.TrackSerializedObjectValue(serialized, _ => RebuildList());
                 foldout.Add(inspector);
                 detail.Add(foldout);
@@ -1145,6 +1183,18 @@ namespace CQC.Editor.DemoBuild
             return button;
         }
 
+        /// <summary>The mode's short name on a tile tinted with its theme colour.</summary>
+        private static VisualElement ModeThumbnail(GameModeDescription mode)
+        {
+            var thumb = Thumbnail(null, string.IsNullOrEmpty(mode.ShortName) ? "?" : mode.ShortName);
+            var theme = mode.ThemeColor;
+            thumb.style.backgroundColor = new Color(theme.r, theme.g, theme.b, 0.18f);
+            thumb.style.borderBottomColor = theme;
+            thumb.style.borderBottomWidth = 3;
+            thumb.Q<Label>().style.color = Color.Lerp(theme, Color.white, 0.35f);
+            return thumb;
+        }
+
         private static VisualElement Thumbnail(Sprite sprite, string text)
         {
             var thumb = new VisualElement();
@@ -1253,6 +1303,37 @@ namespace CQC.Editor.DemoBuild
                 }
             }
         }
+
+        /// <summary>Removes the variant at <paramref name="index"/> from the map, optionally deleting its asset too.</summary>
+        private void RemoveVariant(Map map, int index)
+        {
+            var variant = map.Variants[index];
+            var choice = EditorUtility.DisplayDialogComplex("Remove Variant",
+                $"Remove '{variant.VariantName}' from {DisplayName(map)}?",
+                "Remove", "Cancel", "Remove and Delete Asset");
+            if (choice == 1)
+                return;
+
+            var so = new SerializedObject(map);
+            var variants = so.FindProperty("variants");
+            variants.DeleteArrayElementAtIndex(index);
+            so.ApplyModifiedProperties();
+
+            if (choice == 2)
+                AssetDatabase.DeleteAsset(AssetDatabase.GetAssetPath(variant));
+
+            RebuildList();
+            RebuildDetail();
+        }
+
+        /// <summary>Hides the read-only Script field; the window already says what the asset is.</summary>
+        private static void HideScriptField(InspectorElement inspector) =>
+            inspector.RegisterCallback<GeometryChangedEvent>(_ =>
+            {
+                var script = inspector.Q<PropertyField>("PropertyField:m_Script");
+                if (script != null)
+                    script.style.display = DisplayStyle.None;
+            });
 
         private static VisualElement SectionHeader(string text)
         {

@@ -50,9 +50,6 @@ namespace CQC.Game.Loading
             if (!await SpawnPlayerShipsAsync(loadingParams, loadingParams.Map.Scene.LoadedScene))
                 return;
             
-            
-            
-            
             SetLoadingState(LoadingState.PreparingGameMode, loadingParams.GameModeDescription.Name);
 
             var gameMode = loadingParams.GameModeImplementationPrefab;
