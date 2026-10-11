@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using CQC.Game.GameModes;
+using CQC.Game.GameModes.Modes.Rules;
 using CQC.Game.Maps;
 using CQC.Game.Playlists;
 using CQC.Game.ShipDefinition;
@@ -28,6 +29,7 @@ namespace CQC.Game.Loading
         private readonly System.Random m_Random = new();
         private BotSettings m_Bots = new();
         private MatchSettings m_Match = new();
+        private MatchRuleOverrides m_RuleOverrides = new();
 
         /// <summary>True once a game mode has been chosen or the playlist has entries, i.e. there is a match waiting to be loaded.</summary>
         public static bool HasPendingGame => s_Instance != null && (s_Instance.m_GameMode != null || !s_Instance.m_Playlist.IsEmpty);
@@ -51,6 +53,9 @@ namespace CQC.Game.Loading
 
         /// <summary>Rules chosen on the Match Settings screen. Kept between matches so the choices carry over.</summary>
         public static MatchSettings Match => GetOrCreate().m_Match;
+
+        /// <summary>Game-mode rule values (time limit, kill limit, ...) chosen in the menus, keyed by rule ID. Kept between matches.</summary>
+        public static MatchRuleOverrides RuleOverrides => GetOrCreate().m_RuleOverrides;
 
         /// <summary>Total player counts (humans + bots) the active playlist allows; <see cref="PlayerRange.Any"/> without one.</summary>
         public static PlayerRange AllowedPlayerCounts
@@ -128,6 +133,7 @@ namespace CQC.Game.Loading
 
             loadingParams.Bots = bots;
             loadingParams.Match = info.m_Match.Clone();
+            loadingParams.RuleOverrides = info.m_RuleOverrides.Clone();
 
             foreach (var player in playerDatabase.Players)
             {
@@ -184,6 +190,7 @@ namespace CQC.Game.Loading
             info.m_PlaylistIndex = 0;
             info.m_Bots = new BotSettings();
             info.m_Match = new MatchSettings();
+            info.m_RuleOverrides = new MatchRuleOverrides();
 
             if (Application.isPlaying)
                 Destroy(info.gameObject);

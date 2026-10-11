@@ -560,6 +560,26 @@ MonoBehaviour:
     m_Localized: th
     m_Metadata:
       m_Items: []
+  - m_Id: 140520139698176
+    m_Localized: Time Limit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 140528494751744
+    m_Localized: Kill Limit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 140531623702528
+    m_Localized: <size=125%>[Input:UI/EditRules]</size> Rules
+    m_Metadata:
+      m_Items: []
+  - m_Id: 140536690421760
+    m_Localized: '{0} Rules'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 142398495830016
+    m_Localized: <size=125%>[Input:UI/Cancel]</size> Discard
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

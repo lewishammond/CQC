@@ -9,14 +9,13 @@ namespace CQC.Game.GameModes
 {
     public abstract class AbstractGameModeImplementation : ScriptableObject, IGameModeImplementation, IMustCreateRuntimeInstance
     {
-        [SerializeReference, MatchRulePicker] protected List<IMatchRule> rules = new();
+        [SerializeField] private RuleStore ruleStore = new();
         
         protected const string EditorMenuLocation = "CQC/Game Mode/Impl/";
         private bool m_IsRuntimeInstance;
-        private MatchRuleContext m_BoundContext;
 
         /// <summary>The bound match's rule context; null outside a match. Use it to read scoreboards.</summary>
-        protected MatchRuleContext RuleContext => m_BoundContext;
+        protected MatchRuleContext RuleContext => ruleStore.BoundContext;
 
         public T CreateRuntimeInstance<T>(T asset)
             where T : AbstractGameModeImplementation
@@ -62,7 +61,7 @@ namespace CQC.Game.GameModes
             if (match == null)
                 throw new InvalidOperationException($"{name}: no {nameof(MatchContext)} in the loaded scene.");
 
-            BindRules(new MatchRuleContext(match, CreateScoreboard()));
+            ruleStore.Bind(new MatchRuleContext(match, CreateScoreboard()), GetType());
 
             await PrepareGameMode_Internal();
         }
@@ -70,32 +69,48 @@ namespace CQC.Game.GameModes
         public void EndGameMode()
         {
             EnsureRuntimeInstance();
-            UnbindRules();
+            ruleStore.Unbind();
         }
 
         // Safety net: a runtime instance destroyed mid-match must not leave handlers on MatchContext.
-        private void OnDestroy() => UnbindRules();
+        private void OnDestroy() => ruleStore?.Unbind();
 
-        private void BindRules(MatchRuleContext ctx)
+        /// <summary>
+        /// Fills <paramref name="results"/> with every setting players may change, in rule order, for menus to list.
+        /// The settings write straight into this object's rules, so menus must call it on a scratch copy
+        /// (<see cref="CreateSettingsPreview"/>), never on the asset.
+        /// </summary>
+        public void GetRuleSettings(List<RuleSetting> results) => ruleStore.GetSettings(results);
+
+        /// <summary>
+        /// A throwaway copy for menus to read and step settings on without touching the asset. Destroy it when done.
+        /// </summary>
+        public AbstractGameModeImplementation CreateSettingsPreview()
         {
-            if (m_BoundContext != null)
-                throw new InvalidOperationException($"{name}: rules are already bound.");
-
-            m_BoundContext = ctx;
-            foreach (IMatchRule rule in rules)
-                rule?.Bind(ctx);
+            var preview = Instantiate(this);
+            preview.name = name;
+            preview.hideFlags = HideFlags.DontSave;
+            return preview;
         }
 
-        private void UnbindRules()
+        /// <summary>Applies player-chosen rule values. Runtime instances only, and only before the match starts.</summary>
+        public void ApplyRuleOverrides(MatchRuleOverrides overrides)
         {
-            if (m_BoundContext == null)
-                return;
+            if (!m_IsRuntimeInstance)
+                throw new InvalidOperationException($"{name}: rule overrides must be applied to a runtime instance, not the asset.");
+            ruleStore.ApplyOverrides(overrides);
+        }
 
-            // Unbind in reverse so rules that depend on earlier ones tear down first.
-            for (int i = rules.Count - 1; i >= 0; i--)
-                rules[i]?.Unbind(m_BoundContext);
+        /// <summary>The first rule of type <typeparamref name="T"/>; throws if absent. Use for [RequireMatchRule] rules.</summary>
+        protected T GetRule<T>() where T : class, IMatchRule => ruleStore.Get<T>();
 
-            m_BoundContext = null;
+        protected bool TryGetRule<T>(out T rule) where T : class, IMatchRule => ruleStore.TryGet(out rule);
+
+        // Re-adds required rules removed or swapped in the inspector.
+        protected virtual void OnValidate()
+        {
+            ruleStore ??= new RuleStore();
+            ruleStore.AddMissingRequired(GetType());
         }
 
         public bool ShouldEndMatch()

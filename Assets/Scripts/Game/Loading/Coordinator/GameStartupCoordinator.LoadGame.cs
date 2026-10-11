@@ -59,6 +59,7 @@ namespace CQC.Game.Loading
                     mustCreate.CreateRuntimeInstance(loadingParams.GameModeImplementationPrefab);
             }
 
+            gameMode.ApplyRuleOverrides(loadingParams.RuleOverrides);
             await gameMode.PrepareGameMode();
 
             await CompleteLoadingAsync(loadingParams.Map.Scene);

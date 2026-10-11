@@ -4,7 +4,9 @@
     "references": [
         "GUID:b1d315fbbba5487ba3c1ba33ec69bd3f",
         "CQC.Game.GameModes.Rules",
-        "CQC.Game.Player"
+        "CQC.Game.Player",
+        "Unity.Localization",
+        "CQC.Game.Localization"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

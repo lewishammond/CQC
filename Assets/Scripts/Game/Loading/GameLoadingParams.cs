@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using CQC.Game.GameModes;
+using CQC.Game.GameModes.Modes.Rules;
 using CQC.Game.Maps;
 using CQC.Game.Playlists;
 using CQC.Game.ShipDefinition;
@@ -23,6 +24,8 @@ namespace CQC.Game.Loading
         public BotSettings Bots = new();
         /// <summary>Rules for every ship in the match; never null.</summary>
         public MatchSettings Match = new();
+        /// <summary>Player-chosen game-mode rule values (time limit, kill limit, ...); never null.</summary>
+        public MatchRuleOverrides RuleOverrides = new();
 
         private readonly IPlayerDatabase m_PlayerDatabase;
         private Dictionary<IPlayer, IShipDefinition> m_PlayersToShips;

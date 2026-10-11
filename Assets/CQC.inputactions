@@ -413,6 +413,16 @@
                     "priority": 0
                 },
                 {
+                    "name": "EditRules",
+                    "type": "Button",
+                    "id": "67d2fd8c-e0f8-4f8c-a313-83c0a99eb5a7",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
                     "name": "Remove",
                     "type": "Button",
                     "id": "2918dc51-a615-46ca-9f62-5bb0cabf00c6",
@@ -960,6 +970,28 @@
                     "processors": "",
                     "groups": ";Gamepad",
                     "action": "Save",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "6570674e-c05c-421c-8b4d-f150e0b09d6b",
+                    "path": "<Gamepad>/buttonNorth",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Gamepad",
+                    "action": "EditRules",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "3f520bb7-b8d9-4431-a744-0b6aa95599c9",
+                    "path": "<Keyboard>/r",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "EditRules",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

@@ -3,7 +3,8 @@
     "rootNamespace": "CQC.Game.GameModes.Modes.Rules",
     "references": [
         "CQC.Game.GameModes.MatchContext",
-        "CQC.Game.Player"
+        "CQC.Game.Player",
+        "Unity.Localization"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

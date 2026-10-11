@@ -555,6 +555,26 @@ MonoBehaviour:
     m_Key: SplitScreenPlayerUi.Th
     m_Metadata:
       m_Items: []
+  - m_Id: 140520139698176
+    m_Key: Rules.TimeLimit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 140528494751744
+    m_Key: Rules.KillLimit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 140531623702528
+    m_Key: GameModeSelect.Rules.OpenHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 140536690421760
+    m_Key: Rules.TitleFormat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 142398495830016
+    m_Key: GameModeSelect.Rules.DiscardHint
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

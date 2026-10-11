@@ -1,0 +1,129 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace CQC.Game.GameModes.Modes.Rules
+{
+    /// <summary>
+    /// A game mode's rules: the serialized list, lookups, player settings and overrides, required-rule enforcement
+    /// (<see cref="RequireMatchRuleAttribute"/>), and binding to a match. Owned by the game-mode implementation, which
+    /// delegates to it.
+    /// </summary>
+    [Serializable]
+    public sealed class RuleStore
+    {
+        [SerializeReference, MatchRulePicker] private List<IMatchRule> rules = new();
+
+        [NonSerialized] private MatchRuleContext m_BoundContext;
+
+        /// <summary>The bound match's context; null outside a match.</summary>
+        public MatchRuleContext BoundContext => m_BoundContext;
+        public bool IsBound => m_BoundContext != null;
+        public IReadOnlyList<IMatchRule> Rules => rules;
+
+        /// <summary>The first rule of type <typeparamref name="T"/>; throws if absent. Use for [RequireMatchRule] rules.</summary>
+        public T Get<T>() where T : class, IMatchRule
+        {
+            if (TryGet(out T rule))
+                return rule;
+
+            throw new InvalidOperationException($"Missing required rule {typeof(T).Name}.");
+        }
+
+        public bool TryGet<T>(out T rule) where T : class, IMatchRule
+        {
+            foreach (IMatchRule candidate in rules)
+            {
+                if (candidate is T typed)
+                {
+                    rule = typed;
+                    return true;
+                }
+            }
+
+            rule = null;
+            return false;
+        }
+
+        /// <summary>Fills <paramref name="results"/> with every player-changeable setting, in rule order.</summary>
+        public void GetSettings(List<RuleSetting> results)
+        {
+            results.Clear();
+            foreach (IMatchRule rule in rules)
+            {
+                if (rule is IModifiableRule modifiable)
+                    modifiable.GetSettings(results);
+            }
+        }
+
+        /// <summary>Writes player-chosen values into the rules. Only before binding.</summary>
+        public void ApplyOverrides(MatchRuleOverrides overrides)
+        {
+            if (IsBound)
+                throw new InvalidOperationException("Rule overrides must be applied before the match starts.");
+            if (overrides == null || overrides.Count == 0)
+                return;
+
+            var settings = new List<RuleSetting>();
+            GetSettings(settings);
+            foreach (RuleSetting setting in settings)
+                overrides.ApplyTo(setting);
+        }
+
+        /// <summary>Adds any rule <paramref name="ownerType"/> requires but lacks. Call from the owner's OnValidate.</summary>
+        public void AddMissingRequired(Type ownerType)
+        {
+            rules ??= new List<IMatchRule>();
+            foreach (RequireMatchRuleAttribute required in Required(ownerType))
+            {
+                if (!Has(required.RuleType))
+                    rules.Add((IMatchRule)Activator.CreateInstance(required.RuleType));
+            }
+        }
+
+        /// <summary>Binds every rule to <paramref name="ctx"/>; throws if a rule <paramref name="ownerType"/> requires is missing.</summary>
+        public void Bind(MatchRuleContext ctx, Type ownerType)
+        {
+            if (ctx == null)
+                throw new ArgumentNullException(nameof(ctx));
+            if (IsBound)
+                throw new InvalidOperationException("Rules are already bound.");
+
+            foreach (RequireMatchRuleAttribute required in Required(ownerType))
+            {
+                if (!Has(required.RuleType))
+                    throw new InvalidOperationException($"{ownerType.Name} is missing required rule {required.RuleType.Name}.");
+            }
+
+            m_BoundContext = ctx;
+            foreach (IMatchRule rule in rules)
+                rule?.Bind(ctx);
+        }
+
+        public void Unbind()
+        {
+            if (!IsBound)
+                return;
+
+            // Unbind in reverse so rules that depend on earlier ones tear down first.
+            for (int i = rules.Count - 1; i >= 0; i--)
+                rules[i]?.Unbind(m_BoundContext);
+
+            m_BoundContext = null;
+        }
+
+        private bool Has(Type ruleType)
+        {
+            foreach (IMatchRule rule in rules)
+            {
+                if (rule != null && ruleType.IsInstanceOfType(rule))
+                    return true;
+            }
+
+            return false;
+        }
+
+        private static object[] Required(Type ownerType)
+            => ownerType.GetCustomAttributes(typeof(RequireMatchRuleAttribute), true);
+    }
+}

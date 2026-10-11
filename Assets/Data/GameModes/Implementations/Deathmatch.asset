@@ -12,3 +12,42 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a8cad27411444e30ab7031de599b680c, type: 3}
   m_Name: Deathmatch
   m_EditorClassIdentifier: CQC.Game.GameModes::CQC.Game.GameModes.Implementations.Deathmatch
+  ruleStore:
+    rules:
+    - rid: 2003796436641907371
+    - rid: 2003796436641907372
+  references:
+    version: 2
+    RefIds:
+    - rid: 2003796436641907371
+      type: {class: TimeLimitRule, ns: CQC.Game.GameModes.Modes.Rules, asm: CQC.Game.GameModes.Modes.Rules}
+      data:
+        durationSeconds: 300
+        minSeconds: 60
+        maxSeconds: 1200
+        stepSeconds: 60
+        labelText:
+          m_TableReference:
+            m_TableCollectionName: UI
+          m_TableEntryReference:
+            m_KeyId: 0
+            m_Key: Rules.TimeLimit
+          m_FallbackState: 0
+          m_WaitForCompletion: 0
+          m_LocalVariables: []
+    - rid: 2003796436641907372
+      type: {class: KillLimitRule, ns: CQC.Game.GameModes.Modes.Rules, asm: CQC.Game.GameModes.Modes.Rules}
+      data:
+        killLimit: 20
+        minKills: 5
+        maxKills: 100
+        stepKills: 5
+        labelText:
+          m_TableReference:
+            m_TableCollectionName: UI
+          m_TableEntryReference:
+            m_KeyId: 0
+            m_Key: Rules.KillLimit
+          m_FallbackState: 0
+          m_WaitForCompletion: 0
+          m_LocalVariables: []
