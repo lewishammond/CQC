@@ -3,6 +3,7 @@ using CQC.Game.UI.Palette;
 using DG.Tweening;
 using Shapes;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 
 namespace CQC.Game.UI.MatchIntro
 {
@@ -81,13 +82,44 @@ namespace CQC.Game.UI.MatchIntro
             seq.Insert(delay, DOTween.To(() => reticle.RingScale, v => reticle.RingScale = v, 1f, j.partIn).SetEase(Ease.OutCubic));
             seq.Insert(delay, DOTween.To(() => reticle.SpinSpeed, v => reticle.SpinSpeed = v, j.reticleIdleSpin, j.partIn * 2f)
                 .SetEase(Ease.OutCubic));
-            seq.InsertCallback(lockAt, () => onLock?.Invoke());
+            seq.InsertCallback(lockAt, () =>
+            {
+                PulseLight(reticle);
+                onLock?.Invoke();
+            });
             seq.Insert(lockAt, DOTween.To(() => reticle.Shockwave, v => reticle.Shockwave = v, 1f, j.reticleShockwave)
                 .SetEase(Ease.OutCubic));
             seq.Insert(lockAt, DOTween.To(() => reticle.LabelRise, v => reticle.LabelRise = v, 1f, j.partIn).SetEase(Ease.OutCubic));
             seq.Insert(lockAt, DOTween.To(() => reticle.TextAlpha, v => reticle.TextAlpha = v, 1f, j.partIn).SetEase(Ease.OutCubic));
             seq.Insert(lockAt, DOTween.To(() => reticle.Roll, v => reticle.Roll = v, 1f, j.callsignRoll).SetEase(Ease.Linear));
             return lockAt;
+        }
+
+        // A brief light in the pilot's colour as the ring lands; lights lit sprites around the ship.
+        private void PulseLight(Reticle reticle)
+        {
+            var j = m_Juice;
+            if (!j.landingLight || reticle.Root == null)
+                return;
+
+            var go = new GameObject("Landing Light");
+            go.transform.SetParent(reticle.Root.transform, false);
+            var light = go.AddComponent<Light2D>();
+            light.lightType = Light2D.LightType.Point;
+            light.color = reticle.Color;
+            light.intensity = 0f;
+            light.pointLightOuterRadius = reticle.Radius * j.landingLightRadius;
+            light.pointLightInnerRadius = 0f;
+            var layers = SortingLayer.layers;
+            var ids = new int[layers.Length];
+            for (int i = 0; i < layers.Length; i++)
+                ids[i] = layers[i].id;
+            light.targetSortingLayers = ids;
+
+            var seq = DOTween.Sequence().SetId(TweenId).SetUpdate(true).SetLink(go);
+            seq.Append(DOTween.To(() => light.intensity, v => light.intensity = v, j.landingLightIntensity, 0.05f));
+            seq.Append(DOTween.To(() => light.intensity, v => light.intensity = v, 0f, j.landingLightDuration).SetEase(Ease.OutCubic));
+            seq.OnComplete(() => Destroy(go));
         }
 
         /// <summary>

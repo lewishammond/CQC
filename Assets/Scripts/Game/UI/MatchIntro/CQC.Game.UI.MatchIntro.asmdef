@@ -11,7 +11,10 @@
         "Unity.Localization",
         "CQC.Game.GameModes.Rules",
         "CQC.Game.Splitscreen",
-        "CQC.Game.Menu.Transitions"
+        "CQC.Game.Menu.Transitions",
+        "CQC.Game.Background",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Universal.2D.Runtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

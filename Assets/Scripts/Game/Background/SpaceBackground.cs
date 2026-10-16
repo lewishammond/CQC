@@ -108,6 +108,24 @@ namespace CQC.Game.Background
             Subscribe(null);
         }
 
+        /// <summary>
+        /// Presentation-only: darkens the sky by <paramref name="extra"/> on top of the theme's own dimming (negative
+        /// values brighten towards it, never past full brightness). 0 restores the theme. Used by the match intro.
+        /// </summary>
+        public void SetPresentationDimming(float extra)
+        {
+            if (m_Renderer == null) m_Renderer = GetComponent<Renderer>();
+            if (m_Renderer == null) return;
+
+            float baseDimming = theme != null
+                ? theme.dimming
+                : m_Renderer.sharedMaterial != null ? m_Renderer.sharedMaterial.GetFloat(s_Dimming) : 0f;
+            m_Block ??= new MaterialPropertyBlock();
+            m_Renderer.GetPropertyBlock(m_Block);
+            m_Block.SetFloat(s_Dimming, Mathf.Clamp01(baseDimming + extra));
+            m_Renderer.SetPropertyBlock(m_Block);
+        }
+
         /// <summary>Writes the theme into this renderer's property block.</summary>
         public void Apply()
         {

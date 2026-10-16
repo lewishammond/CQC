@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using CQC.Game.GameModes.Modes.Rules;
+using CQC.Game.Background;
 using CQC.Game.Localization;
 using CQC.Game.Splitscreen;
 using CQC.Game.UI.Palette;
@@ -76,6 +77,8 @@ namespace CQC.Game.UI.MatchIntro
         private MatchIntroRequest m_Request;
         private bool m_OwnsJuice;
         private float m_Clock;
+        private readonly List<SpaceBackground> m_Backgrounds = new();
+        private float m_ArenaDim;
 
         public bool IsPlaying { get; private set; }
 
@@ -120,6 +123,8 @@ namespace CQC.Game.UI.MatchIntro
                     fx.Zoom = j.revealZoom;
                     fx.Apply();
                 }
+                if (j.arenaWakeUp)
+                    SetArenaDim(j.arenaIntroDim);
                 if (request.HoldBeforeReveal != null)
                 {
                     while (request.HoldBeforeReveal())
@@ -183,6 +188,8 @@ namespace CQC.Game.UI.MatchIntro
                 Play(goClip);
                 go.Invoke();
                 float goLength = Mathf.Max(m_Overlay.PlayGo(TextTables.Ui("Intro.Go")), m_TagDrawer.Burst());
+                if (j.arenaWakeUp)
+                    goLength = Mathf.Max(goLength, WakeArena());
                 foreach (var group in m_HudGroups)
                 {
                     if (group != null)
@@ -199,6 +206,32 @@ namespace CQC.Game.UI.MatchIntro
         }
 
         private float Elapsed => Time.unscaledTime - m_Clock;
+
+        private void SetArenaDim(float extra)
+        {
+            m_ArenaDim = extra;
+            foreach (var background in m_Backgrounds)
+            {
+                if (background != null)
+                    background.SetPresentationDimming(extra);
+            }
+        }
+
+        // GO: the sky powers on, flickering like lights coming up, then settles at its normal brightness.
+        private float WakeArena()
+        {
+            var j = m_Juice;
+            var seq = DOTween.Sequence().SetId(this).SetUpdate(true);
+            if (j.arenaWakeFlicker)
+            {
+                seq.Append(DOTween.To(() => m_ArenaDim, SetArenaDim, 0f, 0.04f));
+                seq.Append(DOTween.To(() => m_ArenaDim, SetArenaDim, j.arenaIntroDim * 0.6f, 0.05f));
+                seq.Append(DOTween.To(() => m_ArenaDim, SetArenaDim, 0f, 0.04f));
+                seq.Append(DOTween.To(() => m_ArenaDim, SetArenaDim, j.arenaIntroDim * 0.3f, 0.05f));
+            }
+            seq.Append(DOTween.To(() => m_ArenaDim, SetArenaDim, 0f, j.arenaWakeSettle).SetEase(Ease.OutCubic));
+            return seq.Duration();
+        }
 
         private void Setup(MatchIntroRequest request)
         {
@@ -217,6 +250,9 @@ namespace CQC.Game.UI.MatchIntro
                 if (ship.Camera != null)
                     m_Cameras.Add(new CameraFx { Camera = ship.Camera });
             }
+
+            m_Backgrounds.Clear();
+            m_Backgrounds.AddRange(FindObjectsByType<SpaceBackground>(FindObjectsInactive.Exclude));
 
             m_HudGroups.Clear();
             if (request.HudRoots != null)
@@ -336,6 +372,8 @@ namespace CQC.Game.UI.MatchIntro
         {
             // Complete rather than drop, so punched ships and faded HUDs land on their resting values.
             DOTween.Kill(this, true);
+            SetArenaDim(0f);
+            m_Backgrounds.Clear();
             foreach (var fx in m_Cameras)
             {
                 if (fx.Camera != null)

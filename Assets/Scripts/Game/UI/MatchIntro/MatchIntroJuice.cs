@@ -69,6 +69,21 @@ namespace CQC.Game.UI.MatchIntro
         [Tooltip("Seconds the P1 label and callsign stay with each ship after GO, before fading.")]
         [Min(0f)] public float nameLinger = 3f;
 
+        [Header("Arena")]
+        [Tooltip("EXPERIMENT: a light in the pilot's colour pulses as each ring lands (lit sprites only). Untick to revert.")]
+        public bool landingLight = true;
+        [Min(0f)] public float landingLightIntensity = 2.5f;
+        [Tooltip("Light radius as a multiple of the ring radius.")]
+        [Min(0f)] public float landingLightRadius = 4f;
+        [Min(0.01f)] public float landingLightDuration = 0.8f;
+        [Tooltip("EXPERIMENT: the space background sits darker through the intro and powers on at GO. Untick to revert.")]
+        public bool arenaWakeUp = true;
+        [Tooltip("Extra background darkness during the intro (0 to 1).")]
+        [Range(0f, 1f)] public float arenaIntroDim = 0.35f;
+        [Tooltip("The background flickers like lights coming on before it settles.")]
+        public bool arenaWakeFlicker = true;
+        [Min(0.01f)] public float arenaWakeSettle = 0.6f;
+
         [Header("Lock-on Brackets")]
         [Tooltip("UI brackets start this far out before locking, in reference pixels.")]
         public float bracketLockFrom = 40f;
