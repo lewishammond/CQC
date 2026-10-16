@@ -22,6 +22,8 @@ namespace CQC.Game.Ship
         [SerializeField] private PhysicsPose shipPose;
 
         public bool VisualsActive => visuals == null || visuals.activeSelf;
+        /// <summary>The visual root, for presentation effects that must not touch the physics transform.</summary>
+        public Transform VisualsRoot => visuals != null ? visuals.transform : transform;
         public bool ControlsActive { get; private set; } = true;
 
         private void Awake()

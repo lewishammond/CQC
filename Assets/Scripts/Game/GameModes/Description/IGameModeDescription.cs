@@ -30,6 +30,11 @@ namespace CQC.Game.GameModes
         public string Name { get; }
         public string ShortName { get; }
         public string Description { get; }
+        /// <summary>The objective in one line, e.g. for the match intro.</summary>
+        public string WinCondition { get; }
+        public UnityEngine.Color ThemeColor { get; }
+        /// <summary>The mode's menu icon.</summary>
+        public UnityEngine.Sprite Icon { get; }
 
         public HashSet<IMapVariant> GetSupportedMapVariants();
 

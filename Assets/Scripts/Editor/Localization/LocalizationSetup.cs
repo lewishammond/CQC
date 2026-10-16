@@ -37,6 +37,8 @@ namespace CQC.Editor.Localization
             ["Join.ReadyCallsign"] = "callsign {0}",
             ["Loading.Generic"] = "Loading",
             ["Loading.Failed"] = "Failed to Load Game",
+            ["Intro.PlayerTag"] = "P{0}",
+            ["Intro.Go"] = "GO!",
         };
 
         [MenuItem("CQC/Localization/1. Set Up Localization", priority = 1)]

@@ -840,6 +840,7 @@ MonoBehaviour:
   splitScreenScene:
     asset: {fileID: 102900000, guid: a14476fca20701e48b59303f790ecdd7, type: 3}
     guid: a14476fca20701e48b59303f790ecdd7
+  matchIntroJuice: {fileID: 11400000, guid: a2f09c6619e3891439b196a35e03e3ed, type: 2}
   uiScenes: {fileID: 11400000, guid: 5cece4986f82d9a4ebfedee7b457ac8b, type: 2}
   GameScene:
     asset: {fileID: 102900000, guid: d2d7c4665c1e3ae44afd022ff8036242, type: 3}
@@ -981,7 +982,6 @@ MonoBehaviour:
   progressBar: {fileID: 269542184}
   percentageText: {fileID: 1345434084}
   loadingInfoText: {fileID: 1791742359}
-  loadingPrefix: LOADING //
   loadingPrefixText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -991,7 +991,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  completeText: READY //
   completeTextText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -1001,7 +1000,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  failedPrefix: ERROR //
   failedPrefixText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -1011,7 +1009,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  waitingText: WAITING FOR COORDINATOR
   waitingTextText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1

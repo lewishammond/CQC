@@ -1,0 +1,26 @@
+{
+    "name": "CQC.Game.Match",
+    "rootNamespace": "CQC.Game.Match",
+    "references": [
+        "CQC.Game.GameModes",
+        "CQC.Game.GameModes.Implementations",
+        "CQC.Game.GameModes.Rules",
+        "CQC.Game.Utils.Singleton",
+        "CQC.Game.Ship",
+        "CQC.Game.Player",
+        "CQC.Game.Splitscreen",
+        "CQC.Game.UI.MatchIntro",
+        "CQC.Game.Localization",
+        "CQC.Game.Palette",
+        "Unity.Localization"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

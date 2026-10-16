@@ -24,5 +24,29 @@ namespace CQC.Game.Splitscreen
             cinemachineCamera.Follow = ship;
             cinemachineCamera.LookAt = ship;
         }
+
+        [System.NonSerialized] private bool m_HasBaseCinemachineLens;
+        [System.NonSerialized] private LensSettings m_BaseCinemachineLens;
+
+        public override void SetPresentationLens(float zoom, float dutch)
+        {
+            if (cinemachineCamera == null)
+            {
+                base.SetPresentationLens(zoom, dutch);
+                return;
+            }
+
+            if (!m_HasBaseCinemachineLens)
+            {
+                m_BaseCinemachineLens = cinemachineCamera.Lens;
+                m_HasBaseCinemachineLens = true;
+            }
+
+            var lens = m_BaseCinemachineLens;
+            lens.OrthographicSize = m_BaseCinemachineLens.OrthographicSize * zoom;
+            lens.FieldOfView = Mathf.Clamp(m_BaseCinemachineLens.FieldOfView * zoom, 1f, 179f);
+            lens.Dutch = m_BaseCinemachineLens.Dutch + dutch;
+            cinemachineCamera.Lens = lens;
+        }
     }
 }

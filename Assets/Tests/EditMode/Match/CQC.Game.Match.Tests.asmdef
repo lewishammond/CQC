@@ -1,0 +1,25 @@
+{
+  "name": "CQC.Game.Match.Tests",
+  "rootNamespace": "CQC.Game.Match.Tests",
+  "references": [
+    "CQC.Game.GameModes.Rules",
+    "CQC.Game.GameModes.Modes.Rules",
+    "CQC.Game.UI.MatchIntro"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

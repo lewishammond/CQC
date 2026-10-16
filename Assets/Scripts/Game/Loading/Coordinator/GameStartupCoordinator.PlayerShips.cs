@@ -171,6 +171,7 @@ namespace CQC.Game.Loading
                         await Awaitable.NextFrameAsync();
 
                         SetShipSpawn(player, spawners);
+                        ActivateLocked(ship);
 
                         await Awaitable.NextFrameAsync();
                     }
@@ -187,6 +188,15 @@ namespace CQC.Game.Loading
 
                     throw;
                 }
+            }
+
+            // In the arena and simulated from here on, but inert until the match runner hands over control on GO.
+            private static void ActivateLocked(GameObject ship)
+            {
+                ship.SetActive(true);
+                var activation = ship.GetComponentInChildren<ShipActivation>(true);
+                if (activation != null)
+                    activation.ActivateControls(false);
             }
 
             // The ship is flown through the pilot's own InputUser, paired with their devices when they joined.

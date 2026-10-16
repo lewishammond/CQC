@@ -579,7 +579,6 @@ MonoBehaviour:
   text: {fileID: 8931300861090171511}
   actions: {fileID: -944628639613478452, guid: 9493d8923cd790d49b16cd8c9e043744, type: 3}
   catalog: {fileID: 11400000, guid: ca4c02d05bc87084e91079a0068f05f0, type: 2}
-  template: '[Input:JoinUI/PrevShip]'
   templateText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -606,7 +605,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 67671291494563545, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_text
-      value: <sprite name="playstation_playstation_button_cross">
+      value: <sprite name="playstation_playstation_button_circle">
       objectReference: {fileID: 0}
     - target: {fileID: 165937907989145452, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_text
@@ -1022,7 +1021,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7189593875545459970, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_text
-      value: Ready
+      value: Leave
       objectReference: {fileID: 0}
     - target: {fileID: 7189593875545459970, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_fontSize
@@ -1317,7 +1316,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1007860604504630291, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_text
-      value: Ready
+      value: Leave
       objectReference: {fileID: 0}
     - target: {fileID: 1343984458338671792, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_AnchorMax.y
@@ -1881,7 +1880,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7983290900093310920, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_text
-      value: <sprite name="playstation_playstation_button_cross">
+      value: <sprite name="playstation_playstation_button_circle">
       objectReference: {fileID: 0}
     - target: {fileID: 8146006327532552831, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_Name
@@ -2297,7 +2296,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3812618340804867057, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_text
-      value: Ready
+      value: Leave
       objectReference: {fileID: 0}
     - target: {fileID: 4270530457620376463, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_AnchorMax.y
@@ -2421,7 +2420,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6332024833938833450, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_text
-      value: <sprite name="playstation_playstation_button_cross">
+      value: <sprite name="playstation_playstation_button_circle">
       objectReference: {fileID: 0}
     - target: {fileID: 6963319904558055181, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_AnchorMax.y

@@ -1,5 +1,8 @@
 using CQC.Game.GameModes;
+using System.Collections.Generic;
 using CQC.Game.GameModes.Game.GameModes.Implementations;
+using CQC.Game.Match;
+using CQC.Game.Splitscreen;
 using Eflatun.SceneReference;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -9,6 +12,8 @@ namespace CQC.Game.Loading
     public sealed partial class GameStartupCoordinator
     {
         [SerializeField] private SceneReference splitScreenScene;
+        [SerializeField, Tooltip("Timings and look of the match intro. Empty uses the built-in defaults.")]
+        private CQC.Game.UI.MatchIntro.MatchIntroJuice matchIntroJuice;
 
         private async Awaitable LoadGameAsync(GameLoadingParams loadingParams)
         {
@@ -62,7 +67,45 @@ namespace CQC.Game.Loading
             gameMode.ApplyRuleOverrides(loadingParams.RuleOverrides);
             await gameMode.PrepareGameMode();
 
+            // The intro starts revealing the arena while the loading screen fades off.
+            BeginMatch(loadingParams, gameMode, loadingParams.Map.Scene.LoadedScene);
+
             await CompleteLoadingAsync(loadingParams.Map.Scene);
+        }
+
+        private void BeginMatch(GameLoadingParams loadingParams, IGameModeImplementation gameMode, Scene levelScene)
+        {
+            // The runner must live in the level scene: this loading scene unloads as soon as loading completes.
+            var runner = FindAnyObjectByType<MatchRunner>(FindObjectsInactive.Include);
+            if (runner == null)
+            {
+                var runnerObject = new GameObject(nameof(MatchRunner));
+                SceneManager.MoveGameObjectToScene(runnerObject, levelScene);
+                runner = runnerObject.AddComponent<MatchRunner>();
+            }
+
+            var hudRoots = new List<GameObject>();
+            var controllers = FindObjectsByType<SplitscreenController>(FindObjectsInactive.Include);
+            foreach (var player in loadingParams.Players)
+            {
+                foreach (var controller in controllers)
+                {
+                    if (controller.GetUIForPlayer<SplitscreenPlayerUI>(player, out var hud) && hud != null)
+                        hudRoots.Add(hud.gameObject);
+                }
+            }
+
+            runner.Begin(new MatchStartInfo
+            {
+                GameMode = gameMode,
+                Description = loadingParams.GameModeDescription,
+                Players = loadingParams.Players,
+                ShipsByPlayer = m_PlayerShipsByPlayer,
+                CamerasByPlayer = m_PlayerCamerasByPlayer,
+                HudRoots = hudRoots,
+                IntroJuice = matchIntroJuice,
+                LoadingScene = gameObject.scene,
+            });
         }
 
         private async Awaitable<bool> LoadGameSceneAsync()

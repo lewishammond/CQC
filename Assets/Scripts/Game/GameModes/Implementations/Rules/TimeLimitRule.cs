@@ -8,7 +8,7 @@ namespace CQC.Game.GameModes.Modes.Rules
 {
     /// <summary>Tracks match time against a limit players can change. The game mode decides what happens when it expires.</summary>
     [Serializable]
-    public sealed class TimeLimitRule : IModifiableRule
+    public sealed class TimeLimitRule : IModifiableRule, IMatchStartListener
     {
         public const string SettingId = "TimeLimit";
 
@@ -26,13 +26,13 @@ namespace CQC.Game.GameModes.Modes.Rules
         private LocalizedString labelText = new(TextTables.UI, "Rules.TimeLimit");
 
         [NonSerialized] private float m_StartTime;
-        [NonSerialized] private bool m_IsBound;
+        [NonSerialized] private bool m_IsRunning;
 
         public bool IsUnlimited => unlimited;
         public float DurationSeconds => durationSeconds;
-        public float ElapsedSeconds => m_IsBound ? Time.time - m_StartTime : 0f;
+        public float ElapsedSeconds => m_IsRunning ? Time.time - m_StartTime : 0f;
         public float RemainingSeconds => unlimited ? float.PositiveInfinity : Mathf.Max(0f, durationSeconds - ElapsedSeconds);
-        public bool IsExpired => m_IsBound && !unlimited && ElapsedSeconds >= durationSeconds;
+        public bool IsExpired => m_IsRunning && !unlimited && ElapsedSeconds >= durationSeconds;
 
         public void GetSettings(List<RuleSetting> results)
             => results.Add(RuleSetting.Time(SettingId, labelText, minSeconds, maxSeconds, stepSeconds,
@@ -41,12 +41,18 @@ namespace CQC.Game.GameModes.Modes.Rules
 
         public void Bind(MatchRuleContext ctx)
         {
-            m_IsBound = true;
+        }
+
+        // The clock starts when play begins, so the match intro and countdown don't eat into the limit.
+        public void OnMatchStarted(MatchRuleContext ctx)
+        {
+            m_StartTime = Time.time;
+            m_IsRunning = true;
         }
 
         public void Unbind(MatchRuleContext ctx)
         {
-            m_IsBound = false;
+            m_IsRunning = false;
         }
     }
 }

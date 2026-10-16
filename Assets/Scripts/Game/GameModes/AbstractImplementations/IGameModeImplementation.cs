@@ -8,6 +8,9 @@ namespace CQC.Game.GameModes
     {
         public void ApplyRuleOverrides(MatchRuleOverrides overrides);
         public Awaitable PrepareGameMode();
+        public MatchIntroRule IntroRule { get; }
+        public bool IsMatchStarted { get; }
+        public void StartMatch();
         public bool ShouldEndMatch();
         public void TickGameMode();
         public void EndGameMode();

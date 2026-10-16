@@ -13,6 +13,8 @@ namespace CQC.Game.GameModes
         
         protected const string EditorMenuLocation = "CQC/Game Mode/Impl/";
         private bool m_IsRuntimeInstance;
+        private bool m_IsMatchStarted;
+        private MatchIntroRule m_DefaultIntroRule;
 
         /// <summary>The bound match's rule context; null outside a match. Use it to read scoreboards.</summary>
         protected MatchRuleContext RuleContext => ruleStore.BoundContext;
@@ -66,10 +68,36 @@ namespace CQC.Game.GameModes
             await PrepareGameMode_Internal();
         }
 
+        /// <summary>True between <see cref="StartMatch"/> and <see cref="EndGameMode"/>.</summary>
+        public bool IsMatchStarted => m_IsMatchStarted;
+
+        /// <summary>How this mode opens. Modes without a <see cref="MatchIntroRule"/> get the standard intro.</summary>
+        public MatchIntroRule IntroRule => TryGetRule(out MatchIntroRule rule)
+            ? rule
+            : m_DefaultIntroRule ??= new MatchIntroRule();
+
+        /// <summary>Begins play once the match intro is over. Call after <see cref="PrepareGameMode"/>.</summary>
+        public void StartMatch()
+        {
+            EnsureRuntimeInstance();
+            if (m_IsMatchStarted)
+                throw new InvalidOperationException($"{name}: the match has already started.");
+
+            m_IsMatchStarted = true;
+            ruleStore.NotifyMatchStarted();
+            OnMatchStarted();
+        }
+
         public void EndGameMode()
         {
             EnsureRuntimeInstance();
+            m_IsMatchStarted = false;
             ruleStore.Unbind();
+        }
+
+        /// <summary>Called once play begins, after the rules have been told.</summary>
+        protected virtual void OnMatchStarted()
+        {
         }
 
         // Safety net: a runtime instance destroyed mid-match must not leave handlers on MatchContext.

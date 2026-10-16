@@ -132,6 +132,19 @@ namespace CQC.Game.GameModes.Modes.Rules
                 rule?.Bind(ctx);
         }
 
+        /// <summary>Tells every <see cref="IMatchStartListener"/> rule that play has begun. Only while bound.</summary>
+        public void NotifyMatchStarted()
+        {
+            if (!IsBound)
+                throw new InvalidOperationException("Rules must be bound before the match starts.");
+
+            foreach (IMatchRule rule in rules)
+            {
+                if (rule is IMatchStartListener listener)
+                    listener.OnMatchStarted(m_BoundContext);
+            }
+        }
+
         public void Unbind()
         {
             if (!IsBound)

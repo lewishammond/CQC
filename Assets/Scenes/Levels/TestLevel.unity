@@ -408,6 +408,102 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   startingSpawnerForPlayerId: 1
+--- !u!1 &590846701
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 590846703}
+  - component: {fileID: 590846702}
+  m_Layer: 0
+  m_Name: TEMP Spawner P3
+  m_TagString: Untagged
+  m_Icon: {fileID: 2800000, guid: cc267d752e191430787c406c9d82b239, type: 3}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &590846702
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 590846701}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 19455463d6f34a84bcc0f939c1f848dc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.ShipSpawner::CQC.Game.ShipSpawner.StartingSpawner
+  occupiedLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  startingSpawnerForPlayerId: 3
+--- !u!4 &590846703
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 590846701}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: -15, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1496917941
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1496917943}
+  - component: {fileID: 1496917942}
+  m_Layer: 0
+  m_Name: TEMP Spawner P4
+  m_TagString: Untagged
+  m_Icon: {fileID: 2800000, guid: cc267d752e191430787c406c9d82b239, type: 3}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1496917942
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1496917941}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 19455463d6f34a84bcc0f939c1f848dc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.ShipSpawner::CQC.Game.ShipSpawner.StartingSpawner
+  occupiedLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  startingSpawnerForPlayerId: 4
+--- !u!4 &1496917943
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1496917941}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -15, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1645056995
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -473,6 +569,54 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: cbd2dc7b6d8006f488dcb16a51fe8d3e, type: 3}
+--- !u!1 &1959399394
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1959399396}
+  - component: {fileID: 1959399395}
+  m_Layer: 0
+  m_Name: TEMP Spawner P2
+  m_TagString: Untagged
+  m_Icon: {fileID: 2800000, guid: cc267d752e191430787c406c9d82b239, type: 3}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1959399395
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1959399394}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 19455463d6f34a84bcc0f939c1f848dc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.ShipSpawner::CQC.Game.ShipSpawner.StartingSpawner
+  occupiedLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  startingSpawnerForPlayerId: 2
+--- !u!4 &1959399396
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1959399394}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 15, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &3841219480409355174
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -547,3 +691,6 @@ SceneRoots:
   - {fileID: 3841219480409355174}
   - {fileID: 540914160}
   - {fileID: 4873041}
+  - {fileID: 1959399396}
+  - {fileID: 590846703}
+  - {fileID: 1496917943}

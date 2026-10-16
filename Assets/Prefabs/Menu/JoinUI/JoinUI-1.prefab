@@ -1505,7 +1505,6 @@ MonoBehaviour:
   text: {fileID: 8638879576927235854}
   actions: {fileID: -944628639613478452, guid: 9493d8923cd790d49b16cd8c9e043744, type: 3}
   catalog: {fileID: 11400000, guid: ca4c02d05bc87084e91079a0068f05f0, type: 2}
-  template: '[Input:JoinUI/NextShip]'
   templateText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -1771,7 +1770,6 @@ MonoBehaviour:
   text: {fileID: 7815915570563059325}
   actions: {fileID: -944628639613478452, guid: 9493d8923cd790d49b16cd8c9e043744, type: 3}
   catalog: {fileID: 11400000, guid: ca4c02d05bc87084e91079a0068f05f0, type: 2}
-  template: '[Input:JoinUI/PrevShip]'
   templateText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2744,7 +2742,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fa181d7618e68de4abd46634ea9ef0dc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.Menu.PlayerJoin::CQC.Game.Menu.PlayerJoin.PlayerIdText
-  beforeLetter: P
   beforeLetterText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2913,7 +2910,6 @@ MonoBehaviour:
   text: {fileID: 5309965450258861807}
   actions: {fileID: -944628639613478452, guid: 9493d8923cd790d49b16cd8c9e043744, type: 3}
   catalog: {fileID: 11400000, guid: ca4c02d05bc87084e91079a0068f05f0, type: 2}
-  template: to change
   templateText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -4392,7 +4388,6 @@ MonoBehaviour:
   text: {fileID: 1999501035728965199}
   actions: {fileID: -944628639613478452, guid: 9493d8923cd790d49b16cd8c9e043744, type: 3}
   catalog: {fileID: 11400000, guid: ca4c02d05bc87084e91079a0068f05f0, type: 2}
-  template: '[Input:JoinUI/ChangeName]'
   templateText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -4564,7 +4559,6 @@ MonoBehaviour:
   text: {fileID: 5876585564070659291}
   actions: {fileID: -944628639613478452, guid: 9493d8923cd790d49b16cd8c9e043744, type: 3}
   catalog: {fileID: 11400000, guid: ca4c02d05bc87084e91079a0068f05f0, type: 2}
-  template: "Change Letter [Input:NameUI/ChangeLetter] / Navigate [Input:NameUI/Navigate] \nConfirm [Input:NameUI/Confirm] / Exit [Input:NameUI/Exit]"
   templateText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -6620,7 +6614,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3856876081080982353, guid: e44a6baaf90786f4c8741df8f5fead8b, type: 3}
       propertyPath: m_text
-      value: <sprite name="playstation_playstation_button_cross">
+      value: <sprite name="playstation_playstation_button_circle">
       objectReference: {fileID: 0}
     - target: {fileID: 3856876081080982353, guid: e44a6baaf90786f4c8741df8f5fead8b, type: 3}
       propertyPath: m_fontSize
@@ -6656,7 +6650,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6246663638157371530, guid: e44a6baaf90786f4c8741df8f5fead8b, type: 3}
       propertyPath: m_text
-      value: Ready
+      value: Leave
       objectReference: {fileID: 0}
     - target: {fileID: 6246663638157371530, guid: e44a6baaf90786f4c8741df8f5fead8b, type: 3}
       propertyPath: m_fontSize

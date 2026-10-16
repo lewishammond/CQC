@@ -24,6 +24,33 @@ namespace CQC.Game.Splitscreen
                 throw new System.ArgumentNullException(nameof(ship));
         }
 
+        [System.NonSerialized] private bool m_HasBaseLens;
+        [System.NonSerialized] private float m_BaseOrthographicSize;
+        [System.NonSerialized] private float m_BaseFieldOfView;
+
+        /// <summary>
+        /// Presentation-only lens offset for intros and impacts: <paramref name="zoom"/> scales the framing
+        /// (above 1 shows more) and <paramref name="dutch"/> rolls the view in degrees. (1, 0) restores the lens.
+        /// </summary>
+        public virtual void SetPresentationLens(float zoom, float dutch)
+        {
+            var camera = GetWorldCamera();
+            if (camera == null)
+                return;
+
+            if (!m_HasBaseLens)
+            {
+                m_BaseOrthographicSize = camera.orthographicSize;
+                m_BaseFieldOfView = camera.fieldOfView;
+                m_HasBaseLens = true;
+            }
+
+            if (camera.orthographic)
+                camera.orthographicSize = m_BaseOrthographicSize * zoom;
+            else
+                camera.fieldOfView = Mathf.Clamp(m_BaseFieldOfView * zoom, 1f, 179f);
+        }
+
         private Camera GetWorldCamera()
         {
             // Empty split-screen slots are created at runtime with AddComponent, so there is

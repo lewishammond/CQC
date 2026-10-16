@@ -1,0 +1,25 @@
+{
+    "name": "CQC.Game.UI.MatchIntro",
+    "rootNamespace": "CQC.Game.UI.MatchIntro",
+    "references": [
+        "Unity.ugui",
+        "Unity.TextMeshPro",
+        "ShapesRuntime",
+        "DOTween.Modules",
+        "CQC.Game.Palette",
+        "CQC.Game.Localization",
+        "Unity.Localization",
+        "CQC.Game.GameModes.Rules",
+        "CQC.Game.Splitscreen",
+        "CQC.Game.Menu.Transitions"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

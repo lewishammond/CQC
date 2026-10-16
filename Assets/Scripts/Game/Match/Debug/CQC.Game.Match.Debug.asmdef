@@ -1,0 +1,35 @@
+{
+    "name": "CQC.Game.Match.Debug",
+    "rootNamespace": "CQC.Game.Match.Debug",
+    "references": [
+        "CQC.Game.Match",
+        "CQC.Game.UI.MatchIntro",
+        "CQC.Game.GameModes",
+        "CQC.Game.GameModes.Rules",
+        "CQC.Game.Localization",
+        "CQC.Game.Palette",
+        "CQC.Game.Loading.LoadBeforePlay",
+        "CQC.Game.Loading.PlayerCount",
+        "CQC.Game.Loading.UIFlags",
+        "CQC.Game.Splitscreen",
+        "CQC.Game.Ship",
+        "CQC.Game.ShipSpawner",
+        "CQC.Game.Player",
+        "CQC.Game.ShipDefinition",
+        "Unity.PlatformToolkit",
+        "Eflatun.SceneReference",
+        "Unity.InputSystem",
+        "Unity.Localization"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_EDITOR"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
