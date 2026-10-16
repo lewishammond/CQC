@@ -84,6 +84,18 @@ namespace CQC.Game.UI.MatchIntro
         public bool arenaWakeFlicker = true;
         [Min(0.01f)] public float arenaWakeSettle = 0.6f;
 
+        [Tooltip("EXPERIMENT: unseen lights in the pilot's colour orbit each ship, sweeping it with colour. Untick to revert.")]
+        public bool orbitLights = true;
+        [Min(1)] public int orbitCount = 3;
+        [Tooltip("Degrees per second the orbiting lights travel.")]
+        public float orbitSpeed = 150f;
+        [Tooltip("Orbit radius as a multiple of the ring radius.")]
+        [Min(0f)] public float orbitRadius = 1f;
+        [Tooltip("Strength of the 2D light each orbiter casts on the ship as it passes.")]
+        [Min(0f)] public float orbitLightIntensity = 2.5f;
+        [Tooltip("Reach of each orbiter's light, as a multiple of the ring radius.")]
+        [Min(0f)] public float orbitLightRadius = 1.4f;
+
         [Header("Lock-on Brackets")]
         [Tooltip("UI brackets start this far out before locking, in reference pixels.")]
         public float bracketLockFrom = 40f;

@@ -41,6 +41,9 @@ namespace CQC.Game.UI.MatchIntro
             public Disc Ring;
             public Disc Inner;
             public Disc Shock;
+            public Transform[] Orbiters;
+            public Light2D[] OrbitLights;
+            public float OrbitAngle;
         }
 
         private readonly List<Reticle> m_Reticles = new();
@@ -95,6 +98,24 @@ namespace CQC.Game.UI.MatchIntro
             return lockAt;
         }
 
+        private static Light2D CreateLight(Transform parent, string objectName, Color color, float radius)
+        {
+            var go = new GameObject(objectName);
+            go.transform.SetParent(parent, false);
+            var light = go.AddComponent<Light2D>();
+            light.lightType = Light2D.LightType.Point;
+            light.color = color;
+            light.intensity = 0f;
+            light.pointLightOuterRadius = radius;
+            light.pointLightInnerRadius = 0f;
+            var layers = SortingLayer.layers;
+            var ids = new int[layers.Length];
+            for (int i = 0; i < layers.Length; i++)
+                ids[i] = layers[i].id;
+            light.targetSortingLayers = ids;
+            return light;
+        }
+
         // A brief light in the pilot's colour as the ring lands; lights lit sprites around the ship.
         private void PulseLight(Reticle reticle)
         {
@@ -102,19 +123,9 @@ namespace CQC.Game.UI.MatchIntro
             if (!j.landingLight || reticle.Root == null)
                 return;
 
-            var go = new GameObject("Landing Light");
-            go.transform.SetParent(reticle.Root.transform, false);
-            var light = go.AddComponent<Light2D>();
-            light.lightType = Light2D.LightType.Point;
-            light.color = reticle.Color;
-            light.intensity = 0f;
-            light.pointLightOuterRadius = reticle.Radius * j.landingLightRadius;
-            light.pointLightInnerRadius = 0f;
-            var layers = SortingLayer.layers;
-            var ids = new int[layers.Length];
-            for (int i = 0; i < layers.Length; i++)
-                ids[i] = layers[i].id;
-            light.targetSortingLayers = ids;
+            var light = CreateLight(reticle.Root.transform, "Landing Light", reticle.Color,
+                reticle.Radius * j.landingLightRadius);
+            var go = light.gameObject;
 
             var seq = DOTween.Sequence().SetId(TweenId).SetUpdate(true).SetLink(go);
             seq.Append(DOTween.To(() => light.intensity, v => light.intensity = v, j.landingLightIntensity, 0.05f));
@@ -168,7 +179,10 @@ namespace CQC.Game.UI.MatchIntro
         {
             float dt = Time.unscaledDeltaTime;
             foreach (var reticle in m_Reticles)
+            {
                 reticle.Angle += reticle.SpinSpeed * dt;
+                reticle.OrbitAngle += m_Juice.orbitSpeed * dt;
+            }
         }
 
         private void LateUpdate()
@@ -198,6 +212,18 @@ namespace CQC.Game.UI.MatchIntro
             reticle.Ring.DashSnap = DashSnapping.Tiling;
             reticle.Inner = CreateRing(reticle.Root.transform, "Inner");
             reticle.Shock = CreateRing(reticle.Root.transform, "Shockwave");
+
+            int orbiters = m_Juice.orbitLights ? m_Juice.orbitCount : 0;
+            reticle.Orbiters = new Transform[orbiters];
+            reticle.OrbitLights = new Light2D[orbiters];
+            for (int i = 0; i < orbiters; i++)
+            {
+                // Light only: nothing visible orbits, the ship is just swept by its colour.
+                var light = CreateLight(reticle.Root.transform, $"Orbit Light {i}", reticle.Color,
+                    reticle.Radius * m_Juice.orbitLightRadius);
+                reticle.Orbiters[i] = light.transform;
+                reticle.OrbitLights[i] = light;
+            }
             ApplyVisuals(reticle);
         }
 
@@ -244,6 +270,16 @@ namespace CQC.Game.UI.MatchIntro
             reticle.Shock.Radius = reticle.Radius * Mathf.Lerp(1f, j.reticleShockwaveScale, reticle.Shockwave);
             reticle.Shock.Thickness = Mathf.Max(0.001f, stroke * (1f - reticle.Shockwave) * 0.6f);
             reticle.Shock.Color = WithAlpha(reticle.Color, (1f - reticle.Shockwave) * 0.8f * reticle.Alpha * m_Presence);
+
+            // Coloured lights orbiting along the ring; they ride the ring's scale, so they fly out with the GO burst.
+            float orbit = radius * j.orbitRadius;
+            float visible = reticle.Alpha * m_Presence;
+            for (int i = 0; i < reticle.Orbiters.Length; i++)
+            {
+                float angle = (-reticle.OrbitAngle + i * 360f / reticle.Orbiters.Length) * Mathf.Deg2Rad;
+                reticle.Orbiters[i].localPosition = new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f) * orbit;
+                reticle.OrbitLights[i].intensity = j.orbitLightIntensity * visible;
+            }
         }
 
         public override void DrawShapes(Camera cam)

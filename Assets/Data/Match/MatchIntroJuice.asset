@@ -38,6 +38,20 @@ MonoBehaviour:
   reticleCallsignSize: 0.5
   callsignRoll: 0.35
   nameLinger: 3
+  landingLight: 1
+  landingLightIntensity: 2.5
+  landingLightRadius: 4
+  landingLightDuration: 0.8
+  arenaWakeUp: 1
+  arenaIntroDim: 0.35
+  arenaWakeFlicker: 1
+  arenaWakeSettle: 0.6
+  orbitLights: 1
+  orbitCount: 3
+  orbitSpeed: 150
+  orbitRadius: 1
+  orbitLightIntensity: 3
+  orbitLightRadius: 1.4
   bracketLockFrom: 40
   bracketArm: 44
   bracketGap: 16
@@ -63,6 +77,8 @@ MonoBehaviour:
   countdownSize: 200
   digitRoll: 0.18
   digitSettleScale: 1.15
+  finalCountKick: 2.2
+  finalCountSettleScale: 1.35
   panelFillAlpha: 0.6
   goHoldBeats: 1
   goFlash: 0.22
