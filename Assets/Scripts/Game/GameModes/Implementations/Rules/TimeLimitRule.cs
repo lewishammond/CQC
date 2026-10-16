@@ -41,7 +41,6 @@ namespace CQC.Game.GameModes.Modes.Rules
 
         public void Bind(MatchRuleContext ctx)
         {
-            m_StartTime = Time.time;
             m_IsBound = true;
         }
 

@@ -48,6 +48,10 @@ namespace CQC.Game.Menu.GameModeSelect
         [SerializeField, Tooltip("EditRules hint on the main screen; hidden while the highlighted mode has no rules to change.")]
         private GameObject openHint;
 
+        [Header("Lock")]
+        [SerializeField, Tooltip("Stop taking pointer input while the dialog is open (the mode list), so hovering can't highlight them.")]
+        private CanvasGroup[] lockedWhileOpen = System.Array.Empty<CanvasGroup>();
+
         private readonly List<RuleSetting> m_Settings = new();
         private readonly List<GameModeSelectButton> m_Rows = new();
         private readonly List<Selectable> m_ActiveRows = new();
@@ -57,6 +61,7 @@ namespace CQC.Game.Menu.GameModeSelect
         private readonly MatchRuleOverrides m_Pending = new();
         private AbstractGameModeImplementation m_Preview;
         private GameModeSelectButton m_ModeButton;
+        private Selectable m_DialogFocus;
         private GameObject m_LastSelected;
 
         private static bool Busy => SceneTransitioner.IsTransitioning;
@@ -94,8 +99,10 @@ namespace CQC.Game.Menu.GameModeSelect
         // The hint follows the highlighted mode; checked only when the selection changes.
         private void Update()
         {
-            if (IsOpen)
+            if (IsOpen) {
+                KeepFocusInDialog();
                 return;
+            }
             var es = EventSystem.current;
             var selected = es != null ? es.currentSelectedGameObject : null;
             if (selected == m_LastSelected)
@@ -103,6 +110,29 @@ namespace CQC.Game.Menu.GameModeSelect
             m_LastSelected = selected;
             if (openHint != null)
                 openHint.SetActive(CanOpen(FocusedModeButton()));
+        }
+
+        // Input stays in the dialog until it closes: a selection that lands anywhere else (a click on empty space, a stray
+        // navigation event) goes straight back to the last focused row.
+        private void KeepFocusInDialog()
+        {
+            var es = EventSystem.current;
+            if (es == null)
+                return;
+            var selected = es.currentSelectedGameObject;
+            if (selected != null && selected.TryGetComponent(out Selectable row) && m_ActiveRows.Contains(row)) {
+                m_DialogFocus = row;
+                return;
+            }
+            Select(m_DialogFocus != null ? m_DialogFocus : m_ActiveRows.Count > 0 ? m_ActiveRows[0] : null);
+        }
+
+        private void SetMenuLocked(bool locked)
+        {
+            foreach (var group in lockedWhileOpen) {
+                if (group != null)
+                    group.blocksRaycasts = !locked;
+            }
         }
 
         private void OnEditRules(InputAction.CallbackContext _)
@@ -176,6 +206,7 @@ namespace CQC.Game.Menu.GameModeSelect
             if (openHint != null)
                 openHint.SetActive(false);
             dialog.SetActive(true);
+            SetMenuLocked(true);
 
             m_ActiveRows.Clear();
             for (int i = 0; i < m_Settings.Count; i++) {
@@ -210,6 +241,8 @@ namespace CQC.Game.Menu.GameModeSelect
                 Select(m_ModeButton);
             m_ModeButton = null;
             m_LastSelected = null;
+            m_DialogFocus = null;
+            SetMenuLocked(false);
         }
 
         private GameModeSelectButton Row(int index)

@@ -22,7 +22,7 @@ namespace CQC.Game.GameModes.Implementations
         }
 
         protected override bool ShouldEndMatch_Internal()
-            => (m_TimeLimit != null && m_TimeLimit.IsExpired) || (m_KillLimit != null && m_KillLimit.IsReached);
+            => m_TimeLimit is { IsExpired: true } || m_KillLimit is { IsReached: true };
 
         protected override void TickGameMode_Internal()
         {

@@ -213,6 +213,17 @@ namespace CQC.Game.Menu.GameModeSelect.Editor
             Set(so, "rowPrefab", rowPrefab);
             Set(so, "rowParent", rows);
             Set(so, "openHint", openHint.gameObject);
+
+            // The mode list ignores the pointer while the dialog is open.
+            var populator = Object.FindAnyObjectByType<GamemodePopulator>(FindObjectsInactive.Include);
+            // The buttons' parent, not the populator, which may sit higher up (e.g. on the canvas) above the dialog.
+            var listContent = (Transform)new SerializedObject(populator).FindProperty("Transform").objectReferenceValue;
+            var listGroup = listContent.TryGetComponent(out CanvasGroup existingGroup)
+                ? existingGroup
+                : listContent.gameObject.AddComponent<CanvasGroup>();
+            var locked = so.FindProperty("lockedWhileOpen");
+            locked.arraySize = 1;
+            locked.GetArrayElementAtIndex(0).objectReferenceValue = listGroup;
             so.ApplyModifiedPropertiesWithoutUndo();
 
             dialog.gameObject.SetActive(false);
