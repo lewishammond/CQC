@@ -8,8 +8,9 @@ namespace CQC.Game.UI.Logo.Editor
     /// <summary>
     /// Paints the Sector Skirmish logo as pixel art in the arcade damage-number language: chunky 7-row glyphs drawn at
     /// double size, a black outline wrapped round a three-pixel drop extrusion, and banded faces dithered between
-    /// palette swatches. The wordmark (the part bullets can hit) and the cyan frame, reticle and ship (decoration) are
-    /// separate images on the same pixel grid; <see cref="WordmarkOffset"/> places one inside the other.
+    /// palette swatches. A few letters carry painted bullet hits, and the pixels knocked out of them fly off as debris.
+    /// The wordmark and the cyan frame, reticle, ship and debris (decoration) are separate images on the same pixel
+    /// grid; <see cref="WordmarkOffset"/> places one inside the other.
     /// </summary>
     [NoAutoStaticsCleanup]
     internal sealed class SectorSkirmishLogoArt
@@ -53,6 +54,51 @@ namespace CQC.Game.UI.Logo.Editor
             "...C.C...",
         };
 
+        // Bullet hits painted into the letters. Stamps are read like glyphs, top row first, from Origin: a pixel offset
+        // right of and down from the letter's top-left face pixel (row -1 is the outline above it).
+        // x knocks the pixel out (it becomes debris), o is fresh black rim, s is scorch.
+        private static readonly ShotHit[] s_Hits =
+        {
+            // SECTOR's S: a nick out of the top-left shoulder of the curve.
+            new(0, 0, new Vector2Int(1, -1), new Vector2(-1f, 0.7f), 11,
+                "xx.",
+                "xxo",
+                "xo.",
+                ".s."),
+            // SECTOR's R: a nick out of the top corner of the bowl.
+            new(0, 5, new Vector2Int(6, -1), new Vector2(0.8f, 1f), 23,
+                ".xx",
+                "oxx",
+                ".ox",
+                ".s."),
+            // SKIRMISH's S: the bottom-left corner chipped, extrusion and all.
+            new(1, 0, new Vector2Int(-1, 12), new Vector2(-1f, -0.6f), 37,
+                ".s.",
+                "xxo",
+                "xxo",
+                "xo."),
+        };
+
+        private readonly struct ShotHit
+        {
+            public readonly int Line;
+            public readonly int Letter;
+            public readonly Vector2Int Origin;
+            public readonly Vector2 Spray;
+            public readonly int Seed;
+            public readonly string[] Stamp;
+
+            public ShotHit(int line, int letter, Vector2Int origin, Vector2 spray, int seed, params string[] stamp)
+            {
+                Line = line;
+                Letter = letter;
+                Origin = origin;
+                Spray = spray;
+                Seed = seed;
+                Stamp = stamp;
+            }
+        }
+
         private readonly struct LineStyle
         {
             public readonly string Text;
@@ -87,15 +133,14 @@ namespace CQC.Game.UI.Logo.Editor
 
         private RectInt[] m_LineRects;
         private Vector2Int m_CrosshairOrigin;
+        private readonly List<Vector2Int>[] m_LetterOrigins = { new(), new() };
+        private readonly List<(Vector2Int Position, Color32 Colour)> m_Debris = new();
 
         public PixelCanvas Wordmark { get; private set; }
         public PixelCanvas Decor { get; private set; }
 
         /// <summary>Bottom-left of the wordmark inside the decoration image, in pixels.</summary>
         public Vector2Int WordmarkOffset { get; private set; }
-
-        /// <summary>The top of the T's crossbar, right of the stem, in wordmark pixels: where the shot lands.</summary>
-        public Vector2Int ShotPoint { get; private set; }
 
         public static SectorSkirmishLogoArt Paint()
         {
@@ -134,8 +179,7 @@ namespace CQC.Game.UI.Logo.Editor
                 foreach (char letter in m_Lines[line].Text)
                 {
                     string[] rows = s_Glyphs[letter].Split('|');
-                    if (line == 0 && letter == 'T')
-                        ShotPoint = new Vector2Int(x + GlyphScale * 5, height - 1);
+                    m_LetterOrigins[line].Add(new Vector2Int(x, faceTop));
 
                     for (int row = 0; row < rows.Length; row++)
                     for (int col = 0; col < rows[row].Length; col++)
@@ -218,6 +262,84 @@ namespace CQC.Game.UI.Logo.Editor
             }
 
             PaintCrosshair();
+            PaintShotDamage();
+        }
+
+        private void PaintShotDamage()
+        {
+            Color32 black = Superficial35Palette.Black;
+            var knockedOut = new List<Color32>();
+
+            foreach (ShotHit hit in s_Hits)
+            {
+                Vector2Int letter = m_LetterOrigins[hit.Line][hit.Letter];
+                LineStyle style = m_Lines[hit.Line];
+                knockedOut.Clear();
+                Vector2 centre = Vector2.zero;
+                int holeSize = 0;
+
+                for (int row = 0; row < hit.Stamp.Length; row++)
+                for (int col = 0; col < hit.Stamp[row].Length; col++)
+                {
+                    int x = letter.x + hit.Origin.x + col;
+                    int y = letter.y - hit.Origin.y - row;
+                    switch (hit.Stamp[row][col])
+                    {
+                        case 'x':
+                            Color32 colour = Wordmark.Get(x, y);
+                            if (colour.a > 0 && !colour.Equals(black))
+                                knockedOut.Add(colour);
+                            Wordmark.Set(x, y, default);
+                            centre += new Vector2(x, y);
+                            holeSize++;
+                            break;
+                        case 'o':
+                            Wordmark.Set(x, y, black);
+                            break;
+                        case 's':
+                            Wordmark.Set(x, y, style.DepthFar);
+                            break;
+                    }
+                }
+
+                SprayDebris(hit, centre / Mathf.Max(1, holeSize), knockedOut, style);
+            }
+        }
+
+        // Every knocked-out pixel breaks in three that fly off along the spray in a cone, each shedding a darker chip
+        // nearer the hole; the fastest leave a one-pixel streak behind them. A few hot sparks hang just outside the hole.
+        private void SprayDebris(ShotHit hit, Vector2 centre, List<Color32> knockedOut, LineStyle style)
+        {
+            var random = new System.Random(hit.Seed);
+            Vector2 spray = hit.Spray.normalized;
+
+            for (int i = 0; i < knockedOut.Count * 3; i++)
+            {
+                Vector2 direction = Rotate(spray, ((float)random.NextDouble() * 2f - 1f) * 40f);
+                float distance = 3f + (float)random.NextDouble() * 12f;
+                Vector2 position = centre + direction * distance;
+                m_Debris.Add((Vector2Int.RoundToInt(position), knockedOut[i % knockedOut.Count]));
+                if (distance > 9f)
+                    m_Debris.Add((Vector2Int.RoundToInt(position - direction * 1.2f), style.DepthFar));
+
+                Vector2 chipDirection = Rotate(spray, ((float)random.NextDouble() * 2f - 1f) * 55f);
+                Vector2 chip = centre + chipDirection * (2f + (float)random.NextDouble() * 5f);
+                m_Debris.Add((Vector2Int.RoundToInt(chip), style.DepthNear));
+            }
+
+            Color32[] sparks = { Superficial35Palette.Yellow, Superficial35Palette.Orange, Superficial35Palette.Orange };
+            foreach (Color32 spark in sparks)
+            {
+                Vector2 direction = Rotate(spray, ((float)random.NextDouble() * 2f - 1f) * 30f);
+                m_Debris.Add((Vector2Int.RoundToInt(centre + direction * (2f + (float)random.NextDouble() * 3f)), spark));
+            }
+        }
+
+        private static Vector2 Rotate(Vector2 vector, float degrees)
+        {
+            float radians = degrees * Mathf.Deg2Rad;
+            float cos = Mathf.Cos(radians), sin = Mathf.Sin(radians);
+            return new Vector2(vector.x * cos - vector.y * sin, vector.x * sin + vector.y * cos);
         }
 
         private static bool TouchesInk(Layer[] layer, int width, int height, int x, int y)
@@ -309,6 +431,10 @@ namespace CQC.Game.UI.Logo.Editor
 
             PaintOrnament(cx, footY);
             PaintReticle(cx, reticleCentreY);
+
+            // Debris sits behind the wordmark, so it only shows where it has flown clear of the letters.
+            foreach ((Vector2Int position, Color32 colour) in m_Debris)
+                Decor.Set(position.x + WordmarkOffset.x, position.y + WordmarkOffset.y, colour);
         }
 
         private void PaintOrnament(int cx, int y)

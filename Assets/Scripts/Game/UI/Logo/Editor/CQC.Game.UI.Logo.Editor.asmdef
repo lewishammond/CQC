@@ -2,14 +2,7 @@
     "name": "CQC.Game.UI.Logo.Editor",
     "rootNamespace": "CQC.Game.UI.Logo.Editor",
     "references": [
-        "CQC.Game.UI.Logo",
-        "CQC.Game.Palette",
-        "CQC.Game.Destruction",
-        "CQC.Game.Utils.ObjectPool",
-        "CQC.Game.Loading",
-        "Unity.U2D.Physics",
-        "Unity.Addressables",
-        "Unity.ResourceManager"
+        "CQC.Game.Palette"
     ],
     "includePlatforms": [
         "Editor"
