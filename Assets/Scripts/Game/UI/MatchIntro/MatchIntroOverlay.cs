@@ -85,7 +85,7 @@ namespace CQC.Game.UI.MatchIntro
             m_LetterboxTop = CreateBar("Letterbox Top", top: true);
             m_LetterboxBottom = CreateBar("Letterbox Bottom", top: false);
 
-            // Card and countdown share one movable layer so they can step out of the way of the ships.
+            // Card, countdown and GO share one layer pinned to the screen centre, between the letterbox bars.
             m_Content = CreateRect("Content", m_Root, Vector2.zero);
             BuildCard();
             BuildCountdown();
@@ -96,35 +96,6 @@ namespace CQC.Game.UI.MatchIntro
 
             m_Flash = CreateImage("Flash", m_Root, Superficial35Palette.Primary, 0f);
             Stretch(m_Flash.rectTransform);
-        }
-
-        /// <summary>
-        /// Places the card and countdown at whichever of a few vertical slots is furthest from every ship, so a
-        /// single player's centred ship (or any ship) isn't hidden behind them. Positions are in screen pixels.
-        /// </summary>
-        public void AvoidScreenPoints(IReadOnlyList<Vector2> screenPoints)
-        {
-            float best = 0f;
-            float bestDistance = float.MinValue;
-            foreach (float slot in new[] { 0f, -0.3f, 0.3f })
-            {
-                // Distances in reference pixels from the slot's centre (the overlay scales with screen height).
-                float scale = ReferenceHeight / Mathf.Max(1f, Screen.height);
-                float nearest = float.MaxValue;
-                foreach (var point in screenPoints)
-                {
-                    var offset = new Vector2((point.x - Screen.width * 0.5f) * scale,
-                        (point.y - Screen.height * 0.5f) * scale - slot * ReferenceHeight);
-                    nearest = Mathf.Min(nearest, offset.magnitude);
-                }
-                // Prefer the centre unless a ship is actually in the way.
-                if (nearest > bestDistance + 120f || screenPoints.Count == 0)
-                {
-                    best = slot;
-                    bestDistance = nearest;
-                }
-            }
-            m_Content.anchoredPosition = new Vector2(0f, best * ReferenceHeight);
         }
 
         // ---- Reveal -------------------------------------------------------------------------------------------------

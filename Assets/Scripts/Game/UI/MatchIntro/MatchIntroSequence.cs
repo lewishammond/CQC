@@ -147,7 +147,6 @@ namespace CQC.Game.UI.MatchIntro
                 else
                     next = MatchIntroTiming.OnGrid(j.revealSettle * 0.5f, j.beat);
 
-                m_Overlay.AvoidScreenPoints(ShipScreenPoints());
                 if (rule.ShowModeCard)
                 {
                     await WaitUntilAsync(next, cancellationToken);
@@ -302,27 +301,6 @@ namespace CQC.Game.UI.MatchIntro
                 lastLock = Mathf.Max(lastLock, Elapsed + locked);
             }
             return lastLock;
-        }
-
-        // Where each ship appears on screen, through every player's view.
-        private List<Vector2> ShipScreenPoints()
-        {
-            var points = new List<Vector2>();
-            foreach (var fx in m_Cameras)
-            {
-                var camera = fx.Camera != null ? fx.Camera.WorldCamera : null;
-                if (camera == null)
-                    continue;
-                foreach (var participant in m_Participants)
-                {
-                    if (participant.Ship == null)
-                        continue;
-                    Vector3 screen = camera.WorldToScreenPoint(participant.Ship.position);
-                    if (camera.pixelRect.Contains(screen))
-                        points.Add(screen);
-                }
-            }
-            return points;
         }
 
         private static float VisualRadius(Transform root)
