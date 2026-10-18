@@ -282,9 +282,25 @@ namespace CQC.Game.UI.MatchIntro
             }
         }
 
+        /// <summary>
+        /// Whether the tags draw into <paramref name="cam"/>: on-screen game views (the players' split-screen cameras)
+        /// and the Scene view. Off-screen cameras are skipped. The minimap renders through a renderer without the
+        /// Shapes feature, so a command queued for it never executes and its pooled text is never released (the pool
+        /// fills up and Shapes starts throwing); the speed-line occlusion camera would bake the text into its mask.
+        /// </summary>
+        public static bool ShouldDrawTo(Camera cam)
+        {
+            if (cam == null)
+                return false;
+            if (cam.cameraType == CameraType.SceneView)
+                return true;
+            // Render-request cameras stay disabled; render-texture cameras are never a player's view.
+            return cam.cameraType == CameraType.Game && cam.enabled && cam.targetTexture == null;
+        }
+
         public override void DrawShapes(Camera cam)
         {
-            if (m_Reticles.Count == 0 || m_Juice == null)
+            if (m_Reticles.Count == 0 || m_Juice == null || !ShouldDrawTo(cam))
                 return;
 
             using (Draw.Command(cam))

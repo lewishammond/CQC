@@ -4,7 +4,8 @@
   "references": [
     "CQC.Game.GameModes.Rules",
     "CQC.Game.GameModes.Modes.Rules",
-    "CQC.Game.UI.MatchIntro"
+    "CQC.Game.UI.MatchIntro",
+    "ShapesRuntime"
   ],
   "includePlatforms": [
     "Editor"
