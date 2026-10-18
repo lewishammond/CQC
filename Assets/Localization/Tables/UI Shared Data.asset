@@ -499,10 +499,6 @@ MonoBehaviour:
     m_Key: JoinUI-1.SetYourCallsign
     m_Metadata:
       m_Items: []
-  - m_Id: 363978477569
-    m_Key: JoinUI-1.CallsignAce
-    m_Metadata:
-      m_Items: []
   - m_Id: 384153079808
     m_Key: ShipBlips.Speed
     m_Metadata:
@@ -849,6 +845,16 @@ MonoBehaviour:
     m_Metadata:
       m_Items:
       - rid: 2003796586912284950
+  - m_Id: 2640723598028800
+    m_Key: JoinUI.ReadyPrompt.Label
+    m_Metadata:
+      m_Items:
+      - rid: 2003796594366087168
+  - m_Id: 2640723635777536
+    m_Key: JoinUI.ReadyPrompt.Glyph
+    m_Metadata:
+      m_Items:
+      - rid: 2003796594366087169
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
@@ -1060,3 +1066,11 @@ MonoBehaviour:
       type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
       data:
         m_CommentText: Prompt in the bottom bar of the match results screen. [input] is replaced with the button glyphs; keep it.
+    - rid: 2003796594366087168
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Join screen, bottom button prompt label next to the Ready button glyph. Shown upper-case. Keep short (~8 chars).
+    - rid: 2003796594366087169
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Join screen Ready prompt glyph. [Input:...] is replaced by the button icon - do not translate the token.
