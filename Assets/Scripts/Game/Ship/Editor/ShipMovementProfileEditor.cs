@@ -112,7 +112,7 @@ namespace CQC.Game.Ship.Editor
                     ShowPresetMenu();
                 if (GUILayout.Button(new GUIContent("Duplicate as new ship…", "Save a copy of this profile as the starting point for another ship."), EditorStyles.miniButtonRight))
                 {
-                    string path = EditorUtility.SaveFilePanelInProject("New ship movement profile", Profile.name + " Copy", "asset", "", "Assets/Data/ShipMovement");
+                    string path = EditorUtility.SaveFilePanelInProject("New ship movement profile", Profile.name + " Copy", "asset", "", "Assets/Data/Ships/ShipMovement");
                     ShipMovementProfile copy = ShipTuningSession.SaveCopy(Profile, path);
                     if (copy != null)
                         Selection.activeObject = copy;

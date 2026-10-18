@@ -30,7 +30,7 @@ namespace CQC.Game.Ship.Editor
         [MenuItem("CQC/Ship Tuning/Assign Aries Movement Profile", priority = 22)]
         public static void AssignAriesProfile()
         {
-            const string profilePath = "Assets/Data/ShipMovement/Aries Movement.asset";
+            const string profilePath = "Assets/Data/Ships/ShipMovement/Aries Movement.asset";
             const string prefabPath = "Assets/Prefabs/Ships/Ship-Aries.prefab";
 
             var profile = AssetDatabase.LoadAssetAtPath<ShipMovementProfile>(profilePath);
@@ -83,7 +83,7 @@ namespace CQC.Game.Ship.Editor
             if (isNew)
             {
                 if (!AssetDatabase.IsValidFolder(ShipTuningSession.PresetFolder))
-                    AssetDatabase.CreateFolder("Assets/Data/ShipMovement", "Presets");
+                    AssetDatabase.CreateFolder("Assets/Data/Ships/ShipMovement", "Presets");
                 AssetDatabase.CreateAsset(preset, path);
             }
             else

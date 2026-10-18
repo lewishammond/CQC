@@ -24,6 +24,7 @@ namespace CQC.Game.Loading.Editor
     {
         private const string ToolbarPath = "CQC/Start Level";
         private const string LoadingScenePath = "Assets/Scenes/LoadingScene.unity";
+        private const string DevScenesFolder = "Assets/Scenes/Devs/";
         private const string GameModesFolder = "Assets/Data/GameModes";
         private const string ShipDatabaseFolder = "Assets/Data/Ships";
         private const string SelectedGameModeKey = "CQC.StartLevel.SelectedGameMode";
@@ -190,7 +191,12 @@ namespace CQC.Game.Loading.Editor
                 return;
 
             var startScene = EditorSceneManager.playModeStartScene;
-            if (startScene == null || AssetDatabase.GetAssetPath(startScene) != LoadingScenePath)
+            if (startScene == null)
+                return;
+
+            // Dev scenes are played by opening them, so they are never a valid play-mode start scene.
+            var startPath = AssetDatabase.GetAssetPath(startScene);
+            if (startPath != LoadingScenePath && !startPath.StartsWith(DevScenesFolder))
                 return;
 
             EditorSceneManager.playModeStartScene = null;

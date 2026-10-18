@@ -10,7 +10,7 @@ namespace CQC.Game.Ship.Tests
     public class ShipFlightModelTests
     {
         private const float k_Dt = ShipFlightSimulator.DefaultDeltaTime;
-        private const string k_AriesProfilePath = "Assets/Data/ShipMovement/Aries Movement.asset";
+        private const string k_AriesProfilePath = "Assets/Data/Ships/ShipMovement/Aries Movement.asset";
 
         private ShipMovementProfile profile;
 

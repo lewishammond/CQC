@@ -1,0 +1,23 @@
+{
+    "name": "CQC.Game.UI.DamageNumbers",
+    "rootNamespace": "CQC.Game.UI.DamageNumbers",
+    "references": [
+        "Unity.TextMeshPro",
+        "ShapesRuntime",
+        "CQC.Game.Palette",
+        "CQC.Game.Physics",
+        "CQC.Game.Ship",
+        "DOTween.Modules",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Universal.2D.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

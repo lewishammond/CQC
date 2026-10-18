@@ -1508,6 +1508,53 @@ MonoBehaviour:
   bounciness: 0.75
   collisionSkin: 0.001
   collisionWorldRefreshInterval: 0.5
+--- !u!1 &5234308856999670995
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7444465679053225445}
+  - component: {fileID: 6827508128950143647}
+  m_Layer: 0
+  m_Name: Damage Numbers
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7444465679053225445
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5234308856999670995}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6849652155294076254}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6827508128950143647
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5234308856999670995}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aacb91faf7e920d45a579291227067a7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.UI.DamageNumbers::CQC.Game.UI.DamageNumbers.DamageNumberDrawer
+  useCullingMasks: 0
+  health: {fileID: 849836945692399286}
+  juice: {fileID: 11400000, guid: 5bbbec7d89ea05940842a9f034fc1bac, type: 2}
 --- !u!1 &6374531497094824371
 GameObject:
   m_ObjectHideFlags: 0
@@ -2441,6 +2488,8 @@ GameObject:
   - component: {fileID: 4657681684682346047}
   - component: {fileID: 1572537494999867924}
   - component: {fileID: 5327815069567628756}
+  - component: {fileID: 849836945692399286}
+  - component: {fileID: 5340367385856299322}
   m_Layer: 0
   m_Name: Ship-Aries
   m_TagString: Untagged
@@ -2471,6 +2520,7 @@ Transform:
   - {fileID: 7060599228226248029}
   - {fileID: 8766505471221452965}
   - {fileID: 643462729804524578}
+  - {fileID: 7444465679053225445}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &9198180150989161380
@@ -2490,6 +2540,7 @@ MonoBehaviour:
   - {fileID: 2959312204961287718}
   - {fileID: 4657681684682346047}
   - {fileID: 5327815069567628756}
+  - {fileID: 5340367385856299322}
   mechanics: []
   shipPose: {fileID: 1572537494999867924}
 --- !u!114 &5724181849932774701
@@ -2612,6 +2663,37 @@ MonoBehaviour:
   m_EditorClassIdentifier: CQC.Game.Ship::CQC.Game.Ship.ShipInput
   actionsTemplate: {fileID: -944628639613478452, guid: 9493d8923cd790d49b16cd8c9e043744, type: 3}
   actionMap: Player
+--- !u!114 &849836945692399286
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810542678088090448}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 772fa6ceab3f4e588b2308ed13c462b8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Ship::CQC.Game.Ship.ShipHealth
+  profile: {fileID: 11400000, guid: e3a0f3c6db74d6840b684a0b370a9c41, type: 2}
+  impactReceiver: {fileID: 5340367385856299322}
+--- !u!114 &5340367385856299322
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810542678088090448}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9a530887fd35a14185100a57f2b8ec5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Physics::CQC.Game.Physics.ImpactReceiver
+  pose: {fileID: 1572537494999867924}
+  minWallSpeed: 0
+  onImpact:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &9084950357874191170
 GameObject:
   m_ObjectHideFlags: 0

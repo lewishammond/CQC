@@ -11,7 +11,7 @@ namespace CQC.Game.Ship.Tests
     public class ShipImpactTests
     {
         private const string k_ShipPrefabPath = "Assets/Prefabs/Ships/Ship-Aries.prefab";
-        private const string k_ProfilePath = "Assets/Data/ShipMovement/Aries Movement.asset";
+        private const string k_ProfilePath = "Assets/Data/Ships/ShipMovement/Aries Movement.asset";
 
         private GameObject m_Ship;
         private GameObject m_Wall;

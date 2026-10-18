@@ -99,6 +99,20 @@ re-explain them. When a rule conflicts with a direct request, the request wins; 
 - **World reactions** are presentation-only and subtle (background dim or wake flicker via
   `SpaceBackground.SetPresentationDimming`, light-only effects). They never touch physics or gameplay.
 
+### Damage numbers (user exception)
+The plain popup version (dark plate, pilot strip, white text, menu entrance) was rejected as "far too plain", and a
+hand-made pixel-glyph font as "too arcade". The agreed middle ground (`DamageNumberJuice`, `DamageNumberDrawer`):
+- Jersey 15 digits (Oxanium and Pixelify Sans were rejected: off-style / hard to read) with a hard black TMP
+  outline and a solid Ink underlay drop, the same for every tier (coloured drops were disliked). One flat palette
+  swatch per hit size on the face: Ice, Yellow, Gold, and **Red only for the kill** (strobing White). No gradients,
+  no off-palette colours, no plate.
+- Light pixelation: position, scale, sparks, cross and rings snap to a 1/16-unit grid and step their scale/stroke,
+  without going to hand-drawn pixel glyphs (that read as too arcade).
+- Each number pops out of the impact point (white flash, spring overshoot), hops to a slot above the ship and holds,
+  then blinks out. The kill slams in from 1.6x (OutBack). Combos count up on the number already showing.
+- Every hit throws square sparks and a white cross flash; Accent and kill hits add ring shockwaves and a light pulse.
+- Still no camera shake and no drifting text.
+
 ## 7. Building it
 - **Tunables:** every timing, size and strength lives on a per-feature juice ScriptableObject in `Assets/Data/<Feature>/`
   (model: `MatchIntroJuice`). Nothing is hard-coded.

@@ -42,6 +42,23 @@ namespace CQC.Game.Ship.Editor
         }
     }
 
+    /// <summary>A shaded vertical zone between two x values, labelled at the top of the plot.</summary>
+    internal readonly struct GraphBand
+    {
+        public readonly string Label;
+        public readonly float From;
+        public readonly float To;
+        public readonly Color Colour;
+
+        public GraphBand(string label, float from, float to, Color colour)
+        {
+            Label = label;
+            From = from;
+            To = to;
+            Colour = colour;
+        }
+    }
+
     /// <summary>Lightweight IMGUI line chart with axes, guides, a legend and a hover cursor readout.</summary>
     [AutoStaticsCleanup]
     internal static partial class ShipFlightGraph
@@ -51,7 +68,8 @@ namespace CQC.Game.Ship.Editor
         private static GUIStyle s_Tiny;
 
         public static void Draw(Rect rect, string title, string xUnit, string yUnit, Rect range,
-            IReadOnlyList<GraphSeries> series, IReadOnlyList<GraphMarker> markers = null, bool equalAspect = false)
+            IReadOnlyList<GraphSeries> series, IReadOnlyList<GraphMarker> markers = null, bool equalAspect = false,
+            IReadOnlyList<GraphBand> bands = null)
         {
             s_Tiny ??= new GUIStyle(EditorStyles.miniLabel) { normal = { textColor = Superficial35Palette.Mist } };
 
@@ -64,6 +82,12 @@ namespace CQC.Game.Ship.Editor
                 range = FitAspect(range, plot);
 
             GUI.Label(new Rect(rect.x + 4f, rect.y, rect.width, 16f), title, EditorStyles.miniBoldLabel);
+            if (bands != null)
+            {
+                foreach (GraphBand band in bands)
+                    DrawBand(plot, range, band);
+            }
+
             DrawGrid(plot, range, xUnit, yUnit);
 
             if (markers != null)
@@ -172,6 +196,21 @@ namespace CQC.Game.Ship.Editor
                 EditorGUI.DrawRect(new Rect(plot.xMin, sy, plot.width, 1f), colour);
                 GUI.Label(new Rect(plot.xMax - 120f, sy - 14f, 120f, 14f), marker.Label, s_Tiny);
             }
+        }
+
+        private static void DrawBand(Rect plot, Rect range, GraphBand band)
+        {
+            float from = Mathf.Clamp(ToScreen(plot, range, new Vector2(band.From, 0f)).x, plot.xMin, plot.xMax);
+            float to = Mathf.Clamp(ToScreen(plot, range, new Vector2(band.To, 0f)).x, plot.xMin, plot.xMax);
+            if (to - from < 1f)
+                return;
+
+            Color colour = band.Colour;
+            colour.a = 0.18f;
+            EditorGUI.DrawRect(new Rect(from, plot.yMin, to - from, plot.height), colour);
+            float width = s_Tiny.CalcSize(new GUIContent(band.Label)).x;
+            if (width < to - from - 4f)
+                GUI.Label(new Rect((from + to - width) * 0.5f, plot.yMin + 2f, width + 4f, 14f), band.Label, s_Tiny);
         }
 
         private static void DrawSeries(Rect plot, Rect range, GraphSeries line)

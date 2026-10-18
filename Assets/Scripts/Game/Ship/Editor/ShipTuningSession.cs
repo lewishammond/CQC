@@ -15,7 +15,7 @@ namespace CQC.Game.Ship.Editor
     internal static class ShipTuningSession
     {
         public const string HarnessScenePath = "Assets/Scenes/Devs/ShipMovementHarness.unity";
-        public const string PresetFolder = "Assets/Data/ShipMovement/Presets";
+        public const string PresetFolder = "Assets/Data/Ships/ShipMovement/Presets";
         private const string k_SnapshotKey = "CQC.ShipTuning.Snapshot.";
         private const string k_FlyProfileKey = "CQC.ShipTuning.FlyProfile";
         private const string k_RunAllKey = "CQC.ShipTuning.RunAllOnPlay";

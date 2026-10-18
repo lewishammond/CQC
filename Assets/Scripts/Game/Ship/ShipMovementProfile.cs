@@ -8,7 +8,7 @@ namespace CQC.Game.Ship
     /// on any hull regardless of mass (mass only matters when ships collide).
     /// Edit through the custom inspector: feel sliders up top, live response graphs, raw stats below.
     /// </summary>
-    [CreateAssetMenu(fileName = "Ship Movement", menuName = "CQC/Ship Movement Profile", order = 0)]
+    [CreateAssetMenu(fileName = "Ship Movement", menuName = "CQC/Ship/Movement Profile", order = 0)]
     public class ShipMovementProfile : ScriptableObject
     {
         [Header("Handling (Flight Assist On)")]

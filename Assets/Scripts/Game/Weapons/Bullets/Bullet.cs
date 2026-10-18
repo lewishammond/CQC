@@ -7,7 +7,7 @@ using UnityEngine.AddressableAssets;
 
 namespace CQC.Game.Weapons
 {
-    public class Bullet : MonoBehaviour, IBullet, PhysicsAreaCallbacks.IContactCallback
+    public class Bullet : MonoBehaviour, IBullet, IProjectile, PhysicsAreaCallbacks.IContactCallback
     {
         [SerializeField] private AssetReferenceGameObject explosionPrefab;
         [SerializeField] private PhysicsArea area;
@@ -91,6 +91,13 @@ namespace CQC.Game.Weapons
             Transform otherTransform = other == null ? transform
                 : other.resolvedPose != null ? other.resolvedPose.transform
                 : other.transform;
+
+            if (otherTransform.GetComponentInParent<ImpactReceiver>() is { } receiver)
+            {
+                Vector2 normalAToB = PhysicsContacts2D.TryGetFirstPoint(beginEvent.beginEvent, out _, out Vector2 n) ? n : Vector2.zero;
+                Vector2 normalIntoReceiver = beginEvent.areaA == area ? normalAToB : -normalAToB;
+                receiver.ReportBulletHit(point, normalIntoReceiver, pose.body.linearVelocity);
+            }
 
             pool ??= PrefabPoolManager.Instance.GetPool(explosionPrefab);
             pool.Pool.Get(out GameObject explosionVFX);

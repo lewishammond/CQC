@@ -45,6 +45,34 @@ namespace CQC.Game.Localization.Tests
         }
 
         [Test]
+        public void EveryLocale_HasATranslationForEveryEnglishEntry()
+        {
+            // The pseudo-locale is generated from English at runtime and has no tables.
+            var locales = LocalizationEditorSettings.GetLocales().Where(l => l.Identifier.Code != "en-XA").ToList();
+            Assert.That(locales, Is.Not.Empty);
+
+            var gaps = new List<string>();
+            foreach (var collection in LocalizationEditorSettings.GetStringTableCollections())
+            {
+                foreach (var locale in locales)
+                {
+                    var table = collection.GetTable(locale.Identifier) as UnityEngine.Localization.Tables.StringTable;
+                    if (table == null)
+                    {
+                        gaps.Add($"{collection.TableCollectionName}/{locale.Identifier.Code}: no table");
+                        continue;
+                    }
+                    foreach (var key in collection.SharedData.Entries)
+                    {
+                        if (string.IsNullOrWhiteSpace(table.GetEntry(key.Id)?.Value))
+                            gaps.Add($"{collection.TableCollectionName}/{locale.Identifier.Code}/{key.Key}");
+                    }
+                }
+            }
+            Assert.That(gaps, Is.Empty, "Every locale needs every English string. Run the cqc-localise skill for the missing languages.");
+        }
+
+        [Test]
         public void ContentAssets_TextFieldsPointAtTableEntries()
         {
             var unset = new List<string>();
