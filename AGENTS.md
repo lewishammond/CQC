@@ -22,6 +22,8 @@ The test commands run the NUnit-based Unity Test Framework assemblies. The build
 
 Use C# with four-space indentation, same-line braces, and focused methods. Follow existing conventions: PascalCase for types, methods, and public members; camelCase for locals and parameters; interfaces begin with `I`; serialized private fields follow the surrounding file. Place new code in the matching feature folder and assembly definition. No repository-wide formatter or linter is configured.
 
+Player-facing UI (HUD, overlays, announcements, popups, world-space labels, in-match panels) must follow `.claude/skills/cqc-ui-style/SKILL.md`; read it before designing or writing UI code.
+
 ## Testing Guidelines
 
 Name tests after the behavior they verify, using the existing `*Tests.cs` pattern. Use EditMode for deterministic jobs, utilities, and pure logic; use PlayMode for scene, lifecycle, physics, and runtime behavior. Run both modes when a change crosses the Editor/runtime boundary.

@@ -14,7 +14,7 @@ CQC is a **top-down space game** built in Unity `6000.7.0b1` (URP, Input System,
 - Project/scene/prefab structure: `unity-foundations`, `unity-scene-assets`
 - Top-down 2D/3D movement, math, and physics: `unity-2d`, `unity-3d-math`, `unity-physics`, `unity-physics-queries`
 - Input and local multiplayer join/devices: `unity-input`, `unity-input-correctness`
-- UI, menus, HUD, TMP: `unity-ui`, `unity-ui-patterns`, `unity:optimize-text-mesh-pro`
+- UI, menus, HUD, TMP: **`cqc-ui-style` (read first for any player-facing UI)**, `unity-ui`, `unity-ui-patterns`, `unity:optimize-text-mesh-pro`
 - Rendering, shaders, VFX: `unity-graphics`, `unity-lighting-vfx`
 - Cameras/split-screen: `unity-cinemachine`
 - Architecture, data, state: `unity-game-architecture`, `unity-data-driven`, `unity-state-machines`, `unity-game-loop`
@@ -35,6 +35,7 @@ CQC is a **top-down space game** built in Unity `6000.7.0b1` (URP, Input System,
 
 ## Working rules
 
+- Player-facing UI must follow the `cqc-ui-style` skill (`.claude/skills/cqc-ui-style/SKILL.md`); load it before designing or writing UI code.
 - Place new code in the matching feature folder and assembly definition; add asmdef references rather than moving code across assemblies. Watch for circular asmdef references.
 - Always keep `.meta` files paired with added/moved/deleted assets. Never hand-edit scene/prefab YAML unless necessary; prefer Unity-side edits.
 - Never commit `Library`, `Temp`, `Logs`, `obj`, generated `*.csproj`/`.sln`.
