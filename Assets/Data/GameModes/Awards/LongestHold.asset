@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9e7360bc4733a9409839096634a64a3, type: 3}
+  m_Name: LongestHold
+  m_EditorClassIdentifier: CQC.Game.GameModes::CQC.Game.GameModes.MatchAwardDefinition
+  statId: zoneHoldTime
+  ranking: 0
+  valueFormat: 1
+  useThreshold: 0
+  threshold: 0
+  titleText:
+    m_TableReference:
+      m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+    m_TableEntryReference:
+      m_KeyId: 2547335204876288
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  detailText:
+    m_TableReference:
+      m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
+    m_TableEntryReference:
+      m_KeyId: 2547335204876289
+      m_Key: 
+    m_FallbackState: 0
+    m_WaitForCompletion: 0
+    m_LocalVariables: []
+  references:
+    version: 2
+    RefIds: []

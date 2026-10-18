@@ -22,6 +22,8 @@ namespace CQC.Game.Match
 
         private readonly List<ShipActivation> m_Ships = new();
         private IGameModeImplementation m_GameMode;
+        private IGameModeDescription m_Description;
+        private IReadOnlyCollection<IPlayer> m_Players;
         private bool m_Ended;
 
         public event Action MatchStarted;
@@ -30,6 +32,12 @@ namespace CQC.Game.Match
         public bool IsIntroPlaying => introSequence != null && introSequence.IsPlaying;
         public bool IsRunning => m_GameMode != null && m_GameMode.IsMatchStarted && !m_Ended;
         public IGameModeImplementation GameMode => m_GameMode;
+        /// <summary>The running mode's description; null before <see cref="Begin"/>.</summary>
+        public IGameModeDescription Description => m_Description;
+        /// <summary>Everyone in the match; null before <see cref="Begin"/>.</summary>
+        public IReadOnlyCollection<IPlayer> Players => m_Players;
+        /// <summary>True once the match has ended; the scoreboard then holds the final scores.</summary>
+        public bool HasEnded => m_Ended;
 
         /// <summary>Takes over the match. Ships must be spawned and the game mode prepared.</summary>
         public void Begin(MatchStartInfo info)
@@ -40,6 +48,8 @@ namespace CQC.Game.Match
                 throw new InvalidOperationException("A match is already running.");
 
             m_GameMode = info.GameMode ?? throw new ArgumentException("No game mode.", nameof(info));
+            m_Description = info.Description;
+            m_Players = info.Players;
             m_Ended = false;
             _ = RunAsync(info);
         }

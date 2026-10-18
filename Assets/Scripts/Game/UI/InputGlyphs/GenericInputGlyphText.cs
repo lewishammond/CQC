@@ -36,6 +36,18 @@ namespace CQC.Game.UI.InputGlyphs
             LocaleEvents.Changed -= Refresh;
         }
 
+        /// <summary>Sets everything up from code, for UI built at runtime, and refreshes.</summary>
+        public void Configure(TMP_Text targetText, InputGlyphCatalog glyphCatalog, LocalizedString template,
+            InputActionReference inputAction, InputGlyphSet sets)
+        {
+            text = targetText;
+            catalog = glyphCatalog;
+            templateText = template ?? new LocalizedString();
+            action = inputAction;
+            glyphSets = sets;
+            Refresh();
+        }
+
         private void Reset()
         {
             Refresh();

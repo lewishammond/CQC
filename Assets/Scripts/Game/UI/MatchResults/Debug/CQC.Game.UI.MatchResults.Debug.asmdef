@@ -1,0 +1,33 @@
+{
+    "name": "CQC.Game.UI.MatchResults.Debug",
+    "rootNamespace": "CQC.Game.UI.MatchResults.Debug",
+    "references": [
+        "CQC.Game.UI.MatchResults",
+        "CQC.Game.MatchResults",
+        "CQC.Game.GameModes",
+        "CQC.Game.Maps",
+        "CQC.Game.GameModes.Rules",
+        "CQC.Game.GameModes.Implementations",
+        "CQC.Game.Match",
+        "CQC.Game.Player",
+        "CQC.Game.ShipDefinition",
+        "CQC.Game.Splitscreen",
+        "CQC.Game.Utils.Singleton",
+        "CQC.Game.Localization",
+        "CQC.Game.Palette",
+        "Unity.PlatformToolkit",
+        "Unity.InputSystem",
+        "Unity.Localization"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_EDITOR"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

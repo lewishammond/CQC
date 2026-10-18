@@ -33,6 +33,12 @@ namespace CQC.Game.GameModes
         /// <summary>The objective in one line, e.g. for the match intro.</summary>
         public string WinCondition { get; }
         public UnityEngine.Color ThemeColor { get; }
+        /// <summary>What the score measures, which decides how results rank and show it.</summary>
+        public MatchScoreFormat ScoreFormat { get; }
+        /// <summary>Awards the results screen can hand out after this mode, in priority order.</summary>
+        public IReadOnlyList<MatchAwardDefinition> Awards { get; }
+        /// <summary>Team modes: the award naming each team's MVP; null for none.</summary>
+        public MatchAwardDefinition TeamMvpAward { get; }
         /// <summary>The mode's menu icon.</summary>
         public UnityEngine.Sprite Icon { get; }
 

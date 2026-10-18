@@ -431,8 +431,8 @@ namespace CQC.Game.UI.MatchIntro
             m_GoText.gameObject.SetActive(false);
         }
 
-        // The darkest palette swatch sharing the theme's hue, for tinting the dim (black for greys).
-        private static Color DeepShade(Color theme, float depth)
+        /// <summary>The darkest palette swatch sharing the theme's hue, for tinting the dim (black for greys).</summary>
+        public static Color DeepShade(Color theme, float depth)
         {
             Color.RGBToHSV(theme, out float themeHue, out float themeSat, out _);
             if (themeSat < 0.1f)

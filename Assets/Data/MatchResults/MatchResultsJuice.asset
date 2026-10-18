@@ -1,0 +1,142 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 605299b4b55c7f742b28c4c64ad360f1, type: 3}
+  m_Name: MatchResultsJuice
+  m_EditorClassIdentifier: CQC.Game.UI.MatchResults::CQC.Game.UI.MatchResults.MatchResultsJuice
+  headingFont: {fileID: 11400000, guid: 7856aaed4002b2f4993ba90e9ce48a25, type: 2}
+  bodyFont: {fileID: 11400000, guid: 577147c590ff7954f925fe38b6a2d429, type: 2}
+  plateSprite: {fileID: 21300000, guid: 1a1abe930e63ea64db75bbc278c47cdb, type: 3}
+  frameSprite: {fileID: 21300000, guid: 8b80e89cfc6e7ad4d9526ec93b707b8b, type: 3}
+  strokeWeight: 8
+  beat: 0.5
+  partIn: 0.28
+  partOut: 0.16
+  partStagger: 0.04
+  partSlide: 18
+  skipGrace: 0.6
+  skipPromptDelay: 1
+  skipPromptSize: 26
+  skipPromptMargin: 48
+  dimAlpha: 0.82
+  tintDim: 1
+  dimTintDepth: 0.9
+  letterboxHeight: 0.07
+  panelFillAlpha: 0.6
+  arenaReacts: 1
+  arenaDim: 0.4
+  hudFade: 0.3
+  titleSize: 64
+  titlePadding: {x: 36, y: 8}
+  subtitleSize: 32
+  titleRoll: 0.4
+  iconSize: 80
+  spinModeIcon: 1
+  rowWidth: 0.6
+  maxRowHeight: 100
+  minRowHeight: 60
+  rowGap: 16
+  nameSize: 44
+  memberSize: 24
+  placeSize: 32
+  valueSize: 48
+  unitSize: 22
+  rowRevealQuarters: 2
+  countUp: 0.6
+  countUpFrames: 24
+  nameRoll: 0.3
+  rowSettleScale: 1.15
+  showShips: 1
+  shipSize: 0.62
+  barHeight: 6
+  barTrackAlpha: 0.35
+  drumroll: 1
+  drumrollTicks: 9
+  drumrollSlowTicks: 3
+  drumrollSlowQuarters: 2
+  drumrollTextAlpha: 0.55
+  revealPauseBeats: 0.25
+  fieldDelayBeats: 1
+  bannerWidth: 0.86
+  bannerHeight: 120
+  bannerTextSize: 72
+  bannerFillAlpha: 0.85
+  bannerLetterSpacing: 14
+  slamScale: 1.6
+  accentScale: 1.35
+  burst: 0.2
+  flash: 0.2
+  shockwaves: 2
+  shockwaveGrow: 420
+  shockwaveDuration: 0.5
+  matchHoldBeats: 6
+  cardSize: {x: 400, y: 300}
+  cardGap: 32
+  awardTitleSize: 24
+  awardNameSize: 52
+  awardDetailSize: 30
+  awardShipSize: 92
+  awardStaggerQuarters: 2
+  awardsHoldBeats: 5
+  nextPreviewSize: {x: 720, y: 405}
+  nextModeNameSize: 76
+  nextMapNameSize: 34
+  laterThumbSize: {x: 240, y: 135}
+  laterModeNameSize: 26
+  laterLabelSize: 20
+  laterGap: 28
+  laterMax: 5
+  laterStaggerQuarters: 1
+  nextHoldBeats: 5
+  championPlateSize: {x: 980, y: 640}
+  championShipSize: 280
+  championNameSize: 150
+  championStatSize: 60
+  championShipSpinFrom: 2.4
+  championShipSpin: 0.7
+  championChipSize: {x: 108, y: 54}
+  championChipGap: 12
+  championGap: 40
+  championFramePulse: 1
+  championHoldBeats: 10
+  confetti: 1
+  confettiBurst: 70
+  confettiDrizzle: 16
+  confettiMax: 320
+  confettiSize: {x: 8, y: 16}
+  confettiSpeed: {x: 2000, y: 2700}
+  confettiAngle: 25
+  confettiSpread: 14
+  confettiGravity: 1000
+  confettiDrag: 0.9
+  confettiFlutter: 70
+  confettiLife: 5
+  playlistIcon: {fileID: 21300000, guid: d8de66dd28a74c93b6a64a4076a8a8b7, type: 3}
+  playlistColor: 22
+  pointsStaggerQuarters: 2
+  chipSize: {x: 112, y: 52}
+  chipTextSize: 32
+  reorder: 0.5
+  climbLift: 1.06
+  climbSwing: 56
+  climbFlash: 1
+  dropFade: 0.55
+  dropSwing: 0.4
+  showWinPips: 1
+  pipSize: 12
+  pipGap: 6
+  tagTextSize: 20
+  rivalryWithin: 6
+  rivalryTextSize: 30
+  placeRollQuarters: 1
+  showPlaceChange: 1
+  changeSize: 24
+  standingsHoldBeats: 8

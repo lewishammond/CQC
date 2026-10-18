@@ -599,6 +599,256 @@ MonoBehaviour:
     m_Key: JoinMenu.WaitingPrompt
     m_Metadata:
       m_Items: []
+  - m_Id: 2530191205380096
+    m_Key: MatchResults.Place.1
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284789
+  - m_Id: 2530191238934528
+    m_Key: MatchResults.Place.2
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284790
+  - m_Id: 2530191238934529
+    m_Key: MatchResults.Place.3
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284791
+  - m_Id: 2530191238934530
+    m_Key: MatchResults.Place.4
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284792
+  - m_Id: 2530191238934531
+    m_Key: MatchResults.Place.5
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284793
+  - m_Id: 2530191238934532
+    m_Key: MatchResults.Place.6
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284794
+  - m_Id: 2530191238934533
+    m_Key: MatchResults.Place.7
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284795
+  - m_Id: 2530191238934534
+    m_Key: MatchResults.Place.8
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284796
+  - m_Id: 2530191238934535
+    m_Key: MatchResults.Unit.Kills
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284797
+  - m_Id: 2530191238934536
+    m_Key: MatchResults.Unit.Captures
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284798
+  - m_Id: 2530191238934537
+    m_Key: MatchResults.Unit.ZoneTime
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284799
+  - m_Id: 2530191238934538
+    m_Key: MatchResults.Unit.Loot
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284800
+  - m_Id: 2530191238934539
+    m_Key: MatchResults.Unit.FinishTime
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284801
+  - m_Id: 2530191238934540
+    m_Key: MatchResults.Unit.Distance
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284802
+  - m_Id: 2530191238934541
+    m_Key: MatchResults.Unit.Lives
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284803
+  - m_Id: 2530191238934542
+    m_Key: MatchResults.Unit.Points
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284804
+  - m_Id: 2530191238934543
+    m_Key: MatchResults.Value.Count
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284805
+  - m_Id: 2530191238934544
+    m_Key: MatchResults.Value.Clock
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284806
+  - m_Id: 2530191238934545
+    m_Key: MatchResults.Value.RaceTime
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284807
+  - m_Id: 2530191238934546
+    m_Key: MatchResults.Value.Loot
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284808
+  - m_Id: 2530191238934547
+    m_Key: MatchResults.Value.Distance
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284809
+  - m_Id: 2530191238934548
+    m_Key: MatchResults.Value.DidNotFinish
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284810
+  - m_Id: 2530191238934549
+    m_Key: MatchResults.Value.Out
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284811
+  - m_Id: 2530191238934550
+    m_Key: MatchResults.Points
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284812
+  - m_Id: 2530191238934551
+    m_Key: MatchResults.Banner.Wins
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284813
+  - m_Id: 2530191238934552
+    m_Key: MatchResults.Banner.Draw
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284814
+  - m_Id: 2530191238934553
+    m_Key: MatchResults.Banner.Leads
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284815
+  - m_Id: 2530191238934554
+    m_Key: MatchResults.Banner.TiedLead
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284816
+  - m_Id: 2530191238934557
+    m_Key: MatchResults.Title.Standings
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284819
+  - m_Id: 2530191238934558
+    m_Key: MatchResults.Subtitle.Match
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284820
+  - m_Id: 2530191238934559
+    m_Key: MatchResults.Subtitle.Final
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284821
+  - m_Id: 2530191238934560
+    m_Key: MatchResults.Subtitle.Standings
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284822
+  - m_Id: 2530191238934561
+    m_Key: MatchResults.Subtitle.FinalStandings
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284823
+  - m_Id: 2530191238934562
+    m_Key: MatchResults.MemberSeparator
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284824
+  - m_Id: 2530191238934563
+    m_Key: Team.Blue
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284825
+  - m_Id: 2530191238934564
+    m_Key: Team.Red
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284826
+  - m_Id: 2539143146156032
+    m_Key: MatchResults.Subtitle.Awards
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284848
+  - m_Id: 2539143179710471
+    m_Key: MatchResults.Title.Champion
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284856
+  - m_Id: 2539143179710472
+    m_Key: MatchResults.Title.Champions
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284857
+  - m_Id: 2539143179710473
+    m_Key: MatchResults.Subtitle.Champion
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284858
+  - m_Id: 2539143188099072
+    m_Key: MatchResults.Unit.Wins
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284859
+  - m_Id: 2539143188099073
+    m_Key: MatchResults.Value.Absent
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284860
+  - m_Id: 2547342209363968
+    m_Key: MatchResults.Tag.MatchPoint
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284883
+  - m_Id: 2547342230335488
+    m_Key: MatchResults.Tag.Uncatchable
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284884
+  - m_Id: 2547342230335489
+    m_Key: MatchResults.Rivalry
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284885
+  - m_Id: 2547342230335490
+    m_Key: MatchResults.Title.UpNext
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284886
+  - m_Id: 2547342230335491
+    m_Key: MatchResults.Champion.BestMatch
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284887
+  - m_Id: 2547342230335492
+    m_Key: MatchResults.Champion.BestMatchDetail
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284888
+  - m_Id: 2592058548334592
+    m_Key: MatchResults.Later.Match
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284931
+  - m_Id: 2594393332822016
+    m_Key: MatchResults.SkipPrompt
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284950
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
@@ -610,3 +860,203 @@ MonoBehaviour:
       type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
       data:
         m_CustomEpoch: 1791715827409
+    - rid: 2003796586912284789
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Place badge on a results row. Shown in caps; keep to about 4 characters.
+    - rid: 2003796586912284790
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Place badge on a results row. Shown in caps; keep to about 4 characters.
+    - rid: 2003796586912284791
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Place badge on a results row. Shown in caps; keep to about 4 characters.
+    - rid: 2003796586912284792
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Place badge on a results row. Shown in caps; keep to about 4 characters.
+    - rid: 2003796586912284793
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Place badge on a results row. Shown in caps; keep to about 4 characters.
+    - rid: 2003796586912284794
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Place badge on a results row. Shown in caps; keep to about 4 characters.
+    - rid: 2003796586912284795
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Place badge on a results row. Shown in caps; keep to about 4 characters.
+    - rid: 2003796586912284796
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Place badge on a results row. Shown in caps; keep to about 4 characters.
+    - rid: 2003796586912284797
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Results row unit after a kill count. Shown in caps, small.
+    - rid: 2003796586912284798
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Results row unit after a flag capture count. Shown in caps, small.
+    - rid: 2003796586912284799
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Results row unit after time spent holding the zone (m:ss). Shown in caps, small.
+    - rid: 2003796586912284800
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Results row unit after loot held. Shown in caps, small.
+    - rid: 2003796586912284801
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Results row unit after a race finish time. Shown in caps, small.
+    - rid: 2003796586912284802
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Results row unit after distance flown. Shown in caps, small.
+    - rid: 2003796586912284803
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Results row unit after lives left. Shown in caps, small.
+    - rid: 2003796586912284804
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Playlist standings unit after a points total. Shown in caps, small.
+    - rid: 2003796586912284805
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: A whole-number score. {0} is the number.
+    - rid: 2003796586912284806
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Zone time held. {0} is minutes, {1} is seconds.
+    - rid: 2003796586912284807
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Race finish time. {0} is minutes, {1} is seconds with hundredths.
+    - rid: 2003796586912284808
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Loot held. {0} is the amount.
+    - rid: 2003796586912284809
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Distance flown. {0} is metres.
+    - rid: 2003796586912284810
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Score for a pilot who didn't finish the race. Keep to about 4 characters.
+    - rid: 2003796586912284811
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Score for a pilot with no lives left. Keep to about 4 characters.
+    - rid: 2003796586912284812
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Playlist points a pilot just earned, in a chip beside their row. {0} is the points.
+    - rid: 2003796586912284813
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Winner banner after a match. {0} is the callsign or team name. Shown in caps.
+    - rid: 2003796586912284814
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Banner when first place is shared after a match. Shown in caps.
+    - rid: 2003796586912284815
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Playlist banner after a match. {0} is the leading callsign. Shown in caps.
+    - rid: 2003796586912284816
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Playlist banner when the lead is shared. Shown in caps.
+    - rid: 2003796586912284819
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Results title plate over the playlist standings. Shown in caps.
+    - rid: 2003796586912284820
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Line under the results title. {0} is this match's number, {1} the playlist length. Shown in caps.
+    - rid: 2003796586912284821
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Line under the results title outside a playlist. Shown in caps.
+    - rid: 2003796586912284822
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Line under the standings title. {0} matches played, {1} the playlist length. Shown in caps.
+    - rid: 2003796586912284823
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Line under the standings title after the last match. Shown in caps.
+    - rid: 2003796586912284824
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Between team members' callsigns on a team results row.
+    - rid: 2003796586912284825
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: A team's name, e.g. on results.
+    - rid: 2003796586912284826
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: A team's name, e.g. on results.
+    - rid: 2003796586912284848
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Line under the results title over the match award cards. Shown in caps.
+    - rid: 2003796586912284856
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Title plate over the playlist champion's showcase. Shown in caps.
+    - rid: 2003796586912284857
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Title plate when the playlist win is shared. Shown in caps.
+    - rid: 2003796586912284858
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Line under the champion title. Shown in caps.
+    - rid: 2003796586912284859
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Unit after the champion's match-win count. {0} is the count (pick the plural). Shown in caps, small.
+    - rid: 2003796586912284860
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: A champion's place chip for a match they weren't in. Keep to about 2 characters.
+    - rid: 2003796586912284883
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Tag on the playlist leader row when winning the next match wins the playlist. Shown in caps, small.
+    - rid: 2003796586912284884
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Tag on the playlist leader row when nobody can catch them. Shown in caps, small.
+    - rid: 2003796586912284885
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Line under the standings. {0} is the chasing callsign, {1} the points gap, {2} the callsign ahead. Shown in caps.
+    - rid: 2003796586912284886
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Title plate over the next match card. Shown in caps.
+    - rid: 2003796586912284887
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Label for the champion best moment, under their showcase. Shown in caps, small.
+    - rid: 2003796586912284888
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: The champion best match. {0} is the mode, {1} their score, {2} its unit. Shown in caps.
+    - rid: 2003796586912284931
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Label above each later playlist match thumbnail on the Up next screen. {0} is the match number. Shown in caps, small.
+    - rid: 2003796586912284950
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Prompt in the bottom bar of the match results screen. [input] is replaced with the button glyphs; keep it.

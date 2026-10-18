@@ -16,7 +16,8 @@ MonoBehaviour:
     m_Code: en
   m_SharedData: {fileID: 11400000, guid: 8c7a98c843dd0414a8dbef08eca9893c, type: 2}
   m_Metadata:
-    m_Items: []
+    m_Items:
+    - rid: 2003796586912284921
   m_TableData:
   - m_Id: 119177924608
     m_Localized: Capture The Flag
@@ -403,6 +404,153 @@ MonoBehaviour:
     m_Localized: TestLevel
     m_Metadata:
       m_Items: []
+  - m_Id: 2547330930880512
+    m_Localized: Most kills
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2547330964434944
+    m_Localized: '{0:plural:{} kill|{} kills}'
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284921
+  - m_Id: 2547331744575488
+    m_Localized: Longest streak
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2547331744575489
+    m_Localized: '{0} in a row'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2547332344360960
+    m_Localized: Sharpest aim
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2547332344360961
+    m_Localized: '{0}% accuracy'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2547332923174912
+    m_Localized: Survived longest
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2547332923174913
+    m_Localized: '{0}:{1:00} alive'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2547333531348992
+    m_Localized: Fastest lap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2547333531348993
+    m_Localized: '{0}:{1:00.00}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2547334093385728
+    m_Localized: Top speed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2547334093385729
+    m_Localized: '{0} m/s'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2547334642839552
+    m_Localized: Cleanest run
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2547334642839553
+    m_Localized: '{0:plural:{} hit|{} hits} taken'
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284921
+  - m_Id: 2547335204876288
+    m_Localized: Longest hold
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2547335204876289
+    m_Localized: '{0}:{1:00} held'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2547335775301632
+    m_Localized: Zone thief
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2547335775301633
+    m_Localized: '{0:plural:{} steal|{} steals}'
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284921
+  - m_Id: 2547336337338368
+    m_Localized: Biggest haul
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2547336337338369
+    m_Localized: ${0:N0} grabbed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2547336886792192
+    m_Localized: Pickpocket
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2547336886792193
+    m_Localized: ${0:N0} stolen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2547337440440320
+    m_Localized: Flag runner
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2547337440440321
+    m_Localized: '{0}:{1:00} carrying'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2547338023448576
+    m_Localized: Defender
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2547338023448577
+    m_Localized: '{0:plural:{} return|{} returns}'
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284921
+  - m_Id: 2547338572902400
+    m_Localized: Checkpoint hunter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2547338572902401
+    m_Localized: '{0:plural:{} checkpoint|{} checkpoints}'
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284921
+  - m_Id: 2547339126550528
+    m_Localized: '{0} MVP'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2547339126550529
+    m_Localized: '{0:plural:{} kill|{} kills}'
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284921
+  - m_Id: 2547339738918912
+    m_Localized: '{0} MVP'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2547339738918913
+    m_Localized: '{0:plural:{} capture|{} captures}'
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284921
   references:
     version: 2
-    RefIds: []
+    RefIds:
+    - rid: 2003796586912284921
+      type: {class: SmartFormatTag, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_Entries: 
+        m_SharedEntries:
+        - id: 2547330964434944
+        - id: 2547334642839553
+        - id: 2547335775301633
+        - id: 2547338023448577
+        - id: 2547338572902401
+        - id: 2547339126550529
+        - id: 2547339738918913

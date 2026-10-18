@@ -15,6 +15,7 @@ namespace CQC.Game.GameModes
         private bool m_IsRuntimeInstance;
         private bool m_IsMatchStarted;
         private MatchIntroRule m_DefaultIntroRule;
+        private IScoreboard m_Scoreboard;
 
         /// <summary>The bound match's rule context; null outside a match. Use it to read scoreboards.</summary>
         protected MatchRuleContext RuleContext => ruleStore.BoundContext;
@@ -63,10 +64,17 @@ namespace CQC.Game.GameModes
             if (match == null)
                 throw new InvalidOperationException($"{name}: no {nameof(MatchContext)} in the loaded scene.");
 
-            ruleStore.Bind(new MatchRuleContext(match, CreateScoreboard()), GetType());
+            m_Scoreboard = CreateScoreboard();
+            ruleStore.Bind(new MatchRuleContext(match, m_Scoreboard), GetType());
 
             await PrepareGameMode_Internal();
         }
+
+        /// <summary>
+        /// This match's scores, from <see cref="PrepareGameMode"/> on. Kept after <see cref="EndGameMode"/> so the
+        /// results screen can read the final scores.
+        /// </summary>
+        public IScoreboard Scoreboard => m_Scoreboard;
 
         /// <summary>True between <see cref="StartMatch"/> and <see cref="EndGameMode"/>.</summary>
         public bool IsMatchStarted => m_IsMatchStarted;

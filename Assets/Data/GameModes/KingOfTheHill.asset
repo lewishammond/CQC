@@ -13,7 +13,6 @@ MonoBehaviour:
   m_Name: KingOfTheHill
   m_EditorClassIdentifier: CQC.Game.GameModes::CQC.Game.GameModes.GameModeDescription
   contentId: 539f04f4936d4b3d9e946a1b1fd91e76
-  implementation: {fileID: 0}
   <Icon>k__BackingField: {fileID: 21300000, guid: b06c9b8f399afa7489470d846602994f, type: 3}
   <Animation>k__BackingField: {fileID: 11400000, guid: cd7710ed2b4e2f64fa3b867e4ed1c641, type: 2}
   nameText:
@@ -66,6 +65,12 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
+  <ScoreFormat>k__BackingField: 2
+  awards:
+  - {fileID: 11400000, guid: 3ac05f79f9ca07c458d76d0cba1b2ee0, type: 2}
+  - {fileID: 11400000, guid: 0005a6001b93c08439b196bf903f0d44, type: 2}
+  - {fileID: 11400000, guid: a429038db894a2e4380c6753b10ff4ce, type: 2}
+  <TeamMvpAward>k__BackingField: {fileID: 0}
   details:
   - labelText:
       m_TableReference:
@@ -85,8 +90,6 @@ MonoBehaviour:
       m_FallbackState: 0
       m_WaitForCompletion: 0
       m_LocalVariables: []
-    label: Score
-    value: Zone Time
   - labelText:
       m_TableReference:
         m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
@@ -105,16 +108,6 @@ MonoBehaviour:
       m_FallbackState: 0
       m_WaitForCompletion: 0
       m_LocalVariables: []
-    label: Lives
-    value: Unlimited
-  <LegacyName>k__BackingField: King Of The Hill
-  <LegacyDescription>k__BackingField: Hold the zone to score.
-  <LegacyExtendedDescription>k__BackingField: 'Claim the zone and hold it at all costs! Every second you spend inside it adds to your score.
-
-
-    Everyone else wants it too, so expect company. Blast intruders out of the zone, dodge whatever they throw at you, and fly straight back in after a respawn. Whoever holds it longest takes the crown.'
-  <LegacyShortName>k__BackingField: KOH
-  <LegacyWinCondition>k__BackingField: Hold the zone longest to win
   <InRelease>k__BackingField: 0
   allowedMaps: []
   references:

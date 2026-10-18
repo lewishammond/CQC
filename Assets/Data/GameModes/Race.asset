@@ -13,7 +13,6 @@ MonoBehaviour:
   m_Name: Race
   m_EditorClassIdentifier: CQC.Game.GameModes::CQC.Game.GameModes.GameModeDescription
   contentId: 5dc69608ed484ec08f604cbbd53f7a28
-  implementation: {fileID: 0}
   <Icon>k__BackingField: {fileID: 21300000, guid: f12784c1ffa58de47850f0103dd353a9, type: 3}
   <Animation>k__BackingField: {fileID: 11400000, guid: 6c10556f8ad95bb47896b38071ec53f3, type: 2}
   nameText:
@@ -66,6 +65,12 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
+  <ScoreFormat>k__BackingField: 4
+  awards:
+  - {fileID: 11400000, guid: 904bcc1be5a179c45b77cd3d16defae4, type: 2}
+  - {fileID: 11400000, guid: cb752850625f8854d8bdc12878346860, type: 2}
+  - {fileID: 11400000, guid: e96f4963606010647879328b0d5b913c, type: 2}
+  <TeamMvpAward>k__BackingField: {fileID: 0}
   details:
   - labelText:
       m_TableReference:
@@ -85,8 +90,6 @@ MonoBehaviour:
       m_FallbackState: 0
       m_WaitForCompletion: 0
       m_LocalVariables: []
-    label: Score
-    value: Position
   - labelText:
       m_TableReference:
         m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
@@ -105,16 +108,6 @@ MonoBehaviour:
       m_FallbackState: 0
       m_WaitForCompletion: 0
       m_LocalVariables: []
-    label: Combat
-    value: On
-  <LegacyName>k__BackingField: Race
-  <LegacyDescription>k__BackingField: First across the line wins.
-  <LegacyExtendedDescription>k__BackingField: 'Hit the throttle and leave everyone in your dust! Weave through the course and be the first across the finish line.
-
-
-    Weapons stay hot the whole way, so flying clean isn''t the only way to win. Blast rivals out of your path, dodge incoming fire, and hold your line all the way to the end.'
-  <LegacyShortName>k__BackingField: RC
-  <LegacyWinCondition>k__BackingField: First across the finish line wins
   <InRelease>k__BackingField: 0
   allowedMaps: []
   references:

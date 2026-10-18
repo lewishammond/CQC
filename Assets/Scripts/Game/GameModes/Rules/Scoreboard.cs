@@ -8,6 +8,9 @@ namespace CQC.Game.GameModes.Modes.Rules
     public interface IScoreboard
     {
         void Clear();
+
+        /// <summary>Copies every recorded score into <paramref name="results"/> as a float, e.g. for the results screen.</summary>
+        void ReadScores(IDictionary<IScoreable, float> results);
     }
 
     /// <summary>
@@ -36,16 +39,25 @@ namespace CQC.Game.GameModes.Modes.Rules
 
         public void Clear() => m_Scores.Clear();
 
+        public void ReadScores(IDictionary<IScoreable, float> results)
+        {
+            foreach (var pair in m_Scores)
+                results[pair.Key] = ToFloat(pair.Value);
+        }
+
         protected abstract TValue AddValues(TValue a, TValue b);
+        private protected abstract float ToFloat(TValue value);
     }
 
     public sealed class IntScoreboard : Scoreboard<int>
     {
         protected override int AddValues(int a, int b) => a + b;
+        private protected override float ToFloat(int value) => value;
     }
 
     public sealed class FloatScoreboard : Scoreboard<float>
     {
         protected override float AddValues(float a, float b) => a + b;
+        private protected override float ToFloat(float value) => value;
     }
 }

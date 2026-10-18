@@ -604,6 +604,208 @@ MonoBehaviour:
     m_Localized: <size=125%>[input]</size> Join
     m_Metadata:
       m_Items: []
+  - m_Id: 2530191205380096
+    m_Localized: 1st
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2530191238934528
+    m_Localized: 2nd
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2530191238934529
+    m_Localized: 3rd
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2530191238934530
+    m_Localized: 4th
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2530191238934531
+    m_Localized: 5th
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2530191238934532
+    m_Localized: 6th
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2530191238934533
+    m_Localized: 7th
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2530191238934534
+    m_Localized: 8th
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2530191238934535
+    m_Localized: Kills
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2530191238934536
+    m_Localized: Captures
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2530191238934537
+    m_Localized: Held
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2530191238934538
+    m_Localized: Loot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2530191238934539
+    m_Localized: Time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2530191238934540
+    m_Localized: Flown
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2530191238934541
+    m_Localized: Lives
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2530191238934542
+    m_Localized: Pts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2530191238934543
+    m_Localized: '{0:N0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2530191238934544
+    m_Localized: '{0}:{1:00}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2530191238934545
+    m_Localized: '{0}:{1:00.00}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2530191238934546
+    m_Localized: ${0:N0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2530191238934547
+    m_Localized: '{0:N0}m'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2530191238934548
+    m_Localized: DNF
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2530191238934549
+    m_Localized: OUT
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2530191238934550
+    m_Localized: +{0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2530191238934551
+    m_Localized: '{0} wins'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2530191238934552
+    m_Localized: Draw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2530191238934553
+    m_Localized: '{0} leads'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2530191238934554
+    m_Localized: Tied at the top
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2530191238934557
+    m_Localized: Playlist
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2530191238934558
+    m_Localized: Match {0} of {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2530191238934559
+    m_Localized: Final score
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2530191238934560
+    m_Localized: After match {0} of {1}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2530191238934561
+    m_Localized: Final standings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2530191238934562
+    m_Localized: ', '
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2530191238934563
+    m_Localized: Blue Team
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2530191238934564
+    m_Localized: Red Team
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2539143146156032
+    m_Localized: Match highlights
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2539143179710471
+    m_Localized: Champion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2539143179710472
+    m_Localized: Champions
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2539143179710473
+    m_Localized: Playlist complete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2539143188099072
+    m_Localized: '{0:plural:win|wins}'
+    m_Metadata:
+      m_Items:
+      - rid: 2003796429262815377
+  - m_Id: 2539143188099073
+    m_Localized: '-'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2547342209363968
+    m_Localized: Match point
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2547342230335488
+    m_Localized: Uncatchable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2547342230335489
+    m_Localized: '{0} is {1:plural:{} pt|{} pts} behind {2}'
+    m_Metadata:
+      m_Items:
+      - rid: 2003796429262815377
+  - m_Id: 2547342230335490
+    m_Localized: Up next
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2547342230335491
+    m_Localized: Best match
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2547342230335492
+    m_Localized: '{0}: {1} {2}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2592058548334592
+    m_Localized: Match {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 2594393332822016
+    m_Localized: '[input] Skip'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -613,3 +815,5 @@ MonoBehaviour:
         m_Entries: 
         m_SharedEntries:
         - id: 212782206978
+        - id: 2539143188099072
+        - id: 2547342230335489

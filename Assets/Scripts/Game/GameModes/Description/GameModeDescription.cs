@@ -46,6 +46,13 @@ namespace CQC.Game.GameModes
         [SerializeField, Tooltip("Short line shown in the mode details, e.g. \"Most kills wins\". Edit the text in the Content string table.")]
         private LocalizedString winConditionText = new();
         public string WinCondition => winConditionText.Resolve();
+        [field: SerializeField, Tooltip("What the score measures, which decides how the results screen ranks and shows it.")]
+        public MatchScoreFormat ScoreFormat { get; private set; }
+        [SerializeField, Tooltip("Awards the results screen can hand out after this mode, in priority order.")]
+        private MatchAwardDefinition[] awards = Array.Empty<MatchAwardDefinition>();
+        [field: SerializeField, Tooltip("Team modes: the award naming each team's MVP. Its title gets the team name as {0}. Empty for none.")]
+        public MatchAwardDefinition TeamMvpAward { get; private set; }
+        public IReadOnlyList<MatchAwardDefinition> Awards => awards;
         [SerializeField, Tooltip("Mode-specific facts shown next to Players and Format, e.g. Score: Kills, Lives: 3. The details panel shows the first two.")]
         private DetailEntry[] details = Array.Empty<DetailEntry>();
         public IReadOnlyList<DetailEntry> Details => details;

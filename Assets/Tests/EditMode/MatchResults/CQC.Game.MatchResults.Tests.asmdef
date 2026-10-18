@@ -1,0 +1,29 @@
+{
+  "name": "CQC.Game.MatchResults.Tests",
+  "rootNamespace": "CQC.Game.MatchResults.Tests",
+  "references": [
+    "CQC.Game.MatchResults",
+    "CQC.Game.GameModes",
+    "CQC.Game.GameModes.Rules",
+    "CQC.Game.Player",
+    "CQC.Game.ShipDefinition",
+    "Unity.PlatformToolkit",
+    "Unity.InputSystem"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

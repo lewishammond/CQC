@@ -13,7 +13,6 @@ MonoBehaviour:
   m_Name: Deathmatch
   m_EditorClassIdentifier: CQC.Game.GameModes::CQC.Game.GameModes.GameModeDescription
   contentId: ea86915ef498c4549bdf4d4c33f327a5
-  implementation: {fileID: 11400000, guid: 3939a8d9777d7d445aa5f10a7a423f64, type: 2}
   <Icon>k__BackingField: {fileID: 21300000, guid: 239f73659a772ce4fab8729cd42929f6, type: 3}
   <Animation>k__BackingField: {fileID: 11400000, guid: 2735de5c822db7b48a4c781b188b6921, type: 2}
   nameText:
@@ -66,6 +65,13 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
+  <ScoreFormat>k__BackingField: 0
+  awards:
+  - {fileID: 11400000, guid: a429038db894a2e4380c6753b10ff4ce, type: 2}
+  - {fileID: 11400000, guid: 5d71592b50a7d4d4f8dea91b1dcdabed, type: 2}
+  - {fileID: 11400000, guid: d271716c91c2940498b251e84063ab4f, type: 2}
+  - {fileID: 11400000, guid: 1f7232862b66ce04e9f0f5827770b28a, type: 2}
+  <TeamMvpAward>k__BackingField: {fileID: 0}
   details:
   - labelText:
       m_TableReference:
@@ -85,8 +91,6 @@ MonoBehaviour:
       m_FallbackState: 0
       m_WaitForCompletion: 0
       m_LocalVariables: []
-    label: Score
-    value: Kills
   - labelText:
       m_TableReference:
         m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
@@ -105,16 +109,6 @@ MonoBehaviour:
       m_FallbackState: 0
       m_WaitForCompletion: 0
       m_LocalVariables: []
-    label: Lives
-    value: Unlimited
-  <LegacyName>k__BackingField: Deathmatch
-  <LegacyDescription>k__BackingField: Solo Deathmatch
-  <LegacyExtendedDescription>k__BackingField: 'Blast your way to the top of the scoreboard! Jump into fast-paced space combat, hunt down enemy pilots, and rack up points with every takedown.
-
-
-    Destroyed ships respawn and jump straight back into the action, so there''s no sitting on the sidelines. Grab power-ups, outmaneuver your rivals, and keep the kills coming.'
-  <LegacyShortName>k__BackingField: DM
-  <LegacyWinCondition>k__BackingField: Pilot with the most kills wins
   <InRelease>k__BackingField: 4
   allowedMaps:
   - map: {fileID: 11400000, guid: f3c56f0694aca3b4caa38d0decfe6d1b, type: 2}

@@ -1,0 +1,18 @@
+{
+    "name": "CQC.Game.MatchResults",
+    "rootNamespace": "CQC.Game.MatchResults",
+    "references": [
+        "CQC.Game.GameModes",
+        "CQC.Game.GameModes.Rules",
+        "CQC.Game.Player"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

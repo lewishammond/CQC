@@ -367,6 +367,166 @@ MonoBehaviour:
     m_Key: MapVariant.TestLevel.variantName
     m_Metadata:
       m_Items: []
+  - m_Id: 2547330930880512
+    m_Key: Award.MostKills.Title
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284889
+  - m_Id: 2547330964434944
+    m_Key: Award.MostKills.Detail
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284890
+  - m_Id: 2547331744575488
+    m_Key: Award.LongestStreak.Title
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284891
+  - m_Id: 2547331744575489
+    m_Key: Award.LongestStreak.Detail
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284892
+  - m_Id: 2547332344360960
+    m_Key: Award.SharpestAim.Title
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284893
+  - m_Id: 2547332344360961
+    m_Key: Award.SharpestAim.Detail
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284894
+  - m_Id: 2547332923174912
+    m_Key: Award.SurvivedLongest.Title
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284895
+  - m_Id: 2547332923174913
+    m_Key: Award.SurvivedLongest.Detail
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284896
+  - m_Id: 2547333531348992
+    m_Key: Award.FastestLap.Title
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284897
+  - m_Id: 2547333531348993
+    m_Key: Award.FastestLap.Detail
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284898
+  - m_Id: 2547334093385728
+    m_Key: Award.TopSpeed.Title
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284899
+  - m_Id: 2547334093385729
+    m_Key: Award.TopSpeed.Detail
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284900
+  - m_Id: 2547334642839552
+    m_Key: Award.CleanestRun.Title
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284901
+  - m_Id: 2547334642839553
+    m_Key: Award.CleanestRun.Detail
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284902
+  - m_Id: 2547335204876288
+    m_Key: Award.LongestHold.Title
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284903
+  - m_Id: 2547335204876289
+    m_Key: Award.LongestHold.Detail
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284904
+  - m_Id: 2547335775301632
+    m_Key: Award.ZoneThief.Title
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284905
+  - m_Id: 2547335775301633
+    m_Key: Award.ZoneThief.Detail
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284906
+  - m_Id: 2547336337338368
+    m_Key: Award.BiggestHaul.Title
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284907
+  - m_Id: 2547336337338369
+    m_Key: Award.BiggestHaul.Detail
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284908
+  - m_Id: 2547336886792192
+    m_Key: Award.Pickpocket.Title
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284909
+  - m_Id: 2547336886792193
+    m_Key: Award.Pickpocket.Detail
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284910
+  - m_Id: 2547337440440320
+    m_Key: Award.FlagRunner.Title
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284911
+  - m_Id: 2547337440440321
+    m_Key: Award.FlagRunner.Detail
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284912
+  - m_Id: 2547338023448576
+    m_Key: Award.Defender.Title
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284913
+  - m_Id: 2547338023448577
+    m_Key: Award.Defender.Detail
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284914
+  - m_Id: 2547338572902400
+    m_Key: Award.CheckpointHunter.Title
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284915
+  - m_Id: 2547338572902401
+    m_Key: Award.CheckpointHunter.Detail
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284916
+  - m_Id: 2547339126550528
+    m_Key: Award.TeamMvpKills.Title
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284917
+  - m_Id: 2547339126550529
+    m_Key: Award.TeamMvpKills.Detail
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284918
+  - m_Id: 2547339738918912
+    m_Key: Award.TeamMvpCaptures.Title
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284919
+  - m_Id: 2547339738918913
+    m_Key: Award.TeamMvpCaptures.Detail
+    m_Metadata:
+      m_Items:
+      - rid: 2003796586912284920
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
@@ -378,3 +538,131 @@ MonoBehaviour:
       type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
       data:
         m_CustomEpoch: 1791715827991
+    - rid: 2003796586912284889
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Award card title. Shown in caps, small.
+    - rid: 2003796586912284890
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Award card stat under the callsign. See the award Value Format for {0} and {1}. Shown in caps.
+    - rid: 2003796586912284891
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Award card title. Shown in caps, small.
+    - rid: 2003796586912284892
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Award card stat under the callsign. See the award Value Format for {0} and {1}. Shown in caps.
+    - rid: 2003796586912284893
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Award card title. Shown in caps, small.
+    - rid: 2003796586912284894
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Award card stat under the callsign. See the award Value Format for {0} and {1}. Shown in caps.
+    - rid: 2003796586912284895
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Award card title. Shown in caps, small.
+    - rid: 2003796586912284896
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Award card stat under the callsign. See the award Value Format for {0} and {1}. Shown in caps.
+    - rid: 2003796586912284897
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Award card title. Shown in caps, small.
+    - rid: 2003796586912284898
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Award card stat under the callsign. See the award Value Format for {0} and {1}. Shown in caps.
+    - rid: 2003796586912284899
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Award card title. Shown in caps, small.
+    - rid: 2003796586912284900
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Award card stat under the callsign. See the award Value Format for {0} and {1}. Shown in caps.
+    - rid: 2003796586912284901
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Award card title. Shown in caps, small.
+    - rid: 2003796586912284902
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Award card stat under the callsign. See the award Value Format for {0} and {1}. Shown in caps.
+    - rid: 2003796586912284903
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Award card title. Shown in caps, small.
+    - rid: 2003796586912284904
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Award card stat under the callsign. See the award Value Format for {0} and {1}. Shown in caps.
+    - rid: 2003796586912284905
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Award card title. Shown in caps, small.
+    - rid: 2003796586912284906
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Award card stat under the callsign. See the award Value Format for {0} and {1}. Shown in caps.
+    - rid: 2003796586912284907
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Award card title. Shown in caps, small.
+    - rid: 2003796586912284908
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Award card stat under the callsign. See the award Value Format for {0} and {1}. Shown in caps.
+    - rid: 2003796586912284909
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Award card title. Shown in caps, small.
+    - rid: 2003796586912284910
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Award card stat under the callsign. See the award Value Format for {0} and {1}. Shown in caps.
+    - rid: 2003796586912284911
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Award card title. Shown in caps, small.
+    - rid: 2003796586912284912
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Award card stat under the callsign. See the award Value Format for {0} and {1}. Shown in caps.
+    - rid: 2003796586912284913
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Award card title. Shown in caps, small.
+    - rid: 2003796586912284914
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Award card stat under the callsign. See the award Value Format for {0} and {1}. Shown in caps.
+    - rid: 2003796586912284915
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Award card title. Shown in caps, small.
+    - rid: 2003796586912284916
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Award card stat under the callsign. See the award Value Format for {0} and {1}. Shown in caps.
+    - rid: 2003796586912284917
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Team MVP award card title. {0} is the team name. Shown in caps, small.
+    - rid: 2003796586912284918
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Award card stat under the callsign. See the award Value Format for {0} and {1}. Shown in caps.
+    - rid: 2003796586912284919
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Team MVP award card title. {0} is the team name. Shown in caps, small.
+    - rid: 2003796586912284920
+      type: {class: Comment, ns: UnityEngine.Localization.Metadata, asm: Unity.Localization}
+      data:
+        m_CommentText: Award card stat under the callsign. See the award Value Format for {0} and {1}. Shown in caps.

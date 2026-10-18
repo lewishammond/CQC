@@ -9,6 +9,8 @@ namespace CQC.Game.GameModes
         public void ApplyRuleOverrides(MatchRuleOverrides overrides);
         public Awaitable PrepareGameMode();
         public MatchIntroRule IntroRule { get; }
+        /// <summary>This match's scores; null before the mode is prepared. Still readable after the match ends.</summary>
+        public IScoreboard Scoreboard { get; }
         public bool IsMatchStarted { get; }
         public void StartMatch();
         public bool ShouldEndMatch();

@@ -13,7 +13,6 @@ MonoBehaviour:
   m_Name: TimeTrial
   m_EditorClassIdentifier: CQC.Game.GameModes::CQC.Game.GameModes.GameModeDescription
   contentId: 088354919bed4e6a940ab611cee6080b
-  implementation: {fileID: 0}
   <Icon>k__BackingField: {fileID: 21300000, guid: e6e0e0607f565b74a8fffa7029de12a7, type: 3}
   <Animation>k__BackingField: {fileID: 11400000, guid: c5c61996eb2e65b499abffe9f99990af, type: 2}
   nameText:
@@ -66,6 +65,12 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
+  <ScoreFormat>k__BackingField: 4
+  awards:
+  - {fileID: 11400000, guid: 904bcc1be5a179c45b77cd3d16defae4, type: 2}
+  - {fileID: 11400000, guid: cb752850625f8854d8bdc12878346860, type: 2}
+  - {fileID: 11400000, guid: e96f4963606010647879328b0d5b913c, type: 2}
+  <TeamMvpAward>k__BackingField: {fileID: 0}
   details:
   - labelText:
       m_TableReference:
@@ -85,8 +90,6 @@ MonoBehaviour:
       m_FallbackState: 0
       m_WaitForCompletion: 0
       m_LocalVariables: []
-    label: Score
-    value: Best Time
   - labelText:
       m_TableReference:
         m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
@@ -105,16 +108,6 @@ MonoBehaviour:
       m_FallbackState: 0
       m_WaitForCompletion: 0
       m_LocalVariables: []
-    label: Rival
-    value: The Clock
-  <LegacyName>k__BackingField: Time Trial
-  <LegacyDescription>k__BackingField: Beat the clock.
-  <LegacyExtendedDescription>k__BackingField: 'Just you, the course, and the clock. Fly the track as fast as you can and cross the line before time runs out.
-
-
-    No rivals to blame and nobody in your way. Learn every corner, shave off the seconds, and keep coming back to beat your best time.'
-  <LegacyShortName>k__BackingField: TT
-  <LegacyWinCondition>k__BackingField: Finish before the clock runs out
   <InRelease>k__BackingField: 0
   allowedMaps: []
   references:
