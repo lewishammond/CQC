@@ -9,7 +9,6 @@ namespace CQC.Game.Menu.PlayerJoin
     {
         [SerializeField] private SplitscreenController splitscreenController;
         [SerializeField] private GameObject noPlayerScreen;
-        [SerializeField] private GameObject startsPPVolume;
         [SerializeField] private JoinMenuScreenTransition screenTransition;
 
         private bool m_PlayersChanged;
@@ -57,7 +56,6 @@ namespace CQC.Game.Menu.PlayerJoin
         {
             splitscreenController.SetupForPlayers(playerDatabase.Players);
             noPlayerScreen.SetActive(playerDatabase.PlayerCount == 0);
-            startsPPVolume.SetActive(playerDatabase.PlayerCount == 0);
         }
     }
 }

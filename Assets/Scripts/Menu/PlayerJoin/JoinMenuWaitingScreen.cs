@@ -1,0 +1,67 @@
+using DG.Tweening;
+using UnityEngine;
+
+namespace CQC.Game.Menu.PlayerJoin
+{
+    /// <summary>Plays the menu entrance (fade + slide up, staggered) on the no-players screen each time it is shown.</summary>
+    public sealed class JoinMenuWaitingScreen : MonoBehaviour
+    {
+        [Header("Transition")]
+        [SerializeField, Tooltip("Parts that fade and slide in, in stagger order, when the screen is shown.")]
+        private RectTransform[] transitionParts = new RectTransform[0];
+        [SerializeField] private Vector2 transitionOffset = new Vector2(0f, -18f);
+        [SerializeField, Min(0f)] private float transitionDuration = 0.28f;
+        [SerializeField, Min(0f)] private float transitionStagger = 0.04f;
+        [SerializeField] private Ease transitionEase = Ease.OutCubic;
+
+        private CanvasGroup[] m_PartGroups;
+        private Vector2[] m_PartPositions;
+        private Sequence m_Transition;
+
+        private void Awake()
+        {
+            m_PartGroups = new CanvasGroup[transitionParts.Length];
+            m_PartPositions = new Vector2[transitionParts.Length];
+            for (int i = 0; i < transitionParts.Length; i++) {
+                var part = transitionParts[i];
+                if (part == null)
+                    continue;
+                m_PartGroups[i] = part.TryGetComponent(out CanvasGroup group) ? group : part.gameObject.AddComponent<CanvasGroup>();
+                m_PartPositions[i] = part.anchoredPosition;
+            }
+        }
+
+        private void OnEnable() => PlayTransition();
+
+        private void OnDisable() => ResetTransition();
+
+        private void PlayTransition()
+        {
+            ResetTransition();
+            m_Transition = DOTween.Sequence().SetUpdate(true).SetLink(gameObject);
+            for (int i = 0; i < transitionParts.Length; i++) {
+                var part = transitionParts[i];
+                if (part == null)
+                    continue;
+                var group = m_PartGroups[i];
+                group.alpha = 0f;
+                part.anchoredPosition = m_PartPositions[i] + transitionOffset;
+                float at = i * transitionStagger;
+                m_Transition.Insert(at, group.DOFade(1f, transitionDuration).SetEase(transitionEase));
+                m_Transition.Insert(at, part.DOAnchorPos(m_PartPositions[i], transitionDuration).SetEase(transitionEase));
+            }
+        }
+
+        private void ResetTransition()
+        {
+            m_Transition?.Kill();
+            m_Transition = null;
+            for (int i = 0; i < transitionParts.Length; i++) {
+                if (transitionParts[i] == null)
+                    continue;
+                m_PartGroups[i].alpha = 1f;
+                transitionParts[i].anchoredPosition = m_PartPositions[i];
+            }
+        }
+    }
+}
