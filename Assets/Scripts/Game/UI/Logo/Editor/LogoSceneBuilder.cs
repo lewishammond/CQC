@@ -12,11 +12,9 @@ using UnityEngine.SceneManagement;
 namespace CQC.Game.UI.Logo.Editor
 {
     /// <summary>
-    /// Builds the LogoShot dev scene: the Sector Skirmish logo authored as Shapes (out of view of the main camera),
-    /// rasterised into pixel-art sprites by <see cref="ShapesRasterizer"/>. The wordmark sprite is a real
-    /// DestructionObject on a static body, and a LogoShooter fires a pooled game bullet at it in Play Mode. Baked
-    /// PNGs keep the scene readable in Edit Mode; Play re-rasterises the Shapes, so edits to them show straight away.
-    /// The scene is built additively and closed again, so whatever is open in the Editor is left alone.
+    /// Bakes the Sector Skirmish logo art and builds the LogoShot dev scene around it: the wordmark is a real
+    /// DestructionObject on a static body, and a LogoShooter fires pooled game bullets at it in Play Mode. The scene is
+    /// built additively and closed again, so whatever is open in the Editor is left alone.
     /// </summary>
     [NoAutoStaticsCleanup]
     internal static class LogoSceneBuilder
@@ -41,17 +39,13 @@ namespace CQC.Game.UI.Logo.Editor
         private const string BulletGuid = "e53cb2dec13ec4243a3c83b2c62d05b6";
 
         /// <summary>World size of one logo pixel.</summary>
-        private const float Pixel = 0.2f;
+        private const float Pixel = 0.1f;
 
         /// <summary>
-        /// Destruction carves on a grid of 0.04 world units times this: 5/3 gives exactly three carve cells per logo
-        /// pixel, so the hole edge stays on the logo's grid and each shot bites about two pixels deep.
+        /// Destruction carves on a grid of 0.04 world units times this: 1.25 gives exactly two carve cells per logo
+        /// pixel, so the hole edge stays on the logo's grid and each shot bites about three pixels deep.
         /// </summary>
-        private const float DestructionMultiplier = 5f / 3f;
-
-        // Shapes sources sit far behind the main camera, where only the rasteriser's camera sees them.
-        private static readonly Vector3 s_WordmarkSourcePosition = new(0f, 0f, -500f);
-        private static readonly Vector3 s_FrameSourcePosition = new(200f, 0f, -500f);
+        private const float DestructionMultiplier = 1.25f;
 
         [MenuItem("Tools/Logo/Bake Sector Skirmish Logo Scene")]
         public static void Build()
@@ -72,16 +66,12 @@ namespace CQC.Game.UI.Logo.Editor
 
         private static void PopulateScene(Scene scene)
         {
-            var wordmarkSource = Create(scene, "Wordmark Shapes").transform;
-            wordmarkSource.SetPositionAndRotation(s_WordmarkSourcePosition, Quaternion.identity);
-            wordmarkSource.localScale = Vector3.one * Pixel;
-            var frameSource = Create(scene, "Frame Shapes").transform;
-            frameSource.SetPositionAndRotation(s_FrameSourcePosition, Quaternion.identity);
-            frameSource.localScale = Vector3.one * Pixel;
-            SectorSkirmishLogoShapes shapes = SectorSkirmishLogoShapes.Build(wordmarkSource, frameSource);
+            SectorSkirmishLogoArt art = SectorSkirmishLogoArt.Paint();
+            Sprite wordmark = WriteSprite(WordmarkPath, art.Wordmark.EncodePng());
+            Sprite decor = WriteSprite(FramePath, art.Decor.EncodePng());
 
             var unlit = AssetDatabase.LoadAssetAtPath<Material>(UnlitMaterialPath);
-            Vector2 frameOrigin = -(Vector2)shapes.FrameSize * Pixel * 0.5f;
+            Vector2 frameOrigin = -new Vector2(art.Decor.Width, art.Decor.Height) * Pixel * 0.5f;
 
             Camera camera = CreateCamera(scene);
 
@@ -111,21 +101,21 @@ namespace CQC.Game.UI.Logo.Editor
             var frameRenderer = frame.AddComponent<SpriteRenderer>();
             frameRenderer.sharedMaterial = unlit;
             frameRenderer.sortingOrder = 10;
-            frameRenderer.sprite = Rasterise(frame, frameSource, shapes.FrameSize, frameRenderer, FramePath);
+            frameRenderer.sprite = decor;
 
             var logo = Create(scene, "Logo Wordmark");
-            logo.transform.position = frameOrigin + (Vector2)shapes.WordmarkOffset * Pixel;
+            logo.transform.position = frameOrigin + (Vector2)art.WordmarkOffset * Pixel;
             var logoRenderer = logo.AddComponent<SpriteRenderer>();
             logoRenderer.sharedMaterial = unlit;
             logoRenderer.sortingOrder = 11;
-            logoRenderer.sprite = Rasterise(logo, wordmarkSource, shapes.WordmarkSize, logoRenderer, WordmarkPath);
+            logoRenderer.sprite = wordmark;
 
             var pose = logo.AddComponent<PhysicsPose>();
             PhysicsBodyDefinition body = pose.definition;
             body.type = PhysicsBody.BodyType.Static;
             pose.definition = body;
 
-            Vector2 wordmarkSize = (Vector2)shapes.WordmarkSize * Pixel;
+            Vector2 wordmarkSize = new Vector2(art.Wordmark.Width, art.Wordmark.Height) * Pixel;
             var area = logo.AddComponent<PhysicsAreaPolygon>();
             area.geometry = PolygonGeometry.CreateBox(wordmarkSize, 0f, new PhysicsTransform(wordmarkSize * 0.5f));
 
@@ -138,7 +128,7 @@ namespace CQC.Game.UI.Logo.Editor
 
             var target = new GameObject("Shot Target").transform;
             target.SetParent(logo.transform, false);
-            target.localPosition = ((Vector2)shapes.ShotPoint + new Vector2(0.5f, 0f)) * Pixel;
+            target.localPosition = ((Vector2)art.ShotPoint + new Vector2(0.5f, 1f)) * Pixel;
 
             var shooter = Create(scene, "Logo Shooter").AddComponent<LogoShooter>();
             var shooterObject = new SerializedObject(shooter);
@@ -146,21 +136,6 @@ namespace CQC.Game.UI.Logo.Editor
             shooterObject.FindProperty("target").objectReferenceValue = target;
             shooterObject.FindProperty("captureCamera").objectReferenceValue = camera;
             shooterObject.ApplyModifiedPropertiesWithoutUndo();
-        }
-
-        /// <summary>Adds the rasteriser that rebuilds the sprite in Play Mode, and bakes its output for Edit Mode.</summary>
-        private static Sprite Rasterise(GameObject owner, Transform source, Vector2Int size, SpriteRenderer target, string path)
-        {
-            var rasterizer = owner.AddComponent<ShapesRasterizer>();
-            rasterizer.Source = source;
-            rasterizer.Size = size;
-            rasterizer.Target = target;
-            EditorUtility.SetDirty(rasterizer);
-
-            Texture2D texture = rasterizer.Rasterise();
-            byte[] png = texture.EncodeToPNG();
-            Object.DestroyImmediate(texture);
-            return WriteSprite(path, png);
         }
 
         private static Camera CreateCamera(Scene scene)
