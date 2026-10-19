@@ -1552,7 +1552,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aacb91faf7e920d45a579291227067a7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.UI.DamageNumbers::CQC.Game.UI.DamageNumbers.DamageNumberDrawer
-  useCullingMasks: 0
   health: {fileID: 849836945692399286}
   juice: {fileID: 11400000, guid: 5bbbec7d89ea05940842a9f034fc1bac, type: 2}
 --- !u!1 &6374531497094824371
@@ -2490,6 +2489,9 @@ GameObject:
   - component: {fileID: 5327815069567628756}
   - component: {fileID: 849836945692399286}
   - component: {fileID: 5340367385856299322}
+  - component: {fileID: 6226405453439593499}
+  - component: {fileID: 5076690907732372516}
+  - component: {fileID: 4483911574364622009}
   m_Layer: 0
   m_Name: Ship-Aries
   m_TagString: Untagged
@@ -2541,6 +2543,8 @@ MonoBehaviour:
   - {fileID: 4657681684682346047}
   - {fileID: 5327815069567628756}
   - {fileID: 5340367385856299322}
+  - {fileID: 6226405453439593499}
+  - {fileID: 5076690907732372516}
   mechanics: []
   shipPose: {fileID: 1572537494999867924}
 --- !u!114 &5724181849932774701
@@ -2555,9 +2559,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9a360307520dfa144a90f1248511d34d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.Ship::ShipController
-  input: {fileID: 5327815069567628756}
+  controls: {fileID: 6226405453439593499}
   shipMovement: {fileID: 2959312204961287718}
-  pose: {fileID: 1572537494999867924}
 --- !u!114 &2959312204961287718
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2588,7 +2591,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94dd4fc8ed0240d689cdf4e18d4a6c1a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.Ship::Game.Ship.ShipShooting
-  input: {fileID: 5327815069567628756}
+  controls: {fileID: 6226405453439593499}
+  button:
+    index: 0
   weapons:
   - {fileID: 8451803382120784336}
   - {fileID: 7364391676484353175}
@@ -2694,6 +2699,73 @@ MonoBehaviour:
   onImpact:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &6226405453439593499
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810542678088090448}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee22e2df2d5c46e4bbe4a597e148725f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Ship::CQC.Game.Ship.ShipControls
+  initialSource: {fileID: 5076690907732372516}
+--- !u!114 &5076690907732372516
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810542678088090448}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 96cd85c42c0bc31488f916668553600a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Ship::CQC.Game.Ship.PlayerShipControlSource
+  input: {fileID: 5327815069567628756}
+  moveAction: Move
+  aimAction: Rotate
+  buttons:
+  - actionName: PrimaryFire
+    inlineAction:
+      m_Name: 
+      m_Type: 0
+      m_ExpectedControlType: 
+      m_Id: 2b705f64-7713-4a94-aaf0-bffda6dee997
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+      m_Priority: 0
+    button:
+      index: 0
+  - actionName: FlightAssistToggle
+    inlineAction:
+      m_Name: 
+      m_Type: 0
+      m_ExpectedControlType: 
+      m_Id: 5820a80c-4aab-4aae-9afc-a3f1714ddba9
+      m_Processors: 
+      m_Interactions: 
+      m_SingletonActionBindings: []
+      m_Flags: 0
+      m_Priority: 0
+    button:
+      index: 1
+--- !u!114 &4483911574364622009
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810542678088090448}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09c556f81664c854caa12b315d54bf52, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Ship::CQC.Game.Ship.ShipMechanics
 --- !u!1 &9084950357874191170
 GameObject:
   m_ObjectHideFlags: 0

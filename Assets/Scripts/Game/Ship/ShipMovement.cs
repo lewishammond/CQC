@@ -43,7 +43,9 @@ namespace CQC.Game.Ship
         public Vector2 Velocity => Body.isValid ? Body.linearVelocity : Vector2.zero;
 
         /// <summary>Cruise top speed from the movement profile, or 0 when no profile is assigned.</summary>
-        internal float TopSpeed => movementProfile != null ? movementProfile.topSpeed : 0f;
+        public float TopSpeed => movementProfile != null ? movementProfile.topSpeed : 0f;
+        /// <summary>Fastest the nose can swing, degrees per second.</summary>
+        public float MaxTurnRate => movementProfile != null ? movementProfile.maxTurnRate : 0f;
 
         internal PhysicsBody Body => pose != null ? pose.body : default;
 

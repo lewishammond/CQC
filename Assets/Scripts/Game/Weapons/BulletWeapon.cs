@@ -5,7 +5,7 @@ using UnityEngine.AddressableAssets;
 
 namespace CQC.Game.Weapons
 {
-    public class BulletWeapon : Weapon
+    public class BulletWeapon : Weapon, IProjectileWeaponInfo
     {
         [SerializeField] private Transform launchTransform;
         [SerializeField] private BulletWeaponProfile profile;
@@ -21,6 +21,14 @@ namespace CQC.Game.Weapons
         private bool m_IsPoolReady;
         private PhysicsPose ownerPose;
         private int ownerCollisionGroup;
+
+        public float ProjectileSpeed => profile != null ? profile.BulletSpeed : 0f;
+        public float ProjectileLifetime => profile != null ? profile.BulletLife : 0f;
+        public float ShotsPerSecond => profile != null ? profile.FirePattern.bulletsPerSecond : 0f;
+        public Transform Muzzle => launchTransform != null ? launchTransform : transform;
+        public bool InheritsOwnerVelocity => true;
+        /// <summary>Whether the bullet pool has loaded and the weapon can fire.</summary>
+        public bool IsReady => m_IsPoolReady;
 
         private void Awake()
         {

@@ -48,6 +48,40 @@ namespace CQC.Game.Ship
             ApplyControls(activate);
         }
 
+        /// <summary>
+        /// Adds a behaviour that should follow the ship's controls lock (e.g. a bot pilot added at spawn). It takes the
+        /// current state straight away.
+        /// </summary>
+        public void AddControl(Behaviour behaviour)
+        {
+            if (behaviour == null || System.Array.IndexOf(controls ?? System.Array.Empty<Behaviour>(), behaviour) >= 0)
+                return;
+            controls = controls == null ? new[] { behaviour } : Append(controls, behaviour);
+            behaviour.enabled = ControlsActive;
+        }
+
+        /// <summary>Stops <paramref name="behaviour"/> following the controls lock (e.g. a player input being replaced).</summary>
+        public void RemoveControl(Behaviour behaviour)
+        {
+            if (controls == null)
+                return;
+            int index = System.Array.IndexOf(controls, behaviour);
+            if (index < 0)
+                return;
+            var trimmed = new Behaviour[controls.Length - 1];
+            System.Array.Copy(controls, 0, trimmed, 0, index);
+            System.Array.Copy(controls, index + 1, trimmed, index, controls.Length - index - 1);
+            controls = trimmed;
+        }
+
+        private static Behaviour[] Append(Behaviour[] behaviours, Behaviour behaviour)
+        {
+            var grown = new Behaviour[behaviours.Length + 1];
+            System.Array.Copy(behaviours, grown, behaviours.Length);
+            grown[^1] = behaviour;
+            return grown;
+        }
+
         private void ApplyVisuals(bool activate)
         {
             if (visuals != null)

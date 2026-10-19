@@ -1,51 +1,73 @@
 ﻿using CQC.Game.Weapons;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace CQC.Game.Ship
 {
-    public class ShipShooting : MonoBehaviour
+    /// <summary>
+    /// Fires the ship's guns while its button (Primary Fire by default) is held, whoever is pressing it.
+    /// </summary>
+    [DefaultExecutionOrder(ExecutionOrder)]
+    public class ShipShooting : ShipMechanic
     {
-        [SerializeField] private ShipInput input;
+        [SerializeField] private Weapon[] weapons;
 
-        [SerializeField] private Weapon[] weapons; 
-        
-        private void Start()
+        public override string DisplayName => "Primary Fire";
+        public override bool IsReady
         {
-            input.Actions["PrimaryFire"].performed += OnPrimaryFire;
-            input.Actions["PrimaryFire"].started += OnPrimaryFire;
-            input.Actions["PrimaryFire"].canceled += OnPrimaryFire;
-            //input.Actions["SecondaryFire"].started += OnPrimaryFire;
-        }
-
-        private void OnPrimaryFire(InputAction.CallbackContext obj)
-        {
-            if (obj.started)
+            get
             {
-                foreach (var weapon in weapons)
-                {
-                    weapon.PrimaryFireStarted();
+                if (!isActiveAndEnabled)
+                    return false;
+                foreach (var weapon in weapons) {
+                    if (weapon is BulletWeapon bulletWeapon && !bulletWeapon.IsReady)
+                        return false;
                 }
-            }
-            else if (obj.canceled)
-            {
-                foreach (var weapon in weapons)
-                {
-                    weapon.PrimaryFireEnded();
-                }
-            }
-            else if(obj.performed)
-            {
-                foreach (var weapon in weapons)
-                {
-                    weapon.PrimaryFirePerformed();
-                }
+                return weapons.Length > 0;
             }
         }
 
-        public void PrimaryFire()
+        /// <summary>The longest distance a shot travels, ignoring the ship's own velocity.</summary>
+        public override float EffectiveRange
         {
-            
+            get
+            {
+                float range = 0f;
+                foreach (var weapon in weapons) {
+                    if (weapon is IProjectileWeaponInfo info)
+                        range = Mathf.Max(range, info.ProjectileSpeed * info.ProjectileLifetime);
+                }
+                return range;
+            }
+        }
+
+        public int WeaponCount => weapons.Length;
+        public Weapon GetWeapon(int index) => weapons[index];
+
+        /// <summary>The ballistics of the first projectile weapon, for leading targets.</summary>
+        public bool TryGetProjectileInfo(out IProjectileWeaponInfo info)
+        {
+            foreach (var weapon in weapons) {
+                if (weapon is IProjectileWeaponInfo projectile) {
+                    info = projectile;
+                    return true;
+                }
+            }
+            info = null;
+            return false;
+        }
+
+        protected override void OnPressed()
+        {
+            foreach (var weapon in weapons) {
+                weapon.PrimaryFireStarted();
+                weapon.PrimaryFirePerformed();
+            }
+        }
+
+        protected override void OnReleased()
+        {
+            foreach (var weapon in weapons)
+                weapon.PrimaryFireEnded();
         }
     }
 }
