@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Unity.GraphToolkit.Editor;
 using UnityEngine;
 
@@ -9,21 +10,50 @@ namespace CQC.Game.AI.Editor
     /// </summary>
     internal sealed class BrainGraphBuilder
     {
+        // Rough node sizes in graph units, for Layout.
+        private const float ActionBaseHeight = 260f;
+        private const float PortHeight = 26f;
+        private const float ConsiderationHeight = 180f;
+        private const float NodeBaseHeight = 120f;
+        private const float ColumnWidth = 420f;
+        private const float Gap = 80f;
+
+        private readonly List<ActionNode> actions = new();
+
         private BrainGraphBuilder(Graph graph) => Graph = graph;
 
         public Graph Graph { get; }
 
         public static BrainGraphBuilder Create(string path) => new(GraphDatabase.CreateGraph<BotBrainGraph>(path));
 
+        /// <summary>Empties the existing graph at <paramref name="path"/> (keeping the asset and its references) to rebuild it.</summary>
+        public static BrainGraphBuilder Replace(string path)
+        {
+            var graph = GraphDatabase.LoadGraph<BotBrainGraph>(path);
+            if (graph == null)
+                return Create(path);
+            foreach (var node in System.Linq.Enumerable.ToArray(graph.GetNodes()))
+                graph.RemoveNode(node);
+            foreach (var variable in System.Linq.Enumerable.ToArray(graph.GetVariables()))
+                graph.RemoveVariable(variable, true);
+            return new BrainGraphBuilder(graph);
+        }
+
         /// <summary>A brain variable (a number difficulty profiles can change by name).</summary>
         public IVariable Variable(string name, float value) => Graph.CreateVariable(name, value, VariableKind.Local);
 
         /// <summary>A node reading <paramref name="variable"/>; returns its output.</summary>
+        public IPort Read(IVariable variable) => Read(variable, Vector2.zero);
+
         public IPort Read(IVariable variable, Vector2 position) => ((INode)Graph.AddVariableNode(variable, position)).GetOutputPort(0);
+
+        public ActionNode Action(string typeId, string name = null, float weight = 1f, float minCommit = 0f) =>
+            Action(typeId, Vector2.zero, name, weight, minCommit);
 
         public ActionNode Action(string typeId, Vector2 position, string name = null, float weight = 1f, float minCommit = 0f)
         {
             var node = new ActionNode();
+            actions.Add(node);
             Graph.AddNode(node);
             node.Position = position;
             node.SetType(typeId);
@@ -37,6 +67,8 @@ namespace CQC.Game.AI.Editor
         }
 
         /// <summary>An input node of type <paramref name="typeId"/>; returns its output.</summary>
+        public IPort Input(string typeId, params (string Port, float Value)[] settings) => Input(typeId, Vector2.zero, settings);
+
         public IPort Input(string typeId, Vector2 position, params (string Port, float Value)[] settings)
         {
             var node = new InputNode();
@@ -49,6 +81,8 @@ namespace CQC.Game.AI.Editor
         }
 
         /// <summary>A formula node; each named input is wired from the matching port. Returns its output.</summary>
+        public IPort Formula(string expression, params (string Name, IPort Source)[] inputs) => Formula(expression, Vector2.zero, inputs);
+
         public IPort Formula(string expression, Vector2 position, params (string Name, IPort Source)[] inputs)
         {
             var node = new FormulaNode();
@@ -93,6 +127,67 @@ namespace CQC.Game.AI.Editor
 
         /// <summary>Wires <paramref name="source"/> into one of <paramref name="node"/>'s input ports.</summary>
         public void Wire(IPort source, INode node, string port) => Graph.Connect(source, node.GetInputPortByName(port));
+
+        /// <summary>
+        /// Tidies the graph: actions stacked in one column (in the order they were added), each with the nodes feeding
+        /// it fanned out to its left. A node feeding several actions stays next to the first.
+        /// </summary>
+        public void Layout()
+        {
+            var placed = new HashSet<INode>();
+            var cursors = new List<float>();
+            float y = 0f;
+            foreach (var action in actions) {
+                action.Position = new Vector2(0f, y);
+                cursors.Clear();
+                float bottom = y + EstimateHeight(action);
+                foreach (var port in FeedingPorts(action))
+                    Place(port.FirstConnectedPort.GetNode(), 1, y, cursors, placed, ref bottom);
+                y = bottom + Gap;
+            }
+        }
+
+        private static void Place(INode node, int depth, float top, List<float> cursors, HashSet<INode> placed, ref float bottom)
+        {
+            if (node == null || !placed.Add(node))
+                return;
+            while (cursors.Count <= depth)
+                cursors.Add(top);
+            node.Position = new Vector2(-depth * ColumnWidth, cursors[depth]);
+            cursors[depth] += EstimateHeight(node) + 20f;
+            bottom = Mathf.Max(bottom, cursors[depth]);
+            foreach (var port in node.GetInputPorts()) {
+                if (port.IsConnected)
+                    Place(port.FirstConnectedPort.GetNode(), depth + 1, cursors[depth] - EstimateHeight(node) - 20f, cursors, placed, ref bottom);
+            }
+        }
+
+        private static IEnumerable<IPort> FeedingPorts(ActionNode action)
+        {
+            foreach (var port in action.GetInputPorts()) {
+                if (port.IsConnected)
+                    yield return port;
+            }
+            foreach (var block in action.BlockNodes) {
+                foreach (var port in block.GetInputPorts()) {
+                    if (port.IsConnected)
+                        yield return port;
+                }
+            }
+        }
+
+        private static float EstimateHeight(INode node)
+        {
+            int ports = 0;
+            foreach (var _ in node.GetInputPorts())
+                ports++;
+            if (node is not ActionNode action)
+                return NodeBaseHeight + ports * PortHeight;
+            int considerations = 0;
+            foreach (var _ in action.BlockNodes)
+                considerations++;
+            return ActionBaseHeight + ports * PortHeight + considerations * ConsiderationHeight;
+        }
 
         public void Save() => GraphDatabase.SaveGraph(Graph);
     }

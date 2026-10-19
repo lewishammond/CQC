@@ -1,0 +1,22 @@
+{
+    "name": "CQC.Game.AI.Debugger.Editor",
+    "rootNamespace": "CQC.Game.AI.Debugger.Editor",
+    "references": [
+        "CQC.Game.AI.Core",
+        "CQC.Game.AI",
+        "CQC.Game.AI.Editor",
+        "CQC.Game.Palette",
+        "CQC.Game.Utils.Singleton"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
