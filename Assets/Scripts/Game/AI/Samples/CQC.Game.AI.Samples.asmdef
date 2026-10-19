@@ -1,0 +1,24 @@
+{
+    "name": "CQC.Game.AI.Samples",
+    "rootNamespace": "CQC.Game.AI.Samples",
+    "references": [
+        "CQC.Game.AI.Core",
+        "CQC.Game.AI",
+        "CQC.Game.AI.Bots",
+        "CQC.Game.Ship",
+        "CQC.Game.Loading",
+        "CQC.Game.Loading.LoadBeforePlay",
+        "CQC.Game.Player",
+        "CQC.Game.Utils.Singleton",
+        "GUID:546aa8e398a6ec84e9f32fc41688bbc2"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

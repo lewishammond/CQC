@@ -211,7 +211,9 @@ namespace CQC.Game.AI.Editor
                 return fallback;
             if (!input.IsConnected)
                 return input.GetNumber(fallback);
-            return ValueOf(input.FirstConnectedPort, scope);
+            // A wire to a port that no longer exists (e.g. a brain part lost that output) reads as unwired.
+            var source = input.FirstConnectedPort;
+            return source?.GetNode() != null ? ValueOf(source, scope) : input.GetNumber(fallback);
         }
 
         private BrainValue ValueOf(IPort output, Scope scope)

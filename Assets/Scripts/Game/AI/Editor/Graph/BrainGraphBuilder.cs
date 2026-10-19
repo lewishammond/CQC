@@ -18,7 +18,8 @@ namespace CQC.Game.AI.Editor
         private const float ColumnWidth = 420f;
         private const float Gap = 80f;
 
-        private readonly List<ActionNode> actions = new();
+        // Layout columns end at these: actions, and brain parts' outputs.
+        private readonly List<INode> roots = new();
 
         private BrainGraphBuilder(Graph graph) => Graph = graph;
 
@@ -26,12 +27,18 @@ namespace CQC.Game.AI.Editor
 
         public static BrainGraphBuilder Create(string path) => new(GraphDatabase.CreateGraph<BotBrainGraph>(path));
 
+        /// <summary>A new brain part (<c>.botbrainpart</c>): a reusable piece of graph with its own inputs and outputs.</summary>
+        public static BrainGraphBuilder CreatePart(string path) => new(GraphDatabase.CreateGraph<BotBrainPartGraph>(path));
+
         /// <summary>Empties the existing graph at <paramref name="path"/> (keeping the asset and its references) to rebuild it.</summary>
-        public static BrainGraphBuilder Replace(string path)
+        public static BrainGraphBuilder Replace(string path) => Replace<BotBrainGraph>(path);
+
+        /// <summary>Like <see cref="Replace(string)"/> for any bot graph type, e.g. a brain part.</summary>
+        public static BrainGraphBuilder Replace<TGraph>(string path) where TGraph : Graph, new()
         {
-            var graph = GraphDatabase.LoadGraph<BotBrainGraph>(path);
+            var graph = GraphDatabase.LoadGraph<TGraph>(path);
             if (graph == null)
-                return Create(path);
+                return new BrainGraphBuilder(GraphDatabase.CreateGraph<TGraph>(path));
             foreach (var node in System.Linq.Enumerable.ToArray(graph.GetNodes()))
                 graph.RemoveNode(node);
             foreach (var variable in System.Linq.Enumerable.ToArray(graph.GetVariables()))
@@ -41,6 +48,32 @@ namespace CQC.Game.AI.Editor
 
         /// <summary>A brain variable (a number difficulty profiles can change by name).</summary>
         public IVariable Variable(string name, float value) => Graph.CreateVariable(name, value, VariableKind.Local);
+
+        /// <summary>A brain part's input or output (only in <c>.botbrainpart</c> graphs).</summary>
+        public IVariable PartVariable(string name, float value, VariableKind kind) => Graph.CreateVariable(name, value, kind);
+
+        /// <summary>Wires <paramref name="source"/> into a brain part's output variable.</summary>
+        public void Output(IVariable output, IPort source)
+        {
+            var node = (INode)Graph.AddVariableNode(output, Vector2.zero);
+            roots.Add(node);
+            Graph.Connect(source, node.GetInputPort(0));
+        }
+
+        /// <summary>Drops <paramref name="part"/> into this graph; read its outputs with <see cref="PartOutput"/>.</summary>
+        public INode Part(Graph part) => (INode)Graph.AddSubgraphNode(part, Vector2.zero);
+
+        public static IPort PartOutput(INode partNode, string name)
+        {
+            foreach (var port in partNode.GetOutputPorts()) {
+                if (port.DisplayName == name)
+                    return port;
+            }
+            return null;
+        }
+
+        /// <summary>Sets one of a node's options (the fields shown on the node that aren't ports).</summary>
+        public static void SetOption<T>(INode node, string option, T value) => node.GetNodeOptionByName(option)?.TrySetValue(value);
 
         /// <summary>A node reading <paramref name="variable"/>; returns its output.</summary>
         public IPort Read(IVariable variable) => Read(variable, Vector2.zero);
@@ -53,7 +86,7 @@ namespace CQC.Game.AI.Editor
         public ActionNode Action(string typeId, Vector2 position, string name = null, float weight = 1f, float minCommit = 0f)
         {
             var node = new ActionNode();
-            actions.Add(node);
+            roots.Add(node);
             Graph.AddNode(node);
             node.Position = position;
             node.SetType(typeId);
@@ -129,19 +162,20 @@ namespace CQC.Game.AI.Editor
         public void Wire(IPort source, INode node, string port) => Graph.Connect(source, node.GetInputPortByName(port));
 
         /// <summary>
-        /// Tidies the graph: actions stacked in one column (in the order they were added), each with the nodes feeding
-        /// it fanned out to its left. A node feeding several actions stays next to the first.
+        /// Tidies the graph: actions (or a part's outputs) stacked in one column in the order they were added, each with
+        /// the nodes feeding it fanned out to its left. A node feeding several stays next to the first.
         /// </summary>
         public void Layout()
         {
             var placed = new HashSet<INode>();
             var cursors = new List<float>();
             float y = 0f;
-            foreach (var action in actions) {
-                action.Position = new Vector2(0f, y);
+            foreach (var root in roots) {
+                root.Position = new Vector2(0f, y);
+                placed.Add(root);
                 cursors.Clear();
-                float bottom = y + EstimateHeight(action);
-                foreach (var port in FeedingPorts(action))
+                float bottom = y + EstimateHeight(root);
+                foreach (var port in FeedingPorts(root))
                     Place(port.FirstConnectedPort.GetNode(), 1, y, cursors, placed, ref bottom);
                 y = bottom + Gap;
             }
@@ -162,12 +196,14 @@ namespace CQC.Game.AI.Editor
             }
         }
 
-        private static IEnumerable<IPort> FeedingPorts(ActionNode action)
+        private static IEnumerable<IPort> FeedingPorts(INode root)
         {
-            foreach (var port in action.GetInputPorts()) {
+            foreach (var port in root.GetInputPorts()) {
                 if (port.IsConnected)
                     yield return port;
             }
+            if (root is not ActionNode action)
+                yield break;
             foreach (var block in action.BlockNodes) {
                 foreach (var port in block.GetInputPorts()) {
                     if (port.IsConnected)

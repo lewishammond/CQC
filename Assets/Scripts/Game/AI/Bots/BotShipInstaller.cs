@@ -20,18 +20,7 @@ namespace CQC.Game.AI.Bots
             var activation = ship.GetComponentInChildren<ShipActivation>(true);
             var controls = ship.GetComponentInChildren<ShipControls>(true);
             var host = controls != null ? controls.gameObject : ship;
-
-            // A ship's ShipInput listens to every gamepad until a player is assigned; a bot ship must never have one live.
-            foreach (var source in ship.GetComponentsInChildren<PlayerShipControlSource>(true)) {
-                activation?.RemoveControl(source);
-                source.enabled = false;
-                Object.Destroy(source);
-            }
-            foreach (var input in ship.GetComponentsInChildren<ShipInput>(true)) {
-                activation?.RemoveControl(input);
-                input.enabled = false;
-                Object.Destroy(input);
-            }
+            RemoveHumanControls(ship);
 
             RegisterShip(host, participant.Name, 0);
             if (!host.TryGetComponent(out BotAgent bot))
@@ -48,6 +37,25 @@ namespace CQC.Game.AI.Bots
             participant.Agent = bot;
             ship.name = $"{ship.name} [{participant.Name}]";
             return bot;
+        }
+
+        /// <summary>
+        /// Takes the player's input off <paramref name="ship"/>, so something else (a bot, a script) can fly it. A ship's
+        /// ShipInput listens to every gamepad until a player is assigned, so a ship nobody plays must never keep one.
+        /// </summary>
+        public static void RemoveHumanControls(GameObject ship)
+        {
+            var activation = ship.GetComponentInChildren<ShipActivation>(true);
+            foreach (var source in ship.GetComponentsInChildren<PlayerShipControlSource>(true)) {
+                activation?.RemoveControl(source);
+                source.enabled = false;
+                Object.Destroy(source);
+            }
+            foreach (var input in ship.GetComponentsInChildren<ShipInput>(true)) {
+                activation?.RemoveControl(input);
+                input.enabled = false;
+                Object.Destroy(input);
+            }
         }
 
         /// <summary>Makes <paramref name="ship"/> visible to bots (every ship in a match should be).</summary>
