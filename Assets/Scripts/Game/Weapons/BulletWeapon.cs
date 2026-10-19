@@ -19,6 +19,7 @@ namespace CQC.Game.Weapons
         private ITimer bulletTimer;
         private bool m_IsFiring;
         private bool m_IsPoolReady;
+        private Coroutine m_PoolWait;
         private PhysicsPose ownerPose;
         private int ownerCollisionGroup;
 
@@ -37,22 +38,37 @@ namespace CQC.Game.Weapons
             ownerCollisionGroup = BulletCollisionGroups.Assign(ownerRoot);
         }
 
-        private void Start()
+        // Waits from OnEnable, not Start: deactivating the ship (e.g. while it's being spawned) kills the coroutine, and
+        // Start never runs again, which left the weapon unable to fire for the rest of the match.
+        private void OnEnable()
         {
-            StartCoroutine(WaitForPool());
+            if (!m_IsPoolReady && m_PoolWait == null)
+                m_PoolWait = StartCoroutine(WaitForPool());
+        }
+
+        private void OnDisable()
+        {
+            if (m_PoolWait != null)
+                StopCoroutine(m_PoolWait);
+            m_PoolWait = null;
         }
 
         private System.Collections.IEnumerator WaitForPool()
         {
+            yield return null;
             yield return new WaitUntil(() => PrefabPoolManager.Instance.IsLoaded || PrefabPoolManager.Instance.HasLoadFailed);
 
             if (PrefabPoolManager.Instance.HasLoadFailed)
+            {
+                m_PoolWait = null;
                 yield break;
+            }
 
             m_GamePool = PrefabPoolManager.Instance.GetPool(bulletPrefab);
             bulletTimer = new FireTimer();
             bulletTimer.Start(0f);
             m_IsPoolReady = true;
+            m_PoolWait = null;
         }
 
         private void Update()

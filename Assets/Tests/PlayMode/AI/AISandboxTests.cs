@@ -27,7 +27,7 @@ namespace CQC.Game.AI.PlayModeTests
             Assert.Ignore("The AI Sandbox only runs in the Editor.");
 #endif
             float deadline = Time.realtimeSinceStartup + k_Timeout;
-            while ((m_Sandbox = UnityEngine.Object.FindFirstObjectByType<SampleArenaBootstrap>()) == null || m_Sandbox.Ships.Count == 0) {
+            while ((m_Sandbox = UnityEngine.Object.FindAnyObjectByType<SampleArenaBootstrap>()) == null || m_Sandbox.Ships.Count == 0) {
                 Assert.Less(Time.realtimeSinceStartup, deadline, "The sandbox never spawned its ships.");
                 yield return null;
             }
