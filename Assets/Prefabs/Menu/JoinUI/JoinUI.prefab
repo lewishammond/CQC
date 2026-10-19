@@ -717,7 +717,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3159651688451710382, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_Enabled
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3297070298458199853, guid: b58bf4b33870cf042b969e3c06c65862, type: 3}
       propertyPath: m_Sprite
@@ -1640,7 +1640,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5035978831392765119, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: m_Enabled
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5075042124259696538, guid: 05a27b547489d7843aec957592e3e0cd, type: 3}
       propertyPath: playerJoinUI
@@ -2560,7 +2560,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9004635054924014429, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: m_Enabled
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 9186125132717836408, guid: df7c3e245af56a34082907a0004e15be, type: 3}
       propertyPath: playerJoinUI

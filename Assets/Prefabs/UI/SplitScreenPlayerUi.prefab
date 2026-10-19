@@ -239,7 +239,6 @@ MonoBehaviour:
   - {fileID: 6634344916292072321}
   - {fileID: 3611867918342203342}
   - {fileID: 4993476809529412822}
-  testHealth: 0
   criticalHealthThreshold: 0.25
   criticalFlashMinFrequency: 1
   criticalFlashMaxFrequency: 6
@@ -706,6 +705,7 @@ GameObject:
   - component: {fileID: 6387585055024385491}
   - component: {fileID: 7782100323829512171}
   - component: {fileID: 5173181682302135881}
+  - component: {fileID: 7678446813208291596}
   m_Layer: 5
   m_Name: SplitScreenPlayerUi
   m_TagString: Untagged
@@ -781,6 +781,19 @@ MonoBehaviour:
   m_DefaultSpriteDPI: 96
   m_DynamicPixelsPerUnit: 1
   m_PresetInfoIsWorld: 0
+--- !u!114 &7678446813208291596
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8862230285696791212}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 691553a5e5984af45b3102d09d3287f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Splitscreen::CQC.Game.Splitscreen.DefaultSplitscreenPlayerUI
+  healthUI: {fileID: 5276981670933018385}
 --- !u!1 &8942394472764411242
 GameObject:
   m_ObjectHideFlags: 0
