@@ -52,5 +52,32 @@ namespace CQC.Game.Ship.Editor
                 names[i] = names[i] == null ? $"{i}: (unused)" : $"{i}: {names[i]}";
             return names;
         }
+
+        /// <summary>The label <see cref="Get"/> shows for <paramref name="button"/>, e.g. "2: Secondary Fire".</summary>
+        public static string NameOf(ShipButton button) => Get()[button.Index];
+
+        /// <summary>Reads a button back from a label (or just its leading number, or a name after the colon).</summary>
+        public static bool TryParse(string text, out ShipButton button)
+        {
+            button = default;
+            if (string.IsNullOrWhiteSpace(text))
+                return false;
+            text = text.Trim();
+            int colon = text.IndexOf(':');
+            string number = colon >= 0 ? text.Substring(0, colon) : text;
+            if (int.TryParse(number, out int index) && index >= 0 && index < ShipButton.Count) {
+                button = new ShipButton(index);
+                return true;
+            }
+            var names = Get();
+            for (int i = 0; i < names.Length; i++) {
+                string name = names[i].Substring(names[i].IndexOf(':') + 1).Trim();
+                if (string.Equals(name, text, System.StringComparison.OrdinalIgnoreCase)) {
+                    button = new ShipButton(i);
+                    return true;
+                }
+            }
+            return false;
+        }
     }
 }

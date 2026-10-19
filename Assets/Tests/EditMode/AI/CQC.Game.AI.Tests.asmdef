@@ -4,7 +4,8 @@
   "references": [
     "CQC.Game.AI.Core",
     "CQC.Game.AI",
-    "CQC.Game.Ship"
+    "CQC.Game.Ship",
+    "CQC.Game.AI.Editor"
   ],
   "includePlatforms": [
     "Editor"
