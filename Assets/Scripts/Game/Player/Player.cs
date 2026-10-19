@@ -8,7 +8,7 @@ using UnityEngine.InputSystem.Users;
 
 namespace Game.Player
 {
-    public interface IPlayer : IScoreable
+    public interface IPlayer : IParticipant
     {
         event Action PlayerInfoUpdated;
         int PlayerID { get; }
@@ -28,6 +28,9 @@ namespace Game.Player
 
         string IScoreable.DisplayName => PilotName;
         Color IScoreable.DisplayColor => PlayerColor;
+        int IParticipant.ParticipantId => PlayerID;
+        GameObject IParticipant.ParticipantShip => SpawnedShip;
+        bool IParticipant.IsBot => false;
     }
 
     public class Player : IPlayer, IEquatable<Player>

@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ade66e16ad42fb0408940f6bc7ecb24e, type: 3}
+  m_Name: Bot Hard
+  m_EditorClassIdentifier: CQC.Game.AI.Bots::CQC.Game.AI.Bots.BotDifficultyProfile
+  ships: []
+  shipChoice: 0
+  brain: {fileID: -2914835750121430102, guid: b6f83b6626e60b3409b9f22559a19a6b, type: 3}
+  skill:
+    DecisionsPerSecond: 15
+    TopChoices: 1
+    TopChoiceThreshold: 1
+    ScoreNoise: 0.02
+    ReactionTime: 0.2
+    SightRange: 60
+    FieldOfView: 300
+    ProximitySenseRange: 12
+    MemorySpan: 6
+    AimErrorDegrees: 1.2
+    AimErrorFromMotion: 1.5
+    AimSettleTime: 0.25
+    LeadAccuracy: 0.95
+    FireToleranceDegrees: 5
+    TriggerDelay: 0.05
+    MinBurstTime: 0.4
+    AvoidanceLookahead: 1
+  brainOverrides:
+  - Name: FleeHealth
+    Value: 0.2
+  - Name: PreferredRange
+    Value: 11

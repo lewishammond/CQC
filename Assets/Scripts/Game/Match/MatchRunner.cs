@@ -115,6 +115,30 @@ namespace CQC.Game.Match
                 });
             }
 
+            // Bots are introduced like players but have no camera; their ships unlock on GO with everyone else's.
+            if (info.Bots != null)
+            {
+                foreach (var bot in info.Bots)
+                {
+                    if (info.ShipsByBot == null || !info.ShipsByBot.TryGetValue(bot, out var shipObject) || shipObject == null)
+                        continue;
+
+                    if (!shipObject.activeSelf)
+                        shipObject.SetActive(true);
+
+                    var activation = shipObject.GetComponentInChildren<ShipActivation>(true);
+                    if (activation != null)
+                        m_Ships.Add(activation);
+
+                    ships.Add(new MatchIntroShip
+                    {
+                        Info = new MatchIntroParticipant(shipObject.transform, TextTables.Ui("Intro.BotTag"),
+                            bot.DisplayName, bot.DisplayColor),
+                        VisualsRoot = activation != null ? activation.VisualsRoot : shipObject.transform,
+                    });
+                }
+            }
+
             return new MatchIntroRequest
             {
                 Ships = ships,

@@ -13,6 +13,9 @@ namespace CQC.Game.Match
         public IGameModeDescription Description;
         public IReadOnlyCollection<IPlayer> Players;
         public IReadOnlyDictionary<IPlayer, GameObject> ShipsByPlayer;
+        /// <summary>AI bots flying alongside the players (no cameras or HUD).</summary>
+        public IReadOnlyList<IParticipant> Bots;
+        public IReadOnlyDictionary<IParticipant, GameObject> ShipsByBot;
         public IReadOnlyDictionary<IPlayer, SplitscreenCamera> CamerasByPlayer;
         /// <summary>Per-player HUD roots, hidden until GO.</summary>
         public IReadOnlyList<GameObject> HudRoots;

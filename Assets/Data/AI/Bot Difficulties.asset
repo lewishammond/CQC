@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c1de02f8098f5ff4491d3ab26bb7f5e0, type: 3}
+  m_Name: Bot Difficulties
+  m_EditorClassIdentifier: CQC.Game.AI.Bots::CQC.Game.AI.Bots.BotDifficultyTable
+  easy: {fileID: 11400000, guid: 33cd07281ce3a0b40bff49e529fd835e, type: 2}
+  normal: {fileID: 11400000, guid: ae7afc705bd83e648b1d9aca5182d952, type: 2}
+  hard: {fileID: 11400000, guid: fe670b7e365e81c4dbb5b243588d3908, type: 2}

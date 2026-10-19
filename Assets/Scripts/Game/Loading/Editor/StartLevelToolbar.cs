@@ -31,6 +31,9 @@ namespace CQC.Game.Loading.Editor
         private const string SelectedMapKey = "CQC.StartLevel.SelectedMap";
         private const string SelectedPlayerCountKey = "CQC.StartLevel.SelectedPlayerCount";
         private const string SelectedShipKeyPrefix = "CQC.StartLevel.SelectedShip.";
+        private const string SelectedBotCountKey = "CQC.StartLevel.SelectedBotCount";
+        private const string SelectedBotDifficultyKey = "CQC.StartLevel.SelectedBotDifficulty";
+        private const int MaxToolbarBots = 6;
         private const string PreviousStartSceneKey = "CQC.StartLevel.PreviousStartScene";
         private const string StartRequestedKey = "CQC.StartLevel.StartRequested";
         private const string RecentScenesKey = "CQC.Toolbar.RecentScenes";
@@ -451,6 +454,7 @@ namespace CQC.Game.Loading.Editor
             menu.AddSeparator(string.Empty);
             AddMapItems(menu, configuration);
             AddPlayerCountItems(menu, configuration);
+            AddBotItems(menu);
             AddShipItems(menu, configuration);
             menu.DropDown(buttonRect);
         }
@@ -512,6 +516,29 @@ namespace CQC.Game.Loading.Editor
                         SessionState.SetInt(SelectedPlayerCountKey, capturedCount);
                         UpdateToolbar();
                     });
+            }
+        }
+
+        // Bots join the players; the level needs a start spawner per ship.
+        private static void AddBotItems(GenericMenu menu)
+        {
+            var selectedCount = SessionState.GetInt(SelectedBotCountKey, 0);
+            for (var count = 0; count <= MaxToolbarBots; count++)
+            {
+                var capturedCount = count;
+                menu.AddItem(new GUIContent($"Bots/{count}"), selectedCount == count, () =>
+                {
+                    SessionState.SetInt(SelectedBotCountKey, capturedCount);
+                    UpdateToolbar();
+                });
+            }
+
+            var selectedDifficulty = (BotDifficulty)SessionState.GetInt(SelectedBotDifficultyKey, (int)BotDifficulty.Normal);
+            foreach (BotDifficulty difficulty in Enum.GetValues(typeof(BotDifficulty)))
+            {
+                var capturedDifficulty = difficulty;
+                menu.AddItem(new GUIContent($"Bot Difficulty/{difficulty}"), selectedDifficulty == difficulty,
+                    () => SessionState.SetInt(SelectedBotDifficultyKey, (int)capturedDifficulty));
             }
         }
 
@@ -663,6 +690,12 @@ namespace CQC.Game.Loading.Editor
                 if (configuration.GetShipForPlayer(player, out var ship))
                     GameStartupInfo.SetShipForPlayer(player, ship);
             }
+
+            var bots = GameStartupInfo.Bots;
+            bots.SetCount(SessionState.GetInt(SelectedBotCountKey, 0), configuration.Players.Select(player => player.PilotName));
+            var difficulty = (BotDifficulty)SessionState.GetInt(SelectedBotDifficultyKey, (int)BotDifficulty.Normal);
+            for (var i = 0; i < bots.Count; i++)
+                bots.SetDifficulty(i, difficulty);
         }
 
         private static string FindGameModePath(IGameModeDescription description)

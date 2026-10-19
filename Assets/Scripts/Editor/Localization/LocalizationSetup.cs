@@ -38,6 +38,7 @@ namespace CQC.Editor.Localization
             ["Loading.Generic"] = "Loading",
             ["Loading.Failed"] = "Failed to Load Game",
             ["Intro.PlayerTag"] = "P{0}",
+            ["Intro.BotTag"] = "BOT",
             ["Intro.Go"] = "GO!",
         };
 

@@ -5,7 +5,14 @@
     "CQC.Game.AI.Core",
     "CQC.Game.AI",
     "CQC.Game.Ship",
-    "CQC.Game.AI.Editor"
+    "CQC.Game.AI.Editor",
+    "CQC.Game.AI.Bots",
+    "CQC.Game.Loading",
+    "CQC.Game.ShipSpawner",
+    "CQC.Game.Player",
+    "CQC.Game.Palette",
+    "CQC.Game.ShipDefinition",
+    "CQC.Game.Utils.Singleton"
   ],
   "includePlatforms": [
     "Editor"

@@ -75,6 +75,48 @@ namespace CQC.Game.AI
             AvoidanceLookahead = 0.8f,
         };
 
+        /// <summary>A slow, forgiving pilot: sees less, reacts late, aims loosely.</summary>
+        public static BotSkill Easy => new() {
+            DecisionsPerSecond = 5f,
+            TopChoices = 3,
+            TopChoiceThreshold = 0.75f,
+            ScoreNoise = 0.15f,
+            ReactionTime = 0.7f,
+            SightRange = 30f,
+            FieldOfView = 160f,
+            ProximitySenseRange = 5f,
+            MemorySpan = 2.5f,
+            AimErrorDegrees = 8f,
+            AimErrorFromMotion = 10f,
+            AimSettleTime = 1f,
+            LeadAccuracy = 0.4f,
+            FireToleranceDegrees = 14f,
+            TriggerDelay = 0.3f,
+            MinBurstTime = 0.2f,
+            AvoidanceLookahead = 0.6f,
+        };
+
+        /// <summary>A sharp pilot: quick, aware and accurate, but still human-like.</summary>
+        public static BotSkill Hard => new() {
+            DecisionsPerSecond = 15f,
+            TopChoices = 1,
+            TopChoiceThreshold = 1f,
+            ScoreNoise = 0.02f,
+            ReactionTime = 0.2f,
+            SightRange = 60f,
+            FieldOfView = 300f,
+            ProximitySenseRange = 12f,
+            MemorySpan = 6f,
+            AimErrorDegrees = 1.2f,
+            AimErrorFromMotion = 1.5f,
+            AimSettleTime = 0.25f,
+            LeadAccuracy = 0.95f,
+            FireToleranceDegrees = 5f,
+            TriggerDelay = 0.05f,
+            MinBurstTime = 0.4f,
+            AvoidanceLookahead = 1f,
+        };
+
         /// <summary>A perfect pilot, for tests.</summary>
         public static BotSkill Perfect => new() {
             DecisionsPerSecond = 20f,

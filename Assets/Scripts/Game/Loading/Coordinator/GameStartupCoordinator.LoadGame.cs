@@ -101,6 +101,8 @@ namespace CQC.Game.Loading
                 Description = loadingParams.GameModeDescription,
                 Players = loadingParams.Players,
                 ShipsByPlayer = m_PlayerShipsByPlayer,
+                Bots = m_Bots,
+                ShipsByBot = m_BotShipsByBot,
                 CamerasByPlayer = m_PlayerCamerasByPlayer,
                 HudRoots = hudRoots,
                 IntroJuice = matchIntroJuice,

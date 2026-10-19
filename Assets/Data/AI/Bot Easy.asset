@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ade66e16ad42fb0408940f6bc7ecb24e, type: 3}
+  m_Name: Bot Easy
+  m_EditorClassIdentifier: CQC.Game.AI.Bots::CQC.Game.AI.Bots.BotDifficultyProfile
+  ships: []
+  shipChoice: 0
+  brain: {fileID: -2914835750121430102, guid: b6f83b6626e60b3409b9f22559a19a6b, type: 3}
+  skill:
+    DecisionsPerSecond: 5
+    TopChoices: 3
+    TopChoiceThreshold: 0.75
+    ScoreNoise: 0.15
+    ReactionTime: 0.7
+    SightRange: 30
+    FieldOfView: 160
+    ProximitySenseRange: 5
+    MemorySpan: 2.5
+    AimErrorDegrees: 8
+    AimErrorFromMotion: 10
+    AimSettleTime: 1
+    LeadAccuracy: 0.4
+    FireToleranceDegrees: 14
+    TriggerDelay: 0.3
+    MinBurstTime: 0.2
+    AvoidanceLookahead: 0.6
+  brainOverrides:
+  - Name: FleeHealth
+    Value: 0.45
+  - Name: PreferredRange
+    Value: 18
