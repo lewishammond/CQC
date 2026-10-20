@@ -145,20 +145,41 @@ namespace CQC.Game.AI.Utility.Editor
     }
 
     /// <summary>
-    /// Base for generated Utility nodes, one per <see cref="UtilityAttribute"/> class (Flee, Attack…). Wire Value nodes
-    /// into Inputs, Precondition nodes into Requires, and Out into one or more Brains. Action names what game code
-    /// does when it wins.
+    /// Base for Utility nodes: the built-in <see cref="GenericUtilityNode"/>, plus one generated node per
+    /// <see cref="UtilityAttribute"/> class for utilities that override behaviour. Wire Value nodes into Inputs,
+    /// Precondition nodes into Requires, and Out into one or more Brains. Action names what game code does when it
+    /// wins; Name titles the node.
     /// </summary>
     [Serializable]
     public abstract class UtilityNode : TypedNode
     {
+        public const string NameOption = "Name";
         public const string ActionPort = "Action";
         public const string InputsPort = "Inputs";
         public const string RequiresPort = "Requires";
         public const string WeightPort = "Weight";
 
-        /// <summary>Node title; also the utility's name at runtime. Generated from the attribute path.</summary>
-        public abstract string DisplayTitle { get; }
+        /// <summary>Title used while Name is empty. Generated from the attribute path.</summary>
+        public abstract string DefaultTitle { get; }
+
+        /// <summary>Node title and the utility's name at runtime: Name, or <see cref="DefaultTitle"/> when it's empty.</summary>
+        public string DisplayTitle
+        {
+            get
+            {
+                string name = GraphValues.ReadOption<string>(this, NameOption, null);
+                return string.IsNullOrWhiteSpace(name) ? DefaultTitle : name.Trim();
+            }
+        }
+
+        /// <summary>Sets the Name option; false if the node has no such option.</summary>
+        public bool SetName(string name) => GetNodeOptionByName(NameOption)?.TrySetValue(name) ?? false;
+
+        protected override void OnDefineOptions(IOptionDefinitionContext context)
+        {
+            context.AddOption<string>(NameOption).WithDefaultValue(string.Empty)
+                .WithTooltip("The node's title, and the utility's name in the debugger (e.g. \"Flee: hurt\").").Build();
+        }
 
         protected override Type OutputType => typeof(UtilityLink);
 
@@ -177,9 +198,13 @@ namespace CQC.Game.AI.Utility.Editor
                 .WithTooltip("Multiplies the score. Above 1 favours this option over others, below 1 makes it a fallback.").Build();
         }
 
-        /// <summary>Header subtitle: the action, plus the weight when it isn't 1, e.g. "→ Flee · ×0.2".</summary>
+        /// <summary>Title from Name; subtitle: the action, plus the weight when it isn't 1, e.g. "→ Flee · ×0.2".</summary>
         public void RefreshHeader()
         {
+            string title = DisplayTitle;
+            if (Title != title)
+                Title = title;
+
             var action = GraphValues.Read<UtilityActionId>(GetInputPortByName(ActionPort), null);
             float weight = GraphValues.Read(GetInputPortByName(WeightPort), 1f);
             string subtitle = action != null ? "→ " + action.name : "no action";
@@ -188,6 +213,70 @@ namespace CQC.Game.AI.Utility.Editor
             if (Subtitle != subtitle)
                 Subtitle = subtitle;
         }
+    }
+
+    /// <summary>
+    /// Merges the scores wired into Inputs into one score (Min, Max or Mean). Its output is a Value, so it feeds a
+    /// utility's Inputs or another operation.
+    /// </summary>
+    [Serializable]
+    public abstract class OperationNode : Node
+    {
+        public const string InputsPort = "Inputs";
+
+        public abstract ScoreOperationKind Kind { get; }
+        protected abstract string Description { get; }
+
+        protected override void OnDefinePorts(IPortDefinitionContext context)
+        {
+            DefaultColor = UtilityAIGraphStyles.Operation;
+            Tooltip = Description;
+            context.AddInputPort<ValueLink>(InputsPort).WithCapacity(PortCapacity.Multi)
+                .WithTooltip("Value or operation nodes to merge.").Build();
+            context.AddOutputPort(TypedNode.OutputPort).WithDataType(typeof(ValueLink)).WithDisplayName("Score")
+                .WithCapacity(PortCapacity.Multi).Build();
+        }
+    }
+
+    [Serializable]
+    [UseWithGraph(typeof(UtilityAIGraph))]
+    [Node("Operations", UtilityAIGraphStyles.OperationIcon, "Min")]
+    public sealed class MinNode : OperationNode
+    {
+        public override ScoreOperationKind Kind => ScoreOperationKind.Min;
+        protected override string Description => "The lowest input score: every input must be high (AND).";
+    }
+
+    [Serializable]
+    [UseWithGraph(typeof(UtilityAIGraph))]
+    [Node("Operations", UtilityAIGraphStyles.OperationIcon, "Max")]
+    public sealed class MaxNode : OperationNode
+    {
+        public override ScoreOperationKind Kind => ScoreOperationKind.Max;
+        protected override string Description => "The highest input score: any one input is enough (OR).";
+    }
+
+    [Serializable]
+    [UseWithGraph(typeof(UtilityAIGraph))]
+    [Node("Operations", UtilityAIGraphStyles.OperationIcon, "Mean")]
+    public sealed class MeanNode : OperationNode
+    {
+        public override ScoreOperationKind Kind => ScoreOperationKind.Mean;
+        protected override string Description => "The average input score: inputs trade off against each other.";
+    }
+
+    /// <summary>
+    /// A plain utility, named on the node. Use it for most options; write a <see cref="Utility"/> subclass with
+    /// <see cref="UtilityAttribute"/> only to override <c>CanRun</c> or <c>Combine</c>.
+    /// </summary>
+    [Serializable]
+    [UseWithGraph(typeof(UtilityAIGraph))]
+    [Node("Utility", UtilityAIGraphStyles.UtilityIcon, "Utility")]
+    public sealed class GenericUtilityNode : UtilityNode
+    {
+        public override string RuntimeTypeName => typeof(GenericUtility).AssemblyQualifiedName;
+        public override string RuntimeTooltip => "One option a brain can pick. Name it, set its Action, wire Values into Inputs.";
+        public override string DefaultTitle => "Utility";
     }
 
     /// <summary>A decision layer (Movement, Shoot, Plan…). The highest-scoring utility wired into it wins.</summary>

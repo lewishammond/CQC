@@ -12,7 +12,7 @@ namespace CQC.Game.AI.Utility.Editor.Generated
     {
         public override string RuntimeTypeName => "CQC.Game.AI.Utility.Examples.ExampleFlee, CQC.Game.AI.Utility.Examples";
         public override string RuntimeTooltip => "Get away when hurt and enemies are close.";
-        public override string DisplayTitle => "Flee";
+        public override string DefaultTitle => "Flee";
     }
 
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Utilities/Examples", UtilityAIGraphStyles.UtilityIcon, "Hold Fire")]
@@ -20,7 +20,7 @@ namespace CQC.Game.AI.Utility.Editor.Generated
     {
         public override string RuntimeTypeName => "CQC.Game.AI.Utility.Examples.ExampleHoldFire, CQC.Game.AI.Utility.Examples";
         public override string RuntimeTooltip => "Baseline: wins when nothing else wants to.";
-        public override string DisplayTitle => "Hold Fire";
+        public override string DefaultTitle => "Hold Fire";
     }
 
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Utilities/Examples", UtilityAIGraphStyles.UtilityIcon, "Shoot")]
@@ -28,7 +28,7 @@ namespace CQC.Game.AI.Utility.Editor.Generated
     {
         public override string RuntimeTypeName => "CQC.Game.AI.Utility.Examples.ExampleShoot, CQC.Game.AI.Utility.Examples";
         public override string RuntimeTooltip => "Fire, more willingly when slow.";
-        public override string DisplayTitle => "Shoot";
+        public override string DefaultTitle => "Shoot";
     }
 
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Utilities/Examples", UtilityAIGraphStyles.UtilityIcon, "Strafe")]
@@ -36,7 +36,7 @@ namespace CQC.Game.AI.Utility.Editor.Generated
     {
         public override string RuntimeTypeName => "CQC.Game.AI.Utility.Examples.ExampleStrafe, CQC.Game.AI.Utility.Examples";
         public override string RuntimeTooltip => "Circle the target at mid range.";
-        public override string DisplayTitle => "Strafe";
+        public override string DefaultTitle => "Strafe";
     }
 
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Examples", UtilityAIGraphStyles.ValueIcon, "Aggression")]

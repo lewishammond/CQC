@@ -16,12 +16,14 @@ namespace CQC.Game.AI.Utility.Editor
         public static Color Precondition => Superficial35Palette.Gold;
         public static Color Utility => Superficial35Palette.Green;
         public static Color Brain => Superficial35Palette.Magenta;
+        public static Color Operation => Superficial35Palette.Mint;
 
         public const string IconFolder = "Assets/Scripts/Game/AI/Utility/Editor/Icons/";
         public const string ValueIcon = IconFolder + "Value.png";
         public const string PreconditionIcon = IconFolder + "Precondition.png";
         public const string UtilityIcon = IconFolder + "Utility.png";
         public const string BrainIcon = IconFolder + "Brain.png";
+        public const string OperationIcon = IconFolder + "Operation.png";
 
         public UtilityAIGraphStyles()
         {

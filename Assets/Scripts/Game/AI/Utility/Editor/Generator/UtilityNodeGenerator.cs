@@ -58,7 +58,7 @@ namespace CQC.Game.AI.Utility.Editor
             {
                 string title = attribute.Title(ObjectNames.NicifyVariableName(type.Name));
                 Emit(builder, type, attribute, "Utilities", "Utility", "UtilityNode", "UtilityIcon",
-                    $"        public override string DisplayTitle => {Literal(title)};\n");
+                    $"        public override string DefaultTitle => {Literal(title)};\n");
             }
             foreach ((Type type, UtilityValueProviderAttribute attribute) in Find<UtilityValueProviderAttribute>(typeof(IUtilityValueProvider)))
             {

@@ -16,14 +16,14 @@ namespace CQC.Game.AI.Utility.Tests
     public sealed class TestUtilityNode : UtilityNode
     {
         public override string RuntimeTypeName => typeof(TestUtility).AssemblyQualifiedName;
-        public override string DisplayTitle => "Test Utility";
+        public override string DefaultTitle => "Test Utility";
     }
 
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Tests", null, "Uses Other Utility")]
     public sealed class TestUsesOtherUtilityNode : UtilityNode
     {
         public override string RuntimeTypeName => typeof(UsesOtherUtility).AssemblyQualifiedName;
-        public override string DisplayTitle => "Uses Other";
+        public override string DefaultTitle => "Uses Other";
     }
 
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Tests", null, "Test Value")]
@@ -190,6 +190,75 @@ namespace CQC.Game.AI.Utility.Tests
             UtilityAIGraphCompiler.Compile(graph, report);
 
             Assert.That(report.Warnings, Has.Some.Contains("'Uses Other' reads OtherValueProvider but no OtherValueProvider node"));
+        }
+
+        [Test]
+        public void OperationNode_CompilesNestedScoreOperation()
+        {
+            var graph = GraphDatabase.CreateGraph<UtilityAIGraph>(GraphPath);
+            var utility = Add<GenericUtilityNode>(graph);
+            var min = Add<MinNode>(graph);
+            var max = Add<MaxNode>(graph);
+            var a = Add<TestValueNode>(graph);
+            var b = Add<TestValueNode>(graph);
+            graph.Connect(a.GetOutputPortByName(TypedNode.OutputPort), max.GetInputPortByName(OperationNode.InputsPort));
+            graph.Connect(max.GetOutputPortByName(TypedNode.OutputPort), min.GetInputPortByName(OperationNode.InputsPort));
+            graph.Connect(b.GetOutputPortByName(TypedNode.OutputPort), min.GetInputPortByName(OperationNode.InputsPort));
+            graph.Connect(min.GetOutputPortByName(TypedNode.OutputPort), utility.GetInputPortByName(UtilityNode.InputsPort));
+
+            var report = new CollectingReport();
+            UtilityInput input = UtilityAIGraphCompiler.Compile(graph, report).Utilities.Single().Inputs.Single();
+            var operation = (ScoreOperation)input.Provider;
+            Assert.That(input.HasCurve, Is.False);
+            Assert.That(input.NodeId, Is.EqualTo(min.ID));
+            Assert.That(operation.Kind, Is.EqualTo(ScoreOperationKind.Min));
+            Assert.That(operation.Inputs.Count, Is.EqualTo(2));
+            Assert.That(operation.Inputs.Any(i => i.Provider is ScoreOperation { Kind: ScoreOperationKind.Max }));
+            Assert.That(report.Warnings, Has.None.Contains("isn't wired"));
+        }
+
+        [Test]
+        public void OperationNode_WarnsWhenEmptyOrUnwired()
+        {
+            var graph = GraphDatabase.CreateGraph<UtilityAIGraph>(GraphPath);
+            var utility = Add<GenericUtilityNode>(graph);
+            var empty = Add<MeanNode>(graph);
+            Add<MaxNode>(graph);
+            graph.Connect(empty.GetOutputPortByName(TypedNode.OutputPort), utility.GetInputPortByName(UtilityNode.InputsPort));
+
+            var report = new CollectingReport();
+            UtilityAIGraphCompiler.Compile(graph, report);
+            Assert.That(report.Warnings, Has.Some.Contains("'Mean' has no inputs"));
+            Assert.That(report.Warnings, Has.Some.Contains("'Max' isn't wired into a utility"));
+        }
+
+        [Test]
+        public void UtilityName_TitlesNodeAndRuntimeUtility()
+        {
+            var graph = GraphDatabase.CreateGraph<UtilityAIGraph>(GraphPath);
+            var utility = Add<GenericUtilityNode>(graph);
+            utility.RefreshHeader();
+            Assert.That(utility.Title, Is.EqualTo("Utility"), "Empty name falls back to the default title.");
+
+            Assert.That(utility.SetName("  Flee: hurt "));
+            utility.RefreshHeader();
+            Assert.That(utility.Title, Is.EqualTo("Flee: hurt"));
+
+            var result = UtilityAIGraphCompiler.Compile(graph, new CollectingReport());
+            Utility compiled = result.Utilities.Single();
+            Assert.That(compiled, Is.InstanceOf<GenericUtility>());
+            Assert.That(compiled.Name, Is.EqualTo("Flee: hurt"));
+        }
+
+        [Test]
+        public void CustomUtilityNode_UsesDefaultTitleUntilNamed()
+        {
+            var graph = GraphDatabase.CreateGraph<UtilityAIGraph>(GraphPath);
+            var utility = Add<TestUtilityNode>(graph);
+            Assert.That(utility.DisplayTitle, Is.EqualTo("Test Utility"));
+            Assert.That(utility.SetName("Cautious"));
+            Assert.That(utility.DisplayTitle, Is.EqualTo("Cautious"));
+            Assert.That(UtilityAIGraphCompiler.Compile(graph, new CollectingReport()).Utilities.Single(), Is.InstanceOf<TestUtility>());
         }
 
         [Test]

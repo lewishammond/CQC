@@ -45,7 +45,7 @@ namespace CQC.Game.AI.Utility.Editor
 
             foreach (INode node in graph.GetNodes())
             {
-                if ((node is ValueNode || node is PreconditionNode) && !IsOutputWired(node))
+                if ((node is ValueNode || node is PreconditionNode || node is OperationNode) && !IsOutputWired(node))
                     report.Warning($"'{NodeName(node)}' isn't wired into a utility, so it does nothing.", node);
             }
 
@@ -75,20 +75,9 @@ namespace CQC.Game.AI.Utility.Editor
             var wiredTypes = new List<Type>();
             foreach (IPort source in Sources(node, UtilityNode.InputsPort))
             {
-                if (!(source.GetNode() is ValueNode valueNode))
-                    continue;
-                UtilityInput input = valueNode.CreateInput();
-                if (input.Provider == null)
-                {
-                    report.Error($"Value type '{valueNode.RuntimeTypeName}' is missing.", valueNode);
-                    continue;
-                }
-                if (input.HasCurve && input.Curve.length == 1)
-                    report.Warning("Curve has a single point, so every value gets the same score. Add a second point.", valueNode);
-                else if (input.HasCurve && !CurveStaysInRange(input.Curve))
-                    report.Warning("Curve goes outside 0..1 on the Y axis; scores must be 0..1 and will be clamped.", valueNode);
-                inputs.Add(input);
-                wiredTypes.Add(input.Provider.GetType());
+                UtilityInput input = CompileInput(source.GetNode(), wiredTypes, new HashSet<INode>(), report);
+                if (input != null)
+                    inputs.Add(input);
             }
             CheckUsedInputs(node, utility.GetType(), wiredTypes, report);
 
@@ -119,6 +108,45 @@ namespace CQC.Game.AI.Utility.Editor
             utility.Configure(node.DisplayTitle, inputs, requires, weight, action);
             utility.SetNodeIds(node.ID, requireIds);
             return utility;
+        }
+
+        /// <summary>A Value node, or an operation over further inputs; null if it can't be built.</summary>
+        private static UtilityInput CompileInput(INode source, List<Type> wiredTypes, HashSet<INode> path, IReport report)
+        {
+            if (source is OperationNode operation)
+            {
+                if (!path.Add(operation))
+                {
+                    report.Error($"'{operation.Kind}' feeds back into itself.", operation);
+                    return null;
+                }
+                var children = new List<UtilityInput>();
+                foreach (IPort child in Sources(operation, OperationNode.InputsPort))
+                {
+                    UtilityInput input = CompileInput(child.GetNode(), wiredTypes, path, report);
+                    if (input != null)
+                        children.Add(input);
+                }
+                path.Remove(operation);
+                if (children.Count == 0)
+                    report.Warning($"'{operation.Kind}' has no inputs, so it always scores 0.", operation);
+                return new UtilityInput(new ScoreOperation(operation.Kind, children)) { NodeId = operation.ID };
+            }
+
+            if (!(source is ValueNode valueNode))
+                return null;
+            UtilityInput value = valueNode.CreateInput();
+            if (value.Provider == null)
+            {
+                report.Error($"Value type '{valueNode.RuntimeTypeName}' is missing.", valueNode);
+                return null;
+            }
+            if (value.HasCurve && value.Curve.length == 1)
+                report.Warning("Curve has a single point, so every value gets the same score. Add a second point.", valueNode);
+            else if (value.HasCurve && !CurveStaysInRange(value.Curve))
+                report.Warning("Curve goes outside 0..1 on the Y axis; scores must be 0..1 and will be clamped.", valueNode);
+            wiredTypes.Add(value.Provider.GetType());
+            return value;
         }
 
         /// <summary>Warns for each <see cref="UtilityUsesInputsAttribute"/> type that has no matching Value wired in.</summary>
@@ -167,6 +195,8 @@ namespace CQC.Game.AI.Utility.Editor
 
         private static string NodeName(INode node)
         {
+            if (node is OperationNode operation)
+                return operation.Kind.ToString();
             Type runtime = (node as TypedNode)?.RuntimeType;
             return runtime?.GetCustomAttribute<UtilityGraphTypeAttribute>()?.Title(runtime.Name) ?? node.GetType().Name;
         }
