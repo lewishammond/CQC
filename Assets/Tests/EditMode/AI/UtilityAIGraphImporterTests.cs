@@ -257,6 +257,41 @@ namespace CQC.Game.AI.Utility.Tests
         }
 
         [Test]
+        public void Subgraph_CompilesValuesThroughOutputsAndInputs()
+        {
+            var graph = GraphDatabase.CreateGraph<UtilityAIGraph>(GraphPath);
+            var utility = Add<GenericUtilityNode>(graph);
+            var outside = Add<TestValueNode>(graph);
+
+            // Subgraph "Threat": Max(its input, an inner Value) → its output.
+            ISubgraphNode subgraphNode = graph.CreateLocalSubgraphNode<UtilityAIGraph>("Threat", Vector2.zero);
+            var subNode = (INode)subgraphNode;
+            Graph subgraph = subgraphNode.GetSubgraph();
+            IVariable input = subgraph.CreateVariable("Danger", typeof(ValueLink), null, VariableKind.Input);
+            IVariable output = subgraph.CreateVariable("Threat", typeof(ValueLink), null, VariableKind.Output);
+            INode inputNode = subgraph.AddVariableNode(input, Vector2.zero);
+            INode outputNode = subgraph.AddVariableNode(output, Vector2.zero);
+            var max = new MaxNode();
+            subgraph.AddNode(max);
+            var inner = new TestValueNode();
+            subgraph.AddNode(inner);
+            subgraph.Connect(inputNode.GetOutputPort(0), max.GetInputPortByName(OperationNode.InputsPort));
+            subgraph.Connect(inner.GetOutputPortByName(TypedNode.OutputPort), max.GetInputPortByName(OperationNode.InputsPort));
+            subgraph.Connect(max.GetOutputPortByName(TypedNode.OutputPort), outputNode.GetInputPort(0));
+
+            graph.Connect(outside.GetOutputPortByName(TypedNode.OutputPort), subNode.GetInputPort(0));
+            graph.Connect(subNode.GetOutputPort(0), utility.GetInputPortByName(UtilityNode.InputsPort));
+
+            var report = new CollectingReport();
+            UtilityInput compiled = UtilityAIGraphCompiler.Compile(graph, report).Utilities.Single().Inputs.Single();
+            var operation = (ScoreOperation)compiled.Provider;
+            Assert.That(operation.Kind, Is.EqualTo(ScoreOperationKind.Max));
+            Assert.That(operation.Inputs.Select(i => i.NodeId), Is.EquivalentTo(new[] { outside.ID, inner.ID }),
+                "The subgraph input resolves to the Value wired in outside.");
+            Assert.That(report.Errors, Is.Empty);
+        }
+
+        [Test]
         public void UtilityName_TitlesNodeAndRuntimeUtility()
         {
             var graph = GraphDatabase.CreateGraph<UtilityAIGraph>(GraphPath);

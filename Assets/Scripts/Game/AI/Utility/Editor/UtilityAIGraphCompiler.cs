@@ -75,7 +75,7 @@ namespace CQC.Game.AI.Utility.Editor
             var wiredTypes = new List<Type>();
             foreach (IPort source in Sources(node, UtilityNode.InputsPort))
             {
-                UtilityInput input = CompileInput(source.GetNode(), wiredTypes, new HashSet<INode>(), report);
+                UtilityInput input = CompileInput(source, wiredTypes, new HashSet<INode>(), new List<INode>(), report);
                 if (input != null)
                     inputs.Add(input);
             }
@@ -124,8 +124,19 @@ namespace CQC.Game.AI.Utility.Editor
         }
 
         /// <summary>A Value node, or an operation over further inputs; null if it can't be built.</summary>
-        private static UtilityInput CompileInput(INode source, List<Type> wiredTypes, HashSet<INode> path, IReport report)
+        /// <summary>
+        /// Follows a wire back to what feeds it: a Value, an Operation, or a subgraph (in through its output, and back
+        /// out through its inputs). <paramref name="subgraphs"/> holds the subgraph nodes we are inside, innermost last.
+        /// </summary>
+        private static UtilityInput CompileInput(IPort sourcePort, List<Type> wiredTypes, HashSet<INode> path,
+            List<INode> subgraphs, IReport report)
         {
+            INode source = sourcePort.GetNode();
+            if (source is ISubgraphNode subgraphNode)
+                return CompileSubgraphOutput(source, subgraphNode, sourcePort, wiredTypes, path, subgraphs, report);
+            if (source is IVariableNode variableNode)
+                return CompileSubgraphInput(variableNode, wiredTypes, path, subgraphs, report);
+
             if (source is OperationNode operation)
             {
                 if (!path.Add(operation))
@@ -136,7 +147,7 @@ namespace CQC.Game.AI.Utility.Editor
                 var children = new List<UtilityInput>();
                 foreach (IPort child in Sources(operation, OperationNode.InputsPort))
                 {
-                    UtilityInput input = CompileInput(child.GetNode(), wiredTypes, path, report);
+                    UtilityInput input = CompileInput(child, wiredTypes, path, subgraphs, report);
                     if (input != null)
                         children.Add(input);
                 }
@@ -160,6 +171,74 @@ namespace CQC.Game.AI.Utility.Editor
                 report.Warning("Curve goes outside 0..1 on the Y axis; scores must be 0..1 and will be clamped.", valueNode);
             wiredTypes.Add(value.Provider.GetType());
             return value;
+        }
+
+        /// <summary>Into a subgraph: compiles whatever is wired into the output variable behind <paramref name="port"/>.</summary>
+        private static UtilityInput CompileSubgraphOutput(INode node, ISubgraphNode subgraphNode, IPort port,
+            List<Type> wiredTypes, HashSet<INode> path, List<INode> subgraphs, IReport report)
+        {
+            Graph subgraph = subgraphNode.GetSubgraph();
+            IVariable output = subgraph != null ? FindVariable(subgraph, port.Name) : null;
+            if (output == null)
+            {
+                report.Error("Subgraph is missing, or no longer has this output.", node);
+                return null;
+            }
+            if (!path.Add(node))
+            {
+                report.Error("Subgraph contains itself.", node);
+                return null;
+            }
+
+            subgraphs.Add(node);
+            UtilityInput result = null;
+            var outputNodes = new List<IVariableNode>();
+            output.GetNodes(outputNodes);
+            foreach (IVariableNode outputNode in outputNodes)
+            {
+                IPort feed = outputNode.InputPortCount > 0 ? outputNode.GetInputPort(0).FirstConnectedPort : null;
+                if (feed == null)
+                    continue;
+                result = CompileInput(feed, wiredTypes, path, subgraphs, report);
+                break;
+            }
+            subgraphs.RemoveAt(subgraphs.Count - 1);
+            path.Remove(node);
+
+            if (result == null)
+                report.Warning($"Subgraph output '{output.Name}' has nothing wired into it, so it is ignored.", node);
+            return result;
+        }
+
+        /// <summary>Out of a subgraph: an input variable continues from whatever feeds that input on the subgraph node.</summary>
+        private static UtilityInput CompileSubgraphInput(IVariableNode node, List<Type> wiredTypes, HashSet<INode> path,
+            List<INode> subgraphs, IReport report)
+        {
+            if (node.Variable == null || node.Variable.VariableKind != VariableKind.Input || subgraphs.Count == 0)
+                return null;
+            INode outer = subgraphs[subgraphs.Count - 1];
+            IPort feed = outer.GetInputPortByName(node.Variable.ID.ToString())?.FirstConnectedPort;
+            if (feed == null)
+            {
+                report.Warning($"Subgraph input '{node.Variable.Name}' has nothing wired into it, so it is ignored.", outer);
+                return null;
+            }
+
+            subgraphs.RemoveAt(subgraphs.Count - 1);
+            UtilityInput result = CompileInput(feed, wiredTypes, path, subgraphs, report);
+            subgraphs.Add(outer);
+            return result;
+        }
+
+        /// <summary>Subgraph node ports are named after their variable's id.</summary>
+        private static IVariable FindVariable(Graph graph, string portName)
+        {
+            foreach (IVariable variable in graph.GetVariables())
+            {
+                if (variable.ID.ToString() == portName)
+                    return variable;
+            }
+            return null;
         }
 
         /// <summary>Warns for each <see cref="UtilityUsesInputsAttribute"/> type that has no matching Value wired in.</summary>

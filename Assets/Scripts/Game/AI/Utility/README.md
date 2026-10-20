@@ -208,6 +208,17 @@ public sealed class ShipAIDriver : MonoBehaviour
 
 Create one with `Create > CQC > AI > Utility Brain Id` (Movement, Shoot, Plan…). Assign it on the Brain node, and use the same asset in code.
 
+## Subgraphs: reuse a group of nodes
+
+When the same few nodes appear over and over (say Health, Enemy Distance and a Max that together mean "Threat"), put them in a **subgraph** and use that one node everywhere instead.
+
+1. Right-click in the graph and create a subgraph, or turn selected nodes into one. You can also drag another `.utilityai` file in to use it as a subgraph across graphs.
+2. Inside the subgraph, add an **output** in the blackboard (outputs and inputs can only be scores). Wire the score you want to share into it.
+3. Optionally add **inputs**, to pass a Value in from outside.
+4. Back in the main graph, the subgraph is one node. Wire its output into a Utility's Inputs or an Operation, like any Value.
+
+When the graph is compiled, the subgraph is unpacked, so it costs nothing at runtime. The graph warns about a subgraph output or input with nothing wired to it. Live scores aren't drawn inside subgraphs yet.
+
 ## Multiple brains
 
 All brains on one agent run **side by side**, and each picks its own winner, so Movement can strafe while Shoot fires.

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Unity.GraphToolkit.Editor;
 using UnityEditor;
 
@@ -11,13 +12,17 @@ namespace CQC.Game.AI.Utility.Editor
     /// <see cref="UtilityAIGraphImporter"/>.
     /// </summary>
     [Serializable]
-    [Graph(Extension, GraphOptions.DisableAutoInclusionOfNodesFromGraphAssembly)]
+    [Graph(Extension, GraphOptions.DisableAutoInclusionOfNodesFromGraphAssembly | GraphOptions.SupportsSubgraphs)]
     public sealed class UtilityAIGraph : Graph
     {
         public const string Extension = "utilityai";
 
         [MenuItem("Assets/Create/CQC/AI/Utility AI Graph", priority = 300)]
         private static void CreateAsset() => GraphDatabase.PromptInProjectBrowserToCreateNewAsset<UtilityAIGraph>("New Utility AI");
+
+        /// <summary>Subgraph inputs and outputs can only carry scores, so the blackboard offers just that type.</summary>
+        protected override IEnumerable<Type> BuildAvailableVariableTypes(IReadOnlyCollection<Type> supportedTypes) =>
+            new[] { typeof(ValueLink) };
 
         public override void OnGraphChanged(GraphLogger logger)
         {
