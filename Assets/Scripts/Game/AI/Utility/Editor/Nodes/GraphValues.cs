@@ -11,7 +11,7 @@ namespace CQC.Game.AI.Utility.Editor
 {
     /// <summary>
     /// Reads node port values (inline value, or a wired constant/variable) and maps a runtime type's serialized fields
-    /// to input ports so provider/precondition/curve settings are edited on the node.
+    /// to input ports so provider/precondition/utility settings are edited on the node.
     /// </summary>
     [NoAutoStaticsCleanup] // Editor-only reflection caches.
     public static class GraphValues
@@ -63,7 +63,7 @@ namespace CQC.Game.AI.Utility.Editor
             return type;
         }
 
-        /// <summary>Fields Unity would serialize (public or [SerializeField]), base class first. [SerializeReference] is skipped.</summary>
+        /// <summary>Fields Unity would serialize (public or [SerializeField]), base class first. [SerializeReference] and [HideInInspector] are skipped.</summary>
         public static FieldInfo[] SerializedFields(Type type)
         {
             if (type == null)
@@ -81,7 +81,8 @@ namespace CQC.Game.AI.Utility.Editor
                 foreach (FieldInfo field in t.GetFields(BindingFlags.Instance | BindingFlags.Public |
                                                         BindingFlags.NonPublic | BindingFlags.DeclaredOnly))
                 {
-                    if (field.IsNotSerialized || field.IsInitOnly || field.IsDefined(typeof(SerializeReference), true))
+                    if (field.IsNotSerialized || field.IsInitOnly || field.IsDefined(typeof(SerializeReference), true) ||
+                        field.IsDefined(typeof(HideInInspector), true))
                         continue;
                     if (!field.IsPublic && !field.IsDefined(typeof(SerializeField), true))
                         continue;

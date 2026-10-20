@@ -1,0 +1,33 @@
+using CQC.Game.UI.Palette;
+using Unity.GraphToolkit.Editor;
+using UnityEditor;
+using UnityEngine;
+
+namespace CQC.Game.AI.Utility.Editor
+{
+    /// <summary>
+    /// One colour and icon per node kind, used for the node's accent and header and for the wires and ports it outputs,
+    /// so the flow Value → Utility → Brain reads at a glance.
+    /// </summary>
+    [DataTypeStyleMapper(typeof(UtilityAIGraph))]
+    public sealed class UtilityAIGraphStyles : DataTypeStyleMapper
+    {
+        public static Color Value => Superficial35Palette.Cyan;
+        public static Color Precondition => Superficial35Palette.Gold;
+        public static Color Utility => Superficial35Palette.Green;
+        public static Color Brain => Superficial35Palette.Magenta;
+
+        public const string IconFolder = "Assets/Scripts/Game/AI/Utility/Editor/Icons/";
+        public const string ValueIcon = IconFolder + "Value.png";
+        public const string PreconditionIcon = IconFolder + "Precondition.png";
+        public const string UtilityIcon = IconFolder + "Utility.png";
+        public const string BrainIcon = IconFolder + "Brain.png";
+
+        public UtilityAIGraphStyles()
+        {
+            Register(typeof(ValueLink), AssetDatabase.LoadAssetAtPath<Texture2D>(ValueIcon), Value);
+            Register(typeof(RequireLink), AssetDatabase.LoadAssetAtPath<Texture2D>(PreconditionIcon), Precondition);
+            Register(typeof(UtilityLink), AssetDatabase.LoadAssetAtPath<Texture2D>(UtilityIcon), Utility);
+        }
+    }
+}

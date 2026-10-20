@@ -2,7 +2,9 @@
   "name": "CQC.Game.AI.Utility.Editor",
   "rootNamespace": "CQC.Game.AI.Utility.Editor",
   "references": [
-    "CQC.Game.AI.Utility"
+    "CQC.Game.AI.Utility",
+    "CQC.Game.AI.Utility.Editor.Generator",
+    "CQC.Game.Palette"
   ],
   "includePlatforms": [
     "Editor"

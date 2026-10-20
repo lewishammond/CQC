@@ -43,8 +43,28 @@ namespace CQC.Game.AI.Utility
         {
             if (option < 0 || option >= Definition.Options.Count)
                 return "(none)";
-            IUtility utility = Set.GetUtility(Definition.Options[option].Utility);
+            Utility utility = Set.GetUtility(Definition.Options[option]);
             return utility != null ? utility.Name : "(missing)";
+        }
+
+        /// <summary>Display name of a utility's input, for debug output.</summary>
+        public string GetInputName(int utilityIndex, int input)
+        {
+            Utility utility = Set.GetUtility(utilityIndex);
+            return utility != null && input >= 0 && input < utility.Inputs.Count ? utility.Inputs[input].Label : $"input {input}";
+        }
+
+        /// <summary>Display name of a failed requirement (see <see cref="UtilityScoreTrace.FailedPrecondition"/>).</summary>
+        public string GetRequirementName(int utilityIndex, int requirement)
+        {
+            Utility utility = Set.GetUtility(utilityIndex);
+            if (utility == null)
+                return $"#{requirement}";
+            if (requirement == utility.Requires.Count)
+                return $"{utility.GetType().Name}.CanRun";
+            return requirement >= 0 && requirement < utility.Requires.Count
+                ? utility.Requires[requirement]?.GetType().Name ?? "(missing)"
+                : $"#{requirement}";
         }
 
         /// <summary>Scores every option and stores the result unpublished, so siblings still see the old snapshot.</summary>
@@ -55,31 +75,25 @@ namespace CQC.Game.AI.Utility
 
             int previous = Current.Option;
             float momentum = Definition.Momentum;
+            int winner = -1;
             for (int i = 0; i < m_Scores.Length; i++)
             {
-                BrainOption option = Definition.Options[i];
+                int utility = Definition.Options[i];
                 ref OptionTrace trace = ref Trace.Option(i);
 
-                float utilityScore = Set.ScoreUtility(option.Utility, this);
-                float programScore = option.Program == null || option.Program.IsEmpty
-                    ? utilityScore
-                    : option.Program.Evaluate(Set.ScoreSourceFor(this));
+                float utilityScore = Set.ScoreUtility(utility, this);
+                bool applyMomentum = i == previous && momentum > 0f && utilityScore > 0f;
+                float final = applyMomentum ? utilityScore * (1f + momentum) : utilityScore;
 
-                bool applyMomentum = i == previous && momentum > 0f && programScore > 0f;
-                float final = applyMomentum ? programScore * (1f + momentum) : programScore;
-
-                trace.Utility = option.Utility;
+                trace.Utility = utility;
                 trace.UtilityScore = utilityScore;
-                trace.ProgramScore = programScore;
                 trace.FinalScore = final;
                 trace.MomentumApplied = applyMomentum;
                 m_Scores[i] = final;
-            }
 
-            IUtilitySelector selector = Definition.Selector ?? UtilityBrainSet.DefaultSelector;
-            int winner = selector.Select(m_Scores, Definition.MinimumScore, Set.Random);
-            if (winner >= m_Scores.Length)
-                winner = -1;
+                if (final >= Definition.MinimumScore && final > 0f && (winner < 0 || final > m_Scores[winner]))
+                    winner = i;
+            }
 
             int runnerUp = -1;
             for (int i = 0; i < m_Scores.Length; i++)
@@ -90,7 +104,7 @@ namespace CQC.Game.AI.Utility
 
             m_Pending = new BrainDecision(
                 winner,
-                winner >= 0 ? Definition.Options[winner].Utility : -1,
+                winner >= 0 ? Definition.Options[winner] : -1,
                 winner >= 0 ? GetOptionName(winner) : null,
                 winner >= 0 ? m_Scores[winner] : 0f,
                 runnerUp,

@@ -6,7 +6,7 @@ namespace CQC.Game.AI.Utility.Editor
 {
     /// <summary>
     /// The Utility AI graph (<c>.utilityai</c>). Only node types marked <c>[UseWithGraph(typeof(UtilityAIGraph))]</c>
-    /// appear; provider, precondition, curve and strategy nodes are generated from their runtime attributes by
+    /// appear; Utility, Value and Precondition nodes are generated from their runtime attributes by
     /// <see cref="UtilityNodeGenerator"/>. Imported into a <see cref="UtilityGraphAsset"/> by
     /// <see cref="UtilityAIGraphImporter"/>.
     /// </summary>
@@ -21,6 +21,11 @@ namespace CQC.Game.AI.Utility.Editor
 
         public override void OnGraphChanged(GraphLogger logger)
         {
+            foreach (INode node in GetNodes())
+            {
+                if (node is BrainNode brain)
+                    brain.RefreshTitle();
+            }
             UtilityAIGraphCompiler.Compile(this, new GraphLoggerReport(logger));
         }
 

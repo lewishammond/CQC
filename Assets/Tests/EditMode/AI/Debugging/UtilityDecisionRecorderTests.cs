@@ -17,7 +17,7 @@ namespace CQC.Game.AI.Utility.Tests.Debugging
             m_A = new FakeValueProvider(0.8f);
             int a = m_Graph.AddUtility("A", UtilityTestGraph.Input(m_A));
             int b = m_Graph.AddUtility("B", UtilityTestGraph.Input(new FakeValueProvider(0.5f)));
-            m_Graph.Brains.Add(new BrainDefinition(m_Graph.Id("Move"), new[] { new BrainOption(a), new BrainOption(b) }, momentum: 0f));
+            m_Graph.Brains.Add(new BrainDefinition(m_Graph.Id("Move"), new[] { a, b }, momentum: 0f));
             m_Set = m_Graph.Build(out _);
         }
 

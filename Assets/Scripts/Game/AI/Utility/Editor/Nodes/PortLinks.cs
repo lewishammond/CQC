@@ -1,14 +1,13 @@
 namespace CQC.Game.AI.Utility.Editor
 {
-    // Marker port types: only matching ports can be wired together. Scores themselves travel on float ports so
-    // constants, variables and unconnected default values plug straight into math nodes.
+    // Marker port types: only matching ports can be wired together.
 
-    /// <summary>Carries a response curve from a curve node to an Input block or Curve math node.</summary>
-    public sealed class CurveLink { }
+    /// <summary>A Value node's scored output, wired into a Utility's Inputs.</summary>
+    public sealed class ValueLink { }
 
-    /// <summary>Carries a score combiner from a combiner node to a Utility node.</summary>
-    public sealed class CombinerLink { }
+    /// <summary>A Precondition node's output, wired into a Utility's Requires.</summary>
+    public sealed class RequireLink { }
 
-    /// <summary>Carries a selector from a selector node to a Brain node.</summary>
-    public sealed class SelectorLink { }
+    /// <summary>A Utility's output, wired into a Brain's Options.</summary>
+    public sealed class UtilityLink { }
 }

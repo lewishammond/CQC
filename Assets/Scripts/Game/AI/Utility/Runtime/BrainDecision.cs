@@ -47,11 +47,9 @@ namespace CQC.Game.AI.Utility
     public struct OptionTrace
     {
         public int Utility;
-        /// <summary>The primary utility's own score.</summary>
+        /// <summary>The utility's own score.</summary>
         public float UtilityScore;
-        /// <summary>After the option's math chain (equals UtilityScore when there is none).</summary>
-        public float ProgramScore;
-        /// <summary>After momentum; the value the selector saw.</summary>
+        /// <summary>After momentum; the value compared to pick the winner.</summary>
         public float FinalScore;
         public bool MomentumApplied;
     }
@@ -84,9 +82,6 @@ namespace CQC.Game.AI.Utility
                 ref OptionTrace option = ref m_Options[i];
                 builder.Append(i == decision.Option ? "  > " : "    ").Append(brain.GetOptionName(i))
                     .Append(" = ").Append(option.FinalScore.ToString("0.###"));
-                if (!option.ProgramScore.Equals(option.UtilityScore))
-                    builder.Append(" (utility ").Append(option.UtilityScore.ToString("0.###")).Append(" → math ")
-                        .Append(option.ProgramScore.ToString("0.###")).Append(')');
                 if (option.MomentumApplied)
                     builder.Append(" +momentum");
                 builder.AppendLine();
@@ -94,17 +89,16 @@ namespace CQC.Game.AI.Utility
                 UtilityScoreTrace utility = brain.Set.GetUtilityTrace(option.Utility);
                 if (utility.FailedPrecondition >= 0)
                 {
-                    builder.Append("        precondition ").Append(utility.FailedPrecondition).AppendLine(" failed");
+                    builder.Append("        requires ").Append(brain.GetRequirementName(option.Utility, utility.FailedPrecondition))
+                        .AppendLine(" failed");
                     continue;
                 }
 
                 ReadOnlySpan<InputTrace> inputs = utility.Inputs;
                 for (int j = 0; j < inputs.Length; j++)
                 {
-                    builder.Append("        input ").Append(j).Append(": raw ").Append(inputs[j].Raw.ToString("0.###"))
-                        .Append(" → norm ").Append(inputs[j].Normalised.ToString("0.###"))
-                        .Append(" → score ").Append(inputs[j].Score.ToString("0.###"))
-                        .Append(" (w ").Append(inputs[j].Weight.ToString("0.##")).AppendLine(")");
+                    builder.Append("        ").Append(brain.GetInputName(option.Utility, j)).Append(": ")
+                        .Append(inputs[j].Raw.ToString("0.###")).Append(" → ").AppendLine(inputs[j].Score.ToString("0.###"));
                 }
             }
         }

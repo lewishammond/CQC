@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Unity.Scripting.LifecycleManagement;
 using Random = System.Random;
 
 namespace CQC.Game.AI.Utility
@@ -12,16 +11,13 @@ namespace CQC.Game.AI.Utility
     /// </summary>
     public sealed class UtilityBrainSet
     {
-        [NoAutoStaticsCleanup] internal static readonly IUtilitySelector DefaultSelector = new HighestScoreSelector();
-
         private readonly UtilityBrain[] m_Brains;
         private readonly bool[] m_Due;
-        private readonly IUtility[] m_Utilities;
+        private readonly Utility[] m_Utilities;
         private readonly UtilityScoreTrace[] m_UtilityTraces;
         private readonly float[] m_UtilityScores;
         private readonly int[] m_ScoredStamp;
         private readonly List<IUtilityBrainObserver> m_Observers = new();
-        private readonly ScoreSource m_ScoreSource;
         private readonly UtilitySchedule m_Schedule;
         private int m_Stamp;
 
@@ -33,14 +29,14 @@ namespace CQC.Game.AI.Utility
             Random = new Random(m_Schedule.CreateSeed(salt));
 
             int utilityCount = graph.Utilities.Count;
-            m_Utilities = new IUtility[utilityCount];
+            m_Utilities = new Utility[utilityCount];
             m_UtilityTraces = new UtilityScoreTrace[utilityCount];
             m_UtilityScores = new float[utilityCount];
             m_ScoredStamp = new int[utilityCount];
             for (int i = 0; i < utilityCount; i++)
             {
                 m_Utilities[i] = graph.Utilities[i];
-                m_UtilityTraces[i] = new UtilityScoreTrace(m_Utilities[i]?.InputCount ?? 0);
+                m_UtilityTraces[i] = new UtilityScoreTrace(m_Utilities[i]?.Inputs.Count ?? 0);
             }
 
             m_Brains = new UtilityBrain[graph.Brains.Count];
@@ -51,7 +47,6 @@ namespace CQC.Game.AI.Utility
                 m_Brains[i].Interval = m_Schedule.GetInterval(graph.Brains[i]);
             }
 
-            m_ScoreSource = new ScoreSource(this);
         }
 
         public UtilityGraphAsset Graph { get; }
@@ -59,13 +54,13 @@ namespace CQC.Game.AI.Utility
         public IReadOnlyList<UtilityBrain> Brains => m_Brains;
         public int UtilityCount => m_Utilities.Length;
 
-        /// <summary>The agent's random stream (phase offsets, weighted-random selectors).</summary>
+        /// <summary>The agent's random stream (phase offsets).</summary>
         public Random Random { get; }
 
         /// <summary>Raised per brain whose winner changed, after all due brains have published.</summary>
         public event Action<UtilityBrain> DecisionChanged;
 
-        public IUtility GetUtility(int index) => index >= 0 && index < m_Utilities.Length ? m_Utilities[index] : null;
+        public Utility GetUtility(int index) => index >= 0 && index < m_Utilities.Length ? m_Utilities[index] : null;
 
         /// <summary>Latest breakdown of utility <paramref name="index"/>; overwritten on its next scoring.</summary>
         public UtilityScoreTrace GetUtilityTrace(int index) => m_UtilityTraces[index];
@@ -181,29 +176,13 @@ namespace CQC.Game.AI.Utility
             m_ScoredStamp[index] = m_Stamp;
             UtilityScoreTrace trace = m_UtilityTraces[index];
             trace.Reset();
-            IUtility utility = m_Utilities[index];
+            Utility utility = m_Utilities[index];
             float score = utility != null ? utility.Evaluate(requester, trace) : 0f;
             if (float.IsNaN(score))
                 score = 0f;
             trace.Score = score;
             m_UtilityScores[index] = score;
             return score;
-        }
-
-        internal IUtilityScoreSource ScoreSourceFor(UtilityBrain requester)
-        {
-            m_ScoreSource.Requester = requester;
-            return m_ScoreSource;
-        }
-
-        private sealed class ScoreSource : IUtilityScoreSource
-        {
-            private readonly UtilityBrainSet m_Set;
-            public UtilityBrain Requester;
-
-            public ScoreSource(UtilityBrainSet set) => m_Set = set;
-
-            public float GetUtilityScore(int utilityIndex) => m_Set.ScoreUtility(utilityIndex, Requester);
         }
     }
 }

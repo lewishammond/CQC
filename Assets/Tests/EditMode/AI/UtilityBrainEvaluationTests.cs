@@ -1,6 +1,9 @@
 using System;
 using System.Text;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
+using UnityEngine.TestTools;
+using UnityEngine;
 
 namespace CQC.Game.AI.Utility.Tests
 {
@@ -19,10 +22,10 @@ namespace CQC.Game.AI.Utility.Tests
         {
             a = new FakeValueProvider(0.5f);
             b = new FakeValueProvider(0.5f);
-            var conditions = aCondition != null ? new[] { new UtilityPreconditionEntry(aCondition) } : null;
-            int ua = m_Graph.AddUtility(new GraphUtility("A", new[] { UtilityTestGraph.Input(a) }, conditions));
+            IPrecondition[] requires = aCondition != null ? new IPrecondition[] { aCondition } : null;
+            int ua = m_Graph.AddUtility("A", requires, UtilityTestGraph.Input(a));
             int ub = m_Graph.AddUtility("B", UtilityTestGraph.Input(b));
-            m_Graph.Brains.Add(new BrainDefinition(m_Graph.Id("Move"), new[] { new BrainOption(ua), new BrainOption(ub) },
+            m_Graph.Brains.Add(new BrainDefinition(m_Graph.Id("Move"), new[] { ua, ub },
                 momentum: momentum, minimumScore: minimumScore));
             return m_Graph.Build(out _).Brains[0];
         }
@@ -109,16 +112,13 @@ namespace CQC.Game.AI.Utility.Tests
         {
             var provider = new FakeValueProvider(0.5f);
             int shared = m_Graph.AddUtility("Shared", UtilityTestGraph.Input(provider));
-            m_Graph.Brains.Add(new BrainDefinition(m_Graph.Id("Move"), new[] { new BrainOption(shared) }));
-            m_Graph.Brains.Add(new BrainDefinition(m_Graph.Id("Shoot"), new[]
-            {
-                new BrainOption(shared, new ScoreProgram(new[] { ScoreOp.Utility(shared), ScoreOp.Op(ScoreOpCode.Invert) })),
-            }));
+            m_Graph.Brains.Add(new BrainDefinition(m_Graph.Id("Move"), new[] { shared }));
+            m_Graph.Brains.Add(new BrainDefinition(m_Graph.Id("Shoot"), new[] { shared }));
             UtilityBrainSet set = m_Graph.Build(out _);
 
             set.Tick(0f, 0);
             Assert.That(provider.Calls, Is.EqualTo(1));
-            Assert.That(set.Brains[1].Trace.Option(0).ProgramScore, Is.EqualTo(0.5f).Within(1e-5f));
+            Assert.That(set.Brains[1].Trace.Option(0).UtilityScore, Is.EqualTo(0.5f).Within(1e-5f));
         }
 
         [Test]
@@ -128,11 +128,11 @@ namespace CQC.Game.AI.Utility.Tests
             var attack = new FakeValueProvider(0.9f);
             int planAttack = m_Graph.AddUtility("Attack", UtilityTestGraph.Input(attack));
             var reader = new SiblingWinnerProvider { Sibling = planId, Option = 0 };
-            int chase = m_Graph.AddUtility(new GraphUtility("Chase", new[] { new UtilityInput(reader, UtilityInputMode.Raw) }));
+            int chase = m_Graph.AddUtility("Chase", UtilityTestGraph.Input(reader));
 
             // Movement first so evaluation order would matter if snapshots leaked.
-            m_Graph.Brains.Add(new BrainDefinition(m_Graph.Id("Move"), new[] { new BrainOption(chase) }));
-            m_Graph.Brains.Add(new BrainDefinition(planId, new[] { new BrainOption(planAttack) }));
+            m_Graph.Brains.Add(new BrainDefinition(m_Graph.Id("Move"), new[] { chase }));
+            m_Graph.Brains.Add(new BrainDefinition(planId, new[] { planAttack }));
             UtilityBrainSet set = m_Graph.Build(out _);
 
             set.Tick(0f, 0);
@@ -171,6 +171,134 @@ namespace CQC.Game.AI.Utility.Tests
             a.Value = 0.1f;
             brain.Set.EvaluateAll(0.2f, 2);
             Assert.That(raised, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void Inputs_AreMultipliedWithCompensation()
+        {
+            int both = m_Graph.AddUtility("Both", UtilityTestGraph.Input(new FakeValueProvider(0.5f)),
+                UtilityTestGraph.Input(new FakeValueProvider(0.5f)));
+            int vetoed = m_Graph.AddUtility("Vetoed", UtilityTestGraph.Input(new FakeValueProvider(1f)),
+                UtilityTestGraph.Input(new FakeValueProvider(0f)));
+            m_Graph.Brains.Add(new BrainDefinition(m_Graph.Id("Move"), new[] { both, vetoed }));
+            UtilityBrainSet set = m_Graph.Build(out _);
+            set.EvaluateAll(0f, 0);
+
+            // 0.25 raw product, compensated for two inputs: 0.25 + 0.75 * 0.5 * 0.25.
+            Assert.That(set.GetLastUtilityScore(both), Is.EqualTo(0.34375f).Within(1e-5f));
+            Assert.That(set.GetLastUtilityScore(vetoed), Is.EqualTo(0f));
+        }
+
+        [Test]
+        public void Curve_MapsRawValueToScore()
+        {
+            // Speed 30 on a 0..40 curve from 1 down to 0: the faster, the less it wants to shoot.
+            var curve = AnimationCurve.Linear(0f, 1f, 40f, 0f);
+            int shoot = m_Graph.AddUtility("Shoot", new UtilityInput(new FakeValueProvider(30f), curve));
+            m_Graph.Brains.Add(new BrainDefinition(m_Graph.Id("Shoot"), new[] { shoot }));
+            UtilityBrainSet set = m_Graph.Build(out _);
+            set.EvaluateAll(0f, 0);
+
+            Assert.That(set.GetLastUtilityScore(shoot), Is.EqualTo(0.25f).Within(1e-5f));
+            Assert.That(set.GetUtilityTrace(shoot).Inputs[0].Raw, Is.EqualTo(30f));
+        }
+
+        [Test]
+        public void NoCurve_UsesRawValue_AssertsAndClampsOutOfRange()
+        {
+            LogAssert.Expect(LogType.Assert, new Regex("FakeValueProvider value \\(no curve\\) is 7, outside 0..1"));
+            int pure = m_Graph.AddUtility("Pure", new UtilityInput(new FakeValueProvider(0.4f)));
+            int over = m_Graph.AddUtility("Over", new UtilityInput(new FakeValueProvider(7f)));
+            m_Graph.Brains.Add(new BrainDefinition(m_Graph.Id("Move"), new[] { pure, over }));
+            UtilityBrainSet set = m_Graph.Build(out _);
+            set.EvaluateAll(0f, 0);
+
+            Assert.That(set.GetLastUtilityScore(pure), Is.EqualTo(0.4f).Within(1e-5f));
+            Assert.That(set.GetLastUtilityScore(over), Is.EqualTo(1f));
+        }
+
+        [Test]
+        public void Weight_ScalesFinalScore()
+        {
+            var utility = new TestUtility();
+            utility.Configure("Fallback", new[] { UtilityTestGraph.Input(new FakeValueProvider(0.5f)) }, null, 0.4f);
+            int fallback = m_Graph.AddUtility(utility);
+            m_Graph.Brains.Add(new BrainDefinition(m_Graph.Id("Move"), new[] { fallback }));
+            UtilityBrainSet set = m_Graph.Build(out _);
+            set.EvaluateAll(0f, 0);
+            Assert.That(set.GetLastUtilityScore(fallback), Is.EqualTo(0.2f).Within(1e-5f));
+        }
+
+        [Test]
+        public void WeightAboveOne_LiftsScoreAboveOne()
+        {
+            var utility = new TestUtility();
+            utility.Configure("Heavy", new[] { UtilityTestGraph.Input(new FakeValueProvider(0.8f)) }, null, 2f);
+            int heavy = m_Graph.AddUtility(utility);
+            m_Graph.Brains.Add(new BrainDefinition(m_Graph.Id("Move"), new[] { heavy }));
+            UtilityBrainSet set = m_Graph.Build(out _);
+            set.EvaluateAll(0f, 0);
+            Assert.That(set.GetLastUtilityScore(heavy), Is.EqualTo(1.6f).Within(1e-5f));
+        }
+
+        [Test]
+        public void NegativeWeight_AssertsAndBecomesZero()
+        {
+            LogAssert.Expect(LogType.Assert, new Regex("Broken weight is -1"));
+            var utility = new TestUtility();
+            utility.Configure("Broken", null, null, -1f);
+            Assert.That(utility.Weight, Is.EqualTo(0f));
+        }
+
+        [Test]
+        public void CombineOutOfRange_AssertsAndClamps()
+        {
+            LogAssert.Expect(LogType.Assert, new Regex("Over Combine result is 3"));
+            var over = new OverflowingUtility();
+            over.Configure("Over", null, null);
+            int index = m_Graph.AddUtility(over);
+            m_Graph.Brains.Add(new BrainDefinition(m_Graph.Id("Move"), new[] { index }));
+            UtilityBrainSet set = m_Graph.Build(out _);
+            set.EvaluateAll(0f, 0);
+            Assert.That(set.GetLastUtilityScore(index), Is.EqualTo(1f));
+        }
+
+        [Test]
+        public void UtilityClass_CanOverrideGateAndCombine()
+        {
+            var averaging = new AveragingUtility();
+            averaging.Configure("Avg", new[]
+            {
+                UtilityTestGraph.Input(new FakeValueProvider(1f)), UtilityTestGraph.Input(new FakeValueProvider(0f)),
+            }, null);
+            int index = m_Graph.AddUtility(averaging);
+            m_Graph.Brains.Add(new BrainDefinition(m_Graph.Id("Move"), new[] { index }));
+            UtilityBrainSet set = m_Graph.Build(out _);
+
+            set.EvaluateAll(0f, 0);
+            Assert.That(set.GetLastUtilityScore(index), Is.EqualTo(0.5f).Within(1e-5f));
+
+            averaging.Allowed = false;
+            set.EvaluateAll(0.1f, 1);
+            Assert.That(set.GetLastUtilityScore(index), Is.EqualTo(0f));
+            Assert.That(set.GetUtilityTrace(index).FailedPrecondition, Is.EqualTo(0), "Requires.Count marks CanRun.");
+        }
+
+        [Test]
+        public void Combine_LooksUpInputsByType()
+        {
+            var typed = new TypedUtility();
+            typed.Configure("Typed", new[]
+            {
+                UtilityTestGraph.Input(new FakeValueProvider(0.9f)), UtilityTestGraph.Input(new OtherValueProvider { Value = 0.3f }),
+            }, null);
+            int index = m_Graph.AddUtility(typed);
+            m_Graph.Brains.Add(new BrainDefinition(m_Graph.Id("Move"), new[] { index }));
+            UtilityBrainSet set = m_Graph.Build(out _);
+            set.EvaluateAll(0f, 0);
+
+            Assert.That(set.GetLastUtilityScore(index), Is.EqualTo(0.3f).Within(1e-5f));
+            Assert.That(typed.SeenRaw, Is.EqualTo(0.3f).Within(1e-5f));
         }
     }
 }

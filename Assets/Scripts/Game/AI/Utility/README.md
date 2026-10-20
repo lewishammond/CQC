@@ -1,176 +1,156 @@
-# Utility AI Graph — framework
+# Utility AI Graph
 
-This folder holds the framework only. No AI behaviour ships here: no ship providers, preconditions or actions.
-You author `.utilityai` graphs in Graph Toolkit, and a `UtilityAgent` component evaluates them.
+This is the framework only, with no game AI yet. You author `.utilityai` graphs, and a `UtilityAgent` component evaluates them.
 
 ```
-[Input blocks] ─┐                      ┌─► [Brain: Movement] ─► winner + why
-[Preconditions]─┤► [Utility] ─► (math)─┤
-                │                      └─► [Brain: Shoot]    ─► winner + why
+[Health    ~curve~]──┐
+                     ├──► [Flee]   ──┐
+[Enemy Dist ~curve~]─┘               ├──► [Brain: Movement] ──► winner + why
+[Has Target]───────────► [Strafe] ───┘
 ```
+
+There are four node kinds. Each one is a C# class you write; the graph only wires them together.
+
+| Node | Class | Job |
+|---|---|---|
+| **Value** | `IUtilityValueProvider` + `[UtilityValueProvider("Path")]` | Reads one number from the game (health, distance, speed…). Its **Curve** turns that number into a 0..1 score. With `UseCurve = false` there is no curve and the number itself is the score. |
+| **Precondition** | `IPrecondition` + `[UtilityPrecondition("Path")]` | A yes/no gate. Wire it into a utility's **Requires** port. If it fails, that utility scores 0. |
+| **Utility** | `Utility` subclass + `[Utility("Path")]` | One thing to do: Flee, Attack… Wire Values into **Inputs**. Their scores are multiplied together, then multiplied by **Weight**. |
+| **Brain** | built in (`UtilityBrainId` asset) | One decision layer (Movement, Shoot…). The highest-scoring utility wired into **Options** wins. |
+
+Each kind has its own colour and icon, and wires take the colour of the node they come from: Value cyan, Precondition gold, Utility green, Brain magenta (named after its Brain Id, e.g. "Movement Brain"). Hover a node's header to see its tooltip.
+
+See `Examples/LayoutExample.utilityai`. Its placeholder nodes compile only with `UTILITY_GRAPH_EXAMPLES` defined.
+
+## Scoring guide: what number should I output?
+
+**Higher score = more likely to win.** Every Value, curve and `Combine` result must be in **0..1**. Anything outside that raises an assertion in the Editor and development builds and is then clamped. The graph also warns about curves that go above 1 or below 0. **Weight** is the one exception: it can be any value ≥ 0, so a utility's final score can go above 1. In each brain, the highest final score wins. So:
+
+- **"I want this to happen most of the time"**: make it score high in normal situations. Its curves should sit near the top (0.7–1) across the usual range of values.
+- **"Only in special cases"**: its curves should be near 0 normally and rise only when the case happens. For example, Flee's Health curve is 0 at full health and 1 near death.
+- **"Never while X"**: use a Precondition (Requires), or a curve that drops to 0 at that value. Any input at 0 makes the whole utility 0.
+- **"Do this when nothing else wants to"** (idle, hold fire): give it no inputs (it scores 1) and a low **Weight** such as 0.2. It wins only when every other option is below 0.2.
+- **"Prefer A over B when both make sense"**: give A a higher **Weight** (e.g. 1.5), or B a lower one (e.g. 0.7).
+
+### Reading a curve
+
+- **X axis**: the Value's raw number, in its own units, e.g. Speed 0..40 m/s.
+- **Y axis**: how much that number makes the utility want to win, from 0 (not at all) to 1 (fully).
+
+Shapes that come up a lot:
+
+| You want | Curve shape | Example |
+|---|---|---|
+| More X → more wanted | rising line | Ammo → Shoot |
+| More X → less wanted | falling line | Speed 0..40 → Shoot: slow ships shoot more |
+| Only around a sweet spot | hump | Enemy Distance with its peak at 25 m → Strafe |
+| On/off past a threshold | steep step | Health below 0.3 → Flee |
+| Barely matters until extreme | flat, then a sharp bend at one end | Heat → Cool Down |
+
+Click a curve on a Value node to edit it. The default curve is a straight line from 0→0 to 1→1, so values that are already 0..1 pass through unchanged. Outside the curve's X range, the score stays at the end value.
+
+### Why multiply?
+
+Inputs are multiplied, so one bad input pulls the whole score down. "Attack" with full ammo but no target in range shouldn't score well. Multiplying would normally punish utilities with more inputs, so the framework adds a correction for the number of inputs (the IAUS method). Override `Combine` in your utility class if you want something else (see Utility below).
+
+### Momentum and minimum score (on the Brain)
+
+- **Momentum 0.1**: the current winner gets ×1.1, so a challenger has to be clearly better before the brain switches. This stops jittering between two close options.
+- **Minimum Score 0.01**: if nothing reaches it, the brain has no winner (`HasWinner == false`).
+
+Use the **Utility AI Debugger** to see live scores and why a utility won.
+
+## Adding nodes
+
+After a recompile, `UtilityNodeGenerator` writes the graph node classes into `Editor/Generated/UtilityGeneratedNodes.cs`. You only write the runtime class. Rules for every node class:
+- Mark it `[Serializable]` and give it a parameterless constructor.
+- Its public or `[SerializeField]` fields become editable ports on the node.
+- Don't allocate in `GetValue`, `IsMet` or `CanRun`; they run every tick.
+- Renaming or moving a class breaks existing nodes of that type.
+
+### Value
+
+```csharp
+[Serializable, UtilityValueProvider("Ship/Speed", "Current speed in m/s.")]
+public sealed class ShipSpeed : IUtilityValueProvider
+{
+    public float GetValue(IUtilityBrain brain)
+    {
+        var body = brain.Agent.GetCachedComponent<Rigidbody2D>();   // cached; no per-tick GetComponent
+        return body == null ? 0f : body.linearVelocity.magnitude;   // raw units; the node's curve scores it
+    }
+}
+```
+
+Return the raw number in its own units. Don't normalise it yourself; the curve on the node does that.
+
+### Precondition
+
+```csharp
+[Serializable, UtilityPrecondition("Ship/Has Target")]
+public sealed class HasTarget : IPrecondition
+{
+    public bool IsMet(IUtilityBrain brain) => brain.Agent.GetCachedComponent<ShipTargeting>()?.Target != null;
+}
+```
+
+### Utility
+
+```csharp
+[Serializable, Utility("Movement/Flee", "Get away when hurt and enemies are close.")]
+public sealed class Flee : Utility
+{
+    // Optional hooks:
+    protected override bool CanRun(IUtilityBrain brain) => true;   // extra gate in code
+
+    // Default: inputs.MultiplyCompensated(). Must return 0..1.
+    protected override float Combine(IUtilityBrain brain, UtilityInputs inputs)
+    {
+        float health = inputs.Score<Health>();            // curved 0..1 score of the wired Health node
+        float distance = inputs.Score<EnemyDistance>(1f); // fallback when that node isn't wired
+        return Mathf.Max(health, distance);
+    }
+}
+```
+
+`UtilityInputs` looks inputs up by their Value class:
+- `Score<T>()` gives the curved score and `Raw<T>()` the raw number.
+- `Has<T>()` tells you whether a node of that class is wired in.
+- `IndexOf<T>(occurrence)` finds the second or later node of the same class; read it with `Score(i)` / `Raw(i)`.
+- `MultiplyCompensated()` and `Average()` are ready-made ways to merge all the inputs.
+
+A brain only picks the winner. Acting on it is up to your code: poll `agent.GetBrain(id).Current`, or subscribe to `agent.DecisionChanged`, then check `decision.Utility` / `OptionName`.
+
+### Brain id
+
+Create one with `Create > CQC > AI > Utility Brain Id` (Movement, Shoot, Plan…). Assign it on the Brain node, and use the same asset in code.
+
+## Multiple brains
+
+All brains on one agent run **side by side**, and each picks its own winner, so Movement can strafe while Shoot fires.
+- **Snapshots**: a brain reading a sibling (`brain.Agent.GetBrain(planId).Current`) sees that sibling's previous decision, so evaluation order never matters.
+- **Shared utilities**: a utility wired into several brains is scored once per tick.
+- **Tick interval**: each brain has its own interval (0 = every frame). `UtilityAgent.Schedule` can override it per brain or scale all brains.
+- **Phase offset**: by default it is randomised per Start, so agents don't all evaluate on the same frame. Use a Fixed seed for repeatable debugging.
 
 ## Assemblies
 
 | Assembly | Contents | Compiled when |
 |---|---|---|
-| `CQC.Game.AI.Utility` | Interfaces, curves, combiners, selectors, `ScoreProgram`, `UtilityBrainSet`, `UtilityAgent` | always |
-| `CQC.Game.AI.Utility.Editor` | Graph Toolkit graph, nodes, compiler/validator, importer, node generator, agent inspector | Editor |
-| `CQC.Game.AI.Utility.Debugging` | `UtilityDecisionRecorder` (ring-buffer history) | `CQC_DEBUG_AI_DECISIONS` |
-| `CQC.Game.AI.Utility.Debugging.Editor` | `Window > CQC > AI > Utility AI Debugger` | Editor + `CQC_DEBUG_AI_DECISIONS` |
-
-Toggle `CQC_DEBUG_AI_DECISIONS` per Build Profile under **CQC Defines**.
-
-## Concepts
-
-- **Input**: an `IUtilityValueProvider` returns a raw value (m/s, metres, ammo…). Pick one of three modes:
-  - **Raw** passes the value through as is. Clamp 0..1 is optional; turn it off only for pure values fed to math nodes.
-  - **Normalised** remaps Min..Max to 0..1.
-  - **Curve** normalises, then applies a wired curve node.
-  
-  Each input also has a **Weight**.
-- **Precondition**: an `IPrecondition` acting as a hard gate. If any precondition fails, the utility scores 0 and its inputs are not evaluated. **Negate** flips the precondition.
-- **Utility**: a context node. Stack Input and Precondition blocks inside it. The **Combiner** merges the input scores; the default is Multiply (compensated), the IAUS standard. **Weight** multiplies the result.
-- **Math** (`Add`, `Subtract`, `Multiply`, `Divide`, `Min`, `Max`, `Power`, `Invert (1-x)`, `Negate (-x)`, `Clamp 0..1`, `Remap`, `Curve`) can sit between a Utility and a Brain.
-  - **Input `A` carries the option's identity.** Following `A` back must reach exactly one Utility.
-  - `B` and the other inputs are modifiers: inline values, Graph Toolkit constants or variables, or other utilities' scores.
-- **Brain**: a decision layer identified by a `UtilityBrainId` asset (create one via `Create > CQC > AI > Utility Brain Id`). Each wire into **Options** is one choice. The brain also has:
-  - **Selector**: default Highest Score.
-  - **Momentum**: the current winner's score is multiplied by (1 + momentum), which stops flip-flopping.
-  - **Minimum Score**: options below it never win.
-  - **Tick Interval**: 0 means every frame.
-
-### Multiple brains
-
-All brains on one agent run **side by side**. Each picks its own winner, so Movement can strafe while Shoot fires.
-
-- **Snapshots:** a brain reading a sibling (`brain.Agent.GetBrain(planId).Current`) sees the sibling's **previous published** decision. Evaluation order never matters.
-- **Shared utilities:** a utility wired into several brains is scored **once per tick**. Its `IUtilityBrain` argument is the first due brain that needed it.
-- **Scheduling:** each brain ticks on its own interval. `UtilityAgent.Schedule` can override intervals per brain id and has a global **Tick Rate Scale**.
-- **Phase offset:** `TimeBased` (default) randomises the phase on each Start. `Fixed` uses a seed, for reproducible debugging. `None` disables the offset.
-
-## Authoring flow
-
-1. Create the graph: `Create > CQC > AI > Utility AI Graph`. This makes a `.utilityai` asset; double-click to edit.
-2. Add a **Brain** and assign a `UtilityBrainId`.
-3. Add a **Utility**, name it, and add Input/Precondition blocks to it.
-4. Wire **Score** into the Brain's **Options**, directly or through math nodes.
-5. Add `UtilityAgent` to a GameObject and assign the `.utilityai` asset. Its main object is the compiled `UtilityGraphAsset`.
-6. Consume decisions: poll `agent.GetBrain(id).Current`, or subscribe to `agent.DecisionChanged`. Acting on decisions is up to your code.
-
-Validation runs live in the graph and on import. It catches:
-- unwired utilities,
-- missing brain ids and duplicate brain ids,
-- Min ≥ Max,
-- missing types,
-- math chains without a primary utility.
-
-### Worked example: "slow down to shoot"
-
-Utility **Shoot**:
-- Input block *Ship/Speed*, Mode **Curve**, Min 0, Max 40.
-- Wire a **Linear** curve node with **Invert** on into the block's Curve port.
-
-At 30 m/s the input scores `1 - 30/40 = 0.25`, so shooting gets less likely the faster the ship goes.
-
-## Extending
-
-Graph Toolkit only shows node types marked `[UseWithGraph(typeof(UtilityAIGraph))]`. You don't write those nodes yourself:
-- Mark your runtime class with the matching attribute below.
-- `UtilityNodeGenerator` writes `Editor/Generated/UtilityGeneratedNodes.cs` after each domain reload, and only rewrites it when the set of types changes. You can also run `Tools > CQC > AI > Regenerate Utility AI Nodes`.
-- Generated nodes refer to your type by name, so it can live in **any assembly**.
-- Every public or `[SerializeField]` field becomes a port with an inline value. Ports can also be wired from constants or variables.
-
-Rules for all extension types:
-- `[Serializable]`, concrete, non-generic, with a parameterless constructor.
-- Allocation-free in `GetValue`/`IsMet`/`Evaluate`, because they run every tick.
-- Renaming or moving a type changes its generated node class and breaks existing graph nodes. Keep names stable, or re-add the nodes.
-
-### Add an `IUtilityValueProvider`
-
-```csharp
-[Serializable, UtilityValueProvider("Ship/Speed", "Current speed in m/s.")]
-public sealed class ShipSpeedProvider : IUtilityValueProvider
-{
-    [SerializeField] private bool forwardOnly;          // becomes a port on the Input block
-
-    public float GetValue(IUtilityBrain brain)
-    {
-        // IShipMotion is illustrative: read whatever ship component exposes velocity (2D, XY plane).
-        var motion = brain.Agent.GetCachedComponent<IShipMotion>();   // cached; no per-tick GetComponent
-        return motion == null ? 0f : motion.Velocity.magnitude;        // raw units; the block normalises
-    }
-}
-```
-
-Appears as **Inputs › Ship › Speed** (block, inside Utility nodes).
-
-### Add an `IPrecondition`
-
-```csharp
-[Serializable, UtilityPrecondition("Brains/Plan Is", "Passes while a sibling brain's winner is the given utility.")]
-public sealed class BrainWinnerIs : IPrecondition
-{
-    [SerializeField] private UtilityBrainId brain;
-    [SerializeField] private string utilityName;
-
-    public bool IsMet(IUtilityBrain self)
-    {
-        IUtilityBrain other = self.Agent.GetBrain(brain);
-        return other != null && other.Current.OptionName == utilityName;   // previous snapshot
-    }
-}
-```
-
-### Add a response curve shape
-
-Derive from `ResponseCurve` (it handles clamping and Invert) or implement `IResponseCurve`:
-
-```csharp
-[Serializable, UtilityResponseCurve("Bell")]
-public sealed class BellCurve : ResponseCurve
-{
-    [SerializeField, Range(0f, 1f)] private float centre = 0.5f;
-    [SerializeField, Min(0.01f)] private float width = 0.2f;
-
-    protected override float Shape(float x) => Mathf.Exp(-Mathf.Pow((x - centre) / width, 2f));
-}
-```
-
-Curve nodes plug into an Input block's **Curve** port or into the **Curve** math node.
-
-### Add a combiner or selector
-
-Implement `IScoreCombiner` or `IUtilitySelector` and add `[Serializable, UtilityStrategy("Name")]`. The generator picks the right node kind from the interface. Wire combiners into a Utility's **Combiner** port and selectors into a Brain's **Selector** port.
-
-### Add a hand-written `IUtility`
-
-Use this for scoring that doesn't fit the input/curve model. Implement `IUtility` (`Name`, `InputCount`, `Evaluate`) and fill the `UtilityScoreTrace` so the debugger can explain it. Add it to a `UtilityGraphAsset` with `SetContent`; there is no graph node for it yet.
-
-### Add a math op or other graph node
-
-1. Add an op to `ScoreOpCode`/`ScoreProgram` (unary ops go in `Unary`, binary ops in `Binary`).
-2. Add a node deriving from `MathNode` (unary) or `BinaryMathNode`, with
-   `[Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Math", null, "Title")]`.
-3. If the op needs parameters, emit them in `UtilityAIGraphCompiler.CreateOp`.
-
-Any other node type also needs `[UseWithGraph(typeof(UtilityAIGraph))]`, plus `[UseWithContext(typeof(UtilityNode))]` for blocks. Without the attribute it won't appear, because the graph disables auto-inclusion.
+| `CQC.Game.AI.Utility` | Interfaces, `Utility`, `UtilityAgent`, brains | always |
+| `CQC.Game.AI.Utility.Editor` (+ `.Generator`) | Graph, nodes, importer, node generator, agent inspector | Editor |
+| `CQC.Game.AI.Utility.Debugging` (+ `.Editor`) | Decision recorder; `Window > CQC > AI > Utility AI Debugger` | `CQC_DEBUG_AI_DECISIONS` |
+| `CQC.Game.AI.Utility.Examples` | Placeholder nodes for `LayoutExample.utilityai` | `UTILITY_GRAPH_EXAMPLES` |
 
 ## Debugger (`CQC_DEBUG_AI_DECISIONS`)
 
-Open `Window > CQC > AI > Utility AI Debugger` (or use the button on the `UtilityAgent` inspector) during Play. Pick an agent, or select it in the Hierarchy with **Follow Selection** on. You get one column per brain:
+During Play, open `Window > CQC > AI > Utility AI Debugger` (or click the button on the `UtilityAgent` inspector) and pick an agent. Each brain gets a column with:
+- the current winner, with every option's score as a bar,
+- a timeline you can scrub; hover a tick mark to see why the decision changed,
+- a **Why** breakdown: failed requirements, then each input's raw value → score, then momentum.
 
-- **Header + bars**: the current winner and every option's final score.
-- **Timeline**: winner bands over time, with per-option score lines. Click or drag to scrub; hover a tick mark for why the decision changed.
-- **Why**: preconditions, then each input's raw → normalised → score (weight), then math, then momentum.
-- **Controls**: Paused freezes the view, not the game. You can step between decision changes, change the history length, export CSV to `Logs/UtilityAI/`, and Open Graph.
+It records only while connected, and recording doesn't allocate.
 
-Recording happens only while the window is connected (`UtilityDecisionRecorder.Attach`). The buffers are preallocated, so recording doesn't allocate.
+## Threading
 
-## Threading / jobs
-
-Scoring stays on the main thread on purpose. Providers read Unity objects, and those APIs are main-thread-only, so a non-Burst job could only parallelise the cheap math, at the cost of scheduling overhead. The data is laid out so a Burst score job can be added later if profiling shows a need, e.g. many agents:
-- the tick runs in two phases,
-- `ScoreProgram` is unmanaged postfix ops,
-- sibling reads use snapshots.
-
-For expensive sensing, batch the queries instead, e.g. with `RaycastCommand` or a shared per-frame target cache.
+Scoring stays on the main thread. Values read Unity objects, which only works on the main thread, and scoring a brain costs microseconds. For expensive sensing, batch the queries instead, e.g. `RaycastCommand` or a shared per-frame target cache.

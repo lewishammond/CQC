@@ -15,8 +15,8 @@ namespace CQC.Game.AI.Utility.Tests
             m_FastId = m_Graph.Id("Shoot");
             m_SlowId = m_Graph.Id("Plan");
             int utility = m_Graph.AddUtility("Idle");
-            m_Graph.Brains.Add(new BrainDefinition(m_FastId, new[] { new BrainOption(utility) }, tickInterval: 0f));
-            m_Graph.Brains.Add(new BrainDefinition(m_SlowId, new[] { new BrainOption(utility) }, tickInterval: 0.5f));
+            m_Graph.Brains.Add(new BrainDefinition(m_FastId, new[] { utility }, tickInterval: 0f));
+            m_Graph.Brains.Add(new BrainDefinition(m_SlowId, new[] { utility }, tickInterval: 0.5f));
         }
 
         [TearDown]

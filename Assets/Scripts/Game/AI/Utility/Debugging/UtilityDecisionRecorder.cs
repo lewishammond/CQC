@@ -58,7 +58,7 @@ namespace CQC.Game.AI.Utility.Debugging
 
     /// <summary>
     /// One brain's recorded evaluations. Index 0 is the oldest kept entry. Per entry: time, frame, winner, and per
-    /// option the utility/math/final scores, failed precondition and every input's raw/normalised/score values.
+    /// option the utility/final scores, failed precondition and every input's raw/score values.
     /// </summary>
     public sealed class BrainHistory
     {
@@ -73,7 +73,6 @@ namespace CQC.Game.AI.Utility.Debugging
         private readonly int[] m_RunnerUps;
         private readonly bool[] m_Changed;
         private readonly float[] m_UtilityScores;
-        private readonly float[] m_ProgramScores;
         private readonly float[] m_FinalScores;
         private readonly bool[] m_Momentum;
         private readonly int[] m_FailedPreconditions;
@@ -94,8 +93,8 @@ namespace CQC.Game.AI.Utility.Debugging
             for (int i = 0; i < m_OptionCount; i++)
             {
                 m_InputOffsets[i] = inputs;
-                IUtility utility = set.GetUtility(brain.Definition.Options[i].Utility);
-                inputs += utility?.InputCount ?? 0;
+                Utility utility = set.GetUtility(brain.Definition.Options[i]);
+                inputs += utility?.Inputs.Count ?? 0;
             }
             m_InputsPerEntry = inputs;
 
@@ -105,7 +104,6 @@ namespace CQC.Game.AI.Utility.Debugging
             m_RunnerUps = new int[capacity];
             m_Changed = new bool[capacity];
             m_UtilityScores = new float[capacity * m_OptionCount];
-            m_ProgramScores = new float[capacity * m_OptionCount];
             m_FinalScores = new float[capacity * m_OptionCount];
             m_Momentum = new bool[capacity * m_OptionCount];
             m_FailedPreconditions = new int[capacity * m_OptionCount];
@@ -143,7 +141,6 @@ namespace CQC.Game.AI.Utility.Debugging
                 ref OptionTrace option = ref brain.Trace.Option(o);
                 int cell = slot * m_OptionCount + o;
                 m_UtilityScores[cell] = option.UtilityScore;
-                m_ProgramScores[cell] = option.ProgramScore;
                 m_FinalScores[cell] = option.FinalScore;
                 m_Momentum[cell] = option.MomentumApplied;
 
@@ -172,7 +169,6 @@ namespace CQC.Game.AI.Utility.Debugging
         public int RunnerUp(int index) => m_RunnerUps[Slot(index)];
         public bool Changed(int index) => m_Changed[Slot(index)];
         public float UtilityScore(int index, int option) => m_UtilityScores[Slot(index) * m_OptionCount + option];
-        public float ProgramScore(int index, int option) => m_ProgramScores[Slot(index) * m_OptionCount + option];
         public float FinalScore(int index, int option) => m_FinalScores[Slot(index) * m_OptionCount + option];
         public bool MomentumApplied(int index, int option) => m_Momentum[Slot(index) * m_OptionCount + option];
         public int FailedPrecondition(int index, int option) => m_FailedPreconditions[Slot(index) * m_OptionCount + option];

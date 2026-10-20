@@ -331,30 +331,21 @@ namespace CQC.Game.AI.Utility.Debugging.Editor
                     .Append(history.FinalScore(index, o).ToString("0.###"));
                 if (history.MomentumApplied(index, o))
                     m_Text.Append("  (+momentum)");
-                if (!Mathf.Approximately(history.ProgramScore(index, o), history.UtilityScore(index, o)))
-                    m_Text.Append("  utility ").Append(history.UtilityScore(index, o).ToString("0.###"))
-                        .Append(" → math ").Append(history.ProgramScore(index, o).ToString("0.###"));
                 m_Text.AppendLine();
 
-                var utility = history.Brain.Set.GetUtility(history.Brain.Definition.Options[o].Utility) as GraphUtility;
+                int utility = history.Brain.Definition.Options[o];
                 int failed = history.FailedPrecondition(index, o);
                 if (failed >= 0)
                 {
-                    string condition = utility != null && failed < utility.Preconditions.Count
-                        ? utility.Preconditions[failed].Condition?.GetType().Name ?? "(missing)"
-                        : failed.ToString();
-                    m_Text.Append("      ✗ precondition ").Append(condition).AppendLine(" failed");
+                    m_Text.Append("      ✗ requires ").Append(history.Brain.GetRequirementName(utility, failed)).AppendLine(" failed");
                     continue;
                 }
 
                 ReadOnlySpan<InputTrace> inputs = history.Inputs(index, o);
                 for (int i = 0; i < inputs.Length; i++)
                 {
-                    string label = utility != null && i < utility.Inputs.Count ? utility.Inputs[i].Label : $"input {i}";
-                    m_Text.Append("      ").Append(label).Append(": raw ").Append(inputs[i].Raw.ToString("0.###"))
-                        .Append(" → norm ").Append(inputs[i].Normalised.ToString("0.###"))
-                        .Append(" → score ").Append(inputs[i].Score.ToString("0.###"))
-                        .Append("  (w ").Append(inputs[i].Weight.ToString("0.##")).AppendLine(")");
+                    m_Text.Append("      ").Append(history.Brain.GetInputName(utility, i)).Append(": ")
+                        .Append(inputs[i].Raw.ToString("0.###")).Append(" → ").AppendLine(inputs[i].Score.ToString("0.###"));
                 }
             }
             return m_Text.ToString();
@@ -388,8 +379,7 @@ namespace CQC.Game.AI.Utility.Debugging.Editor
             if (moved < 0)
                 return text;
 
-            var utility = history.Brain.Set.GetUtility(history.Brain.Definition.Options[winner].Utility) as GraphUtility;
-            string label = utility != null && moved < utility.Inputs.Count ? utility.Inputs[moved].Label : $"input {moved}";
+            string label = history.Brain.GetInputName(history.Brain.Definition.Options[winner], moved);
             return $"{text}: {label} {before[moved].Score:0.##} → {now[moved].Score:0.##}";
         }
 

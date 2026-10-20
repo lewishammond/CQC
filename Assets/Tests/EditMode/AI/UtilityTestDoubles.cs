@@ -13,7 +13,9 @@ namespace CQC.Game.AI.Utility.Tests
         public float Value;
         public int Calls;
 
-        public FakeValueProvider(float value = 0f) => Value = value;
+        public FakeValueProvider() { }
+
+        public FakeValueProvider(float value) => Value = value;
 
         public float GetValue(IUtilityBrain brain)
         {
@@ -22,12 +24,60 @@ namespace CQC.Game.AI.Utility.Tests
         }
     }
 
+    /// <summary>A utility with default behaviour (multiply inputs).</summary>
+    [Serializable]
+    public sealed class TestUtility : Utility
+    {
+    }
+
+    /// <summary>Overrides the code hooks: CanRun gate and averaging instead of multiplying.</summary>
+    [Serializable]
+    public sealed class AveragingUtility : Utility
+    {
+        public bool Allowed = true;
+
+        protected override bool CanRun(IUtilityBrain brain) => Allowed;
+
+        protected override float Combine(IUtilityBrain brain, UtilityInputs inputs) => inputs.Average();
+    }
+
+    /// <summary>Breaks the 0..1 rule on purpose.</summary>
+    [Serializable]
+    public sealed class OverflowingUtility : Utility
+    {
+        protected override float Combine(IUtilityBrain brain, UtilityInputs inputs) => 3f;
+    }
+
+    /// <summary>A second Value type, for typed lookups.</summary>
+    [Serializable]
+    public sealed class OtherValueProvider : IUtilityValueProvider
+    {
+        public float Value;
+
+        public float GetValue(IUtilityBrain brain) => Value;
+    }
+
+    /// <summary>Scores by type rather than wiring order: the Other input only.</summary>
+    [Serializable]
+    public sealed class TypedUtility : Utility
+    {
+        public float SeenRaw;
+
+        protected override float Combine(IUtilityBrain brain, UtilityInputs inputs)
+        {
+            SeenRaw = inputs.Raw<OtherValueProvider>(-1f);
+            return inputs.Score<OtherValueProvider>();
+        }
+    }
+
     [Serializable]
     public sealed class FakePrecondition : IPrecondition
     {
         public bool Met = true;
 
-        public FakePrecondition(bool met = true) => Met = met;
+        public FakePrecondition() { }
+
+        public FakePrecondition(bool met) => Met = met;
 
         public bool IsMet(IUtilityBrain brain) => Met;
     }
@@ -60,7 +110,7 @@ namespace CQC.Game.AI.Utility.Tests
     {
         private readonly List<UnityEngine.Object> m_Created = new();
 
-        public readonly List<IUtility> Utilities = new();
+        public readonly List<Utility> Utilities = new();
         public readonly List<BrainDefinition> Brains = new();
 
         public UtilityBrainId Id(string name)
@@ -71,16 +121,22 @@ namespace CQC.Game.AI.Utility.Tests
             return id;
         }
 
-        public int AddUtility(string name, params UtilityInput[] inputs) => AddUtility(new GraphUtility(name, inputs));
+        public int AddUtility(string name, params UtilityInput[] inputs) => AddUtility(name, null, inputs);
 
-        public int AddUtility(IUtility utility)
+        public int AddUtility(string name, IPrecondition[] requires, params UtilityInput[] inputs)
+        {
+            var utility = new TestUtility();
+            utility.Configure(name, inputs, requires);
+            return AddUtility(utility);
+        }
+
+        public int AddUtility(Utility utility)
         {
             Utilities.Add(utility);
             return Utilities.Count - 1;
         }
 
-        public static UtilityInput Input(FakeValueProvider provider, float weight = 1f) =>
-            new UtilityInput(provider, UtilityInputMode.Raw, weight: weight);
+        public static UtilityInput Input(IUtilityValueProvider provider) => new UtilityInput(provider);
 
         public UtilityBrainSet Build(out FakeAgent agent, UtilitySchedule schedule = null)
         {

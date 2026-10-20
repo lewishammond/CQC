@@ -2,13 +2,11 @@ using System;
 
 namespace CQC.Game.AI.Utility
 {
-    /// <summary>How one input became a score: raw provider value, then normalised, then curved (the value combined).</summary>
+    /// <summary>How one input became a score: the provider's raw value, then the curve's output.</summary>
     public struct InputTrace
     {
         public float Raw;
-        public float Normalised;
         public float Score;
-        public float Weight;
     }
 
     /// <summary>
@@ -25,14 +23,14 @@ namespace CQC.Game.AI.Utility
             Reset();
         }
 
-        /// <summary>Index of the first failed precondition, or -1 when all passed.</summary>
+        /// <summary>
+        /// Index of the failed precondition in <see cref="Utility.Requires"/>; <c>Requires.Count</c> means the
+        /// utility's own <c>CanRun</c> failed; -1 when all passed.
+        /// </summary>
         public int FailedPrecondition { get; set; }
 
         /// <summary>Inputs written this evaluation (0 when a precondition failed).</summary>
         public int InputCount { get; set; }
-
-        /// <summary>Combiner output before the utility weight.</summary>
-        public float Combined { get; set; }
 
         /// <summary>The utility's final score.</summary>
         public float Score { get; set; }
@@ -47,7 +45,6 @@ namespace CQC.Game.AI.Utility
         {
             FailedPrecondition = -1;
             InputCount = 0;
-            Combined = 0f;
             Score = 0f;
         }
     }

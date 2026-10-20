@@ -9,14 +9,14 @@ namespace CQC.Game.AI.Utility
     /// </summary>
     public sealed class UtilityGraphAsset : ScriptableObject
     {
-        [SerializeReference] private List<IUtility> utilities = new();
+        [SerializeReference] private List<Utility> utilities = new();
         [SerializeField] private List<BrainDefinition> brains = new();
 
-        public IReadOnlyList<IUtility> Utilities => utilities;
+        public IReadOnlyList<Utility> Utilities => utilities;
         public IReadOnlyList<BrainDefinition> Brains => brains;
 
         /// <summary>Replaces the content. Used by the importer and by tests building graphs in code.</summary>
-        public void SetContent(IEnumerable<IUtility> newUtilities, IEnumerable<BrainDefinition> newBrains)
+        public void SetContent(IEnumerable<Utility> newUtilities, IEnumerable<BrainDefinition> newBrains)
         {
             utilities.Clear();
             brains.Clear();

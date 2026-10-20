@@ -1,58 +1,151 @@
 using System;
 using Unity.GraphToolkit.Editor;
+using UnityEngine;
 
 namespace CQC.Game.AI.Utility.Editor
 {
     /// <summary>
-    /// A scored option. Stack Input and Precondition blocks inside it; wire its Score into one or more Brains,
-    /// optionally through math nodes.
+    /// Base for generated nodes that create a runtime object: the object's serialized fields become input ports, so
+    /// its settings are edited on the node.
     /// </summary>
     [Serializable]
-    [UseWithGraph(typeof(UtilityAIGraph))]
-    [Node("Utility", null, "Utility")]
-    public sealed class UtilityNode : ContextNode
+    public abstract class TypedNode : Node
     {
-        public const string NameOption = "Name";
-        public const string WeightPort = "Weight";
-        public const string CombinerPort = "Combiner";
-        public const string ScorePort = "Score";
+        public const string FieldPrefix = "field_";
+        public const string OutputPort = "Out";
 
-        protected override void OnDefineOptions(IOptionDefinitionContext context)
-        {
-            context.AddOption<string>(NameOption).WithDefaultValue("Utility").Delayed().Build();
-        }
+        /// <summary>Assembly-qualified name of the runtime type; generated.</summary>
+        public abstract string RuntimeTypeName { get; }
+
+        public Type RuntimeType => GraphValues.ResolveType(RuntimeTypeName);
+
+        protected abstract Type OutputType { get; }
+
+        /// <summary>Header accent colour for this node kind.</summary>
+        protected abstract Color Accent { get; }
+
+        /// <summary>Label of the output port.</summary>
+        protected abstract string OutputLabel { get; }
+
+        /// <summary>Header tooltip, from the runtime attribute; generated.</summary>
+        public virtual string RuntimeTooltip => null;
 
         protected override void OnDefinePorts(IPortDefinitionContext context)
         {
-            context.AddInputPort<CombinerLink>(CombinerPort)
-                .WithTooltip("Optional. Defaults to Multiply (compensated).").Build();
-            context.AddInputPort<float>(WeightPort).WithDefaultValue(1f)
-                .WithTooltip("Multiplies the combined score.").Build();
-            context.AddOutputPort<float>(ScorePort).WithCapacity(PortCapacity.Multi).Build();
+            DefaultColor = Accent;
+            if (!string.IsNullOrEmpty(RuntimeTooltip))
+                Tooltip = RuntimeTooltip;
+            DefineInputs(context);
+            GraphValues.DefineFieldPorts(context, RuntimeType, FieldPrefix);
+            context.AddOutputPort(OutputPort).WithDataType(OutputType).WithDisplayName(OutputLabel)
+                .WithCapacity(PortCapacity.Multi).Build();
         }
 
-        public string UtilityName => GraphValues.ReadOption(this, NameOption, "Utility");
+        protected virtual void DefineInputs(IPortDefinitionContext context) { }
+
+        /// <summary>A new runtime object with the node's settings; null if its type no longer exists.</summary>
+        public object CreateRuntime() => GraphValues.CreateFromPorts(this, RuntimeType, FieldPrefix);
     }
 
-    /// <summary>A decision layer (Movement, Shoot, Plan…). Picks one winner from the scores wired into it.</summary>
+    /// <summary>
+    /// Base for generated Value nodes, one per <see cref="UtilityValueProviderAttribute"/> type. The Curve turns the
+    /// raw value (X) into a 0..1 score (Y); types with <c>UseCurve = false</c> have no curve and pass the value through.
+    /// </summary>
+    [Serializable]
+    public abstract class ValueNode : TypedNode
+    {
+        public const string CurveOption = "Curve";
+
+        protected override Type OutputType => typeof(ValueLink);
+
+        protected override Color Accent => UtilityAIGraphStyles.Value;
+        protected override string OutputLabel => "Score";
+
+        /// <summary>False for <c>UseCurve = false</c> types; generated.</summary>
+        public virtual bool HasCurve => true;
+
+        protected override void OnDefineOptions(IOptionDefinitionContext context)
+        {
+            if (!HasCurve)
+                return;
+            context.AddOption<AnimationCurve>(CurveOption).WithDefaultValue(UtilityInput.DefaultCurve())
+                .WithTooltip("X: the raw value. Y: how much this value makes the utility want to win (0 = never, 1 = fully). " +
+                             "The default line passes 0..1 values through.").Build();
+        }
+
+        public AnimationCurve Curve => GraphValues.ReadOption<AnimationCurve>(this, CurveOption, null) ?? UtilityInput.DefaultCurve();
+
+        /// <summary>Replaces the curve's keys. Copies in place: Graph Toolkit options reject a new curve instance.</summary>
+        public void SetCurve(AnimationCurve curve)
+        {
+            AnimationCurve stored = GraphValues.ReadOption<AnimationCurve>(this, CurveOption, null);
+            if (stored != null)
+                stored.keys = curve.keys;
+        }
+
+        public UtilityInput CreateInput() =>
+            new UtilityInput(CreateRuntime() as IUtilityValueProvider, HasCurve ? new AnimationCurve(Curve.keys) : null);
+    }
+
+    /// <summary>Base for generated Precondition nodes, one per <see cref="UtilityPreconditionAttribute"/> type.</summary>
+    [Serializable]
+    public abstract class PreconditionNode : TypedNode
+    {
+        protected override Type OutputType => typeof(RequireLink);
+
+        protected override Color Accent => UtilityAIGraphStyles.Precondition;
+        protected override string OutputLabel => "Pass";
+    }
+
+    /// <summary>
+    /// Base for generated Utility nodes, one per <see cref="UtilityAttribute"/> class (Flee, Attack…). Wire Value nodes
+    /// into Inputs, Precondition nodes into Requires, and Out into one or more Brains.
+    /// </summary>
+    [Serializable]
+    public abstract class UtilityNode : TypedNode
+    {
+        public const string InputsPort = "Inputs";
+        public const string RequiresPort = "Requires";
+        public const string WeightPort = "Weight";
+
+        /// <summary>Node title; also the utility's name at runtime. Generated from the attribute path.</summary>
+        public abstract string DisplayTitle { get; }
+
+        protected override Type OutputType => typeof(UtilityLink);
+
+        protected override Color Accent => UtilityAIGraphStyles.Utility;
+        protected override string OutputLabel => "Score";
+
+        protected override void DefineInputs(IPortDefinitionContext context)
+        {
+            context.AddInputPort<ValueLink>(InputsPort).WithCapacity(PortCapacity.Multi)
+                .WithTooltip("Value nodes. Their scores are multiplied, so any input at 0 stops this option.").Build();
+            context.AddInputPort<RequireLink>(RequiresPort).WithCapacity(PortCapacity.Multi)
+                .WithTooltip("Precondition nodes. All must pass or this option scores 0.").Build();
+            context.AddInputPort<float>(WeightPort).WithDefaultValue(1f)
+                .WithTooltip("Multiplies the score. Above 1 favours this option over others, below 1 makes it a fallback.").Build();
+        }
+    }
+
+    /// <summary>A decision layer (Movement, Shoot, Plan…). The highest-scoring utility wired into it wins.</summary>
     [Serializable]
     [UseWithGraph(typeof(UtilityAIGraph))]
-    [Node("Brain", null, "Brain")]
+    [Node("Brain", UtilityAIGraphStyles.BrainIcon, "Brain")]
     public sealed class BrainNode : Node
     {
         public const string IdPort = "Brain Id";
         public const string OptionsPort = "Options";
-        public const string SelectorPort = "Selector";
         public const string MomentumPort = "Momentum";
         public const string MinimumScorePort = "Minimum Score";
         public const string TickIntervalPort = "Tick Interval";
 
         protected override void OnDefinePorts(IPortDefinitionContext context)
         {
+            DefaultColor = UtilityAIGraphStyles.Brain;
+            Tooltip = "Picks the highest-scoring utility wired into Options.";
             context.AddInputPort<UtilityBrainId>(IdPort).WithTooltip("Identity shared with code (Movement, Shoot…).").Build();
-            context.AddInputPort<float>(OptionsPort).WithCapacity(PortCapacity.Multi)
-                .WithTooltip("Utility scores, directly or through math nodes. Each wire is one option.").Build();
-            context.AddInputPort<SelectorLink>(SelectorPort).WithTooltip("Optional. Defaults to Highest Score.").Build();
+            context.AddInputPort<UtilityLink>(OptionsPort).WithCapacity(PortCapacity.Multi)
+                .WithTooltip("The utilities this brain chooses between. Highest score wins.").Build();
             context.AddInputPort<float>(MomentumPort).WithDefaultValue(0.1f)
                 .WithTooltip("Current winner's score x (1 + momentum); stops flip-flopping.").Build();
             context.AddInputPort<float>(MinimumScorePort).WithDefaultValue(0.01f)
@@ -60,99 +153,14 @@ namespace CQC.Game.AI.Utility.Editor
             context.AddInputPort<float>(TickIntervalPort).WithDefaultValue(0f)
                 .WithTooltip("Seconds between evaluations; 0 = every frame. Agents can override.").Build();
         }
-    }
 
-    /// <summary>
-    /// Base for generated Input blocks: one per <see cref="UtilityValueProviderAttribute"/> type. The provider's
-    /// serialized fields become ports, followed by the input's normalisation, curve and weight.
-    /// </summary>
-    [Serializable]
-    public abstract class ValueInputBlock : BlockNode
-    {
-        public const string FieldPrefix = "provider.";
-        public const string ModePort = "Mode";
-        public const string MinPort = "Min";
-        public const string MaxPort = "Max";
-        public const string CurvePort = "Curve";
-        public const string Clamp01Port = "Clamp 0..1";
-        public const string WeightPort = "Weight";
-
-        /// <summary>Assembly-qualified name of the provider type this block creates.</summary>
-        public abstract string ProviderTypeName { get; }
-
-        public Type ProviderType => GraphValues.ResolveType(ProviderTypeName);
-
-        protected override void OnDefinePorts(IPortDefinitionContext context)
+        /// <summary>Titles the node after its Brain Id ("Movement Brain") so several brains are easy to tell apart.</summary>
+        public void RefreshTitle()
         {
-            GraphValues.DefineFieldPorts(context, ProviderType, FieldPrefix);
-            context.AddInputPort<UtilityInputMode>(ModePort).WithDefaultValue(UtilityInputMode.Normalised)
-                .WithTooltip("Raw: value as is. Normalised: remap Min..Max to 0..1. Curve: normalise then apply the Curve.")
-                .Build();
-            context.AddInputPort<float>(MinPort).WithDefaultValue(0f).Build();
-            context.AddInputPort<float>(MaxPort).WithDefaultValue(1f).Build();
-            context.AddInputPort<CurveLink>(CurvePort).WithTooltip("Used when Mode is Curve.").Build();
-            context.AddInputPort<bool>(Clamp01Port).WithDefaultValue(true).Build();
-            context.AddInputPort<float>(WeightPort).WithDefaultValue(1f)
-                .WithTooltip("Importance to the combiner; 0 ignores this input.").Build();
+            var id = GraphValues.Read<UtilityBrainId>(GetInputPortByName(IdPort), null);
+            string title = id != null ? $"{id.name} Brain" : "Brain";
+            if (Title != title)
+                Title = title;
         }
-    }
-
-    /// <summary>Base for generated Precondition blocks: one per <see cref="UtilityPreconditionAttribute"/> type.</summary>
-    [Serializable]
-    public abstract class PreconditionBlock : BlockNode
-    {
-        public const string FieldPrefix = "condition.";
-        public const string NegatePort = "Negate";
-
-        public abstract string ConditionTypeName { get; }
-
-        public Type ConditionType => GraphValues.ResolveType(ConditionTypeName);
-
-        protected override void OnDefinePorts(IPortDefinitionContext context)
-        {
-            GraphValues.DefineFieldPorts(context, ConditionType, FieldPrefix);
-            context.AddInputPort<bool>(NegatePort).WithDefaultValue(false).WithTooltip("Pass when NOT met.").Build();
-        }
-    }
-
-    /// <summary>
-    /// Base for generated strategy nodes (curves, combiners, selectors): settings as ports, one typed output.
-    /// </summary>
-    [Serializable]
-    public abstract class StrategyNode : Node
-    {
-        public const string FieldPrefix = "field.";
-        public const string OutputPort = "Out";
-
-        public abstract string StrategyTypeName { get; }
-        protected abstract Type LinkType { get; }
-
-        public Type StrategyType => GraphValues.ResolveType(StrategyTypeName);
-
-        protected override void OnDefinePorts(IPortDefinitionContext context)
-        {
-            GraphValues.DefineFieldPorts(context, StrategyType, FieldPrefix);
-            context.AddOutputPort(OutputPort).WithDataType(LinkType).WithCapacity(PortCapacity.Multi).Build();
-        }
-
-        public object CreateStrategy() => GraphValues.CreateFromPorts(this, StrategyType, FieldPrefix);
-    }
-
-    [Serializable]
-    public abstract class CurveNode : StrategyNode
-    {
-        protected override Type LinkType => typeof(CurveLink);
-    }
-
-    [Serializable]
-    public abstract class CombinerNode : StrategyNode
-    {
-        protected override Type LinkType => typeof(CombinerLink);
-    }
-
-    [Serializable]
-    public abstract class SelectorNode : StrategyNode
-    {
-        protected override Type LinkType => typeof(SelectorLink);
     }
 }
