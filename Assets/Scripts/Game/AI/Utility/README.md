@@ -9,16 +9,19 @@ This is the framework only, with no game AI yet. You author `.utilityai` graphs,
 [Has Target]───────────► [Strafe] ───┘
 ```
 
-There are four node kinds. Each one is a C# class you write; the graph only wires them together.
+There are five node kinds. Values and Preconditions are C# classes you write; the rest are built in. The graph only wires them together.
 
 | Node | Class | Job |
 |---|---|---|
 | **Value** | `IUtilityValueProvider` + `[UtilityValueProvider("Path")]` | Reads one number from the game (health, distance, speed…). Its **Curve** turns that number into a 0..1 score. With `UseCurve = false` there is no curve and the number itself is the score. |
 | **Precondition** | `IPrecondition` + `[UtilityPrecondition("Path")]` | A yes/no gate. Wire it into a utility's **Requires** port. If it fails, that utility scores 0. |
-| **Utility** | `Utility` subclass + `[Utility("Path")]` | One option a brain can pick: Flee when hurt, Attack… Wire Values into **Inputs**; their scores are multiplied together, then by **Weight**. Its **Action** says what the agent does when it wins. |
+| **Operation** | built in: **Min**, **Max**, **Mean** | Merges several Value scores into one. Min = all must be high (AND), Max = any one is enough (OR), Mean = average. Its output is a Value, so it feeds a Utility or another Operation. |
+| **Utility** | built in (**Utility**), or your own `Utility` subclass + `[Utility("Path")]` | One option a brain can pick: Flee when hurt, Attack… Type its **Name** on the node (that becomes its title). Wire Values into **Inputs**; their scores are multiplied together, then by **Weight**. Its **Action** says what the agent does when it wins. |
 | **Brain** | built in (`UtilityBrainId` asset) | One decision layer (Movement, Shoot…). The highest-scoring utility wired into **Options** wins. |
 
-Each kind has its own colour and icon, and wires take the colour of the node they come from: Value cyan, Precondition gold, Utility green, Brain magenta (named after its Brain Id, e.g. "Movement Brain"). Hover a node's header to see its tooltip.
+Use the built-in **Utility** node for almost everything. Write a `Utility` subclass only when you need code: an extra gate (`CanRun`) or your own way of merging inputs (`Combine`). It appears in the node search under **Utilities** and also has a Name.
+
+Each kind has its own colour and icon, and wires take the colour of the node they come from: Value cyan, Precondition gold, Operation mint, Utility green, Brain magenta (named after its Brain Id, e.g. "Movement Brain"). Hover a node's header to see its tooltip.
 
 Node subtitles summarise settings at a glance:
 - **Value:** the curve's X range and shape, e.g. `0–50 · falling` or `0–50 · peak at 25`. `as is` means there is no curve.
@@ -26,7 +29,8 @@ Node subtitles summarise settings at a glance:
 
 The graph warns (yellow) about things that are probably mistakes:
 - a Utility not wired to any Brain, or a Brain with no utilities,
-- a Value or Precondition not wired into any utility,
+- a Value, Precondition or Operation not wired into anything,
+- an Operation with no inputs (it always scores 0); an Operation wired into itself is an error,
 - a curve with a single point, or one that goes outside 0..1,
 - a negative Weight,
 - a Utility with no Action,
@@ -107,6 +111,8 @@ public sealed class HasTarget : IPrecondition
 ```
 
 ### Utility
+
+Only needed for custom behaviour; the built-in Utility node covers the rest.
 
 ```csharp
 [Serializable, Utility("Movement/Flee", "Get away when hurt and enemies are close.")]
