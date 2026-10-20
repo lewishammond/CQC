@@ -1,0 +1,37 @@
+using System;
+using Unity.GraphToolkit.Editor;
+using UnityEditor;
+
+namespace CQC.Game.AI.Utility.Editor
+{
+    /// <summary>
+    /// The Utility AI graph (<c>.utilityai</c>). Only node types marked <c>[UseWithGraph(typeof(UtilityAIGraph))]</c>
+    /// appear; provider, precondition, curve and strategy nodes are generated from their runtime attributes by
+    /// <see cref="UtilityNodeGenerator"/>. Imported into a <see cref="UtilityGraphAsset"/> by
+    /// <see cref="UtilityAIGraphImporter"/>.
+    /// </summary>
+    [Serializable]
+    [Graph(Extension, GraphOptions.DisableAutoInclusionOfNodesFromGraphAssembly)]
+    public sealed class UtilityAIGraph : Graph
+    {
+        public const string Extension = "utilityai";
+
+        [MenuItem("Assets/Create/CQC/AI/Utility AI Graph", priority = 300)]
+        private static void CreateAsset() => GraphDatabase.PromptInProjectBrowserToCreateNewAsset<UtilityAIGraph>("New Utility AI");
+
+        public override void OnGraphChanged(GraphLogger logger)
+        {
+            UtilityAIGraphCompiler.Compile(this, new GraphLoggerReport(logger));
+        }
+
+        private sealed class GraphLoggerReport : UtilityAIGraphCompiler.IReport
+        {
+            private readonly GraphLogger m_Logger;
+
+            public GraphLoggerReport(GraphLogger logger) => m_Logger = logger;
+
+            public void Warning(string message, object context) => m_Logger.LogWarning(message, context);
+            public void Error(string message, object context) => m_Logger.LogError(message, context);
+        }
+    }
+}

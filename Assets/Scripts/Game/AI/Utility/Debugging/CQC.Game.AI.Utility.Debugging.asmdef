@@ -1,0 +1,18 @@
+{
+  "name": "CQC.Game.AI.Utility.Debugging",
+  "rootNamespace": "CQC.Game.AI.Utility.Debugging",
+  "references": [
+    "CQC.Game.AI.Utility"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [
+    "CQC_DEBUG_AI_DECISIONS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

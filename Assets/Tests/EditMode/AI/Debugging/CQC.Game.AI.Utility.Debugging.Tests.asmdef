@@ -1,0 +1,26 @@
+{
+  "name": "CQC.Game.AI.Utility.Debugging.Tests",
+  "rootNamespace": "CQC.Game.AI.Utility.Debugging.Tests",
+  "references": [
+    "CQC.Game.AI.Utility",
+    "CQC.Game.AI.Utility.Debugging",
+    "CQC.Game.AI.Utility.Tests"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS",
+    "CQC_DEBUG_AI_DECISIONS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
