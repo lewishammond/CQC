@@ -15,10 +15,22 @@ There are four node kinds. Each one is a C# class you write; the graph only wire
 |---|---|---|
 | **Value** | `IUtilityValueProvider` + `[UtilityValueProvider("Path")]` | Reads one number from the game (health, distance, speed…). Its **Curve** turns that number into a 0..1 score. With `UseCurve = false` there is no curve and the number itself is the score. |
 | **Precondition** | `IPrecondition` + `[UtilityPrecondition("Path")]` | A yes/no gate. Wire it into a utility's **Requires** port. If it fails, that utility scores 0. |
-| **Utility** | `Utility` subclass + `[Utility("Path")]` | One thing to do: Flee, Attack… Wire Values into **Inputs**. Their scores are multiplied together, then multiplied by **Weight**. |
+| **Utility** | `Utility` subclass + `[Utility("Path")]` | One option a brain can pick: Flee when hurt, Attack… Wire Values into **Inputs**; their scores are multiplied together, then by **Weight**. Its **Action** says what the agent does when it wins. |
 | **Brain** | built in (`UtilityBrainId` asset) | One decision layer (Movement, Shoot…). The highest-scoring utility wired into **Options** wins. |
 
 Each kind has its own colour and icon, and wires take the colour of the node they come from: Value cyan, Precondition gold, Utility green, Brain magenta (named after its Brain Id, e.g. "Movement Brain"). Hover a node's header to see its tooltip.
+
+Node subtitles summarise settings at a glance:
+- **Value:** the curve's X range and shape, e.g. `0–50 · falling` or `0–50 · peak at 25`. `as is` means there is no curve.
+- **Utility:** its action, e.g. `→ Flee`, plus `×0.2` when its Weight isn't 1. `no action` means the Action port is empty.
+
+The graph warns (yellow) about things that are probably mistakes:
+- a Utility not wired to any Brain, or a Brain with no utilities,
+- a Value or Precondition not wired into any utility,
+- a curve with a single point, or one that goes outside 0..1,
+- a negative Weight,
+- a Utility with no Action,
+- a Utility that declares `[UtilityUsesInputs(typeof(X))]` but has no X wired in.
 
 See `Examples/LayoutExample.utilityai`. Its placeholder nodes compile only with `UTILITY_GRAPH_EXAMPLES` defined.
 
@@ -98,6 +110,7 @@ public sealed class HasTarget : IPrecondition
 
 ```csharp
 [Serializable, Utility("Movement/Flee", "Get away when hurt and enemies are close.")]
+[UtilityUsesInputs(typeof(Health), typeof(EnemyDistance))]   // optional: graph warns if these aren't wired in
 public sealed class Flee : Utility
 {
     // Optional hooks:
@@ -119,7 +132,35 @@ public sealed class Flee : Utility
 - `IndexOf<T>(occurrence)` finds the second or later node of the same class; read it with `Score(i)` / `Raw(i)`.
 - `MultiplyCompensated()` and `Average()` are ready-made ways to merge all the inputs.
 
-A brain only picks the winner. Acting on it is up to your code: poll `agent.GetBrain(id).Current`, or subscribe to `agent.DecisionChanged`, then check `decision.Utility` / `OptionName`.
+A brain only picks the winner. Acting on it is up to your code: see **Actions** below.
+
+### Actions: from decision to behaviour
+
+Utilities only score. What the agent *does* is an **action**: a `UtilityActionId` asset (`Create > CQC > AI > Utility Action Id`) chosen on each Utility node's **Action** port. Several utilities can share one action. For example, "Flee: hurt" and "Flee: outnumbered" can both use `Flee`. Game code maps actions to behaviour by reference, never by name, and never needs to know which utility won:
+
+```csharp
+public sealed class ShipAIDriver : MonoBehaviour
+{
+    [SerializeField] private UtilityAgent agent;
+    [SerializeField] private UtilityBrainId movement;
+    [SerializeField] private UtilityActionId flee, strafe;
+
+    private void OnEnable() => agent.DecisionChanged += OnDecision;
+    private void OnDisable() => agent.DecisionChanged -= OnDecision;
+
+    private void OnDecision(IUtilityBrain brain, BrainDecision decision)
+    {
+        if (brain.Id != movement)
+            return;
+        if (decision.Action == flee) { /* start fleeing */ }
+        else if (decision.Action == strafe) { /* start strafing */ }
+    }
+
+    // Or poll: agent.GetBrain(movement).Current.Action == flee
+}
+```
+
+`decision.Action` is null when the brain has no winner. `OptionName` is for logs and the debugger only.
 
 ### Brain id
 
@@ -148,6 +189,14 @@ During Play, open `Window > CQC > AI > Utility AI Debugger` (or click the button
 - the current winner, with every option's score as a bar,
 - a timeline you can scrub; hover a tick mark to see why the decision changed,
 - a **Why** breakdown: failed requirements, then each input's raw value → score, then momentum.
+
+**Show on Graph** (on by default) also draws the live scores onto the agent's graph while it's open:
+- each Value's output shows `raw → score`,
+- each Utility shows its score, or `blocked` when a requirement fails,
+- each Precondition shows `pass` / `fail`,
+- each Brain shows its winner.
+
+Node accent bars fill with the score, and the winning wire into each Brain is thickened and animated while the losing ones fade. It clears when you leave Play.
 
 It records only while connected, and recording doesn't allocate.
 

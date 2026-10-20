@@ -11,6 +11,18 @@ namespace CQC.Game.AI.Utility
         }
     }
 
+    /// <summary>
+    /// Lists the Value classes a <see cref="Utility"/>'s <c>Combine</c> reads by type (<c>inputs.Score&lt;Health&gt;()</c>).
+    /// The graph warns when one of them isn't wired into the utility.
+    /// </summary>
+    [AttributeUsage(AttributeTargets.Class, Inherited = true)]
+    public sealed class UtilityUsesInputsAttribute : Attribute
+    {
+        public UtilityUsesInputsAttribute(params Type[] types) => Types = types ?? Type.EmptyTypes;
+
+        public Type[] Types { get; }
+    }
+
     /// <summary>Exposes an <see cref="IUtilityValueProvider"/> as a Value node under <see cref="Path"/>.</summary>
     [AttributeUsage(AttributeTargets.Class, Inherited = false)]
     public sealed class UtilityValueProviderAttribute : UtilityGraphTypeAttribute

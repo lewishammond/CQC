@@ -13,6 +13,7 @@ namespace CQC.Game.AI.Utility
     {
         [SerializeReference] private IUtilityValueProvider provider;
         [SerializeField] private AnimationCurve curve = DefaultCurve();
+        [SerializeField, HideInInspector] private Hash128 nodeId;
 
         public UtilityInput() { }
 
@@ -28,6 +29,9 @@ namespace CQC.Game.AI.Utility
         public AnimationCurve Curve => curve;
         public bool HasCurve => curve != null && curve.length > 0;
         public string Label => provider != null ? provider.GetType().Name : "(none)";
+
+        /// <summary>Graph node this input was compiled from; set by the importer.</summary>
+        public Hash128 NodeId { get => nodeId; set => nodeId = value; }
 
         /// <summary>Straight line 0→0, 1→1: values already in 0..1 pass through unchanged.</summary>
         public static AnimationCurve DefaultCurve() => AnimationCurve.Linear(0f, 0f, 1f, 1f);

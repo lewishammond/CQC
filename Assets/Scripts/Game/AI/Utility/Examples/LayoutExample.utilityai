@@ -64,7 +64,7 @@ MonoBehaviour:
           x: -520
           y: 0
           width: 1310
-          height: 1240
+          height: 1154
         m_GraphElementMetaData:
         - m_Guid:
             m_Value0: 6490726318324377314
@@ -434,10 +434,12 @@ MonoBehaviour:
           - Inputs
           - Requires
           - Weight
+          - Action
           m_ValueList:
           - rid: 2003796641366147836
           - rid: 2003796641366147837
           - rid: 2003796641366147838
+          - rid: 2003796641366148077
         m_PolymorphicPortSelections:
           m_KeyList: []
           m_ValueList: []
@@ -477,10 +479,12 @@ MonoBehaviour:
           - Inputs
           - Requires
           - Weight
+          - Action
           m_ValueList:
           - rid: 2003796641366147840
           - rid: 2003796641366147841
           - rid: 2003796641366147842
+          - rid: 2003796641366148078
         m_PolymorphicPortSelections:
           m_KeyList: []
           m_ValueList: []
@@ -561,10 +565,12 @@ MonoBehaviour:
           - Inputs
           - Requires
           - Weight
+          - Action
           m_ValueList:
           - rid: 2003796641366147847
           - rid: 2003796641366147848
           - rid: 2003796641366147849
+          - rid: 2003796641366148079
         m_PolymorphicPortSelections:
           m_KeyList: []
           m_ValueList: []
@@ -593,7 +599,7 @@ MonoBehaviour:
           serializedVersion: 2
           Hash: 6e32af4f6b25476f42926de12ede60e4
         m_Version: 2
-        m_Position: {x: 0, y: 1100}
+        m_Position: {x: -10.350006, y: 989.60004}
         m_Title: 
         m_Tooltip: 
         m_NodePreviewModel:
@@ -604,10 +610,12 @@ MonoBehaviour:
           - Inputs
           - Requires
           - Weight
+          - Action
           m_ValueList:
           - rid: 2003796641366147851
           - rid: 2003796641366147852
           - rid: 2003796641366147853
+          - rid: 2003796641366148080
         m_PolymorphicPortSelections:
           m_KeyList: []
           m_ValueList: []
@@ -1288,3 +1296,19 @@ MonoBehaviour:
           m_PortDirection: 1
           m_PortOrientation: 0
           m_Title: Inputs
+    - rid: 2003796641366148077
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.UtilityActionId, CQC.Game.AI.Utility]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: {fileID: 11400000, guid: 27b7ea0a3a6ff43458b26b245b35f343, type: 2}
+    - rid: 2003796641366148078
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.UtilityActionId, CQC.Game.AI.Utility]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: {fileID: 11400000, guid: f7ea762ceb7fefa4fb1b8b27f79cabbe, type: 2}
+    - rid: 2003796641366148079
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.UtilityActionId, CQC.Game.AI.Utility]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: {fileID: 11400000, guid: a56e4414457507d40a927dea1e4db2c0, type: 2}
+    - rid: 2003796641366148080
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.UtilityActionId, CQC.Game.AI.Utility]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: {fileID: 11400000, guid: 21e3d24f360ddfa4b9ca055d3139e64a, type: 2}

@@ -25,6 +25,10 @@ namespace CQC.Game.AI.Utility.Editor
             {
                 if (node is BrainNode brain)
                     brain.RefreshTitle();
+                else if (node is ValueNode value)
+                    value.RefreshHeader();
+                else if (node is UtilityNode utility)
+                    utility.RefreshHeader();
             }
             UtilityAIGraphCompiler.Compile(this, new GraphLoggerReport(logger));
         }

@@ -20,6 +20,7 @@ namespace CQC.Game.AI.Utility.Debugging.Editor
         [SerializeField] private string agentName;
         [SerializeField] private bool followSelection = true;
         [SerializeField] private int historyLength = UtilityDecisionRecorder.DefaultCapacity;
+        [SerializeField] private bool showOnGraph = true;
 
         private UtilityAgent m_Agent;
         private UtilityDecisionRecorder m_Recorder;
@@ -32,6 +33,7 @@ namespace CQC.Game.AI.Utility.Debugging.Editor
         private VisualElement m_Columns;
         private readonly List<BrainColumn> m_BrainColumns = new();
         private readonly StringBuilder m_Text = new();
+        private readonly UtilityGraphLiveView m_LiveView = new();
 
         [MenuItem(MenuPath)]
         public static void Open() => GetWindow<UtilityAIDebuggerWindow>("Utility AI Debugger");
@@ -75,6 +77,21 @@ namespace CQC.Game.AI.Utility.Debugging.Editor
                     m_SelectedTime = float.PositiveInfinity;
             });
             toolbar.Add(m_PauseToggle);
+
+            var onGraph = new Toggle("Show on Graph")
+            {
+                value = showOnGraph,
+                tooltip = "Draws live scores on the agent's graph while it is open: numbers on ports, fill bars, winner wires."
+            };
+            onGraph.RegisterValueChangedCallback(e =>
+            {
+                showOnGraph = e.newValue;
+                if (showOnGraph)
+                    m_LiveView.Show(m_Agent);
+                else
+                    m_LiveView.Clear();
+            });
+            toolbar.Add(onGraph);
 
             toolbar.Add(new Button(() => StepChange(-1)) { text = "◀ Change", tooltip = "Previous decision change" });
             toolbar.Add(new Button(() => StepChange(1)) { text = "Change ▶", tooltip = "Next decision change" });
@@ -155,12 +172,15 @@ namespace CQC.Game.AI.Utility.Debugging.Editor
             }
             m_SelectedTime = float.PositiveInfinity;
             BuildColumns();
+            if (showOnGraph)
+                m_LiveView.Show(agent);
         }
 
         private void Disconnect()
         {
             m_Recorder?.Detach();
             m_Recorder = null;
+            m_LiveView.Clear();
             m_Agent = null;
             m_BrainColumns.Clear();
             m_Columns?.Clear();
@@ -201,6 +221,8 @@ namespace CQC.Game.AI.Utility.Debugging.Editor
                 : $"{m_Agent.name} — live";
             foreach (BrainColumn column in m_BrainColumns)
                 column.Refresh(m_Paused ? m_SelectedTime : float.PositiveInfinity);
+            if (showOnGraph && !m_Paused)
+                m_LiveView.Refresh();
         }
 
         private void RefreshAgentList()
@@ -459,7 +481,10 @@ namespace CQC.Game.AI.Utility.Debugging.Editor
                 }
 
                 int winner = m_History.Winner(index);
-                m_Header.text = $"{m_History.Brain.Name}: {m_History.Brain.GetOptionName(winner)}";
+                UtilityActionId action = m_History.Brain.GetOptionAction(winner);
+                m_Header.text = action != null
+                    ? $"{m_History.Brain.Name}: {m_History.Brain.GetOptionName(winner)} → {action.name}"
+                    : $"{m_History.Brain.Name}: {m_History.Brain.GetOptionName(winner)}";
 
                 float max = 1f;
                 for (int o = 0; o < m_History.OptionCount; o++)

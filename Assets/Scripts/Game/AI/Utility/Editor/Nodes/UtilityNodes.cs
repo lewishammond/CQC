@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using Unity.GraphToolkit.Editor;
 using UnityEngine;
 
@@ -84,7 +85,53 @@ namespace CQC.Game.AI.Utility.Editor
         }
 
         public UtilityInput CreateInput() =>
-            new UtilityInput(CreateRuntime() as IUtilityValueProvider, HasCurve ? new AnimationCurve(Curve.keys) : null);
+            new UtilityInput(CreateRuntime() as IUtilityValueProvider, HasCurve ? new AnimationCurve(Curve.keys) : null) { NodeId = ID };
+
+        /// <summary>Header subtitle summarising the curve, e.g. "0–50 · falling".</summary>
+        public void RefreshHeader()
+        {
+            string subtitle = HasCurve ? Describe(Curve) : "as is";
+            if (Subtitle != subtitle)
+                Subtitle = subtitle;
+        }
+
+        /// <summary>The curve's X range and shape: rising, falling, peak at X, dip at X or flat.</summary>
+        public static string Describe(AnimationCurve curve)
+        {
+            if (curve == null || curve.length == 0)
+                return "as is";
+            float start = curve[0].time;
+            float end = curve[curve.length - 1].time;
+            string range = $"{Number(start)}–{Number(end)}";
+            if (curve.length == 1 || end <= start)
+                return $"{range} · flat";
+
+            const int Samples = 32;
+            const float Tolerance = 0.05f;
+            float first = curve.Evaluate(start);
+            float last = curve.Evaluate(end);
+            float min = first, max = first, minAt = start, maxAt = start;
+            for (int i = 1; i <= Samples; i++)
+            {
+                float x = Mathf.Lerp(start, end, i / (float)Samples);
+                float y = curve.Evaluate(x);
+                if (y > max) { max = y; maxAt = x; }
+                if (y < min) { min = y; minAt = x; }
+            }
+
+            string shape;
+            if (max - min < Tolerance)
+                shape = "flat";
+            else if (max > first + Tolerance && max > last + Tolerance)
+                shape = $"peak at {Number(maxAt)}";
+            else if (min < first - Tolerance && min < last - Tolerance)
+                shape = $"dip at {Number(minAt)}";
+            else
+                shape = last > first ? "rising" : "falling";
+            return $"{range} · {shape}";
+        }
+
+        private static string Number(float value) => value.ToString("0.##", CultureInfo.InvariantCulture);
     }
 
     /// <summary>Base for generated Precondition nodes, one per <see cref="UtilityPreconditionAttribute"/> type.</summary>
@@ -99,11 +146,13 @@ namespace CQC.Game.AI.Utility.Editor
 
     /// <summary>
     /// Base for generated Utility nodes, one per <see cref="UtilityAttribute"/> class (Flee, Attack…). Wire Value nodes
-    /// into Inputs, Precondition nodes into Requires, and Out into one or more Brains.
+    /// into Inputs, Precondition nodes into Requires, and Out into one or more Brains. Action names what game code
+    /// does when it wins.
     /// </summary>
     [Serializable]
     public abstract class UtilityNode : TypedNode
     {
+        public const string ActionPort = "Action";
         public const string InputsPort = "Inputs";
         public const string RequiresPort = "Requires";
         public const string WeightPort = "Weight";
@@ -118,12 +167,26 @@ namespace CQC.Game.AI.Utility.Editor
 
         protected override void DefineInputs(IPortDefinitionContext context)
         {
+            context.AddInputPort<UtilityActionId>(ActionPort)
+                .WithTooltip("What the agent does when this wins. Game code handles the action; several utilities can share one.").Build();
             context.AddInputPort<ValueLink>(InputsPort).WithCapacity(PortCapacity.Multi)
                 .WithTooltip("Value nodes. Their scores are multiplied, so any input at 0 stops this option.").Build();
             context.AddInputPort<RequireLink>(RequiresPort).WithCapacity(PortCapacity.Multi)
                 .WithTooltip("Precondition nodes. All must pass or this option scores 0.").Build();
             context.AddInputPort<float>(WeightPort).WithDefaultValue(1f)
                 .WithTooltip("Multiplies the score. Above 1 favours this option over others, below 1 makes it a fallback.").Build();
+        }
+
+        /// <summary>Header subtitle: the action, plus the weight when it isn't 1, e.g. "→ Flee · ×0.2".</summary>
+        public void RefreshHeader()
+        {
+            var action = GraphValues.Read<UtilityActionId>(GetInputPortByName(ActionPort), null);
+            float weight = GraphValues.Read(GetInputPortByName(WeightPort), 1f);
+            string subtitle = action != null ? "→ " + action.name : "no action";
+            if (!Mathf.Approximately(weight, 1f))
+                subtitle += " · ×" + weight.ToString("0.##", CultureInfo.InvariantCulture);
+            if (Subtitle != subtitle)
+                Subtitle = subtitle;
         }
     }
 

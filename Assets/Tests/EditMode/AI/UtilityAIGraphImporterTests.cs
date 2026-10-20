@@ -19,6 +19,13 @@ namespace CQC.Game.AI.Utility.Tests
         public override string DisplayTitle => "Test Utility";
     }
 
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Tests", null, "Uses Other Utility")]
+    public sealed class TestUsesOtherUtilityNode : UtilityNode
+    {
+        public override string RuntimeTypeName => typeof(UsesOtherUtility).AssemblyQualifiedName;
+        public override string DisplayTitle => "Uses Other";
+    }
+
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Tests", null, "Test Value")]
     public sealed class TestValueNode : ValueNode
     {
@@ -83,6 +90,9 @@ namespace CQC.Game.AI.Utility.Tests
             var brain = Add<BrainNode>(graph);
             brain.GetInputPortByName(BrainNode.IdPort).TrySetValue(id);
             utility.GetInputPortByName(UtilityNode.WeightPort).TrySetValue(2f);
+            var action = ScriptableObject.CreateInstance<UtilityActionId>();
+            AssetDatabase.CreateAsset(action, Folder + "/Flee.asset");
+            utility.GetInputPortByName(UtilityNode.ActionPort).TrySetValue(action);
             value.GetInputPortByName(TypedNode.FieldPrefix + nameof(FakeValueProvider.Value)).TrySetValue(0.25f);
             value.SetCurve(AnimationCurve.Linear(0f, 1f, 1f, 0f));
 
@@ -99,6 +109,7 @@ namespace CQC.Game.AI.Utility.Tests
             Assert.That(compiled, Is.TypeOf<TestUtility>());
             Assert.That(compiled.Name, Is.EqualTo("Test Utility"));
             Assert.That(compiled.Weight, Is.EqualTo(2f));
+            Assert.That(compiled.Action, Is.EqualTo(action));
             Assert.That(compiled.Requires.Single(), Is.TypeOf<FakePrecondition>());
 
             UtilityInput input = compiled.Inputs.Single();
@@ -107,6 +118,11 @@ namespace CQC.Game.AI.Utility.Tests
 
             Assert.That(asset.Brains.Single().Id, Is.EqualTo(id));
             Assert.That(asset.Brains.Single().Options, Is.EqualTo(new[] { 0 }));
+
+            Assert.That(compiled.NodeId, Is.EqualTo(utility.ID), "Node ids let the debugger paint the graph.");
+            Assert.That(input.NodeId, Is.EqualTo(value.ID));
+            Assert.That(compiled.RequireNodeIds.Single(), Is.EqualTo(precondition.ID));
+            Assert.That(asset.Brains.Single().NodeId, Is.EqualTo(brain.ID));
         }
 
         [Test]
@@ -115,7 +131,7 @@ namespace CQC.Game.AI.Utility.Tests
             var graph = GraphDatabase.CreateGraph<UtilityAIGraph>(GraphPath);
             var utility = Add<TestUtilityNode>(graph);
             Assert.That(utility.GetInputPorts().Select(p => p.Name),
-                Is.EquivalentTo(new[] { UtilityNode.InputsPort, UtilityNode.RequiresPort, UtilityNode.WeightPort }));
+                Is.EquivalentTo(new[] { UtilityNode.ActionPort, UtilityNode.InputsPort, UtilityNode.RequiresPort, UtilityNode.WeightPort }));
         }
 
         [Test]
@@ -131,6 +147,87 @@ namespace CQC.Game.AI.Utility.Tests
             Assert.That(report.Errors, Has.Some.Contains("no Brain Id"));
             Assert.That(report.Warnings, Has.Some.Contains("'Test Utility' is not wired"));
             Assert.That(report.Warnings, Has.Some.Contains("no utilities wired"));
+            Assert.That(report.Warnings, Has.Some.Contains("'Test Utility' has no Action"));
+        }
+
+        [Test]
+        public void Validation_FlagsUnwiredValueAndPrecondition()
+        {
+            var graph = GraphDatabase.CreateGraph<UtilityAIGraph>(GraphPath);
+            Add<TestValueNode>(graph);
+            Add<TestPreconditionNode>(graph);
+
+            var report = new CollectingReport();
+            UtilityAIGraphCompiler.Compile(graph, report);
+
+            Assert.That(report.Warnings.Count(w => w.Contains("isn't wired into a utility")), Is.EqualTo(2));
+        }
+
+        [Test]
+        public void Validation_FlagsSingleKeyCurve()
+        {
+            var graph = GraphDatabase.CreateGraph<UtilityAIGraph>(GraphPath);
+            var utility = Add<TestUtilityNode>(graph);
+            var value = Add<TestValueNode>(graph);
+            value.SetCurve(new AnimationCurve(new Keyframe(0f, 0.5f)));
+            graph.Connect(value.GetOutputPortByName(TypedNode.OutputPort), utility.GetInputPortByName(UtilityNode.InputsPort));
+
+            var report = new CollectingReport();
+            UtilityAIGraphCompiler.Compile(graph, report);
+
+            Assert.That(report.Warnings, Has.Some.Contains("single point"));
+        }
+
+        [Test]
+        public void Validation_FlagsDeclaredInputThatIsNotWired()
+        {
+            var graph = GraphDatabase.CreateGraph<UtilityAIGraph>(GraphPath);
+            var utility = Add<TestUsesOtherUtilityNode>(graph);
+            var value = Add<TestValueNode>(graph);
+            graph.Connect(value.GetOutputPortByName(TypedNode.OutputPort), utility.GetInputPortByName(UtilityNode.InputsPort));
+
+            var report = new CollectingReport();
+            UtilityAIGraphCompiler.Compile(graph, report);
+
+            Assert.That(report.Warnings, Has.Some.Contains("'Uses Other' reads OtherValueProvider but no OtherValueProvider node"));
+        }
+
+        [Test]
+        public void UtilityHeader_ShowsActionAndWeightWhenNotOne()
+        {
+            var graph = GraphDatabase.CreateGraph<UtilityAIGraph>(GraphPath);
+            var utility = Add<TestUtilityNode>(graph);
+            utility.RefreshHeader();
+            Assert.That(utility.Subtitle, Is.EqualTo("no action"));
+
+            var action = ScriptableObject.CreateInstance<UtilityActionId>();
+            action.name = "Flee";
+            utility.GetInputPortByName(UtilityNode.ActionPort).TrySetValue(action);
+            utility.RefreshHeader();
+            Assert.That(utility.Subtitle, Is.EqualTo("→ Flee"), "Weight 1 isn't shown.");
+
+            utility.GetInputPortByName(UtilityNode.WeightPort).TrySetValue(0.2f);
+            utility.RefreshHeader();
+            Assert.That(utility.Subtitle, Is.EqualTo("→ Flee · ×0.2"));
+            UnityEngine.Object.DestroyImmediate(action);
+        }
+
+        [TestCase(0f, 0f, 50f, 1f, "0–50 · rising")]
+        [TestCase(0f, 1f, 50f, 0f, "0–50 · falling")]
+        [TestCase(0f, 0.5f, 1f, 0.5f, "0–1 · flat")]
+        public void CurveDescription_NamesRangeAndShape(float x0, float y0, float x1, float y1, string expected)
+        {
+            Assert.That(ValueNode.Describe(AnimationCurve.Linear(x0, y0, x1, y1)), Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void CurveDescription_FindsPeakAndDip()
+        {
+            var hump = new AnimationCurve(new Keyframe(0f, 0f), new Keyframe(25f, 1f), new Keyframe(50f, 0f));
+            var dip = new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(10f, 0f), new Keyframe(20f, 1f));
+            Assert.That(ValueNode.Describe(hump), Is.EqualTo("0–50 · peak at 25"));
+            Assert.That(ValueNode.Describe(dip), Is.EqualTo("0–20 · dip at 10"));
+            Assert.That(ValueNode.Describe(null), Is.EqualTo("as is"));
         }
     }
 }

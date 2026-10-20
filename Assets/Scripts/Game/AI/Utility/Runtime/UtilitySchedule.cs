@@ -27,7 +27,7 @@ namespace CQC.Game.AI.Utility
     public sealed class UtilitySchedule
     {
         [SerializeField] private TickOffsetMode offsetMode = TickOffsetMode.TimeBased;
-        [Tooltip("Seed used when Offset Mode is Fixed. Also seeds weighted-random selectors.")]
+        [Tooltip("Seed used when Offset Mode is Fixed. Also seeds the brain set's Random.")]
         [SerializeField] private int fixedSeed = 1;
         [Tooltip("Multiplies every interval. 2 halves the evaluation rate (e.g. a cheaper tier for weaker AI).")]
         [SerializeField, Min(0f)] private float tickRateScale = 1f;

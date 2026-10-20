@@ -6,12 +6,15 @@ namespace CQC.Game.AI.Utility
     /// <summary>A brain's published choice. Plain value; the full breakdown is in <see cref="UtilityBrain.Trace"/>.</summary>
     public readonly struct BrainDecision
     {
-        public static BrainDecision None => new BrainDecision(-1, -1, null, 0f, -1, 0f, 0f, -1, false);
+        public static BrainDecision None => new BrainDecision(-1, -1, null, null, 0f, -1, 0f, 0f, -1, false);
 
         /// <summary>Winning option index into <see cref="BrainDefinition.Options"/>, or -1 for no winner.</summary>
         public readonly int Option;
         /// <summary>Winning utility index into <see cref="UtilityGraphAsset.Utilities"/>, or -1.</summary>
         public readonly int Utility;
+        /// <summary>The winner's action, or null for no winner (or a utility with no action set). Compare by reference.</summary>
+        public readonly UtilityActionId Action;
+        /// <summary>The winning utility's name, for logs and debugging; don't branch on it.</summary>
         public readonly string OptionName;
         public readonly float Score;
         public readonly int RunnerUpOption;
@@ -21,11 +24,12 @@ namespace CQC.Game.AI.Utility
         /// <summary>True when the winner differs from the previous decision.</summary>
         public readonly bool Changed;
 
-        public BrainDecision(int option, int utility, string optionName, float score, int runnerUpOption,
-            float runnerUpScore, float time, int frame, bool changed)
+        public BrainDecision(int option, int utility, UtilityActionId action, string optionName, float score,
+            int runnerUpOption, float runnerUpScore, float time, int frame, bool changed)
         {
             Option = option;
             Utility = utility;
+            Action = action;
             OptionName = optionName;
             Score = score;
             RunnerUpOption = runnerUpOption;

@@ -41,6 +41,12 @@ namespace CQC.Game.AI.Utility.Tests
         protected override float Combine(IUtilityBrain brain, UtilityInputs inputs) => inputs.Average();
     }
 
+    /// <summary>Declares that its Combine reads <see cref="OtherValueProvider"/>.</summary>
+    [Serializable, UtilityUsesInputs(typeof(OtherValueProvider))]
+    public sealed class UsesOtherUtility : Utility
+    {
+    }
+
     /// <summary>Breaks the 0..1 rule on purpose.</summary>
     [Serializable]
     public sealed class OverflowingUtility : Utility

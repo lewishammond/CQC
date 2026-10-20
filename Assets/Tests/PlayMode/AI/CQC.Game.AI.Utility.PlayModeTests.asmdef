@@ -1,0 +1,22 @@
+{
+  "name": "CQC.Game.AI.Utility.PlayModeTests",
+  "rootNamespace": "CQC.Game.AI.Utility.PlayModeTests",
+  "references": [
+    "CQC.Game.AI.Utility",
+    "CQC.Game.AI.Utility.Debugging",
+    "UnityEngine.TestRunner"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

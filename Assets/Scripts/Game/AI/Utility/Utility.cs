@@ -5,8 +5,9 @@ using UnityEngine;
 namespace CQC.Game.AI.Utility
 {
     /// <summary>
-    /// One thing a brain can choose to do (Flee, Attack…). Derive a class per option and mark it
-    /// <see cref="UtilityAttribute"/>; it becomes a node in the graph. Value nodes wired into its Inputs are scored
+    /// One option a brain can choose (Flee, Attack…). It only scores; what the agent then does is its
+    /// <see cref="Action"/>, which game code handles. Derive a class and mark it <see cref="UtilityAttribute"/>; it
+    /// becomes a node in the graph. Value nodes wired into its Inputs are scored
     /// through their curves and multiplied (override <see cref="Combine"/> to change that); Precondition nodes wired
     /// into Requires must all pass. Serialized fields on the subclass become extra ports for its own settings.
     /// </summary>
@@ -17,6 +18,9 @@ namespace CQC.Game.AI.Utility
         [SerializeField, HideInInspector] private List<UtilityInput> inputs = new();
         [SerializeReference, HideInInspector] private List<IPrecondition> requires = new();
         [SerializeField, HideInInspector] private float weight = 1f;
+        [SerializeField, HideInInspector] private UtilityActionId action;
+        [SerializeField, HideInInspector] private Hash128 nodeId;
+        [SerializeField, HideInInspector] private List<Hash128> requireNodeIds = new();
 
         /// <summary>Shown in the debugger and in <see cref="BrainDecision.OptionName"/>.</summary>
         public string Name => string.IsNullOrEmpty(displayName) ? GetType().Name : displayName;
@@ -25,11 +29,28 @@ namespace CQC.Game.AI.Utility
         public IReadOnlyList<IPrecondition> Requires => requires;
         public float Weight => weight;
 
+        /// <summary>What the agent should do when this utility wins; game code maps it to behaviour.</summary>
+        public UtilityActionId Action => action;
+
+        /// <summary>Graph node this utility was compiled from; lets the editor show live scores on the graph.</summary>
+        public Hash128 NodeId => nodeId;
+        public IReadOnlyList<Hash128> RequireNodeIds => requireNodeIds;
+
+        /// <summary>Set by the importer, parallel to <see cref="Requires"/>.</summary>
+        public void SetNodeIds(Hash128 node, IEnumerable<Hash128> requireNodes)
+        {
+            nodeId = node;
+            requireNodeIds.Clear();
+            if (requireNodes != null)
+                requireNodeIds.AddRange(requireNodes);
+        }
+
         /// <summary>Wiring from the graph; set by the importer and by tests.</summary>
         public void Configure(string name, IEnumerable<UtilityInput> newInputs, IEnumerable<IPrecondition> newRequires,
-            float newWeight = 1f)
+            float newWeight = 1f, UtilityActionId newAction = null)
         {
             displayName = name;
+            action = newAction;
             inputs.Clear();
             requires.Clear();
             if (newInputs != null)

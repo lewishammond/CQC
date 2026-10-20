@@ -17,6 +17,7 @@ namespace CQC.Game.AI.Utility
         [SerializeField, Min(0f)] private float minimumScore = 0.01f;
         [Tooltip("Seconds between evaluations. 0 evaluates every frame.")]
         [SerializeField, Min(0f)] private float tickInterval;
+        [SerializeField, HideInInspector] private Hash128 nodeId;
 
         public BrainDefinition() { }
 
@@ -36,5 +37,8 @@ namespace CQC.Game.AI.Utility
         public float Momentum => momentum;
         public float MinimumScore => minimumScore;
         public float TickInterval => tickInterval;
+
+        /// <summary>Graph node this brain was compiled from; set by the importer.</summary>
+        public Hash128 NodeId { get => nodeId; set => nodeId = value; }
     }
 }

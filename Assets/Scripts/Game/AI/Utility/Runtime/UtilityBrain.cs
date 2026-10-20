@@ -28,6 +28,9 @@ namespace CQC.Game.AI.Utility
         public string Name => Definition.Id != null ? Definition.Id.name : $"Brain {Index}";
         public IUtilityAgent Agent => Set.Agent;
         public BrainDecision Current { get; private set; }
+
+        /// <summary>The current winner's action, or null. Shorthand for <c>Current.Action</c>.</summary>
+        public UtilityActionId CurrentAction => Current.Action;
         public float Time { get; private set; }
         public float DeltaTime { get; private set; }
 
@@ -38,6 +41,9 @@ namespace CQC.Game.AI.Utility
         public float NextTickTime { get; internal set; }
 
         public int OptionCount => m_Scores.Length;
+
+        public UtilityActionId GetOptionAction(int option) =>
+            option >= 0 && option < Definition.Options.Count ? Set.GetUtility(Definition.Options[option])?.Action : null;
 
         public string GetOptionName(int option)
         {
@@ -105,6 +111,7 @@ namespace CQC.Game.AI.Utility
             m_Pending = new BrainDecision(
                 winner,
                 winner >= 0 ? Definition.Options[winner] : -1,
+                winner >= 0 ? GetOptionAction(winner) : null,
                 winner >= 0 ? GetOptionName(winner) : null,
                 winner >= 0 ? m_Scores[winner] : 0f,
                 runnerUp,

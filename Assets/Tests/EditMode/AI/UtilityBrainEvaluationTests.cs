@@ -218,6 +218,43 @@ namespace CQC.Game.AI.Utility.Tests
         }
 
         [Test]
+        public void Decision_CarriesWinnersAction_SharedAcrossUtilities()
+        {
+            var flee = ScriptableObject.CreateInstance<UtilityActionId>();
+            try
+            {
+                var hurt = new TestUtility();
+                hurt.Configure("Flee: hurt", new[] { UtilityTestGraph.Input(new FakeValueProvider(0.3f)) }, null, 1f, flee);
+                var outnumbered = new TestUtility();
+                outnumbered.Configure("Flee: outnumbered", new[] { UtilityTestGraph.Input(new FakeValueProvider(0.9f)) }, null, 1f, flee);
+                int a = m_Graph.AddUtility(hurt);
+                int b = m_Graph.AddUtility(outnumbered);
+                m_Graph.Brains.Add(new BrainDefinition(m_Graph.Id("Move"), new[] { a, b }));
+                UtilityBrainSet set = m_Graph.Build(out _);
+                set.EvaluateAll(0f, 0);
+
+                UtilityBrain brain = set.Brains[0];
+                Assert.That(brain.Current.Utility, Is.EqualTo(b));
+                Assert.That(brain.Current.Action, Is.SameAs(flee));
+                Assert.That(brain.CurrentAction, Is.SameAs(flee));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(flee);
+            }
+        }
+
+        [Test]
+        public void NoWinner_HasNoAction()
+        {
+            UtilityBrain brain = SingleBrain(out FakeValueProvider a, out FakeValueProvider b);
+            a.Value = 0f;
+            b.Value = 0f;
+            brain.Set.EvaluateAll(0f, 0);
+            Assert.That(brain.CurrentAction, Is.Null);
+        }
+
+        [Test]
         public void Weight_ScalesFinalScore()
         {
             var utility = new TestUtility();
