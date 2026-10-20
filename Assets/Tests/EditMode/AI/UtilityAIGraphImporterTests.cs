@@ -26,6 +26,12 @@ namespace CQC.Game.AI.Utility.Tests
         public override string DefaultTitle => "Uses Other";
     }
 
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Tests", null, "Test Targets")]
+    public sealed class TestTargetSourceNode : TargetSourceNode
+    {
+        public override string RuntimeTypeName => typeof(FakeTargetSource).AssemblyQualifiedName;
+    }
+
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Tests", null, "Test Value")]
     public sealed class TestValueNode : ValueNode
     {
@@ -131,7 +137,7 @@ namespace CQC.Game.AI.Utility.Tests
             var graph = GraphDatabase.CreateGraph<UtilityAIGraph>(GraphPath);
             var utility = Add<TestUtilityNode>(graph);
             Assert.That(utility.GetInputPorts().Select(p => p.Name),
-                Is.EquivalentTo(new[] { UtilityNode.ActionPort, UtilityNode.InputsPort, UtilityNode.RequiresPort, UtilityNode.WeightPort, UtilityNode.CommitTimePort, UtilityNode.CooldownPort }));
+                Is.EquivalentTo(new[] { UtilityNode.ActionPort, UtilityNode.ForEachPort, UtilityNode.InputsPort, UtilityNode.RequiresPort, UtilityNode.WeightPort, UtilityNode.CommitTimePort, UtilityNode.CooldownPort }));
         }
 
         [Test]
@@ -230,6 +236,24 @@ namespace CQC.Game.AI.Utility.Tests
             UtilityAIGraphCompiler.Compile(graph, report);
             Assert.That(report.Warnings, Has.Some.Contains("'Mean' has no inputs"));
             Assert.That(report.Warnings, Has.Some.Contains("'Max' isn't wired into a utility"));
+        }
+
+        [Test]
+        public void ForEach_CompilesTargetSourceAndSubtitle()
+        {
+            var graph = GraphDatabase.CreateGraph<UtilityAIGraph>(GraphPath);
+            var utility = Add<GenericUtilityNode>(graph);
+            var targets = Add<TestTargetSourceNode>(graph);
+            graph.Connect(targets.GetOutputPortByName(TypedNode.OutputPort), utility.GetInputPortByName(UtilityNode.ForEachPort));
+
+            var report = new CollectingReport();
+            Utility compiled = UtilityAIGraphCompiler.Compile(graph, report).Utilities.Single();
+            Assert.That(compiled.Targets, Is.InstanceOf<FakeTargetSource>());
+            Assert.That(compiled.TargetNodeId, Is.EqualTo(targets.ID));
+            Assert.That(report.Warnings, Has.None.Contains("isn't wired"));
+
+            utility.RefreshHeader();
+            Assert.That(utility.Subtitle, Does.Contain("each FakeTargetSource"));
         }
 
         [Test]

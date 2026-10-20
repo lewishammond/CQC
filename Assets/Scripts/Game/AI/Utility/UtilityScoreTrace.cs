@@ -49,6 +49,9 @@ namespace CQC.Game.AI.Utility
         /// <summary>The utility's final score.</summary>
         public float Score { get; set; }
 
+        /// <summary>Targets found for a utility with a For Each node; -1 for a utility without one.</summary>
+        public int TargetCount { get; set; }
+
         public int InputCapacity => m_Inputs.Length;
 
         public ref InputTrace Input(int index) => ref m_Inputs[index];
@@ -65,6 +68,18 @@ namespace CQC.Game.AI.Utility
             FailedPrecondition = -1;
             InputCount = 0;
             Score = 0f;
+            TargetCount = -1;
+        }
+
+        /// <summary>Copies another trace of the same utility.</summary>
+        public void CopyFrom(UtilityScoreTrace other)
+        {
+            FailedPrecondition = other.FailedPrecondition;
+            InputCount = other.InputCount;
+            Score = other.Score;
+            TargetCount = other.TargetCount;
+            Array.Copy(other.m_Inputs, m_Inputs, Math.Min(m_Inputs.Length, other.m_Inputs.Length));
+            Array.Copy(other.m_Nested, m_Nested, Math.Min(m_Nested.Length, other.m_Nested.Length));
         }
     }
 }

@@ -47,6 +47,15 @@ namespace CQC.Game.AI.Utility
         }
     }
 
+    /// <summary>Exposes an <see cref="IUtilityTargetSource"/> as a Targets node under <see cref="Path"/>.</summary>
+    [AttributeUsage(AttributeTargets.Class, Inherited = false)]
+    public sealed class UtilityTargetSourceAttribute : UtilityGraphTypeAttribute
+    {
+        public UtilityTargetSourceAttribute(string path, string tooltip = null) : base(path, tooltip)
+        {
+        }
+    }
+
     public abstract class UtilityGraphTypeAttribute : Attribute
     {
         /// <summary>Menu path in the graph's node search, e.g. "Ship/Speed". The last part is the node title.</summary>

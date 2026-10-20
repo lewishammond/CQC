@@ -1,12 +1,13 @@
 using System;
 using System.Text;
+using Object = UnityEngine.Object;
 
 namespace CQC.Game.AI.Utility
 {
     /// <summary>A brain's published choice. Plain value; the full breakdown is in <see cref="UtilityBrain.Trace"/>.</summary>
     public readonly struct BrainDecision
     {
-        public static BrainDecision None => new BrainDecision(-1, -1, null, null, 0f, -1, 0f, 0f, -1, false);
+        public static BrainDecision None => new BrainDecision(-1, -1, null, null, null, 0f, -1, 0f, 0f, -1, false);
 
         /// <summary>Winning option index into <see cref="BrainDefinition.Options"/>, or -1 for no winner.</summary>
         public readonly int Option;
@@ -14,6 +15,8 @@ namespace CQC.Game.AI.Utility
         public readonly int Utility;
         /// <summary>The winner's action, or null for no winner (or a utility with no action set). Compare by reference.</summary>
         public readonly UtilityActionId Action;
+        /// <summary>For a winner with a For Each node: the target it chose (e.g. the enemy to attack). Otherwise null.</summary>
+        public readonly Object Target;
         /// <summary>The winning utility's name, for logs and debugging; don't branch on it.</summary>
         public readonly string OptionName;
         public readonly float Score;
@@ -24,12 +27,13 @@ namespace CQC.Game.AI.Utility
         /// <summary>True when the winner differs from the previous decision.</summary>
         public readonly bool Changed;
 
-        public BrainDecision(int option, int utility, UtilityActionId action, string optionName, float score,
-            int runnerUpOption, float runnerUpScore, float time, int frame, bool changed)
+        public BrainDecision(int option, int utility, UtilityActionId action, Object target, string optionName,
+            float score, int runnerUpOption, float runnerUpScore, float time, int frame, bool changed)
         {
             Option = option;
             Utility = utility;
             Action = action;
+            Target = target;
             OptionName = optionName;
             Score = score;
             RunnerUpOption = runnerUpOption;
@@ -62,6 +66,8 @@ namespace CQC.Game.AI.Utility
         public bool Committed;
         /// <summary>Picked at random among the options close to the best (the brain's Variety).</summary>
         public bool PickedForVariety;
+        /// <summary>The best target this option was scored against, or null.</summary>
+        public Object Target;
     }
 
     /// <summary>Why a brain decided what it did. Preallocated and overwritten each evaluation.</summary>
@@ -92,6 +98,8 @@ namespace CQC.Game.AI.Utility
                 ref OptionTrace option = ref m_Options[i];
                 builder.Append(i == decision.Option ? "  > " : "    ").Append(brain.GetOptionName(i))
                     .Append(" = ").Append(option.FinalScore.ToString("0.###"));
+                if (option.Target != null)
+                    builder.Append(" @ ").Append(option.Target.name);
                 if (option.MomentumApplied)
                     builder.Append(" +momentum");
                 if (option.OnCooldown)
@@ -107,6 +115,11 @@ namespace CQC.Game.AI.Utility
                 {
                     builder.Append("        requires ").Append(brain.GetRequirementName(option.Utility, utility.FailedPrecondition))
                         .AppendLine(" failed");
+                    continue;
+                }
+                if (utility.TargetCount == 0)
+                {
+                    builder.AppendLine("        no targets found");
                     continue;
                 }
 

@@ -1,4 +1,5 @@
 using System;
+using Object = UnityEngine.Object;
 
 namespace CQC.Game.AI.Utility
 {
@@ -8,6 +9,8 @@ namespace CQC.Game.AI.Utility
         private readonly float[] m_Scores;
         private readonly float[] m_StoppedWinningAt;
         private float m_WinnerSince;
+        private Object m_ScoringTarget;
+        private bool m_ScoringTargets;
         private BrainDecision m_Pending;
         private float m_LastEvaluationTime = float.NaN;
 
@@ -37,6 +40,8 @@ namespace CQC.Game.AI.Utility
         public UtilityActionId CurrentAction => Current.Action;
         public float Time { get; private set; }
         public float DeltaTime { get; private set; }
+
+        public Object Target => m_ScoringTargets ? m_ScoringTarget : Current.Target;
 
         /// <summary>Effective seconds between evaluations after agent overrides; 0 = every tick.</summary>
         public float Interval { get; internal set; }
@@ -97,6 +102,7 @@ namespace CQC.Game.AI.Utility
                 float final = onCooldown ? 0f : applyMomentum ? utilityScore * (1f + momentum) : utilityScore;
 
                 trace.Utility = utility;
+                trace.Target = Set.GetLastUtilityTarget(utility);
                 trace.UtilityScore = utilityScore;
                 trace.FinalScore = final;
                 trace.MomentumApplied = applyMomentum;
@@ -135,6 +141,7 @@ namespace CQC.Game.AI.Utility
                 winner,
                 winner >= 0 ? Definition.Options[winner] : -1,
                 winner >= 0 ? GetOptionAction(winner) : null,
+                winner >= 0 ? Set.GetLastUtilityTarget(Definition.Options[winner]) : null,
                 winner >= 0 ? GetOptionName(winner) : null,
                 winner >= 0 ? m_Scores[winner] : 0f,
                 runnerUp,
@@ -189,6 +196,18 @@ namespace CQC.Game.AI.Utility
             Utility utility = Set.GetUtility(Definition.Options[option]);
             return utility != null && utility.CommitTime > 0f && m_Scores[option] > 0f
                    && time - m_WinnerSince < utility.CommitTime;
+        }
+
+        internal void BeginTarget(Object target)
+        {
+            m_ScoringTargets = true;
+            m_ScoringTarget = target;
+        }
+
+        internal void EndTarget()
+        {
+            m_ScoringTargets = false;
+            m_ScoringTarget = null;
         }
 
         internal bool Publish(float time)

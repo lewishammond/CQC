@@ -4,6 +4,7 @@ using Unity.GraphToolkit.Editor;
 using Unity.GraphToolkit.Editor.GraphVisualization;
 using UnityEditor;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace CQC.Game.AI.Utility.Debugging.Editor
 {
@@ -62,7 +63,7 @@ namespace CQC.Game.AI.Utility.Debugging.Editor
                 return;
 
             for (int i = 0; i < set.UtilityCount; i++)
-                PaintUtility(set.GetUtility(i), set.GetUtilityTrace(i));
+                PaintUtility(i, set.GetUtility(i), set.GetUtilityTrace(i));
             foreach (UtilityBrain brain in set.Brains)
                 PaintBrain(set, brain);
         }
@@ -82,14 +83,19 @@ namespace CQC.Game.AI.Utility.Debugging.Editor
             return m_Context != null;
         }
 
-        private void PaintUtility(Utility utility, UtilityScoreTrace trace)
+        private void PaintUtility(int index, Utility utility, UtilityScoreTrace trace)
         {
             if (utility == null || !m_Nodes.TryGetValue(utility.NodeId, out INode node))
                 return;
 
             bool blocked = trace.FailedPrecondition >= 0;
-            SetPreview(node.GetOutputPortByName(TypedNode.OutputPort), blocked ? "blocked" : Format(trace.Score));
-            SetFill(node, blocked ? 0f : trace.Score);
+            bool noTargets = trace.TargetCount == 0;
+            Object target = m_Agent.BrainSet.GetLastUtilityTarget(index);
+            string score = target != null ? $"{Format(trace.Score)} @ {target.name}" : Format(trace.Score);
+            SetPreview(node.GetOutputPortByName(TypedNode.OutputPort), noTargets ? "no targets" : blocked ? "blocked" : score);
+            SetFill(node, blocked || noTargets ? 0f : trace.Score);
+            if (utility.Targets != null && m_Nodes.TryGetValue(utility.TargetNodeId, out INode targetNode))
+                SetPreview(targetNode.GetOutputPortByName(TypedNode.OutputPort), $"{Mathf.Max(0, trace.TargetCount)} found");
 
             int nested = 0;
             for (int i = 0; i < trace.InputCount && i < utility.Inputs.Count; i++)
@@ -135,6 +141,8 @@ namespace CQC.Game.AI.Utility.Debugging.Editor
 
             BrainDecision current = brain.Current;
             string action = current.Action != null ? $" → {current.Action.name}" : string.Empty;
+            if (current.Target != null)
+                action += $" @ {current.Target.name}";
             SetPreview(options, current.HasWinner ? $"{current.OptionName}{action} {Format(current.Score)}" : "no winner");
 
             int winner = current.HasWinner ? current.Option : -1;

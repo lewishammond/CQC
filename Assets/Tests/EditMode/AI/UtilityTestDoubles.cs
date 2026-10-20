@@ -111,6 +111,25 @@ namespace CQC.Game.AI.Utility.Tests
         public IUtilityBrain GetBrain(UtilityBrainId id) => Set?.GetBrain(id);
     }
 
+    /// <summary>Returns the targets the test sets.</summary>
+    [Serializable]
+    public sealed class FakeTargetSource : IUtilityTargetSource
+    {
+        public readonly List<UnityEngine.Object> Targets = new();
+
+        public void GetTargets(IUtilityBrain brain, List<UnityEngine.Object> targets) => targets.AddRange(Targets);
+    }
+
+    /// <summary>Scores the brain's current target by looking it up in a table.</summary>
+    [Serializable]
+    public sealed class TargetScoreProvider : IUtilityValueProvider
+    {
+        public readonly Dictionary<UnityEngine.Object, float> Scores = new();
+
+        public float GetValue(IUtilityBrain brain) =>
+            brain.Target != null && Scores.TryGetValue(brain.Target, out float score) ? score : 0f;
+    }
+
     /// <summary>Builds graphs in code and cleans up the ScriptableObjects it made.</summary>
     public sealed class UtilityTestGraph : IDisposable
     {

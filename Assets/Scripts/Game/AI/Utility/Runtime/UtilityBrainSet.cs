@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Object = UnityEngine.Object;
 using Random = System.Random;
 
 namespace CQC.Game.AI.Utility
@@ -15,6 +16,9 @@ namespace CQC.Game.AI.Utility
         private readonly bool[] m_Due;
         private readonly Utility[] m_Utilities;
         private readonly UtilityScoreTrace[] m_UtilityTraces;
+        private readonly UtilityScoreTrace[] m_TargetTraces;
+        private readonly Object[] m_UtilityTargets;
+        private readonly List<Object> m_TargetBuffer = new();
         private readonly float[] m_UtilityScores;
         private readonly int[] m_ScoredStamp;
         private readonly List<IUtilityBrainObserver> m_Observers = new();
@@ -31,12 +35,16 @@ namespace CQC.Game.AI.Utility
             int utilityCount = graph.Utilities.Count;
             m_Utilities = new Utility[utilityCount];
             m_UtilityTraces = new UtilityScoreTrace[utilityCount];
+            m_TargetTraces = new UtilityScoreTrace[utilityCount];
+            m_UtilityTargets = new Object[utilityCount];
             m_UtilityScores = new float[utilityCount];
             m_ScoredStamp = new int[utilityCount];
             for (int i = 0; i < utilityCount; i++)
             {
                 m_Utilities[i] = graph.Utilities[i];
                 m_UtilityTraces[i] = UtilityScoreTrace.For(m_Utilities[i]);
+                if (m_Utilities[i]?.Targets != null)
+                    m_TargetTraces[i] = UtilityScoreTrace.For(m_Utilities[i]);
             }
 
             m_Brains = new UtilityBrain[graph.Brains.Count];
@@ -66,6 +74,9 @@ namespace CQC.Game.AI.Utility
         public UtilityScoreTrace GetUtilityTrace(int index) => m_UtilityTraces[index];
 
         public float GetLastUtilityScore(int index) => m_UtilityScores[index];
+
+        /// <summary>The best target from utility <paramref name="index"/>'s latest scoring, or null.</summary>
+        public Object GetLastUtilityTarget(int index) => index >= 0 && index < m_UtilityTargets.Length ? m_UtilityTargets[index] : null;
 
         public UtilityBrain GetBrain(UtilityBrainId id)
         {
@@ -177,12 +188,45 @@ namespace CQC.Game.AI.Utility
             UtilityScoreTrace trace = m_UtilityTraces[index];
             trace.Reset();
             Utility utility = m_Utilities[index];
-            float score = utility != null ? utility.Evaluate(requester, trace) : 0f;
+            m_UtilityTargets[index] = null;
+            float score = utility == null ? 0f
+                : utility.Targets != null ? ScoreTargets(index, utility, requester, trace)
+                : utility.Evaluate(requester, trace);
             if (float.IsNaN(score))
                 score = 0f;
             trace.Score = score;
             m_UtilityScores[index] = score;
             return score;
+        }
+
+        /// <summary>Scores a utility once per target, keeping the best target and its breakdown.</summary>
+        private float ScoreTargets(int index, Utility utility, UtilityBrain requester, UtilityScoreTrace trace)
+        {
+            m_TargetBuffer.Clear();
+            utility.Targets.GetTargets(requester, m_TargetBuffer);
+            UtilityScoreTrace candidate = m_TargetTraces[index];
+            float best = 0f;
+            int count = 0;
+            foreach (Object target in m_TargetBuffer)
+            {
+                if (target == null)
+                    continue;
+                candidate.Reset();
+                requester.BeginTarget(target);
+                float score = utility.Evaluate(requester, candidate);
+                if (float.IsNaN(score))
+                    score = 0f;
+                if (count++ == 0 || score > best)
+                {
+                    best = score;
+                    m_UtilityTargets[index] = target;
+                    trace.CopyFrom(candidate);
+                }
+            }
+            requester.EndTarget();
+            m_TargetBuffer.Clear();
+            trace.TargetCount = count;
+            return best;
         }
     }
 }

@@ -10,4 +10,7 @@ namespace CQC.Game.AI.Utility.Editor
 
     /// <summary>A Utility's output, wired into a Brain's Options.</summary>
     public sealed class UtilityLink { }
+
+    /// <summary>A Targets node's output, wired into a Utility's For Each.</summary>
+    public sealed class TargetLink { }
 }

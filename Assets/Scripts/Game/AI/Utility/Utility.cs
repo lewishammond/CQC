@@ -21,6 +21,8 @@ namespace CQC.Game.AI.Utility
         [SerializeField, HideInInspector] private UtilityActionId action;
         [SerializeField, HideInInspector] private Hash128 nodeId;
         [SerializeField, HideInInspector] private List<Hash128> requireNodeIds = new();
+        [SerializeReference, HideInInspector] private IUtilityTargetSource targets;
+        [SerializeField, HideInInspector] private Hash128 targetNodeId;
         [SerializeField, HideInInspector] private float commitTime;
         [SerializeField, HideInInspector] private float cooldown;
 
@@ -37,6 +39,19 @@ namespace CQC.Game.AI.Utility
         /// <summary>Graph node this utility was compiled from; lets the editor show live scores on the graph.</summary>
         public Hash128 NodeId => nodeId;
         public IReadOnlyList<Hash128> RequireNodeIds => requireNodeIds;
+
+        /// <summary>When set, the utility is scored once per target and keeps the best one.</summary>
+        public IUtilityTargetSource Targets => targets;
+
+        /// <summary>Graph node of <see cref="Targets"/>.</summary>
+        public Hash128 TargetNodeId => targetNodeId;
+
+        /// <summary>Set by the importer and by tests.</summary>
+        public void SetTargets(IUtilityTargetSource source, Hash128 node = default)
+        {
+            targets = source;
+            targetNodeId = node;
+        }
 
         /// <summary>Seconds this stays chosen once it wins, unless its score drops to 0.</summary>
         public float CommitTime => commitTime;

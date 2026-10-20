@@ -18,5 +18,11 @@ namespace CQC.Game.AI.Utility
 
         /// <summary>Seconds since this brain last evaluated.</summary>
         float DeltaTime { get; }
+
+        /// <summary>
+        /// While a utility with a For Each node is scored: the target being scored. Otherwise the current winner's
+        /// target, or null. Value and Precondition nodes read it to score "this enemy".
+        /// </summary>
+        UnityEngine.Object Target { get; }
     }
 }

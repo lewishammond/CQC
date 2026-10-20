@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using System.Reflection;
 using Unity.GraphToolkit.Editor;
 using UnityEngine;
 
@@ -19,6 +20,16 @@ namespace CQC.Game.AI.Utility.Editor
         public abstract string RuntimeTypeName { get; }
 
         public Type RuntimeType => GraphValues.ResolveType(RuntimeTypeName);
+
+        /// <summary>The runtime type's title from its attribute path, e.g. "Enemy Ships".</summary>
+        public string KindTitle
+        {
+            get
+            {
+                Type type = RuntimeType;
+                return type?.GetCustomAttribute<UtilityGraphTypeAttribute>()?.Title(type.Name) ?? type?.Name ?? GetType().Name;
+            }
+        }
 
         protected abstract Type OutputType { get; }
 
@@ -145,6 +156,19 @@ namespace CQC.Game.AI.Utility.Editor
     }
 
     /// <summary>
+    /// Base for generated Targets nodes, one per <see cref="UtilityTargetSourceAttribute"/> type (Enemy Ships…). Wired
+    /// into a Utility's For Each, the utility is scored once per target and picks the best.
+    /// </summary>
+    [Serializable]
+    public abstract class TargetSourceNode : TypedNode
+    {
+        protected override Type OutputType => typeof(TargetLink);
+
+        protected override Color Accent => UtilityAIGraphStyles.Targets;
+        protected override string OutputLabel => "Targets";
+    }
+
+    /// <summary>
     /// Base for Utility nodes: the built-in <see cref="GenericUtilityNode"/>, plus one generated node per
     /// <see cref="UtilityAttribute"/> class for utilities that override behaviour. Wire Value nodes into Inputs,
     /// Precondition nodes into Requires, and Out into one or more Brains. Action names what game code does when it
@@ -155,6 +179,7 @@ namespace CQC.Game.AI.Utility.Editor
     {
         public const string NameOption = "Name";
         public const string ActionPort = "Action";
+        public const string ForEachPort = "For Each";
         public const string InputsPort = "Inputs";
         public const string RequiresPort = "Requires";
         public const string WeightPort = "Weight";
@@ -192,6 +217,8 @@ namespace CQC.Game.AI.Utility.Editor
         {
             context.AddInputPort<UtilityActionId>(ActionPort)
                 .WithTooltip("What the agent does when this wins. Game code handles the action; several utilities can share one.").Build();
+            context.AddInputPort<TargetLink>(ForEachPort)
+                .WithTooltip("Optional Targets node. This utility is scored once per target and the best target wins with it.").Build();
             context.AddInputPort<ValueLink>(InputsPort).WithCapacity(PortCapacity.Multi)
                 .WithTooltip("Value nodes. Their scores are multiplied, so any input at 0 stops this option.").Build();
             context.AddInputPort<RequireLink>(RequiresPort).WithCapacity(PortCapacity.Multi)
@@ -214,6 +241,10 @@ namespace CQC.Game.AI.Utility.Editor
             var action = GraphValues.Read<UtilityActionId>(GetInputPortByName(ActionPort), null);
             float weight = GraphValues.Read(GetInputPortByName(WeightPort), 1f);
             string subtitle = action != null ? "→ " + action.name : "no action";
+            var targets = new System.Collections.Generic.List<IPort>();
+            GetInputPortByName(ForEachPort)?.GetConnectedPorts(targets);
+            if (targets.Count > 0 && targets[0].GetNode() is TargetSourceNode source)
+                subtitle += " · each " + source.KindTitle;
             if (!Mathf.Approximately(weight, 1f))
                 subtitle += " · ×" + weight.ToString("0.##", CultureInfo.InvariantCulture);
             float commit = GraphValues.Read(GetInputPortByName(CommitTimePort), 0f);

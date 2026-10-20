@@ -45,7 +45,7 @@ namespace CQC.Game.AI.Utility.Editor
 
             foreach (INode node in graph.GetNodes())
             {
-                if ((node is ValueNode || node is PreconditionNode || node is OperationNode) && !IsOutputWired(node))
+                if ((node is ValueNode || node is PreconditionNode || node is OperationNode || node is TargetSourceNode) && !IsOutputWired(node))
                     report.Warning($"'{NodeName(node)}' isn't wired into a utility, so it does nothing.", node);
             }
 
@@ -107,6 +107,14 @@ namespace CQC.Game.AI.Utility.Editor
                 report.Warning($"'{node.DisplayTitle}' has no Action, so game code can't act on it when it wins.", node);
             utility.Configure(node.DisplayTitle, inputs, requires, weight, action);
             utility.SetNodeIds(node.ID, requireIds);
+            List<IPort> targetSources = Sources(node, UtilityNode.ForEachPort);
+            if (targetSources.Count > 0 && targetSources[0].GetNode() is TargetSourceNode targetNode)
+            {
+                if (targetNode.CreateRuntime() is IUtilityTargetSource source)
+                    utility.SetTargets(source, targetNode.ID);
+                else
+                    report.Error($"Targets type '{targetNode.RuntimeTypeName}' is missing.", targetNode);
+            }
             float commit = GraphValues.Read(node.GetInputPortByName(UtilityNode.CommitTimePort), 0f);
             float cooldown = GraphValues.Read(node.GetInputPortByName(UtilityNode.CooldownPort), 0f);
             if (commit < 0f || cooldown < 0f)
