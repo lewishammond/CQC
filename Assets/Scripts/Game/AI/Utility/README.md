@@ -32,7 +32,7 @@ The graph warns (yellow) about things that are probably mistakes:
 - a Value, Precondition or Operation not wired into anything,
 - an Operation with no inputs (it always scores 0); an Operation wired into itself is an error,
 - a curve with a single point, or one that goes outside 0..1,
-- a negative Weight, Commit Time or Cooldown,
+- a negative Weight, Commit Time or Cooldown, or a Variety outside 0..1,
 - a Utility with no Action,
 - a Utility that declares `[UtilityUsesInputs(typeof(X))]` but has no X wired in.
 
@@ -69,10 +69,11 @@ Click a curve on a Value node to edit it. The default curve is a straight line f
 
 Inputs are multiplied, so one bad input pulls the whole score down. "Attack" with full ammo but no target in range shouldn't score well. Multiplying would normally punish utilities with more inputs, so the framework adds a correction for the number of inputs (the IAUS method). Override `Combine` in your utility class if you want something else (see Utility below).
 
-### Momentum and minimum score (on the Brain)
+### Momentum, minimum score and variety (on the Brain)
 
 - **Momentum 0.1**: the current winner gets ×1.1, so a challenger has to be clearly better before the brain switches. This stops jittering between two close options.
 - **Minimum Score 0.01**: if nothing reaches it, the brain has no winner (`HasWinner == false`).
+- **Variety 0**: always pick the best option. At **0.1**, any option within 10% of the best may be picked at random, so agents don't all act identically. The current winner stays while it is still in that range, so variety doesn't cause flip-flopping.
 
 ### Commit Time and Cooldown (on the Utility)
 

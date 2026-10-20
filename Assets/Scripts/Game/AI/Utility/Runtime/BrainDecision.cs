@@ -60,6 +60,8 @@ namespace CQC.Game.AI.Utility
         public bool OnCooldown;
         /// <summary>Kept winning because its Commit Time hasn't passed, though another option scored higher.</summary>
         public bool Committed;
+        /// <summary>Picked at random among the options close to the best (the brain's Variety).</summary>
+        public bool PickedForVariety;
     }
 
     /// <summary>Why a brain decided what it did. Preallocated and overwritten each evaluation.</summary>
@@ -96,6 +98,8 @@ namespace CQC.Game.AI.Utility
                     builder.Append(" (cooling down)");
                 if (option.Committed)
                     builder.Append(" (committed)");
+                if (option.PickedForVariety)
+                    builder.Append(" (variety pick)");
                 builder.AppendLine();
 
                 UtilityScoreTrace utility = brain.Set.GetUtilityTrace(option.Utility);

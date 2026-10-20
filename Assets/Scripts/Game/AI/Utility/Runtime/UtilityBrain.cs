@@ -102,6 +102,7 @@ namespace CQC.Game.AI.Utility
                 trace.MomentumApplied = applyMomentum;
                 trace.OnCooldown = onCooldown;
                 trace.Committed = false;
+                trace.PickedForVariety = false;
                 m_Scores[i] = final;
 
                 if (final >= Definition.MinimumScore && final > 0f && (winner < 0 || final > m_Scores[winner]))
@@ -113,6 +114,8 @@ namespace CQC.Game.AI.Utility
                 winner = previous;
                 Trace.Option(previous).Committed = true;
             }
+            else if (winner >= 0 && Definition.Variety > 0f)
+                winner = PickWithVariety(winner, previous);
 
             if (winner != previous)
             {
@@ -140,6 +143,38 @@ namespace CQC.Game.AI.Utility
                 frame,
                 winner != previous);
         }
+
+        /// <summary>
+        /// Picks at random between options scoring within Variety of the best. The current winner stays while it is
+        /// in that range, so variety changes the choice only when the brain would switch anyway.
+        /// </summary>
+        private int PickWithVariety(int best, int previous)
+        {
+            float floor = m_Scores[best] * (1f - Definition.Variety);
+            if (previous >= 0 && CanWin(previous) && m_Scores[previous] >= floor)
+                return previous;
+
+            int count = 0;
+            for (int i = 0; i < m_Scores.Length; i++)
+            {
+                if (CanWin(i) && m_Scores[i] >= floor)
+                    count++;
+            }
+            if (count <= 1)
+                return best;
+
+            int pick = Set.Random.Next(count);
+            for (int i = 0; i < m_Scores.Length; i++)
+            {
+                if (!CanWin(i) || m_Scores[i] < floor || pick-- > 0)
+                    continue;
+                Trace.Option(i).PickedForVariety = true;
+                return i;
+            }
+            return best;
+        }
+
+        private bool CanWin(int option) => m_Scores[option] > 0f && m_Scores[option] >= Definition.MinimumScore;
 
         /// <summary>The option stopped winning less than its utility's Cooldown ago.</summary>
         private bool IsCoolingDown(int option, float time)

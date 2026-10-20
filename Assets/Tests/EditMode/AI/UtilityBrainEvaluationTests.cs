@@ -89,6 +89,67 @@ namespace CQC.Game.AI.Utility.Tests
             Assert.That(brain.Current.OptionName, Is.EqualTo("A"));
         }
 
+        private UtilityBrain VarietyBrain(float variety, params FakeValueProvider[] values)
+        {
+            var options = new int[values.Length];
+            for (int i = 0; i < values.Length; i++)
+                options[i] = m_Graph.AddUtility(((char)('A' + i)).ToString(), UtilityTestGraph.Input(values[i]));
+            m_Graph.Brains.Add(new BrainDefinition(m_Graph.Id("Move"), options, momentum: 0f, variety: variety));
+            return m_Graph.Build(out _).Brains[0];
+        }
+
+        [Test]
+        public void Variety_PicksAmongCloseOptionsOnly()
+        {
+            var a = new FakeValueProvider(0.6f);
+            var b = new FakeValueProvider(0.5f);
+            var c = new FakeValueProvider(0.1f);
+            UtilityBrain brain = VarietyBrain(0.3f, a, b, c);
+
+            int picksA = 0, picksB = 0;
+            for (int i = 0; i < 100; i++)
+            {
+                a.Value = 0.6f; b.Value = 0.5f; c.Value = 0.1f;
+                brain.Set.EvaluateAll(i, i * 2);
+                if (brain.Current.Option == 0) picksA++;
+                if (brain.Current.Option == 1) picksB++;
+                Assert.That(brain.Current.Option, Is.Not.EqualTo(2), "C is far below the best.");
+
+                a.Value = b.Value = c.Value = 0f; // No winner, so the next pick is a fresh one.
+                brain.Set.EvaluateAll(i + 0.5f, i * 2 + 1);
+            }
+            Assert.That(picksA, Is.GreaterThan(10));
+            Assert.That(picksB, Is.GreaterThan(10));
+        }
+
+        [Test]
+        public void Variety_KeepsCurrentWinnerWhileItIsClose()
+        {
+            var a = new FakeValueProvider(0.6f);
+            var b = new FakeValueProvider(0.55f);
+            UtilityBrain brain = VarietyBrain(0.3f, a, b);
+            brain.Set.EvaluateAll(0f, 0);
+            int first = brain.Current.Option;
+            for (int i = 1; i < 20; i++)
+            {
+                brain.Set.EvaluateAll(i, i);
+                Assert.That(brain.Current.Option, Is.EqualTo(first));
+            }
+        }
+
+        [Test]
+        public void Variety_ZeroAlwaysPicksBest()
+        {
+            var a = new FakeValueProvider(0.6f);
+            var b = new FakeValueProvider(0.59f);
+            UtilityBrain brain = VarietyBrain(0f, a, b);
+            for (int i = 0; i < 20; i++)
+            {
+                brain.Set.EvaluateAll(i, i);
+                Assert.That(brain.Current.Option, Is.EqualTo(0));
+            }
+        }
+
         [Test]
         public void HighestScoreWins()
         {

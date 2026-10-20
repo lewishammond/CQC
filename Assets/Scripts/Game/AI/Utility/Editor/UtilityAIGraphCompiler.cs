@@ -184,12 +184,17 @@ namespace CQC.Game.AI.Utility.Editor
             if (options.Count == 0)
                 report.Warning("Brain has no utilities wired into it.", node);
 
+            float variety = GraphValues.Read(node.GetInputPortByName(BrainNode.VarietyPort), 0f);
+            if (variety < 0f || variety > 1f)
+                report.Warning($"Variety is {variety}; it must be 0..1 and will be clamped.", node);
+
             return new BrainDefinition(
                 id,
                 options,
                 GraphValues.Read(node.GetInputPortByName(BrainNode.MomentumPort), 0.1f),
                 GraphValues.Read(node.GetInputPortByName(BrainNode.MinimumScorePort), 0.01f),
-                GraphValues.Read(node.GetInputPortByName(BrainNode.TickIntervalPort), 0f)) { NodeId = node.ID };
+                GraphValues.Read(node.GetInputPortByName(BrainNode.TickIntervalPort), 0f),
+                variety) { NodeId = node.ID };
         }
 
         private static bool IsOutputWired(INode node)

@@ -302,6 +302,7 @@ namespace CQC.Game.AI.Utility.Editor
         public const string MomentumPort = "Momentum";
         public const string MinimumScorePort = "Minimum Score";
         public const string TickIntervalPort = "Tick Interval";
+        public const string VarietyPort = "Variety";
 
         protected override void OnDefinePorts(IPortDefinitionContext context)
         {
@@ -316,6 +317,9 @@ namespace CQC.Game.AI.Utility.Editor
                 .WithTooltip("Options below this never win.").Build();
             context.AddInputPort<float>(TickIntervalPort).WithDefaultValue(0f)
                 .WithTooltip("Seconds between evaluations; 0 = every frame. Agents can override.").Build();
+            context.AddInputPort<float>(VarietyPort).WithDefaultValue(0f)
+                .WithTooltip("0 = always the best option. 0.1 = any option within 10% of the best may be picked at random, " +
+                             "so agents look less robotic. 0..1.").Build();
         }
 
         /// <summary>Titles the node after its Brain Id ("Movement Brain") so several brains are easy to tell apart.</summary>
