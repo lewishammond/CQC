@@ -197,7 +197,8 @@ During Play, open `Window > CQC > AI > Utility AI Debugger` (or click the button
 - a **Why** breakdown: failed requirements, then each input's raw value → score, then momentum.
 
 **Show on Graph** (on by default) also draws the live scores onto the agent's graph while it's open:
-- each Value's output shows `raw → score`,
+- each Value's output shows `raw → score`, including Values feeding an Operation,
+- each Operation shows its merged score,
 - each Utility shows its score, or `blocked` when a requirement fails,
 - each Precondition shows `pass` / `fail`,
 - each Brain shows its winner.

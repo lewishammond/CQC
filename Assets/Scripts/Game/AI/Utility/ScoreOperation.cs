@@ -33,17 +33,39 @@ namespace CQC.Game.AI.Utility
         public ScoreOperationKind Kind => kind;
         public IReadOnlyList<UtilityInput> Inputs => inputs;
 
+        /// <summary>Inputs at every depth below this operation.</summary>
+        public int NestedCount
+        {
+            get
+            {
+                int count = inputs.Count;
+                foreach (UtilityInput input in inputs)
+                    count += input.NestedCount;
+                return count;
+            }
+        }
+
         /// <summary>The merged score; 0 with no inputs.</summary>
         public float GetValue(IUtilityBrain brain)
         {
+            int nested = 0;
+            return Evaluate(brain, null, ref nested);
+        }
+
+        /// <summary>The merged score, recording each input into <paramref name="owner"/>'s nested traces, depth first.</summary>
+        public float Evaluate(IUtilityBrain brain, UtilityScoreTrace owner, ref int nested)
+        {
             if (inputs.Count == 0)
                 return 0f;
-            var trace = new InputTrace();
-            float result = inputs[0].Evaluate(brain, ref trace);
-            for (int i = 1; i < inputs.Count; i++)
+            float result = 0f;
+            for (int i = 0; i < inputs.Count; i++)
             {
-                float score = inputs[i].Evaluate(brain, ref trace);
-                result = kind switch
+                int slot = nested++;
+                var scratch = new InputTrace();
+                float score = owner != null && slot < owner.NestedCapacity
+                    ? inputs[i].Evaluate(brain, ref owner.Nested(slot), owner, ref nested)
+                    : inputs[i].Evaluate(brain, ref scratch, owner, ref nested);
+                result = i == 0 ? score : kind switch
                 {
                     ScoreOperationKind.Min => Mathf.Min(result, score),
                     ScoreOperationKind.Max => Mathf.Max(result, score),

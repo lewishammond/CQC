@@ -79,8 +79,9 @@ namespace CQC.Game.AI.Utility
             }
 
             int count = Mathf.Min(inputs.Count, trace.InputCapacity);
+            int nested = 0;
             for (int i = 0; i < count; i++)
-                inputs[i].Evaluate(brain, ref trace.Input(i));
+                inputs[i].Evaluate(brain, ref trace.Input(i), trace, ref nested);
             trace.InputCount = count;
 
             float combined = Combine(brain, new UtilityInputs(inputs, trace.Inputs));

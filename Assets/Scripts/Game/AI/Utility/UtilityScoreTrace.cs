@@ -16,11 +16,25 @@ namespace CQC.Game.AI.Utility
     public sealed class UtilityScoreTrace
     {
         private readonly InputTrace[] m_Inputs;
+        private readonly InputTrace[] m_Nested;
 
-        public UtilityScoreTrace(int inputCapacity)
+        /// <param name="nestedCapacity">Inputs inside operations, depth first (see <see cref="UtilityInput.NestedCount"/>).</param>
+        public UtilityScoreTrace(int inputCapacity, int nestedCapacity = 0)
         {
             m_Inputs = new InputTrace[Math.Max(0, inputCapacity)];
+            m_Nested = new InputTrace[Math.Max(0, nestedCapacity)];
             Reset();
+        }
+
+        /// <summary>A trace sized for <paramref name="utility"/>'s inputs and the inputs inside its operations.</summary>
+        public static UtilityScoreTrace For(Utility utility)
+        {
+            if (utility == null)
+                return new UtilityScoreTrace(0);
+            int nested = 0;
+            foreach (UtilityInput input in utility.Inputs)
+                nested += input.NestedCount;
+            return new UtilityScoreTrace(utility.Inputs.Count, nested);
         }
 
         /// <summary>
@@ -40,6 +54,11 @@ namespace CQC.Game.AI.Utility
         public ref InputTrace Input(int index) => ref m_Inputs[index];
 
         public ReadOnlySpan<InputTrace> Inputs => new ReadOnlySpan<InputTrace>(m_Inputs, 0, InputCount);
+
+        public int NestedCapacity => m_Nested.Length;
+
+        /// <summary>An input inside an operation, in depth-first order of the utility's inputs.</summary>
+        public ref InputTrace Nested(int index) => ref m_Nested[index];
 
         public void Reset()
         {

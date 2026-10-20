@@ -22,6 +22,26 @@ namespace CQC.Game.AI.Utility.Tests
         }
 
         [Test]
+        public void UtilityTrace_RecordsInputsInsideOperations()
+        {
+            var inner = new UtilityInput(new ScoreOperation(ScoreOperationKind.Max, new[] { Fixed(0.1f), Fixed(0.6f) }));
+            var outer = new UtilityInput(new ScoreOperation(ScoreOperationKind.Min, new[] { inner, Fixed(0.9f) }));
+            var utility = new TestUtility();
+            utility.Configure("Nested", new[] { outer }, null);
+
+            UtilityScoreTrace trace = UtilityScoreTrace.For(utility);
+            Assert.That(trace.NestedCapacity, Is.EqualTo(4), "Max, its two inputs, and 0.9.");
+            utility.Evaluate(null, trace);
+
+            // Depth first: Max, 0.1, 0.6, then 0.9.
+            Assert.That(trace.Nested(0).Score, Is.EqualTo(0.6f).Within(1e-5f));
+            Assert.That(trace.Nested(1).Raw, Is.EqualTo(0.1f).Within(1e-5f));
+            Assert.That(trace.Nested(2).Raw, Is.EqualTo(0.6f).Within(1e-5f));
+            Assert.That(trace.Nested(3).Raw, Is.EqualTo(0.9f).Within(1e-5f));
+            Assert.That(trace.Input(0).Score, Is.EqualTo(0.6f).Within(1e-5f));
+        }
+
+        [Test]
         public void Operations_Nest()
         {
             var inner = new UtilityInput(new ScoreOperation(ScoreOperationKind.Max, new[] { Fixed(0.1f), Fixed(0.6f) }));

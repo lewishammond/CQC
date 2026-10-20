@@ -36,7 +36,7 @@ namespace CQC.Game.AI.Utility
             for (int i = 0; i < utilityCount; i++)
             {
                 m_Utilities[i] = graph.Utilities[i];
-                m_UtilityTraces[i] = new UtilityScoreTrace(m_Utilities[i]?.Inputs.Count ?? 0);
+                m_UtilityTraces[i] = UtilityScoreTrace.For(m_Utilities[i]);
             }
 
             m_Brains = new UtilityBrain[graph.Brains.Count];

@@ -91,14 +91,9 @@ namespace CQC.Game.AI.Utility.Debugging.Editor
             SetPreview(node.GetOutputPortByName(TypedNode.OutputPort), blocked ? "blocked" : Format(trace.Score));
             SetFill(node, blocked ? 0f : trace.Score);
 
+            int nested = 0;
             for (int i = 0; i < trace.InputCount && i < utility.Inputs.Count; i++)
-            {
-                if (!m_Nodes.TryGetValue(utility.Inputs[i].NodeId, out INode valueNode))
-                    continue;
-                InputTrace input = trace.Input(i);
-                SetPreview(valueNode.GetOutputPortByName(TypedNode.OutputPort), $"{Format(input.Raw)} → {Format(input.Score)}");
-                SetFill(valueNode, input.Score);
-            }
+                PaintInput(utility.Inputs[i], trace.Input(i), trace, ref nested);
 
             // Preconditions after the failing one were never checked this tick.
             for (int i = 0; i < utility.RequireNodeIds.Count; i++)
@@ -107,6 +102,26 @@ namespace CQC.Game.AI.Utility.Debugging.Editor
                     continue;
                 string state = !blocked || i < trace.FailedPrecondition ? "pass" : i == trace.FailedPrecondition ? "fail" : "—";
                 SetPreview(requireNode.GetOutputPortByName(TypedNode.OutputPort), state);
+            }
+        }
+
+        /// <summary>Paints an input, then the inputs inside it when it is an operation (same order as they were traced).</summary>
+        private void PaintInput(UtilityInput input, InputTrace value, UtilityScoreTrace trace, ref int nested)
+        {
+            if (m_Nodes.TryGetValue(input.NodeId, out INode node))
+            {
+                string text = input.Provider is ScoreOperation ? Format(value.Score) : $"{Format(value.Raw)} → {Format(value.Score)}";
+                SetPreview(node.GetOutputPortByName(TypedNode.OutputPort), text);
+                SetFill(node, value.Score);
+            }
+            if (!(input.Provider is ScoreOperation operation))
+                return;
+            foreach (UtilityInput child in operation.Inputs)
+            {
+                int slot = nested++;
+                if (slot >= trace.NestedCapacity)
+                    return;
+                PaintInput(child, trace.Nested(slot), trace, ref nested);
             }
         }
 

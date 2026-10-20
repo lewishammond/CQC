@@ -36,9 +36,20 @@ namespace CQC.Game.AI.Utility
         /// <summary>Straight line 0→0, 1→1: values already in 0..1 pass through unchanged.</summary>
         public static AnimationCurve DefaultCurve() => AnimationCurve.Linear(0f, 0f, 1f, 1f);
 
+        /// <summary>Inputs inside operations below this one, counted depth first.</summary>
+        public int NestedCount => provider is ScoreOperation operation ? operation.NestedCount : 0;
+
         public float Evaluate(IUtilityBrain brain, ref InputTrace trace)
         {
-            float raw = provider != null ? provider.GetValue(brain) : 0f;
+            int nested = 0;
+            return Evaluate(brain, ref trace, null, ref nested);
+        }
+
+        /// <summary>As above; an operation also records its own inputs into <paramref name="owner"/>'s nested traces.</summary>
+        public float Evaluate(IUtilityBrain brain, ref InputTrace trace, UtilityScoreTrace owner, ref int nested)
+        {
+            float raw = provider is ScoreOperation operation ? operation.Evaluate(brain, owner, ref nested)
+                : provider != null ? provider.GetValue(brain) : 0f;
             float unclamped = HasCurve ? curve.Evaluate(raw) : raw;
             ScoreRange.Assert(unclamped, Label, HasCurve ? "curve output" : "value (no curve)");
             float score = Mathf.Clamp01(unclamped);
