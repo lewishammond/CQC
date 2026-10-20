@@ -158,6 +158,8 @@ namespace CQC.Game.AI.Utility.Editor
         public const string InputsPort = "Inputs";
         public const string RequiresPort = "Requires";
         public const string WeightPort = "Weight";
+        public const string CommitTimePort = "Commit Time";
+        public const string CooldownPort = "Cooldown";
 
         /// <summary>Title used while Name is empty. Generated from the attribute path.</summary>
         public abstract string DefaultTitle { get; }
@@ -196,6 +198,10 @@ namespace CQC.Game.AI.Utility.Editor
                 .WithTooltip("Precondition nodes. All must pass or this option scores 0.").Build();
             context.AddInputPort<float>(WeightPort).WithDefaultValue(1f)
                 .WithTooltip("Multiplies the score. Above 1 favours this option over others, below 1 makes it a fallback.").Build();
+            context.AddInputPort<float>(CommitTimePort).WithDefaultValue(0f)
+                .WithTooltip("Seconds this keeps winning once it wins, even if something else scores higher (unless it drops to 0). 0 = off.").Build();
+            context.AddInputPort<float>(CooldownPort).WithDefaultValue(0f)
+                .WithTooltip("Seconds after this stops winning before it can win again. 0 = off.").Build();
         }
 
         /// <summary>Title from Name; subtitle: the action, plus the weight when it isn't 1, e.g. "→ Flee · ×0.2".</summary>
@@ -210,6 +216,12 @@ namespace CQC.Game.AI.Utility.Editor
             string subtitle = action != null ? "→ " + action.name : "no action";
             if (!Mathf.Approximately(weight, 1f))
                 subtitle += " · ×" + weight.ToString("0.##", CultureInfo.InvariantCulture);
+            float commit = GraphValues.Read(GetInputPortByName(CommitTimePort), 0f);
+            float cooldown = GraphValues.Read(GetInputPortByName(CooldownPort), 0f);
+            if (commit > 0f)
+                subtitle += " · commit " + commit.ToString("0.##", CultureInfo.InvariantCulture) + "s";
+            if (cooldown > 0f)
+                subtitle += " · cooldown " + cooldown.ToString("0.##", CultureInfo.InvariantCulture) + "s";
             if (Subtitle != subtitle)
                 Subtitle = subtitle;
         }

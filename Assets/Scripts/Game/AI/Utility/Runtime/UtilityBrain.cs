@@ -6,6 +6,8 @@ namespace CQC.Game.AI.Utility
     public sealed class UtilityBrain : IUtilityBrain
     {
         private readonly float[] m_Scores;
+        private readonly float[] m_StoppedWinningAt;
+        private float m_WinnerSince;
         private BrainDecision m_Pending;
         private float m_LastEvaluationTime = float.NaN;
 
@@ -15,6 +17,8 @@ namespace CQC.Game.AI.Utility
             Index = index;
             Definition = definition;
             m_Scores = new float[definition.Options.Count];
+            m_StoppedWinningAt = new float[definition.Options.Count];
+            Array.Fill(m_StoppedWinningAt, float.NegativeInfinity);
             Trace = new BrainTrace(definition.Options.Count);
             Current = BrainDecision.None;
         }
@@ -89,16 +93,32 @@ namespace CQC.Game.AI.Utility
 
                 float utilityScore = Set.ScoreUtility(utility, this);
                 bool applyMomentum = i == previous && momentum > 0f && utilityScore > 0f;
-                float final = applyMomentum ? utilityScore * (1f + momentum) : utilityScore;
+                bool onCooldown = i != previous && IsCoolingDown(i, time);
+                float final = onCooldown ? 0f : applyMomentum ? utilityScore * (1f + momentum) : utilityScore;
 
                 trace.Utility = utility;
                 trace.UtilityScore = utilityScore;
                 trace.FinalScore = final;
                 trace.MomentumApplied = applyMomentum;
+                trace.OnCooldown = onCooldown;
+                trace.Committed = false;
                 m_Scores[i] = final;
 
                 if (final >= Definition.MinimumScore && final > 0f && (winner < 0 || final > m_Scores[winner]))
                     winner = i;
+            }
+
+            if (previous >= 0 && winner != previous && IsCommitted(previous, time))
+            {
+                winner = previous;
+                Trace.Option(previous).Committed = true;
+            }
+
+            if (winner != previous)
+            {
+                if (previous >= 0)
+                    m_StoppedWinningAt[previous] = time;
+                m_WinnerSince = time;
             }
 
             int runnerUp = -1;
@@ -119,6 +139,21 @@ namespace CQC.Game.AI.Utility
                 time,
                 frame,
                 winner != previous);
+        }
+
+        /// <summary>The option stopped winning less than its utility's Cooldown ago.</summary>
+        private bool IsCoolingDown(int option, float time)
+        {
+            Utility utility = Set.GetUtility(Definition.Options[option]);
+            return utility != null && utility.Cooldown > 0f && time - m_StoppedWinningAt[option] < utility.Cooldown;
+        }
+
+        /// <summary>The current winner has won for less than its Commit Time and still scores above 0.</summary>
+        private bool IsCommitted(int option, float time)
+        {
+            Utility utility = Set.GetUtility(Definition.Options[option]);
+            return utility != null && utility.CommitTime > 0f && m_Scores[option] > 0f
+                   && time - m_WinnerSince < utility.CommitTime;
         }
 
         internal bool Publish(float time)

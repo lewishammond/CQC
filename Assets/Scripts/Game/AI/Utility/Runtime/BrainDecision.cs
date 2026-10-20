@@ -56,6 +56,10 @@ namespace CQC.Game.AI.Utility
         /// <summary>After momentum; the value compared to pick the winner.</summary>
         public float FinalScore;
         public bool MomentumApplied;
+        /// <summary>Scored 0 because it stopped winning less than its Cooldown ago.</summary>
+        public bool OnCooldown;
+        /// <summary>Kept winning because its Commit Time hasn't passed, though another option scored higher.</summary>
+        public bool Committed;
     }
 
     /// <summary>Why a brain decided what it did. Preallocated and overwritten each evaluation.</summary>
@@ -88,6 +92,10 @@ namespace CQC.Game.AI.Utility
                     .Append(" = ").Append(option.FinalScore.ToString("0.###"));
                 if (option.MomentumApplied)
                     builder.Append(" +momentum");
+                if (option.OnCooldown)
+                    builder.Append(" (cooling down)");
+                if (option.Committed)
+                    builder.Append(" (committed)");
                 builder.AppendLine();
 
                 UtilityScoreTrace utility = brain.Set.GetUtilityTrace(option.Utility);

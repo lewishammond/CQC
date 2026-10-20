@@ -21,6 +21,8 @@ namespace CQC.Game.AI.Utility
         [SerializeField, HideInInspector] private UtilityActionId action;
         [SerializeField, HideInInspector] private Hash128 nodeId;
         [SerializeField, HideInInspector] private List<Hash128> requireNodeIds = new();
+        [SerializeField, HideInInspector] private float commitTime;
+        [SerializeField, HideInInspector] private float cooldown;
 
         /// <summary>Shown in the debugger and in <see cref="BrainDecision.OptionName"/>.</summary>
         public string Name => string.IsNullOrEmpty(displayName) ? GetType().Name : displayName;
@@ -35,6 +37,19 @@ namespace CQC.Game.AI.Utility
         /// <summary>Graph node this utility was compiled from; lets the editor show live scores on the graph.</summary>
         public Hash128 NodeId => nodeId;
         public IReadOnlyList<Hash128> RequireNodeIds => requireNodeIds;
+
+        /// <summary>Seconds this stays chosen once it wins, unless its score drops to 0.</summary>
+        public float CommitTime => commitTime;
+
+        /// <summary>Seconds after it stops winning before it can win again.</summary>
+        public float Cooldown => cooldown;
+
+        /// <summary>Set by the importer and by tests. Negative values become 0.</summary>
+        public void SetTiming(float commit, float newCooldown)
+        {
+            commitTime = Mathf.Max(0f, commit);
+            cooldown = Mathf.Max(0f, newCooldown);
+        }
 
         /// <summary>Set by the importer, parallel to <see cref="Requires"/>.</summary>
         public void SetNodeIds(Hash128 node, IEnumerable<Hash128> requireNodes)

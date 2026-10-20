@@ -107,6 +107,11 @@ namespace CQC.Game.AI.Utility.Editor
                 report.Warning($"'{node.DisplayTitle}' has no Action, so game code can't act on it when it wins.", node);
             utility.Configure(node.DisplayTitle, inputs, requires, weight, action);
             utility.SetNodeIds(node.ID, requireIds);
+            float commit = GraphValues.Read(node.GetInputPortByName(UtilityNode.CommitTimePort), 0f);
+            float cooldown = GraphValues.Read(node.GetInputPortByName(UtilityNode.CooldownPort), 0f);
+            if (commit < 0f || cooldown < 0f)
+                report.Warning($"'{node.DisplayTitle}' Commit Time and Cooldown must not be negative; treated as 0.", node);
+            utility.SetTiming(commit, cooldown);
             return utility;
         }
 

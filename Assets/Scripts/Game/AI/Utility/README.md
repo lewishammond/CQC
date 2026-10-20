@@ -32,7 +32,7 @@ The graph warns (yellow) about things that are probably mistakes:
 - a Value, Precondition or Operation not wired into anything,
 - an Operation with no inputs (it always scores 0); an Operation wired into itself is an error,
 - a curve with a single point, or one that goes outside 0..1,
-- a negative Weight,
+- a negative Weight, Commit Time or Cooldown,
 - a Utility with no Action,
 - a Utility that declares `[UtilityUsesInputs(typeof(X))]` but has no X wired in.
 
@@ -73,6 +73,13 @@ Inputs are multiplied, so one bad input pulls the whole score down. "Attack" wit
 
 - **Momentum 0.1**: the current winner gets ×1.1, so a challenger has to be clearly better before the brain switches. This stops jittering between two close options.
 - **Minimum Score 0.01**: if nothing reaches it, the brain has no winner (`HasWinner == false`).
+
+### Commit Time and Cooldown (on the Utility)
+
+- **Commit Time 2**: once this utility wins, it keeps winning for at least 2 seconds, even if something else scores higher. It only lets go early if its own score drops to 0. Use it for things that look silly when interrupted, like a dodge roll.
+- **Cooldown 5**: after this utility stops winning, it can't win again for 5 seconds. Use it for things that shouldn't repeat back to back, like a taunt.
+
+Both are 0 (off) by default. The Utility's subtitle shows them, e.g. `→ Dodge · commit 2s`.
 
 Use the **Utility AI Debugger** to see live scores and why a utility won.
 

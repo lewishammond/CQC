@@ -31,6 +31,65 @@ namespace CQC.Game.AI.Utility.Tests
         }
 
         [Test]
+        public void CommitTime_KeepsWinnerUntilItPasses()
+        {
+            UtilityBrain brain = SingleBrain(out FakeValueProvider a, out FakeValueProvider b);
+            m_Graph.Utilities[0].SetTiming(1f, 0f);
+            brain = m_Graph.Build(out _).Brains[0];
+            a.Value = 0.6f;
+            b.Value = 0.2f;
+            brain.Set.EvaluateAll(0f, 0);
+            Assert.That(brain.Current.OptionName, Is.EqualTo("A"));
+
+            b.Value = 0.9f;
+            brain.Set.EvaluateAll(0.5f, 1);
+            Assert.That(brain.Current.OptionName, Is.EqualTo("A"), "Still inside the 1 s commit.");
+            Assert.That(brain.Trace.Option(0).Committed, Is.True);
+
+            brain.Set.EvaluateAll(1.1f, 2);
+            Assert.That(brain.Current.OptionName, Is.EqualTo("B"));
+        }
+
+        [Test]
+        public void CommitTime_EndsEarlyWhenScoreDropsToZero()
+        {
+            UtilityBrain brain = SingleBrain(out FakeValueProvider a, out FakeValueProvider b);
+            m_Graph.Utilities[0].SetTiming(10f, 0f);
+            brain = m_Graph.Build(out _).Brains[0];
+            a.Value = 0.6f;
+            b.Value = 0.2f;
+            brain.Set.EvaluateAll(0f, 0);
+
+            a.Value = 0f;
+            brain.Set.EvaluateAll(0.5f, 1);
+            Assert.That(brain.Current.OptionName, Is.EqualTo("B"));
+        }
+
+        [Test]
+        public void Cooldown_BlocksRecentWinner()
+        {
+            UtilityBrain brain = SingleBrain(out FakeValueProvider a, out FakeValueProvider b);
+            m_Graph.Utilities[0].SetTiming(0f, 2f);
+            brain = m_Graph.Build(out _).Brains[0];
+            a.Value = 0.6f;
+            b.Value = 0.2f;
+            brain.Set.EvaluateAll(0f, 0);
+            Assert.That(brain.Current.OptionName, Is.EqualTo("A"));
+
+            b.Value = 0.9f;
+            brain.Set.EvaluateAll(1f, 1);
+            Assert.That(brain.Current.OptionName, Is.EqualTo("B"), "A stops winning at t=1.");
+
+            b.Value = 0.3f;
+            brain.Set.EvaluateAll(2f, 2);
+            Assert.That(brain.Current.OptionName, Is.EqualTo("B"), "A is cooling down until t=3.");
+            Assert.That(brain.Trace.Option(0).OnCooldown, Is.True);
+
+            brain.Set.EvaluateAll(3.1f, 3);
+            Assert.That(brain.Current.OptionName, Is.EqualTo("A"));
+        }
+
+        [Test]
         public void HighestScoreWins()
         {
             UtilityBrain brain = SingleBrain(out FakeValueProvider a, out FakeValueProvider b);

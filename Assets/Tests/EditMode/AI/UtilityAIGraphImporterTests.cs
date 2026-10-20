@@ -131,7 +131,7 @@ namespace CQC.Game.AI.Utility.Tests
             var graph = GraphDatabase.CreateGraph<UtilityAIGraph>(GraphPath);
             var utility = Add<TestUtilityNode>(graph);
             Assert.That(utility.GetInputPorts().Select(p => p.Name),
-                Is.EquivalentTo(new[] { UtilityNode.ActionPort, UtilityNode.InputsPort, UtilityNode.RequiresPort, UtilityNode.WeightPort }));
+                Is.EquivalentTo(new[] { UtilityNode.ActionPort, UtilityNode.InputsPort, UtilityNode.RequiresPort, UtilityNode.WeightPort, UtilityNode.CommitTimePort, UtilityNode.CooldownPort }));
         }
 
         [Test]
