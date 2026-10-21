@@ -155,7 +155,7 @@ public sealed class TargetInSight : TargetPrecondition<ShipHealth>
 
 If there is no target, or it isn't a `T`, a TargetValue scores 0 and a TargetPrecondition fails.
 
-On the graph these nodes are lavender with a lock-on icon (corner brackets around a dot), and their subtitle starts with **per target** (e.g. "per target · 10–45 · peak at 25"). Everything else is the same for every target. A plain Value like Health is read once per target and gives the same number each time. The graph warns when a utility has per-target nodes but no For Each, or has For Each with no per-target nodes.
+On the graph these nodes and their wires are lavender, the nodes have a lock-on icon (corner brackets around a dot), and their subtitle starts with **per target** (e.g. "per target · 10–45 · peak at 25"). Everything else is the same for every target. A plain Value like Health is read once per target and gives the same number each time. The graph warns when a utility has per-target nodes but no For Each, or has For Each with no per-target nodes.
 
 How it works, each time the brain evaluates:
 1. The utility asks its Targets node for the current list.

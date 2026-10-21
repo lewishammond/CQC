@@ -74,7 +74,7 @@ namespace CQC.Game.AI.Utility.Editor
     {
         public const string CurveOption = "Curve";
 
-        protected override Type OutputType => typeof(ValueLink);
+        protected override Type OutputType => ReadsTarget ? typeof(PerTargetValueLink) : typeof(ValueLink);
 
         protected override Color Accent => ReadsTarget ? UtilityAIGraphStyles.PerTarget : UtilityAIGraphStyles.Value;
         protected override string OutputLabel => "Score";
@@ -157,7 +157,7 @@ namespace CQC.Game.AI.Utility.Editor
     [Serializable]
     public abstract class PreconditionNode : TypedNode
     {
-        protected override Type OutputType => typeof(RequireLink);
+        protected override Type OutputType => ReadsTarget ? typeof(PerTargetRequireLink) : typeof(RequireLink);
 
         protected override Color Accent => ReadsTarget ? UtilityAIGraphStyles.PerTarget : UtilityAIGraphStyles.Precondition;
         protected override string OutputLabel => "Pass";

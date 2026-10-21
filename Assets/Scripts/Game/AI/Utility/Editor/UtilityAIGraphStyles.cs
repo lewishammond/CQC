@@ -36,6 +36,9 @@ namespace CQC.Game.AI.Utility.Editor
             Register(typeof(RequireLink), AssetDatabase.LoadAssetAtPath<Texture2D>(PreconditionIcon), Precondition);
             Register(typeof(UtilityLink), AssetDatabase.LoadAssetAtPath<Texture2D>(UtilityIcon), Utility);
             Register(typeof(TargetLink), AssetDatabase.LoadAssetAtPath<Texture2D>(TargetsIcon), Targets);
+            Texture2D perTargetIcon = AssetDatabase.LoadAssetAtPath<Texture2D>(PerTargetIcon);
+            Register(typeof(PerTargetValueLink), perTargetIcon, PerTarget);
+            Register(typeof(PerTargetRequireLink), perTargetIcon, PerTarget);
         }
     }
 }

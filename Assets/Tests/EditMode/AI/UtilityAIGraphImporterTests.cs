@@ -288,6 +288,10 @@ namespace CQC.Game.AI.Utility.Tests
             Assert.That(targetValue.DefaultColor, Is.EqualTo(UtilityAIGraphStyles.PerTarget));
             Assert.That(targetPrecondition.DefaultColor, Is.EqualTo(UtilityAIGraphStyles.PerTarget));
             Assert.That(plainValue.DefaultColor, Is.EqualTo(UtilityAIGraphStyles.Value));
+            Assert.That(targetValue.GetOutputPortByName(TypedNode.OutputPort).DataType, Is.EqualTo(typeof(PerTargetValueLink)),
+                "Own wire type, so the wire is coloured like the node.");
+            Assert.That(targetPrecondition.GetOutputPortByName(TypedNode.OutputPort).DataType, Is.EqualTo(typeof(PerTargetRequireLink)));
+            Assert.That(plainValue.GetOutputPortByName(TypedNode.OutputPort).DataType, Is.EqualTo(typeof(ValueLink)));
         }
 
         [Test]
