@@ -313,7 +313,7 @@ namespace CQC.Game.AI.Utility.Tests
         public void Curve_MapsRawValueToScore()
         {
             // Speed 30 on a 0..40 curve from 1 down to 0: the faster, the less it wants to shoot.
-            var curve = AnimationCurve.Linear(0f, 1f, 40f, 0f);
+            var curve = PointsResponseCurve.Linear(0f, 1f, 40f, 0f);
             int shoot = m_Graph.AddUtility("Shoot", new UtilityInput(new FakeValueProvider(30f), curve));
             m_Graph.Brains.Add(new BrainDefinition(m_Graph.Id("Shoot"), new[] { shoot }));
             UtilityBrainSet set = m_Graph.Build(out _);

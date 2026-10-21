@@ -112,7 +112,7 @@ namespace CQC.Game.AI.Utility.Tests
             AssetDatabase.CreateAsset(action, Folder + "/Flee.asset");
             utility.GetInputPortByName(UtilityNode.ActionPort).TrySetValue(action);
             value.GetInputPortByName(TypedNode.FieldPrefix + nameof(FakeValueProvider.Value)).TrySetValue(0.25f);
-            value.SetCurve(AnimationCurve.Linear(0f, 1f, 1f, 0f));
+            value.SetCurve(PointsResponseCurve.Linear(0f, 1f, 1f, 0f));
 
             graph.Connect(value.GetOutputPortByName(TypedNode.OutputPort), utility.GetInputPortByName(UtilityNode.InputsPort));
             graph.Connect(precondition.GetOutputPortByName(TypedNode.OutputPort), utility.GetInputPortByName(UtilityNode.RequiresPort));
@@ -187,13 +187,13 @@ namespace CQC.Game.AI.Utility.Tests
             var graph = GraphDatabase.CreateGraph<UtilityAIGraph>(GraphPath);
             var utility = Add<TestUtilityNode>(graph);
             var value = Add<TestValueNode>(graph);
-            value.SetCurve(new AnimationCurve(new Keyframe(0f, 0.5f)));
+            value.SetCurve(new PointsResponseCurve(new Keyframe(0f, 0.5f)));
             graph.Connect(value.GetOutputPortByName(TypedNode.OutputPort), utility.GetInputPortByName(UtilityNode.InputsPort));
 
             var report = new CollectingReport();
             UtilityAIGraphCompiler.Compile(graph, report);
 
-            Assert.That(report.Warnings, Has.Some.Contains("single point"));
+            Assert.That(report.Warnings, Has.Some.Contains("same score"));
         }
 
         [Test]
@@ -500,17 +500,17 @@ namespace CQC.Game.AI.Utility.Tests
         [TestCase(0f, 0.5f, 1f, 0.5f, "0–1 · flat")]
         public void CurveDescription_NamesRangeAndShape(float x0, float y0, float x1, float y1, string expected)
         {
-            Assert.That(ValueNode.Describe(AnimationCurve.Linear(x0, y0, x1, y1)), Is.EqualTo(expected));
+            Assert.That(PointsResponseCurve.Linear(x0, y0, x1, y1).Describe(), Is.EqualTo(expected));
         }
 
         [Test]
         public void CurveDescription_FindsPeakAndDip()
         {
-            var hump = new AnimationCurve(new Keyframe(0f, 0f), new Keyframe(25f, 1f), new Keyframe(50f, 0f));
-            var dip = new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(10f, 0f), new Keyframe(20f, 1f));
-            Assert.That(ValueNode.Describe(hump), Is.EqualTo("0–50 · peak at 25"));
-            Assert.That(ValueNode.Describe(dip), Is.EqualTo("0–20 · dip at 10"));
-            Assert.That(ValueNode.Describe(null), Is.EqualTo("as is"));
+            var hump = new PointsResponseCurve(new Keyframe(0f, 0f), new Keyframe(25f, 1f), new Keyframe(50f, 0f));
+            var dip = new PointsResponseCurve(new Keyframe(0f, 1f), new Keyframe(10f, 0f), new Keyframe(20f, 1f));
+            Assert.That(hump.Describe(), Is.EqualTo("0–50 · peak at 25"));
+            Assert.That(dip.Describe(), Is.EqualTo("0–20 · dip at 10"));
+            Assert.That(new PointsResponseCurve().Describe(), Is.EqualTo("as is"));
         }
     }
 }

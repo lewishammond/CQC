@@ -72,7 +72,7 @@ namespace CQC.Game.AI.Utility.Editor
     [Serializable]
     public abstract class ValueNode : TypedNode
     {
-        public const string CurveOption = "Curve";
+        public const string CurveOption = "Response Curve";
 
         protected override Type OutputType => ReadsTarget ? typeof(PerTargetValueLink) : typeof(ValueLink);
 
@@ -86,71 +86,32 @@ namespace CQC.Game.AI.Utility.Editor
         {
             if (!HasCurve)
                 return;
-            context.AddOption<AnimationCurve>(CurveOption).WithDefaultValue(UtilityInput.DefaultCurve())
+            context.AddOption<ResponseCurveSlot>(CurveOption).WithDefaultValue(new ResponseCurveSlot(ResponseCurves.Default()))
                 .WithTooltip("X: the raw value. Y: how much this value makes the utility want to win (0 = never, 1 = fully). " +
                              "The default line passes 0..1 values through.").Build();
         }
 
-        public AnimationCurve Curve => GraphValues.ReadOption<AnimationCurve>(this, CurveOption, null) ?? UtilityInput.DefaultCurve();
+        public IResponseCurve Curve => GraphValues.ReadOption<ResponseCurveSlot>(this, CurveOption, null)?.Curve ?? ResponseCurves.Default();
 
-        /// <summary>Replaces the curve's keys. Copies in place: Graph Toolkit options reject a new curve instance.</summary>
-        public void SetCurve(AnimationCurve curve)
+        /// <summary>Replaces the node's curve with a copy of <paramref name="curve"/>.</summary>
+        public void SetCurve(IResponseCurve curve)
         {
-            AnimationCurve stored = GraphValues.ReadOption<AnimationCurve>(this, CurveOption, null);
-            if (stored != null)
-                stored.keys = curve.keys;
+            INodeOption option = GetNodeOptionByName(CurveOption);
+            option?.TrySetValue(new ResponseCurveSlot(curve.Clone()));
         }
 
         public UtilityInput CreateInput() =>
-            new UtilityInput(CreateRuntime() as IUtilityValueProvider, HasCurve ? new AnimationCurve(Curve.keys) : null) { NodeId = ID };
+            new UtilityInput(CreateRuntime() as IUtilityValueProvider, HasCurve ? Curve.Clone() : null) { NodeId = ID };
 
         /// <summary>Header subtitle summarising the curve, e.g. "per target · 0–50 · falling".</summary>
         public void RefreshHeader()
         {
-            string subtitle = HasCurve ? Describe(Curve) : "as is";
+            string subtitle = HasCurve ? Curve.Describe() : "as is";
             if (ReadsTarget)
                 subtitle = PerTargetLabel + " · " + subtitle;
             if (Subtitle != subtitle)
                 Subtitle = subtitle;
         }
-
-        /// <summary>The curve's X range and shape: rising, falling, peak at X, dip at X or flat.</summary>
-        public static string Describe(AnimationCurve curve)
-        {
-            if (curve == null || curve.length == 0)
-                return "as is";
-            float start = curve[0].time;
-            float end = curve[curve.length - 1].time;
-            string range = $"{Number(start)}–{Number(end)}";
-            if (curve.length == 1 || end <= start)
-                return $"{range} · flat";
-
-            const int Samples = 32;
-            const float Tolerance = 0.05f;
-            float first = curve.Evaluate(start);
-            float last = curve.Evaluate(end);
-            float min = first, max = first, minAt = start, maxAt = start;
-            for (int i = 1; i <= Samples; i++)
-            {
-                float x = Mathf.Lerp(start, end, i / (float)Samples);
-                float y = curve.Evaluate(x);
-                if (y > max) { max = y; maxAt = x; }
-                if (y < min) { min = y; minAt = x; }
-            }
-
-            string shape;
-            if (max - min < Tolerance)
-                shape = "flat";
-            else if (max > first + Tolerance && max > last + Tolerance)
-                shape = $"peak at {Number(maxAt)}";
-            else if (min < first - Tolerance && min < last - Tolerance)
-                shape = $"dip at {Number(minAt)}";
-            else
-                shape = last > first ? "rising" : "falling";
-            return $"{range} · {shape}";
-        }
-
-        private static string Number(float value) => value.ToString("0.##", CultureInfo.InvariantCulture);
     }
 
     /// <summary>Base for generated Precondition nodes, one per <see cref="UtilityPreconditionAttribute"/> type.</summary>

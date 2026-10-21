@@ -6,35 +6,32 @@ namespace CQC.Game.AI.Utility
     /// <summary>
     /// A value node as wired into a utility: the provider's raw value goes through the curve to become a 0..1 score.
     /// The curve's X axis is the raw value (so a speed curve can run 0..40) and its Y axis is the score. Without a
-    /// curve the raw value is the score.
+    /// curve the raw value is the score. Any <see cref="IResponseCurve"/> works.
     /// </summary>
     [Serializable]
     public sealed class UtilityInput
     {
         [SerializeReference] private IUtilityValueProvider provider;
-        [SerializeField] private AnimationCurve curve = DefaultCurve();
+        [SerializeReference] private IResponseCurve curve = ResponseCurves.Default();
         [SerializeField, HideInInspector] private Hash128 nodeId;
 
         public UtilityInput() { }
 
         /// <param name="curve">Null for no curve: the raw value is the score.</param>
-        public UtilityInput(IUtilityValueProvider provider, AnimationCurve curve = null)
+        public UtilityInput(IUtilityValueProvider provider, IResponseCurve curve = null)
         {
             this.provider = provider;
             this.curve = curve;
         }
 
         public IUtilityValueProvider Provider => provider;
-        /// <summary>The response curve, or null/empty when the value is used directly.</summary>
-        public AnimationCurve Curve => curve;
-        public bool HasCurve => curve != null && curve.length > 0;
+        /// <summary>The response curve, or null when the value is used directly.</summary>
+        public IResponseCurve Curve => curve;
+        public bool HasCurve => curve != null;
         public string Label => provider != null ? provider.GetType().Name : "(none)";
 
         /// <summary>Graph node this input was compiled from; set by the importer.</summary>
         public Hash128 NodeId { get => nodeId; set => nodeId = value; }
-
-        /// <summary>Straight line 0→0, 1→1: values already in 0..1 pass through unchanged.</summary>
-        public static AnimationCurve DefaultCurve() => AnimationCurve.Linear(0f, 0f, 1f, 1f);
 
         /// <summary>Inputs inside operations below this one, counted depth first.</summary>
         public int NestedCount => provider is ScoreOperation operation ? operation.NestedCount : 0;

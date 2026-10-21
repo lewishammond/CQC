@@ -266,9 +266,9 @@ namespace CQC.Game.AI.Utility.Editor
                 report.Error($"Value type '{valueNode.RuntimeTypeName}' is missing.", valueNode);
                 return null;
             }
-            if (value.HasCurve && value.Curve.length == 1)
-                report.Warning("Curve has a single point, so every value gets the same score. Add a second point.", valueNode);
-            else if (value.HasCurve && !CurveStaysInRange(value.Curve))
+            if (value.HasCurve && value.Curve.IsConstant)
+                report.Warning("Curve gives every value the same score. Add a second point or pick a shape.", valueNode);
+            else if (value.HasCurve && !ResponseCurves.StaysInScoreRange(value.Curve))
                 report.Warning("Curve goes outside 0..1 on the Y axis; scores must be 0..1 and will be clamped.", valueNode);
             wiredTypes.Add(value.Provider.GetType());
             return value;
@@ -397,21 +397,6 @@ namespace CQC.Game.AI.Utility.Editor
                 return operation.Kind.ToString();
             Type runtime = (node as TypedNode)?.RuntimeType;
             return runtime?.GetCustomAttribute<UtilityGraphTypeAttribute>()?.Title(runtime.Name) ?? node.GetType().Name;
-        }
-
-        /// <summary>Samples the curve across its keys, so tangent overshoot between keys is caught too.</summary>
-        private static bool CurveStaysInRange(AnimationCurve curve)
-        {
-            const int Samples = 64;
-            float start = curve[0].time;
-            float end = curve[curve.length - 1].time;
-            for (int i = 0; i <= Samples; i++)
-            {
-                float value = curve.Evaluate(Mathf.Lerp(start, end, i / (float)Samples));
-                if (value < -0.001f || value > 1.001f)
-                    return false;
-            }
-            return true;
         }
 
         private static List<IPort> Sources(INode node, string portName)

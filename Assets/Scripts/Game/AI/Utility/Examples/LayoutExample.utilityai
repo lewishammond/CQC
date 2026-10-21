@@ -70,7 +70,7 @@ MonoBehaviour:
           x: -520
           y: 0
           width: 1559
-          height: 1435
+          height: 1596
         m_GraphElementMetaData:
         - m_Guid:
             m_Value0: 6490726318324377314
@@ -324,11 +324,11 @@ MonoBehaviour:
         m_State: 0
         m_InputConstantsById:
           m_KeyList:
-          - __option_Curve
           - field_health
+          - __option_Response Curve
           m_ValueList:
-          - rid: 2003796641366147825
           - rid: 2003796641366147826
+          - rid: 2003796663358980904
         m_PolymorphicPortSelections:
           m_KeyList: []
           m_ValueList: []
@@ -365,11 +365,11 @@ MonoBehaviour:
         m_State: 0
         m_InputConstantsById:
           m_KeyList:
-          - __option_Curve
           - field_metres
+          - __option_Response Curve
           m_ValueList:
-          - rid: 2003796641366147828
           - rid: 2003796641366147829
+          - rid: 2003796663358980905
         m_PolymorphicPortSelections:
           m_KeyList: []
           m_ValueList: []
@@ -406,11 +406,11 @@ MonoBehaviour:
         m_State: 0
         m_InputConstantsById:
           m_KeyList:
-          - __option_Curve
           - field_metres
+          - __option_Response Curve
           m_ValueList:
-          - rid: 2003796641366147831
           - rid: 2003796641366147832
+          - rid: 2003796663358980906
         m_PolymorphicPortSelections:
           m_KeyList: []
           m_ValueList: []
@@ -439,7 +439,7 @@ MonoBehaviour:
           serializedVersion: 2
           Hash: d18e38cdf1e75aadc5f2e605fe4de012
         m_Version: 2
-        m_Position: {x: -520, y: 640}
+        m_Position: {x: -512.3956, y: 640}
         m_Title: 
         m_Tooltip: 
         m_NodePreviewModel:
@@ -592,11 +592,11 @@ MonoBehaviour:
         m_State: 0
         m_InputConstantsById:
           m_KeyList:
-          - __option_Curve
           - field_metresPerSecond
+          - __option_Response Curve
           m_ValueList:
-          - rid: 2003796641366147844
           - rid: 2003796641366147845
+          - rid: 2003796663358980907
         m_PolymorphicPortSelections:
           m_KeyList: []
           m_ValueList: []
@@ -839,7 +839,7 @@ MonoBehaviour:
           m_UniqueId: Out
           m_PortDirection: 2
           m_PortOrientation: 0
-          m_Title: Out
+          m_Title: Score
         m_ToPortReference:
           m_NodeModelGuid:
             m_Value0: 14652979353612237562
@@ -871,7 +871,7 @@ MonoBehaviour:
           m_UniqueId: Out
           m_PortDirection: 2
           m_PortOrientation: 0
-          m_Title: Out
+          m_Title: Score
         m_ToPortReference:
           m_NodeModelGuid:
             m_Value0: 14652979353612237562
@@ -903,7 +903,7 @@ MonoBehaviour:
           m_UniqueId: Out
           m_PortDirection: 2
           m_PortOrientation: 0
-          m_Title: Out
+          m_Title: Score
         m_ToPortReference:
           m_NodeModelGuid:
             m_Value0: 2736577385121435529
@@ -935,7 +935,7 @@ MonoBehaviour:
           m_UniqueId: Out
           m_PortDirection: 2
           m_PortOrientation: 0
-          m_Title: Out
+          m_Title: Pass
         m_ToPortReference:
           m_NodeModelGuid:
             m_Value0: 2736577385121435529
@@ -967,7 +967,7 @@ MonoBehaviour:
           m_UniqueId: Out
           m_PortDirection: 2
           m_PortOrientation: 0
-          m_Title: Out
+          m_Title: Score
         m_ToPortReference:
           m_NodeModelGuid:
             m_Value0: 3982237912963495481
@@ -999,7 +999,7 @@ MonoBehaviour:
           m_UniqueId: Out
           m_PortDirection: 2
           m_PortOrientation: 0
-          m_Title: Out
+          m_Title: Score
         m_ToPortReference:
           m_NodeModelGuid:
             m_Value0: 3862115559623348279
@@ -1031,7 +1031,7 @@ MonoBehaviour:
           m_UniqueId: Out
           m_PortDirection: 2
           m_PortOrientation: 0
-          m_Title: Out
+          m_Title: Score
         m_ToPortReference:
           m_NodeModelGuid:
             m_Value0: 3862115559623348279
@@ -1063,7 +1063,7 @@ MonoBehaviour:
           m_UniqueId: Out
           m_PortDirection: 2
           m_PortOrientation: 0
-          m_Title: Out
+          m_Title: Score
         m_ToPortReference:
           m_NodeModelGuid:
             m_Value0: 17158625665607670315
@@ -1095,7 +1095,7 @@ MonoBehaviour:
           m_UniqueId: Out
           m_PortDirection: 2
           m_PortOrientation: 0
-          m_Title: Out
+          m_Title: Score
         m_ToPortReference:
           m_NodeModelGuid:
             m_Value0: 17158625665607670315
@@ -1107,33 +1107,6 @@ MonoBehaviour:
           m_PortDirection: 1
           m_PortOrientation: 0
           m_Title: Options
-    - rid: 2003796641366147825
-      type: {class: 'Constant`1[[UnityEngine.AnimationCurve, UnityEngine.CoreModule]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
-      data:
-        m_Value:
-          serializedVersion: 2
-          m_Curve:
-          - serializedVersion: 3
-            time: 0
-            value: 1
-            inSlope: 0
-            outSlope: -1
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          - serializedVersion: 3
-            time: 1
-            value: 0
-            inSlope: -1
-            outSlope: 0
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          m_PreInfinity: 2
-          m_PostInfinity: 2
-          m_RotationOrder: 4
     - rid: 2003796641366147826
       type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
@@ -1141,33 +1114,6 @@ MonoBehaviour:
     - rid: 2003796641366147827
       type: {class: Value_CQC_Game_AI_Utility_Examples_ExampleHealth, ns: CQC.Game.AI.Utility.Editor.Generated, asm: CQC.Game.AI.Utility.Editor}
       data: 
-    - rid: 2003796641366147828
-      type: {class: 'Constant`1[[UnityEngine.AnimationCurve, UnityEngine.CoreModule]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
-      data:
-        m_Value:
-          serializedVersion: 2
-          m_Curve:
-          - serializedVersion: 3
-            time: 0
-            value: 1
-            inSlope: 0
-            outSlope: -0.02
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          - serializedVersion: 3
-            time: 50
-            value: 0
-            inSlope: -0.02
-            outSlope: 0
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          m_PreInfinity: 2
-          m_PostInfinity: 2
-          m_RotationOrder: 4
     - rid: 2003796641366147829
       type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
@@ -1175,42 +1121,6 @@ MonoBehaviour:
     - rid: 2003796641366147830
       type: {class: Value_CQC_Game_AI_Utility_Examples_ExampleEnemyDistance, ns: CQC.Game.AI.Utility.Editor.Generated, asm: CQC.Game.AI.Utility.Editor}
       data: 
-    - rid: 2003796641366147831
-      type: {class: 'Constant`1[[UnityEngine.AnimationCurve, UnityEngine.CoreModule]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
-      data:
-        m_Value:
-          serializedVersion: 2
-          m_Curve:
-          - serializedVersion: 3
-            time: 0
-            value: 0
-            inSlope: 0
-            outSlope: 0
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          - serializedVersion: 3
-            time: 25
-            value: 1
-            inSlope: 0
-            outSlope: 0
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          - serializedVersion: 3
-            time: 60
-            value: 0
-            inSlope: 0
-            outSlope: 0
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          m_PreInfinity: 2
-          m_PostInfinity: 2
-          m_RotationOrder: 4
     - rid: 2003796641366147832
       type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
@@ -1251,33 +1161,6 @@ MonoBehaviour:
     - rid: 2003796641366147843
       type: {class: Utility_CQC_Game_AI_Utility_Examples_ExampleStrafe, ns: CQC.Game.AI.Utility.Editor.Generated, asm: CQC.Game.AI.Utility.Editor}
       data: 
-    - rid: 2003796641366147844
-      type: {class: 'Constant`1[[UnityEngine.AnimationCurve, UnityEngine.CoreModule]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
-      data:
-        m_Value:
-          serializedVersion: 2
-          m_Curve:
-          - serializedVersion: 3
-            time: 0
-            value: 1
-            inSlope: 0
-            outSlope: -0.025
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          - serializedVersion: 3
-            time: 40
-            value: 0
-            inSlope: -0.025
-            outSlope: 0
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          m_PreInfinity: 2
-          m_PostInfinity: 2
-          m_RotationOrder: 4
     - rid: 2003796641366147845
       type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
@@ -1432,9 +1315,9 @@ MonoBehaviour:
         m_State: 0
         m_InputConstantsById:
           m_KeyList:
-          - __option_Curve
+          - __option_Response Curve
           m_ValueList:
-          - rid: 2003796662259548319
+          - rid: 2003796663358980908
         m_PolymorphicPortSelections:
           m_KeyList: []
           m_ValueList: []
@@ -1600,42 +1483,6 @@ MonoBehaviour:
     - rid: 2003796662259548318
       type: {class: Targets_CQC_Game_AI_Utility_Examples_ExampleEnemies, ns: CQC.Game.AI.Utility.Editor.Generated, asm: CQC.Game.AI.Utility.Editor}
       data: 
-    - rid: 2003796662259548319
-      type: {class: 'Constant`1[[UnityEngine.AnimationCurve, UnityEngine.CoreModule]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
-      data:
-        m_Value:
-          serializedVersion: 2
-          m_Curve:
-          - serializedVersion: 3
-            time: 10
-            value: 0.3
-            inSlope: 0
-            outSlope: 0
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          - serializedVersion: 3
-            time: 25
-            value: 1
-            inSlope: 0
-            outSlope: 0
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          - serializedVersion: 3
-            time: 45
-            value: 0.2
-            inSlope: 0
-            outSlope: 0
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          m_PreInfinity: 2
-          m_PostInfinity: 2
-          m_RotationOrder: 4
     - rid: 2003796662259548320
       type: {class: Value_CQC_Game_AI_Utility_Examples_ExampleTargetDistance, ns: CQC.Game.AI.Utility.Editor.Generated, asm: CQC.Game.AI.Utility.Editor}
       data: 
@@ -1756,3 +1603,186 @@ MonoBehaviour:
     - rid: 2003796663358980879
       type: {class: ByDifficultyNode, ns: CQC.Game.AI.Utility.Editor, asm: CQC.Game.AI.Utility.Editor}
       data: 
+    - rid: 2003796663358980904
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.ResponseCurveSlot, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value:
+          curve:
+            rid: 2003796663358980909
+    - rid: 2003796663358980905
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.ResponseCurveSlot, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value:
+          curve:
+            rid: 2003796663358980910
+    - rid: 2003796663358980906
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.ResponseCurveSlot, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value:
+          curve:
+            rid: 2003796663358980911
+    - rid: 2003796663358980907
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.ResponseCurveSlot, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value:
+          curve:
+            rid: 2003796663358980912
+    - rid: 2003796663358980908
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.ResponseCurveSlot, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value:
+          curve:
+            rid: 2003796663358980913
+    - rid: 2003796663358980909
+      type: {class: PointsResponseCurve, ns: CQC.Game.AI.Utility, asm: CQC.Game.AI.Utility}
+      data:
+        points:
+          serializedVersion: 2
+          m_Curve:
+          - serializedVersion: 3
+            time: 0
+            value: 1
+            inSlope: 0
+            outSlope: -1
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          - serializedVersion: 3
+            time: 1
+            value: 0
+            inSlope: -1
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+    - rid: 2003796663358980910
+      type: {class: PointsResponseCurve, ns: CQC.Game.AI.Utility, asm: CQC.Game.AI.Utility}
+      data:
+        points:
+          serializedVersion: 2
+          m_Curve:
+          - serializedVersion: 3
+            time: 0
+            value: 1
+            inSlope: 0
+            outSlope: -0.02
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          - serializedVersion: 3
+            time: 50
+            value: 0
+            inSlope: -0.02
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+    - rid: 2003796663358980911
+      type: {class: PointsResponseCurve, ns: CQC.Game.AI.Utility, asm: CQC.Game.AI.Utility}
+      data:
+        points:
+          serializedVersion: 2
+          m_Curve:
+          - serializedVersion: 3
+            time: 0
+            value: 0
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          - serializedVersion: 3
+            time: 25
+            value: 1
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          - serializedVersion: 3
+            time: 60
+            value: 0
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+    - rid: 2003796663358980912
+      type: {class: PointsResponseCurve, ns: CQC.Game.AI.Utility, asm: CQC.Game.AI.Utility}
+      data:
+        points:
+          serializedVersion: 2
+          m_Curve:
+          - serializedVersion: 3
+            time: 0
+            value: 1
+            inSlope: 0
+            outSlope: -0.025
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          - serializedVersion: 3
+            time: 40
+            value: 0
+            inSlope: -0.025
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+    - rid: 2003796663358980913
+      type: {class: PointsResponseCurve, ns: CQC.Game.AI.Utility, asm: CQC.Game.AI.Utility}
+      data:
+        points:
+          serializedVersion: 2
+          m_Curve:
+          - serializedVersion: 3
+            time: 10
+            value: 0.3
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          - serializedVersion: 3
+            time: 25
+            value: 1
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          - serializedVersion: 3
+            time: 45
+            value: 0.2
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
