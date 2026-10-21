@@ -47,6 +47,8 @@ namespace CQC.Game.AI.Utility.Editor
                     value.RefreshHeader();
                 else if (node is PreconditionNode precondition)
                     precondition.RefreshHeader();
+                else if (node is ByDifficultyNode byDifficulty)
+                    byDifficulty.SyncTypes();
                 else if (node is UtilityNode utility)
                     utility.RefreshHeader();
             }

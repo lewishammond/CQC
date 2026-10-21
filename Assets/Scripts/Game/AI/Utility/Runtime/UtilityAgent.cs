@@ -18,6 +18,8 @@ namespace CQC.Game.AI.Utility
 
         [SerializeField] private UtilityGraphAsset graph;
         [SerializeField] private UtilitySchedule schedule = new();
+        [SerializeField, Tooltip("Picks the graph's By Difficulty values. Empty = Default. Can change during play.")]
+        private UtilityDifficulty difficulty;
 
         private readonly Dictionary<Type, object> m_ComponentCache = new();
         private UtilityBrainSet m_BrainSet;
@@ -36,6 +38,17 @@ namespace CQC.Game.AI.Utility
         public UtilitySchedule Schedule => schedule;
         public UtilityBrainSet BrainSet => m_BrainSet;
         public GameObject Owner => gameObject;
+
+        /// <summary>The difficulty this agent plays at. Setting it switches brains to that difficulty's values right away.</summary>
+        public UtilityDifficulty Difficulty
+        {
+            get => difficulty;
+            set
+            {
+                difficulty = value;
+                m_BrainSet?.SetDifficulty(value);
+            }
+        }
 
         private void Awake() => Build();
 

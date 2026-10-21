@@ -21,6 +21,8 @@ namespace CQC.Game.AI.Utility.Editor
             {
                 UtilityAIGraphCompiler.Result result = UtilityAIGraphCompiler.Compile(graph, new ImportReport(ctx));
                 asset.SetContent(result.Utilities, result.Brains);
+                foreach ((UtilityDifficulty difficulty, UtilityAIGraphCompiler.Result variant) in result.Difficulties)
+                    asset.AddDifficulty(difficulty, variant.Utilities, variant.Brains);
             }
 
             ctx.AddObjectToAsset("UtilityGraph", asset);

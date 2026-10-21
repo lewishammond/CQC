@@ -14,6 +14,9 @@ namespace CQC.Game.AI.Utility
         private BrainDecision m_Pending;
         private float m_LastEvaluationTime = float.NaN;
 
+        /// <summary>Swaps in the same brain compiled for another difficulty; scores and history carry on.</summary>
+        internal void SetDefinition(BrainDefinition definition) => Definition = definition;
+
         internal UtilityBrain(UtilityBrainSet set, int index, BrainDefinition definition)
         {
             Set = set;
@@ -28,7 +31,7 @@ namespace CQC.Game.AI.Utility
 
         public UtilityBrainSet Set { get; }
         public int Index { get; }
-        public BrainDefinition Definition { get; }
+        public BrainDefinition Definition { get; private set; }
         public BrainTrace Trace { get; }
 
         public UtilityBrainId Id => Definition.Id;

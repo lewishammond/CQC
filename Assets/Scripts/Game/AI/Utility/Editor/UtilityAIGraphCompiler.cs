@@ -22,9 +22,78 @@ namespace CQC.Game.AI.Utility.Editor
         {
             public readonly List<Utility> Utilities = new();
             public readonly List<BrainDefinition> Brains = new();
+
+            /// <summary>The graph compiled again for each difficulty a By Difficulty node overrides.</summary>
+            public readonly List<(UtilityDifficulty Difficulty, Result Graph)> Difficulties = new();
         }
 
+        /// <summary>
+        /// Compiles with every By Difficulty node at Default, then once more per difficulty they override. Problems are
+        /// reported from the Default pass only.
+        /// </summary>
         public static Result Compile(UtilityAIGraph graph, IReport report)
+        {
+            Result result = CompileFor(graph, null, report);
+            foreach (UtilityDifficulty difficulty in OverriddenDifficulties(graph, report))
+                result.Difficulties.Add((difficulty, CompileFor(graph, difficulty, SilentReport.Instance)));
+            return result;
+        }
+
+        private static Result CompileFor(UtilityAIGraph graph, UtilityDifficulty difficulty, IReport report)
+        {
+            UtilityDifficulty previous = GraphValues.Difficulty;
+            GraphValues.Difficulty = difficulty;
+            try
+            {
+                return CompileGraph(graph, report);
+            }
+            finally
+            {
+                GraphValues.Difficulty = previous;
+            }
+        }
+
+        /// <summary>Every difficulty listed on a By Difficulty node, in this graph or its subgraphs.</summary>
+        private static List<UtilityDifficulty> OverriddenDifficulties(Graph graph, IReport report)
+        {
+            var difficulties = new List<UtilityDifficulty>();
+            CollectDifficulties(graph, difficulties, new HashSet<Graph>(), report);
+            return difficulties;
+        }
+
+        private static void CollectDifficulties(Graph graph, List<UtilityDifficulty> difficulties, HashSet<Graph> visited, IReport report)
+        {
+            if (graph == null || !visited.Add(graph))
+                return;
+            foreach (INode node in graph.GetNodes())
+            {
+                if (node is ISubgraphNode subgraphNode)
+                    CollectDifficulties(subgraphNode.GetSubgraph(), difficulties, visited, report);
+                if (!(node is ByDifficultyNode byDifficulty))
+                    continue;
+
+                var seen = new HashSet<UtilityDifficulty>();
+                foreach (UtilityDifficulty difficulty in byDifficulty.Overrides)
+                {
+                    if (difficulty == null)
+                        report.Warning("By Difficulty has an empty entry under Overrides; pick a difficulty or remove it.", node);
+                    else if (!seen.Add(difficulty))
+                        report.Warning($"By Difficulty lists '{difficulty.name}' twice under Overrides.", node);
+                    else if (!difficulties.Contains(difficulty))
+                        difficulties.Add(difficulty);
+                }
+            }
+        }
+
+        private sealed class SilentReport : IReport
+        {
+            public static readonly SilentReport Instance = new();
+
+            public void Warning(string message, object context) { }
+            public void Error(string message, object context) { }
+        }
+
+        private static Result CompileGraph(UtilityAIGraph graph, IReport report)
         {
             var result = new Result();
             var utilityIndex = new Dictionary<UtilityNode, int>();
@@ -47,6 +116,8 @@ namespace CQC.Game.AI.Utility.Editor
             {
                 if ((node is ValueNode || node is PreconditionNode || node is OperationNode || node is TargetSourceNode) && !IsOutputWired(node))
                     report.Warning($"'{NodeName(node)}' isn't wired into a utility, so it does nothing.", node);
+                else if (node is ByDifficultyNode && !IsOutputWired(node))
+                    report.Warning("By Difficulty isn't wired into a setting, so it does nothing.", node);
             }
 
             var seenIds = new HashSet<UtilityBrainId>();

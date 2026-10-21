@@ -332,6 +332,85 @@ namespace CQC.Game.AI.Utility.Tests
             Assert.That(report.Warnings, Has.None.Contains("no For Each"));
         }
 
+        private static UtilityDifficulty Difficulty(string name)
+        {
+            var difficulty = ScriptableObject.CreateInstance<UtilityDifficulty>();
+            difficulty.name = name;
+            return difficulty;
+        }
+
+        [Test]
+        public void ByDifficulty_CompilesACopyPerOverriddenDifficulty()
+        {
+            UtilityDifficulty hard = Difficulty("Hard");
+            try
+            {
+                var graph = GraphDatabase.CreateGraph<UtilityAIGraph>(GraphPath);
+                var utility = Add<GenericUtilityNode>(graph);
+                var byDifficulty = Add<ByDifficultyNode>(graph);
+                Assert.That(byDifficulty.GetNodeOptionByName(ByDifficultyNode.OverridesOption).TrySetValue(new[] { hard }), Is.True);
+                byDifficulty.GetInputPortByName(ByDifficultyNode.DefaultPort).TrySetValue(1f);
+                Assert.That(byDifficulty.PortFor(hard).DisplayName, Is.EqualTo("Hard"));
+                byDifficulty.PortFor(hard).TrySetValue(2f);
+                graph.Connect(byDifficulty.GetOutputPortByName(TypedNode.OutputPort), utility.GetInputPortByName(UtilityNode.WeightPort));
+
+                var report = new CollectingReport();
+                UtilityAIGraphCompiler.Result result = UtilityAIGraphCompiler.Compile(graph, report);
+                Assert.That(result.Utilities.Single().Weight, Is.EqualTo(1f), "Default copy.");
+                Assert.That(result.Difficulties.Single().Difficulty, Is.EqualTo(hard));
+                Assert.That(result.Difficulties.Single().Graph.Utilities.Single().Weight, Is.EqualTo(2f), "Hard copy.");
+                Assert.That(report.Warnings, Has.None.Contains("By Difficulty"));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(hard);
+            }
+        }
+
+        [Test]
+        public void ByDifficulty_InputsFollowTheValueType()
+        {
+            UtilityDifficulty hard = Difficulty("Hard");
+            try
+            {
+                var graph = GraphDatabase.CreateGraph<UtilityAIGraph>(GraphPath);
+                var byDifficulty = Add<ByDifficultyNode>(graph);
+                Assert.That(byDifficulty.GetOutputPortByName(TypedNode.OutputPort).TrySetDataType(typeof(int)), Is.True);
+                byDifficulty.GetNodeOptionByName(ByDifficultyNode.OverridesOption).TrySetValue(new[] { hard });
+                byDifficulty.SyncTypes();
+
+                Assert.That(byDifficulty.PortFor(hard).DataType, Is.EqualTo(typeof(int)), "A port added later takes the picked type.");
+                Assert.That(byDifficulty.GetInputPortByName(ByDifficultyNode.DefaultPort).DataType, Is.EqualTo(typeof(int)));
+                Assert.That(byDifficulty.Subtitle, Is.EqualTo("Integer"));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(hard);
+            }
+        }
+
+        [Test]
+        public void ByDifficulty_WarnsWhenUnwiredOrListedTwice()
+        {
+            UtilityDifficulty hard = Difficulty("Hard");
+            try
+            {
+                var graph = GraphDatabase.CreateGraph<UtilityAIGraph>(GraphPath);
+                var byDifficulty = Add<ByDifficultyNode>(graph);
+                byDifficulty.GetNodeOptionByName(ByDifficultyNode.OverridesOption).TrySetValue(new[] { hard, hard, null });
+
+                var report = new CollectingReport();
+                UtilityAIGraphCompiler.Compile(graph, report);
+                Assert.That(report.Warnings, Has.Some.Contains("isn't wired into a setting"));
+                Assert.That(report.Warnings, Has.Some.Contains("lists 'Hard' twice"));
+                Assert.That(report.Warnings, Has.Some.Contains("empty entry"));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(hard);
+            }
+        }
+
         [Test]
         public void Subgraph_CompilesValuesThroughOutputsAndInputs()
         {

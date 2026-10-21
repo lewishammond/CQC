@@ -7,6 +7,9 @@ namespace CQC.Game.AI.Utility
     {
         GameObject Owner { get; }
 
+        /// <summary>The difficulty this agent plays at; picks the graph's By Difficulty values. Null = Default.</summary>
+        UtilityDifficulty Difficulty { get; }
+
         /// <summary>Owner component lookup, cached after the first call. Returns null when absent.</summary>
         T GetCachedComponent<T>() where T : class;
 

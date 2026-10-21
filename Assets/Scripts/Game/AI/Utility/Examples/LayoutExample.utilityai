@@ -57,7 +57,8 @@ MonoBehaviour:
         - rid: 2003796662259548296
         m_GraphStickyNoteModels: []
         m_GraphPlacematModels: []
-        m_GraphVariableModels: []
+        m_GraphVariableModels:
+        - rid: 2003796663358980866
         m_GraphPortalModels: []
         m_SectionModels:
         - rid: 2003796641366147802
@@ -66,8 +67,8 @@ MonoBehaviour:
           serializedVersion: 2
           x: -520
           y: 0
-          width: 1310
-          height: 1154
+          width: 1559
+          height: 1435
         m_GraphElementMetaData:
         - m_Guid:
             m_Value0: 6490726318324377314
@@ -261,6 +262,14 @@ MonoBehaviour:
             Hash: 7ca5e728c9c93ae621c88fdc10a8d8c4
           m_Category: 2
           m_Index: 10
+        - m_Guid:
+            m_Value0: 9798773759288614174
+            m_Value1: 3277623245021764764
+          m_HashGuid:
+            serializedVersion: 2
+            Hash: 1e1dd164d13cfc879cdc15cbf9747c2d
+          m_Category: 1
+          m_Index: 0
         m_Graph:
           rid: 2003796641366147803
     - rid: 2003796641366147802
@@ -273,7 +282,8 @@ MonoBehaviour:
           serializedVersion: 2
           Hash: 676b0243ddd0d33dd8102f5ec366ed34
         m_Version: 2
-        m_Items: []
+        m_Items:
+        - rid: 2003796663358980866
         m_Title: 
     - rid: 2003796641366147803
       type: {class: UtilityAIGraph, ns: CQC.Game.AI.Utility.Editor, asm: CQC.Game.AI.Utility.Editor}
@@ -650,7 +660,7 @@ MonoBehaviour:
           serializedVersion: 2
           Hash: 6e32af4f6b25476f42926de12ede60e4
         m_Version: 2
-        m_Position: {x: -10.350006, y: 989.60004}
+        m_Position: {x: -19.095032, y: 1164.5007}
         m_Title: 
         m_Tooltip: 
         m_NodePreviewModel:
@@ -752,7 +762,7 @@ MonoBehaviour:
           serializedVersion: 2
           Hash: 2b1a72f021af1feeed74909f75e28d91
         m_Version: 2
-        m_Position: {x: 460, y: 860}
+        m_Position: {x: 735.44635, y: 857.255}
         m_Title: 
         m_Tooltip: 
         m_NodePreviewModel:
@@ -1611,3 +1621,29 @@ MonoBehaviour:
     - rid: 2003796662259548320
       type: {class: Value_CQC_Game_AI_Utility_Examples_ExampleTargetDistance, ns: CQC.Game.AI.Utility.Editor.Generated, asm: CQC.Game.AI.Utility.Editor}
       data: 
+    - rid: 2003796663358980866
+      type: {class: VariableDeclarationModel, ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Guid:
+          m_Value0: 9798773759288614174
+          m_Value1: 3277623245021764764
+        m_HashGuid:
+          serializedVersion: 2
+          Hash: 1e1dd164d13cfc879cdc15cbf9747c2d
+        m_Version: 2
+        m_Name: Variety
+        m_UniqueId: 
+        m_DataType:
+          m_Identification: System.Single, System.Private.CoreLib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089
+        m_IsExposed: 0
+        m_Scope: 0
+        m_ShowOnInspectorOnly: 0
+        m_Tooltip: 
+        m_InitializationValue:
+          rid: 2003796663358980867
+        m_Modifiers: 0
+        m_VariableFlags: 0
+    - rid: 2003796663358980867
+      type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      data:
+        m_Value: 0

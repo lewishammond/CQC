@@ -107,6 +107,7 @@ namespace CQC.Game.AI.Utility.Tests
         public UtilityBrainSet Set;
 
         public GameObject Owner => null;
+        public UtilityDifficulty Difficulty { get; set; }
         public T GetCachedComponent<T>() where T : class => null;
         public IUtilityBrain GetBrain(UtilityBrainId id) => Set?.GetBrain(id);
     }

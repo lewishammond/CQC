@@ -31,8 +31,11 @@ namespace CQC.Game.AI.Utility
             Agent = agent;
             m_Schedule = schedule ?? new UtilitySchedule();
             Random = new Random(m_Schedule.CreateSeed(salt));
+            Difficulty = agent?.Difficulty;
+            IReadOnlyList<Utility> utilities = graph.GetUtilities(Difficulty);
+            IReadOnlyList<BrainDefinition> brains = graph.GetBrains(Difficulty);
 
-            int utilityCount = graph.Utilities.Count;
+            int utilityCount = utilities.Count;
             m_Utilities = new Utility[utilityCount];
             m_UtilityTraces = new UtilityScoreTrace[utilityCount];
             m_TargetTraces = new UtilityScoreTrace[utilityCount];
@@ -41,24 +44,27 @@ namespace CQC.Game.AI.Utility
             m_ScoredStamp = new int[utilityCount];
             for (int i = 0; i < utilityCount; i++)
             {
-                m_Utilities[i] = graph.Utilities[i];
+                m_Utilities[i] = utilities[i];
                 m_UtilityTraces[i] = UtilityScoreTrace.For(m_Utilities[i]);
                 if (m_Utilities[i]?.Targets != null)
                     m_TargetTraces[i] = UtilityScoreTrace.For(m_Utilities[i]);
             }
 
-            m_Brains = new UtilityBrain[graph.Brains.Count];
+            m_Brains = new UtilityBrain[brains.Count];
             m_Due = new bool[m_Brains.Length];
             for (int i = 0; i < m_Brains.Length; i++)
             {
-                m_Brains[i] = new UtilityBrain(this, i, graph.Brains[i]);
-                m_Brains[i].Interval = m_Schedule.GetInterval(graph.Brains[i]);
+                m_Brains[i] = new UtilityBrain(this, i, brains[i]);
+                m_Brains[i].Interval = m_Schedule.GetInterval(brains[i]);
             }
 
         }
 
         public UtilityGraphAsset Graph { get; }
         public IUtilityAgent Agent { get; }
+
+        /// <summary>The difficulty whose copy of the graph is running. Null = Default.</summary>
+        public UtilityDifficulty Difficulty { get; private set; }
         public IReadOnlyList<UtilityBrain> Brains => m_Brains;
         public int UtilityCount => m_Utilities.Length;
 
@@ -67,6 +73,26 @@ namespace CQC.Game.AI.Utility
 
         /// <summary>Raised per brain whose winner changed, after all due brains have published.</summary>
         public event Action<UtilityBrain> DecisionChanged;
+
+        /// <summary>
+        /// Switches to the graph compiled for <paramref name="difficulty"/> without restarting: brains keep their current
+        /// decision, commit and cooldown timers, and use the new settings from their next evaluation.
+        /// </summary>
+        public void SetDifficulty(UtilityDifficulty difficulty)
+        {
+            if (difficulty == Difficulty)
+                return;
+            Difficulty = difficulty;
+            IReadOnlyList<Utility> utilities = Graph.GetUtilities(difficulty);
+            for (int i = 0; i < m_Utilities.Length && i < utilities.Count; i++)
+                m_Utilities[i] = utilities[i];
+            IReadOnlyList<BrainDefinition> brains = Graph.GetBrains(difficulty);
+            for (int i = 0; i < m_Brains.Length && i < brains.Count; i++)
+            {
+                m_Brains[i].SetDefinition(brains[i]);
+                m_Brains[i].Interval = m_Schedule.GetInterval(brains[i]);
+            }
+        }
 
         public Utility GetUtility(int index) => index >= 0 && index < m_Utilities.Length ? m_Utilities[index] : null;
 

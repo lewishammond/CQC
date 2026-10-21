@@ -36,6 +36,7 @@ The graph warns (yellow) about things that are probably mistakes:
 - a negative Weight, Commit Time or Cooldown, or a Variety outside 0..1,
 - a Utility with no Action,
 - a Utility that declares `[UtilityUsesInputs(typeof(X))]` but has no X wired in,
+- a By Difficulty node not wired into anything, or with an empty or repeated difficulty under Overrides,
 - a **per target** Value or Precondition on a Utility with no For Each, or a For Each with no per-target node (every target would score the same).
 
 See `Examples/LayoutExample.utilityai`. Its placeholder nodes compile only with `UTILITY_GRAPH_EXAMPLES` defined. **Shoot** shows For Each: the **Enemies** node makes three placeholder enemies at 10, 25 and 40 m, and Shoot's **Target Distance** curve peaks at 25 m, so the Shoot brain picks Enemy 2.
@@ -228,6 +229,26 @@ public sealed class ShipAIDriver : MonoBehaviour
 ### Brain id
 
 Create one with `Create > CQC > AI > Utility Brain Id` (Movement, Shoot, Plan…). Assign it on the Brain node, and use the same asset in code.
+
+## Difficulty: different settings per difficulty
+
+Use a **By Difficulty** node (blue, top of the add-node menu) to change any setting by the agent's difficulty, e.g. a Utility's Weight, a Cooldown, or a field on a Value node.
+
+1. Create the difficulty assets once: *Create > CQC > AI > Utility Difficulty* (e.g. Easy, Normal, Hard).
+2. Add a By Difficulty node and pick its type on the **Value** port (Float, Integer, Boolean, or any type a setting port uses).
+3. In the Graph Inspector, add only the difficulties that **differ** under **Overrides**. Each one gets a port named after it.
+4. Fill in the values and wire **Value** into the setting:
+
+```
+Hard:    2
+Default: 1     ← Easy and Normal use this
+```
+
+At runtime the agent supplies the difficulty: set it on the `UtilityAgent` component, or from code with `agent.Difficulty = hard`. It can change during a match: brains switch to the new values on their next evaluation and keep their current decision, Commit Time and Cooldown. An agent with no difficulty, or one no node lists, uses Default.
+
+How it works: the importer compiles the graph once with every By Difficulty node at Default, then once more for each difficulty listed anywhere in the graph. The agent runs the copy for its difficulty, so nothing is looked up per tick. Curves can't vary by difficulty (they are not ports); use a By Difficulty on the Weight, or on a Value's settings, instead.
+
+The graph warns about a By Difficulty that isn't wired into anything, and about an empty or repeated entry under Overrides.
 
 ## Subgraphs: reuse a group of nodes
 

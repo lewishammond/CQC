@@ -22,6 +22,12 @@ namespace CQC.Game.AI.Utility.Editor
             .GetMethods(BindingFlags.Public | BindingFlags.Static)
             .First(m => m.Name == nameof(Read) && m.IsGenericMethodDefinition);
 
+        private const int MaxByDifficultyChain = 16;
+        private static int s_ByDifficultyDepth;
+
+        /// <summary>The difficulty being compiled: By Difficulty nodes give their value for it (Default when null).</summary>
+        public static UtilityDifficulty Difficulty { get; set; }
+
         public static T Read<T>(IPort port, T fallback)
         {
             if (port == null)
@@ -30,6 +36,8 @@ namespace CQC.Game.AI.Utility.Editor
             if (port.IsConnected)
             {
                 INode source = port.FirstConnectedPort?.GetNode();
+                if (source is ByDifficultyNode byDifficulty)
+                    return ReadByDifficulty(byDifficulty, fallback);
                 if (source is IConstantNode constant && constant.TryGetValue(out T constantValue))
                     return constantValue;
                 if (source is IVariableNode variableNode && variableNode.Variable != null &&
@@ -39,6 +47,22 @@ namespace CQC.Game.AI.Utility.Editor
             }
 
             return port.TryGetValue(out T value) ? value : fallback;
+        }
+
+        // The chain limit stops By Difficulty nodes wired into each other in a loop.
+        private static T ReadByDifficulty<T>(ByDifficultyNode node, T fallback)
+        {
+            if (s_ByDifficultyDepth >= MaxByDifficultyChain)
+                return fallback;
+            s_ByDifficultyDepth++;
+            try
+            {
+                return Read(node.PortFor(Difficulty), fallback);
+            }
+            finally
+            {
+                s_ByDifficultyDepth--;
+            }
         }
 
         public static object Read(IPort port, Type type, object fallback) =>
