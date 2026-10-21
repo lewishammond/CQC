@@ -39,7 +39,7 @@ The graph warns (yellow) about things that are probably mistakes:
 - a By Difficulty node not wired into anything, or with an empty or repeated difficulty under Overrides,
 - a **per target** Value or Precondition on a Utility with no For Each, or a For Each with no per-target node (every target would score the same).
 
-See `Examples/LayoutExample.utilityai`. Its placeholder nodes compile only with `UTILITY_GRAPH_EXAMPLES` defined. **Shoot** shows For Each: the **Enemies** node makes three placeholder enemies at 10, 25 and 40 m, and Shoot's **Target Distance** curve peaks at 25 m, so the Shoot brain picks Enemy 2.
+See `Examples/LayoutExample.utilityai`. Its placeholder nodes compile only with `UTILITY_GRAPH_EXAMPLES` defined. **Shoot** shows For Each: the **Enemies** node makes three placeholder enemies at 10, 25 and 40 m, and Shoot's **Target Distance** curve peaks at 25 m, so the Shoot brain picks Enemy 2. A **By Difficulty** node sets Shoot's Weight: 2 on Hard, 1 for every other difficulty (`Examples/Difficulties` has Easy, Normal and Hard).
 
 ## Scoring guide: what number should I output?
 
