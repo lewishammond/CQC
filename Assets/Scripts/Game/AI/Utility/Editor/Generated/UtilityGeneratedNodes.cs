@@ -68,11 +68,25 @@ namespace CQC.Game.AI.Utility.Editor.Generated
         public override string RuntimeTooltip => "Placeholder: speed in m/s.";
     }
 
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Examples", UtilityAIGraphStyles.ValueIcon, "Target Distance")]
+    public sealed class Value_CQC_Game_AI_Utility_Examples_ExampleTargetDistance : ValueNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Utility.Examples.ExampleTargetDistance, CQC.Game.AI.Utility.Examples";
+        public override string RuntimeTooltip => "Placeholder: metres to the target being scored (use with For Each).";
+    }
+
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Preconditions/Examples", UtilityAIGraphStyles.PreconditionIcon, "Has Target")]
     public sealed class Precondition_CQC_Game_AI_Utility_Examples_ExampleHasTarget : PreconditionNode
     {
         public override string RuntimeTypeName => "CQC.Game.AI.Utility.Examples.ExampleHasTarget, CQC.Game.AI.Utility.Examples";
         public override string RuntimeTooltip => "Placeholder: passes while Has Target is ticked.";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Targets/Examples", UtilityAIGraphStyles.TargetsIcon, "Enemies")]
+    public sealed class Targets_CQC_Game_AI_Utility_Examples_ExampleEnemies : TargetSourceNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Utility.Examples.ExampleEnemies, CQC.Game.AI.Utility.Examples";
+        public override string RuntimeTooltip => "Placeholder: Count enemies, Nearest metres away, then Spacing apart.";
     }
 
 }

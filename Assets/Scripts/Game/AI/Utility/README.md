@@ -37,7 +37,7 @@ The graph warns (yellow) about things that are probably mistakes:
 - a Utility with no Action,
 - a Utility that declares `[UtilityUsesInputs(typeof(X))]` but has no X wired in.
 
-See `Examples/LayoutExample.utilityai`. Its placeholder nodes compile only with `UTILITY_GRAPH_EXAMPLES` defined.
+See `Examples/LayoutExample.utilityai`. Its placeholder nodes compile only with `UTILITY_GRAPH_EXAMPLES` defined. **Shoot** shows For Each: the **Enemies** node makes three placeholder enemies at 10, 25 and 40 m, and Shoot's **Target Distance** curve peaks at 25 m, so the Shoot brain picks Enemy 2.
 
 ## Scoring guide: what number should I output?
 
@@ -144,7 +144,13 @@ public sealed class DistanceToTarget : IUtilityValueProvider
 }
 ```
 
-The winner's target is in `decision.Target` (and `brain.Target` between ticks), so "Attack" knows *who* to attack. A utility whose source finds no targets scores 0.
+How it works, each time the brain evaluates:
+1. The utility asks its Targets node for the current list.
+2. For **every** target, it sets `brain.Target` and scores the whole utility (Requires, Inputs, Combine, Weight).
+3. It keeps the **highest** score, and that becomes the utility's score in the brain, competing with the other options as usual.
+4. If it wins, `decision.Target` is the target that scored best (and `brain.Target` returns it between ticks), so "Attack" knows *who* to attack.
+
+A utility whose source finds no targets scores 0. The cost is one full scoring per target, so keep target lists short (nearest few enemies) and use Preconditions to drop bad targets early, since a failed Precondition skips that target's Inputs.
 
 ### Utility
 

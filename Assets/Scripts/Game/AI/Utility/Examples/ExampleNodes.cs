@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace CQC.Game.AI.Utility.Examples
@@ -45,6 +46,40 @@ namespace CQC.Game.AI.Utility.Examples
         [SerializeField] private bool hasTarget = true;
 
         public bool IsMet(IUtilityBrain brain) => hasTarget;
+    }
+
+    [Serializable, UtilityTargetSource("Examples/Enemies", "Placeholder: Count enemies, Nearest metres away, then Spacing apart.")]
+    public sealed class ExampleEnemies : IUtilityTargetSource
+    {
+        [SerializeField, Min(0)] private int count = 3;
+        [SerializeField] private float nearest = 10f;
+        [SerializeField] private float spacing = 15f;
+
+        [NonSerialized] private List<ExampleTarget> m_Targets;
+
+        public void GetTargets(IUtilityBrain brain, List<UnityEngine.Object> targets)
+        {
+            if (m_Targets == null)
+            {
+                m_Targets = new List<ExampleTarget>(count);
+                for (int i = 0; i < count; i++)
+                {
+                    var target = ScriptableObject.CreateInstance<ExampleTarget>();
+                    target.name = $"Enemy {i + 1}";
+                    target.hideFlags = HideFlags.DontSave;
+                    target.Metres = nearest + i * spacing;
+                    m_Targets.Add(target);
+                }
+            }
+            foreach (ExampleTarget target in m_Targets)
+                targets.Add(target);
+        }
+    }
+
+    [Serializable, UtilityValueProvider("Examples/Target Distance", "Placeholder: metres to the target being scored (use with For Each).")]
+    public sealed class ExampleTargetDistance : IUtilityValueProvider
+    {
+        public float GetValue(IUtilityBrain brain) => brain.Target is ExampleTarget target ? target.Metres : 0f;
     }
 
     [Serializable, Utility("Examples/Flee", "Get away when hurt and enemies are close.")]
