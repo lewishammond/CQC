@@ -9,48 +9,48 @@ using UnityEngine;
 
 namespace CQC.Game.AI.Utility.Tests
 {
-    // Hand-written stand-ins for generated nodes, pointing at the test doubles. [UseWithGraph] lets tests add them; no
-    // [Node], so they stay out of the editor's add-node menu.
+    // Hand-written stand-ins for generated nodes, pointing at the test doubles. [UseWithGraph] lets tests add them;
+    // [HideInNodeMenu] keeps them out of the editor's add-node menu.
 
-    [Serializable, UseWithGraph(typeof(UtilityAIGraph))]
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), HideInNodeMenu]
     public sealed class TestUtilityNode : UtilityNode
     {
         public override string RuntimeTypeName => typeof(TestUtility).AssemblyQualifiedName;
         public override string DefaultTitle => "Test Utility";
     }
 
-    [Serializable, UseWithGraph(typeof(UtilityAIGraph))]
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), HideInNodeMenu]
     public sealed class TestUsesOtherUtilityNode : UtilityNode
     {
         public override string RuntimeTypeName => typeof(UsesOtherUtility).AssemblyQualifiedName;
         public override string DefaultTitle => "Uses Other";
     }
 
-    [Serializable, UseWithGraph(typeof(UtilityAIGraph))]
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), HideInNodeMenu]
     public sealed class TestTargetSourceNode : TargetSourceNode
     {
         public override string RuntimeTypeName => typeof(FakeTargetSource).AssemblyQualifiedName;
     }
 
-    [Serializable, UseWithGraph(typeof(UtilityAIGraph))]
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), HideInNodeMenu]
     public sealed class TestValueNode : ValueNode
     {
         public override string RuntimeTypeName => typeof(FakeValueProvider).AssemblyQualifiedName;
     }
 
-    [Serializable, UseWithGraph(typeof(UtilityAIGraph))]
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), HideInNodeMenu]
     public sealed class TestTargetValueNode : ValueNode
     {
         public override string RuntimeTypeName => typeof(TargetScoreProvider).AssemblyQualifiedName;
     }
 
-    [Serializable, UseWithGraph(typeof(UtilityAIGraph))]
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), HideInNodeMenu]
     public sealed class TestTargetPreconditionNode : PreconditionNode
     {
         public override string RuntimeTypeName => typeof(AllowedTargetPrecondition).AssemblyQualifiedName;
     }
 
-    [Serializable, UseWithGraph(typeof(UtilityAIGraph))]
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), HideInNodeMenu]
     public sealed class TestPreconditionNode : PreconditionNode
     {
         public override string RuntimeTypeName => typeof(FakePrecondition).AssemblyQualifiedName;

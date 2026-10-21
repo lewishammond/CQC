@@ -31,6 +31,12 @@ namespace CQC.Game.AI.Utility.Editor
         protected override IEnumerable<Type> BuildAvailableConstantTypes(IReadOnlyCollection<Type> supportedTypes) =>
             Array.Empty<Type>();
 
+        public override void OnEnable()
+        {
+            base.OnEnable();
+            HideInNodeMenuAttribute.Apply(this);
+        }
+
         public override void OnGraphChanged(GraphLogger logger)
         {
             foreach (INode node in GetNodes())
