@@ -245,6 +245,24 @@ public sealed class ShipAIDriver : MonoBehaviour
 
 Create one with `Create > CQC > AI > Utility Brain Id` (Movement, Shoot, Plan…). Assign it on the Brain node, and use the same asset in code.
 
+## Response curves elsewhere
+
+The same curve and editor work on any component or asset, not just in the graph:
+
+```csharp
+using CQC.Game.AI.Utility;
+
+public sealed class Turret : MonoBehaviour
+{
+    [ResponseCurveAxis("Distance", "m")]                  // X axis title and unit (optional)
+    [SerializeField] private ResponseCurve accuracy = new(0f, 50f);   // starts as a rising line over 0..50
+
+    private float AccuracyAt(float distance) => accuracy.Evaluate(distance);
+}
+```
+
+The inspector shows the field as a chart with a summary such as `0–50 m · S-curve, falling`. Click the chart to open the curve editor (IMGUI inspectors show an **Edit** button instead). Edits support Undo and prefab overrides like any other field. `Evaluate` doesn't allocate, so it's safe every frame. Reference `CQC.Game.AI.Utility.Curves` from your asmdef.
+
 ## Difficulty: different settings per difficulty
 
 Use a **By Difficulty** node (blue, top of the add-node menu) to change any setting by the agent's difficulty, e.g. a Utility's Weight, a Cooldown, or a field on a Value node.
