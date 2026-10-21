@@ -1609,30 +1609,55 @@ MonoBehaviour:
         m_Value:
           curve:
             rid: 2003796664286969916
+          axisLabel: Health
+          unit: 
+          nodeId:
+            serializedVersion: 2
+            Hash: e2e6007a32b1135a0b8d073e4a0913b4
     - rid: 2003796663358980905
       type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.ResponseCurveSlot, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value:
           curve:
             rid: 2003796664286969917
+          axisLabel: Enemy Distance (m)
+          unit: m
+          nodeId:
+            serializedVersion: 2
+            Hash: fa41b1188d7be4dff728e778513f1329
     - rid: 2003796663358980906
       type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.ResponseCurveSlot, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value:
           curve:
             rid: 2003796663358980911
+          axisLabel: Enemy Distance (m)
+          unit: m
+          nodeId:
+            serializedVersion: 2
+            Hash: da5c33c093cbd24fe38684fd67a71a80
     - rid: 2003796663358980907
       type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.ResponseCurveSlot, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value:
           curve:
-            rid: 2003796664286969918
+            rid: 2003796664286970392
+          axisLabel: Speed (m/s)
+          unit: m/s
+          nodeId:
+            serializedVersion: 2
+            Hash: 03effae725d056072febbb602d784e7e
     - rid: 2003796663358980908
       type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.ResponseCurveSlot, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value:
           curve:
             rid: 2003796663358980913
+          axisLabel: Target Distance (m)
+          unit: m
+          nodeId:
+            serializedVersion: 2
+            Hash: a0dd7b56ae2262f96423908ddb8764cf
     - rid: 2003796663358980911
       type: {class: PointsResponseCurve, ns: CQC.Game.AI.Utility, asm: CQC.Game.AI.Utility}
       data:
@@ -1727,14 +1752,57 @@ MonoBehaviour:
         flip: 1
         low: 0
         high: 1
-    - rid: 2003796664286969918
-      type: {class: ShapedResponseCurve, ns: CQC.Game.AI.Utility, asm: CQC.Game.AI.Utility}
+    - rid: 2003796664286970392
+      type: {class: PointsResponseCurve, ns: CQC.Game.AI.Utility, asm: CQC.Game.AI.Utility}
       data:
-        shape: 0
-        from: 0
-        to: 40
-        steepness: 1
-        midpoint: 0.5
-        flip: 1
-        low: 0
-        high: 1
+        points:
+          serializedVersion: 2
+          m_Curve:
+          - serializedVersion: 3
+            time: 0
+            value: 0
+            inSlope: 0
+            outSlope: 0.024999999
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          - serializedVersion: 3
+            time: 10
+            value: 0.25
+            inSlope: 0.16920786
+            outSlope: 0.16920786
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          - serializedVersion: 3
+            time: 20
+            value: 0.5
+            inSlope: 0.025000421
+            outSlope: 0.025001166
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          - serializedVersion: 3
+            time: 30
+            value: 0.75
+            inSlope: 0.025001166
+            outSlope: 0.025001166
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          - serializedVersion: 3
+            time: 40
+            value: 1
+            inSlope: 0.025001166
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4

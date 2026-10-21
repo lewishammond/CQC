@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CQC.Game.UI.Palette;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -8,13 +9,15 @@ namespace CQC.Game.AI.Utility.Editor
 {
     /// <summary>
     /// Draws any <see cref="IResponseCurve"/> as a chart: the raw value along the bottom in its own units, the score
-    /// 0..1 up the side. Hovering reads off a point. With <see cref="EditPoints"/>, the points of a
-    /// <see cref="PointsResponseCurve"/> can be dragged, double-clicked to add, and right-clicked to remove.
+    /// 0..1 up the side. Hovering reads off a point. With <see cref="EditPoints"/>, a <see cref="PointsResponseCurve"/>
+    /// edits like an AnimationCurve: drag points, drag the selected point's handles to set its slope, double-click to
+    /// add, right-click for Smooth / Flat / Linear / Broken / Delete.
     /// </summary>
     public sealed class ResponseCurveView : VisualElement
     {
         private const int Samples = 96;
         private const float HandleRadius = 5f;
+        private const float TangentLength = 40f;
 
         private readonly bool m_Compact;
         private readonly VisualElement m_Labels = new() { pickingMode = PickingMode.Ignore };
@@ -27,12 +30,26 @@ namespace CQC.Game.AI.Utility.Editor
         private string m_Unit;
         private float? m_Hover;
         private float? m_Live;
-        private int m_Dragging = -1;
+        private int m_Selected = -1;
+        private Drag m_Drag;
         // Axes hold still while a point is dragged, so moving an end point doesn't rescale under the pointer.
         private (float, float)? m_FrozenX, m_FrozenY;
 
-        /// <summary>Raised after the user moves, adds or removes a point.</summary>
+        /// <summary>Raised after the user moves, adds or removes a point, or changes a slope.</summary>
         public event Action PointsChanged;
+
+        /// <summary>Raised when the chart is double-clicked while it shows a curve that isn't points.</summary>
+        public event Action DoubleClickedShape;
+
+        /// <summary>Raised when a different point is selected (or none).</summary>
+        public event Action SelectionChanged;
+
+        /// <summary>The selected point of a <see cref="PointsResponseCurve"/>, or -1.</summary>
+        public int SelectedIndex
+        {
+            get => m_Curve is PointsResponseCurve points && m_Selected < points.Points.length ? m_Selected : -1;
+            set { Select(value); Refresh(); }
+        }
 
         /// <param name="compact">A small preview: fewer ticks, no axis titles, no hover readout.</param>
         public ResponseCurveView(bool compact)
@@ -215,13 +232,32 @@ namespace CQC.Game.AI.Utility.Editor
             }
             painter.Stroke();
 
-            if (EditPoints && m_Curve is PointsResponseCurve points)
+            if (EditablePoints is PointsResponseCurve points)
             {
+                int selected = SelectedIndex;
+                if (selected >= 0)
+                {
+                    // The selected point's slope handles (none past the curve's ends).
+                    Vector2 at = ToPixel(points.Points[selected].time, points.Points[selected].value, plot, xr, yr);
+                    (Vector2 inHandle, Vector2 outHandle) = TangentHandles(points, selected, plot);
+                    painter.lineWidth = 1.5f;
+                    painter.strokeColor = WithAlpha(Superficial35Palette.Gold, 0.8f);
+                    if (selected > 0)
+                    {
+                        Line(painter, at, inHandle);
+                        Dot(painter, inHandle, HandleRadius - 1f, Superficial35Palette.Gold);
+                    }
+                    if (selected < points.Points.length - 1)
+                    {
+                        Line(painter, at, outHandle);
+                        Dot(painter, outHandle, HandleRadius - 1f, Superficial35Palette.Gold);
+                    }
+                }
                 for (int i = 0; i < points.Points.length; i++)
                 {
                     Keyframe key = points.Points[i];
                     Dot(painter, ToPixel(key.time, key.value, plot, xr, yr), HandleRadius,
-                        i == m_Dragging ? Superficial35Palette.Gold : Superficial35Palette.Ice);
+                        i == selected ? Superficial35Palette.Gold : Superficial35Palette.Ice);
                 }
             }
 
@@ -369,69 +405,215 @@ namespace CQC.Game.AI.Utility.Editor
 
         // --- input -------------------------------------------------------------------------------------------------
 
+        private enum Drag { None, Key, InTangent, OutTangent }
+
+        private PointsResponseCurve EditablePoints => EditPoints ? m_Curve as PointsResponseCurve : null;
+
         private void OnPointerMove(PointerMoveEvent evt)
         {
             Rect plot = Plot;
-            if (m_Dragging >= 0 && m_Curve is PointsResponseCurve points && m_Dragging < points.Points.length)
+            PointsResponseCurve points = EditablePoints;
+            if (m_Drag != Drag.None && points != null && m_Selected >= 0 && m_Selected < points.Points.length)
             {
-                Keyframe key = points.Points[m_Dragging];
-                float x = ToRawX(evt.localPosition.x, plot);
-                // Keep points in order: a point can't pass its neighbours.
-                if (m_Dragging > 0)
-                    x = Mathf.Max(x, points.Points[m_Dragging - 1].time + 1e-3f);
-                if (m_Dragging < points.Points.length - 1)
-                    x = Mathf.Min(x, points.Points[m_Dragging + 1].time - 1e-3f);
-                key.time = x;
-                key.value = Mathf.Clamp01(ToScore(evt.localPosition.y, plot));
-                points.Points.MoveKey(m_Dragging, key);
-                points.Points.SmoothTangents(m_Dragging, 0f);
+                if (m_Drag == Drag.Key)
+                    MoveSelectedKey(points, evt.localPosition, plot);
+                else
+                    AimSelectedTangent(points, evt.localPosition, plot, m_Drag == Drag.OutTangent);
                 PointsChanged?.Invoke();
             }
             m_Hover = plot.Contains(evt.localPosition) ? ToRawX(evt.localPosition.x, plot) : (float?)null;
             Refresh();
         }
 
+        private void MoveSelectedKey(PointsResponseCurve points, Vector2 position, Rect plot)
+        {
+            Keyframe key = points.Points[m_Selected];
+            float x = ToRawX(position.x, plot);
+            // Keep points in order: a point can't pass its neighbours.
+            if (m_Selected > 0)
+                x = Mathf.Max(x, points.Points[m_Selected - 1].time + 1e-3f);
+            if (m_Selected < points.Points.length - 1)
+                x = Mathf.Min(x, points.Points[m_Selected + 1].time - 1e-3f);
+            key.time = x;
+            key.value = Mathf.Clamp01(ToScore(position.y, plot));
+            m_Selected = points.Points.MoveKey(m_Selected, key);
+        }
+
+        // The handle sets the slope; unless the point is Broken, both sides follow so the curve stays smooth.
+        private void AimSelectedTangent(PointsResponseCurve points, Vector2 position, Rect plot, bool outSide)
+        {
+            Vector2 scale = PixelsPerUnit(plot);
+            Keyframe key = points.Points[m_Selected];
+            Vector2 at = ToPixel(key.time, key.value, plot, XRange, YRange);
+            float dx = (position.x - at.x) / scale.x;
+            float dy = (at.y - position.y) / scale.y;
+            // Each handle stays on its own side of the point.
+            dx = outSide ? Mathf.Max(dx, 1e-4f) : Mathf.Min(dx, -1e-4f);
+            float slope = Mathf.Clamp(dy / dx, -1e4f, 1e4f);
+            bool broken = AnimationUtility.GetKeyBroken(points.Points, m_Selected);
+            if (outSide || !broken)
+                key.outTangent = slope;
+            if (!outSide || !broken)
+                key.inTangent = slope;
+            points.Points.MoveKey(m_Selected, key);
+        }
+
         private void OnPointerDown(PointerDownEvent evt)
         {
-            if (!EditPoints || !(m_Curve is PointsResponseCurve points))
-                return;
-            Rect plot = Plot;
-            int hit = HitPoint(points, evt.localPosition, plot);
-
-            if (evt.button == 1 && hit >= 0 && points.Points.length > 2)
+            PointsResponseCurve points = EditablePoints;
+            if (points == null)
             {
-                points.Points.RemoveKey(hit);
-                PointsChanged?.Invoke();
+                if (EditPoints && evt.button == 0 && evt.clickCount == 2 && m_Curve != null)
+                {
+                    DoubleClickedShape?.Invoke();
+                    evt.StopPropagation();
+                }
+                return;
+            }
+            Rect plot = Plot;
+            Vector2 position = evt.localPosition;
+
+            if (evt.button == 0 && m_Selected >= 0 && m_Selected < points.Points.length)
+            {
+                (Vector2 inHandle, Vector2 outHandle) = TangentHandles(points, m_Selected, plot);
+                Drag tangent = Vector2.Distance(position, outHandle) <= HandleRadius + 3f && m_Selected < points.Points.length - 1 ? Drag.OutTangent
+                    : Vector2.Distance(position, inHandle) <= HandleRadius + 3f && m_Selected > 0 ? Drag.InTangent
+                    : Drag.None;
+                if (tangent != Drag.None)
+                {
+                    BeginDrag(tangent, evt.pointerId);
+                    evt.StopPropagation();
+                    return;
+                }
+            }
+
+            int hit = HitPoint(points, position, plot);
+            if (evt.button == 1)
+            {
+                ShowMenu(points, hit, position, plot);
                 evt.StopPropagation();
             }
             else if (evt.button == 0 && hit >= 0)
             {
-                m_Dragging = hit;
-                m_FrozenX = XRange;
-                m_FrozenY = YRange;
-                this.CapturePointer(evt.pointerId);
+                Select(hit);
+                BeginDrag(Drag.Key, evt.pointerId);
                 evt.StopPropagation();
             }
-            else if (evt.button == 0 && evt.clickCount == 2 && plot.Contains(evt.localPosition))
+            else if (evt.button == 0 && evt.clickCount == 2 && plot.Contains(position))
             {
-                float x = ToRawX(evt.localPosition.x, plot);
-                int added = points.Points.AddKey(new Keyframe(x, Mathf.Clamp01(ToScore(evt.localPosition.y, plot))));
-                if (added >= 0)
-                    points.Points.SmoothTangents(added, 0f);
-                PointsChanged?.Invoke();
+                AddPoint(points, position, plot);
                 evt.StopPropagation();
+            }
+            else if (evt.button == 0)
+            {
+                Select(-1);
             }
             Refresh();
         }
 
+        private void BeginDrag(Drag drag, int pointerId)
+        {
+            m_Drag = drag;
+            m_FrozenX = XRange;
+            m_FrozenY = YRange;
+            this.CapturePointer(pointerId);
+        }
+
         private void OnPointerUp(PointerUpEvent evt)
         {
-            if (m_Dragging < 0)
+            if (m_Drag == Drag.None)
                 return;
-            m_Dragging = -1;
+            m_Drag = Drag.None;
             m_FrozenX = m_FrozenY = null;
             this.ReleasePointer(evt.pointerId);
             Refresh();
+        }
+
+        private void AddPoint(PointsResponseCurve points, Vector2 position, Rect plot)
+        {
+            int added = points.Points.AddKey(new Keyframe(ToRawX(position.x, plot), Mathf.Clamp01(ToScore(position.y, plot))));
+            if (added < 0)
+                return;
+            points.Points.SmoothTangents(added, 0f);
+            Select(added);
+            PointsChanged?.Invoke();
+        }
+
+        // Right-click menu, like the Animation window's: remove a point or set how its curve bends through it.
+        private void ShowMenu(PointsResponseCurve points, int hit, Vector2 position, Rect plot)
+        {
+            var menu = new GenericMenu();
+            if (hit < 0)
+            {
+                if (plot.Contains(position))
+                    menu.AddItem(new GUIContent("Add Point"), false, () => AddPoint(points, position, plot));
+                menu.ShowAsContext();
+                return;
+            }
+            Select(hit);
+            AnimationCurve curve = points.Points;
+            bool broken = AnimationUtility.GetKeyBroken(curve, hit);
+            void Apply(Action change)
+            {
+                change();
+                PointsChanged?.Invoke();
+                Refresh();
+            }
+            menu.AddItem(new GUIContent("Smooth"), false, () => Apply(() => { AnimationUtility.SetKeyBroken(curve, hit, false); curve.SmoothTangents(hit, 0f); }));
+            menu.AddItem(new GUIContent("Flat"), false, () => Apply(() => SetTangents(curve, hit, 0f, 0f)));
+            menu.AddItem(new GUIContent("Linear"), false, () => Apply(() => SetTangents(curve, hit, LinearSlope(curve, hit, -1), LinearSlope(curve, hit, 1))));
+            menu.AddItem(new GUIContent("Broken"), broken, () => Apply(() => AnimationUtility.SetKeyBroken(curve, hit, !broken)));
+            menu.AddSeparator(string.Empty);
+            if (curve.length > 2)
+                menu.AddItem(new GUIContent("Delete Point"), false, () => Apply(() => { curve.RemoveKey(hit); Select(-1); }));
+            else
+                menu.AddDisabledItem(new GUIContent("Delete Point (a curve needs two)"));
+            menu.ShowAsContext();
+        }
+
+        /// <summary>Sets both slopes of a point; different slopes mark it Broken.</summary>
+        public static void SetTangents(AnimationCurve curve, int index, float inSlope, float outSlope)
+        {
+            Keyframe key = curve[index];
+            key.inTangent = inSlope;
+            key.outTangent = outSlope;
+            curve.MoveKey(index, key);
+            AnimationUtility.SetKeyBroken(curve, index, !Mathf.Approximately(inSlope, outSlope));
+        }
+
+        // Slope of the straight line to the neighbour on one side (0 at the ends).
+        private static float LinearSlope(AnimationCurve curve, int index, int side)
+        {
+            int other = index + side;
+            if (other < 0 || other >= curve.length)
+                return 0f;
+            Keyframe a = curve[index], b = curve[other];
+            return Mathf.Abs(b.time - a.time) < 1e-6f ? 0f : (b.value - a.value) / (b.time - a.time);
+        }
+
+        private void Select(int index)
+        {
+            if (m_Selected == index)
+                return;
+            m_Selected = index;
+            SelectionChanged?.Invoke();
+        }
+
+        private Vector2 PixelsPerUnit(Rect plot)
+        {
+            (float x0, float x1) = XRange;
+            (float y0, float y1) = YRange;
+            return new Vector2(plot.width / Mathf.Max(1e-6f, x1 - x0), plot.height / Mathf.Max(1e-6f, y1 - y0));
+        }
+
+        // Handles sit a fixed distance from the point along each slope.
+        private (Vector2 inHandle, Vector2 outHandle) TangentHandles(PointsResponseCurve points, int index, Rect plot)
+        {
+            Keyframe key = points.Points[index];
+            Vector2 at = ToPixel(key.time, key.value, plot, XRange, YRange);
+            Vector2 scale = PixelsPerUnit(plot);
+            Vector2 Direction(float slope) => new Vector2(scale.x, -slope * scale.y).normalized * TangentLength;
+            return (at - Direction(key.inTangent), at + Direction(key.outTangent));
         }
 
         private int HitPoint(PointsResponseCurve points, Vector2 position, Rect plot)

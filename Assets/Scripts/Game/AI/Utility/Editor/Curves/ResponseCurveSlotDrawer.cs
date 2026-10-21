@@ -1,5 +1,6 @@
 using UnityEditor;
 using UnityEditor.UIElements;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace CQC.Game.AI.Utility.Editor
@@ -16,26 +17,34 @@ namespace CQC.Game.AI.Utility.Editor
             view.style.height = 72f;
             view.style.minWidth = 160f;
 
+            // The property is Graph Toolkit's drawing copy, which can lag behind edits made in the curve editor, so the
+            // curve is read from the node itself whenever it can be found.
+            Hash128 nodeId = default;
             void Sync()
             {
                 if (!(ResponseCurveEditing.Read(property) is ResponseCurveSlot slot))
                     return;
-                view.Curve = slot.Curve;
-                view.SetAxis(slot.AxisLabel, slot.Unit);
+                nodeId = slot.NodeId;
+                ValueNode node = ValueNodeRegistry.Find(nodeId);
+                view.Curve = node != null ? node.Curve : slot.Curve;
+                view.SetAxis(node != null ? node.AxisLabel : slot.AxisLabel, node != null ? node.Unit : slot.Unit);
+            }
+            void OnCurveChanged(Hash128 id)
+            {
+                if (id == nodeId)
+                    Sync();
             }
 
             Sync();
             view.TrackPropertyValue(property, _ => Sync());
+            view.RegisterCallback<AttachToPanelEvent>(_ => ValueNodeRegistry.CurveChanged += OnCurveChanged);
+            view.RegisterCallback<DetachFromPanelEvent>(_ => ValueNodeRegistry.CurveChanged -= OnCurveChanged);
             view.RegisterCallback<ClickEvent>(_ =>
             {
                 if (ResponseCurveEditing.Read(property) is ResponseCurveSlot slot)
                     ResponseCurveWindow.Open(slot.NodeId);
             });
-            view.schedule.Execute(() =>
-            {
-                if (ResponseCurveEditing.Read(property) is ResponseCurveSlot slot)
-                    view.Live = ResponseCurveLiveValues.Get(slot.NodeId);
-            }).Every(LiveRefreshMs);
+            view.schedule.Execute(() => view.Live = ResponseCurveLiveValues.Get(nodeId)).Every(LiveRefreshMs);
             return view;
         }
     }

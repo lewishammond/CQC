@@ -1,5 +1,7 @@
 using System;
+using CQC.Game.AI.Utility.Editor;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 
 namespace CQC.Game.AI.Utility.Tests
@@ -99,6 +101,46 @@ namespace CQC.Game.AI.Utility.Tests
             Assert.That(points.End, Is.EqualTo(40f));
             for (float x = 0f; x <= 40f; x += 5f)
                 Assert.That(points.Evaluate(x), Is.EqualTo(shape.Evaluate(x)).Within(0.03f), $"at {x}");
+        }
+
+        [Test]
+        public void SampledPreset_KeepsItsShape()
+        {
+            var shape = new ShapedResponseCurve(ResponseShape.SCurve, 0f, 40f) { Steepness = 0.6f };
+            PointsResponseCurve points = PointsResponseCurve.Sample(shape, 9);
+            for (float x = 0f; x <= 40f; x += 2.5f)
+                Assert.That(points.Evaluate(x), Is.EqualTo(shape.Evaluate(x)).Within(0.02f), $"at {x}");
+        }
+
+        [TestCase(ResponseShape.Linear)]
+        [TestCase(ResponseShape.Smooth)]
+        [TestCase(ResponseShape.SCurve)]
+        [TestCase(ResponseShape.Bell)]
+        [TestCase(ResponseShape.Exponential)]
+        [TestCase(ResponseShape.Logarithmic)]
+        [TestCase(ResponseShape.Step)]
+        public void ShapeCopiedToPoints_MatchesIt(ResponseShape kind)
+        {
+            var shape = new ShapedResponseCurve(kind, 0f, 40f, flip: true) { Steepness = 1.5f, Midpoint = 0.4f, Low = 0.1f, High = 0.9f };
+            PointsResponseCurve points = shape.ToPoints();
+            for (float x = 0f; x <= 40f; x += 0.5f)
+            {
+                if (kind == ResponseShape.Step && Mathf.Abs(x - 16f) < 0.01f)
+                    continue; // The corner itself.
+                Assert.That(points.Evaluate(x), Is.EqualTo(shape.Evaluate(x)).Within(0.02f), $"at {x}");
+            }
+        }
+
+        [Test]
+        public void DifferentSlopes_BreakThePoint()
+        {
+            var curve = PointsResponseCurve.Linear(0f, 0f, 1f, 1f).Points;
+            curve.AddKey(0.5f, 0.5f);
+            ResponseCurveView.SetTangents(curve, 1, 0f, 2f);
+            Assert.That(AnimationUtility.GetKeyBroken(curve, 1), Is.True);
+            Assert.That(curve[1].outTangent, Is.EqualTo(2f));
+            ResponseCurveView.SetTangents(curve, 1, 1f, 1f);
+            Assert.That(AnimationUtility.GetKeyBroken(curve, 1), Is.False);
         }
 
         [Test]

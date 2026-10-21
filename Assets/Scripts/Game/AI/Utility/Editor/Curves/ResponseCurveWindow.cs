@@ -22,6 +22,9 @@ namespace CQC.Game.AI.Utility.Editor
         private FloatField m_From, m_To;
         private Slider m_Steepness, m_Midpoint, m_Low, m_High;
         private Toggle m_Flip;
+        private VisualElement m_PointControls;
+        private FloatField m_PointX, m_PointScore, m_InSlope, m_OutSlope;
+        private Toggle m_Broken;
         private bool m_Syncing;
 
         public static void Open(Hash128 nodeId)
@@ -50,7 +53,9 @@ namespace CQC.Game.AI.Utility.Editor
             m_ShapeRow.style.flexWrap = Wrap.Wrap;
             m_ShapeRow.style.marginBottom = 6f;
             foreach (ResponseShape shape in Shapes)
+            {
                 m_ShapeRow.Add(ShapeButton(ShapedResponseCurve.Name(shape), new ShapedResponseCurve(shape, 0f, 1f), () => PickShape(shape)));
+            }
             m_ShapeRow.Add(ShapeButton("Custom points",
                 new PointsResponseCurve(new Keyframe(0f, 0.1f), new Keyframe(0.35f, 0.8f), new Keyframe(0.7f, 0.4f), new Keyframe(1f, 0.9f)),
                 PickPoints));
@@ -59,13 +64,60 @@ namespace CQC.Game.AI.Utility.Editor
             m_View = new ResponseCurveView(compact: false) { EditPoints = true };
             m_View.style.flexGrow = 1f;
             m_View.PointsChanged += () => Store("Edit Curve Points");
+            m_View.SelectionChanged += ShowSelectedPoint;
+            m_View.DoubleClickedShape += EditAsPoints;
+            m_View.tooltip = "Double-click a shape to copy it into custom points and edit those.";
             root.Add(m_View);
 
-            m_PointsHelp = new Label("Drag a point to move it. Double-click to add a point, right-click a point to remove it.");
+            m_PointsHelp = new Label("Drag a point to move it, and its gold handles to set how steeply the curve passes through it. " +
+                                     "Double-click to add a point. Right-click a point for Smooth, Flat, Linear, Broken (separate slopes " +
+                                     "each side) or Delete.");
             m_PointsHelp.style.color = Superficial35Palette.TextMuted;
             m_PointsHelp.style.marginTop = 6f;
             m_PointsHelp.style.whiteSpace = WhiteSpace.Normal;
             root.Add(m_PointsHelp);
+
+            m_PointControls = new VisualElement { style = { marginTop = 4f } };
+            var position = new VisualElement { style = { flexDirection = FlexDirection.Row } };
+            m_PointX = new FloatField("Point at") { tooltip = "The raw value this point sits at." };
+            m_PointScore = new FloatField("Score") { tooltip = "The score at this point (0..1)." };
+            m_PointX.style.flexGrow = m_PointScore.style.flexGrow = 1f;
+            position.Add(m_PointX);
+            position.Add(m_PointScore);
+            var slopes = new VisualElement { style = { flexDirection = FlexDirection.Row } };
+            m_InSlope = new FloatField("Slope in") { tooltip = "Score change per raw unit as the curve arrives at this point." };
+            m_OutSlope = new FloatField("Slope out") { tooltip = "Score change per raw unit as the curve leaves this point." };
+            m_InSlope.style.flexGrow = m_OutSlope.style.flexGrow = 1f;
+            slopes.Add(m_InSlope);
+            slopes.Add(m_OutSlope);
+            m_Broken = new Toggle("Broken") { tooltip = "Off: one slope through the point (smooth). On: separate slopes in and out (a corner)." };
+            m_PointControls.Add(position);
+            m_PointControls.Add(slopes);
+            m_PointControls.Add(m_Broken);
+            root.Add(m_PointControls);
+            m_PointX.RegisterValueChangedCallback(e => EditPoint((curve, i, key) => { key.time = e.newValue; return key; }));
+            m_PointScore.RegisterValueChangedCallback(e => EditPoint((curve, i, key) => { key.value = Mathf.Clamp01(e.newValue); return key; }));
+            m_InSlope.RegisterValueChangedCallback(e => EditPoint((curve, i, key) =>
+            {
+                key.inTangent = e.newValue;
+                if (!AnimationUtility.GetKeyBroken(curve, i))
+                    key.outTangent = e.newValue;
+                return key;
+            }));
+            m_OutSlope.RegisterValueChangedCallback(e => EditPoint((curve, i, key) =>
+            {
+                key.outTangent = e.newValue;
+                if (!AnimationUtility.GetKeyBroken(curve, i))
+                    key.inTangent = e.newValue;
+                return key;
+            }));
+            m_Broken.RegisterValueChangedCallback(e =>
+            {
+                if (m_Syncing || !(m_Curve is PointsResponseCurve points) || m_View.SelectedIndex < 0)
+                    return;
+                AnimationUtility.SetKeyBroken(points.Points, m_View.SelectedIndex, e.newValue);
+                Store("Break Curve Point");
+            });
 
             m_ShapeControls = new VisualElement { style = { marginTop = 6f } };
             var range = new VisualElement { style = { flexDirection = FlexDirection.Row } };
@@ -146,6 +198,7 @@ namespace CQC.Game.AI.Utility.Editor
             bool shaped = curve is ShapedResponseCurve;
             m_ShapeControls.style.display = shaped ? DisplayStyle.Flex : DisplayStyle.None;
             m_PointsHelp.style.display = curve is PointsResponseCurve ? DisplayStyle.Flex : DisplayStyle.None;
+            ShowSelectedPoint();
 
             string selected = curve is ShapedResponseCurve s ? ShapedResponseCurve.Name(s.Shape) : "Custom points";
             foreach (VisualElement button in m_ShapeRow.Children())
@@ -189,6 +242,48 @@ namespace CQC.Game.AI.Utility.Editor
             Store("Change Curve Shape");
         }
 
+        /// <summary>Copies the current shape into custom points, as it is now, so it can be edited point by point.</summary>
+        private void EditAsPoints()
+        {
+            if (!(m_Curve is ShapedResponseCurve shape))
+                return;
+            m_Curve = shape.ToPoints();
+            Store("Edit Shape As Points");
+        }
+
+        private void ShowSelectedPoint()
+        {
+            if (m_PointControls == null)
+                return;
+            int index = m_View.SelectedIndex;
+            bool show = m_Curve is PointsResponseCurve && index >= 0;
+            m_PointControls.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!show)
+                return;
+            AnimationCurve curve = ((PointsResponseCurve)m_Curve).Points;
+            Keyframe key = curve[index];
+            m_Syncing = true;
+            m_PointX.SetValueWithoutNotify(key.time);
+            m_PointScore.SetValueWithoutNotify(key.value);
+            m_InSlope.SetValueWithoutNotify(key.inTangent);
+            m_OutSlope.SetValueWithoutNotify(key.outTangent);
+            m_Broken.SetValueWithoutNotify(AnimationUtility.GetKeyBroken(curve, index));
+            m_InSlope.SetEnabled(index > 0);
+            m_OutSlope.SetEnabled(index < curve.length - 1);
+            m_Syncing = false;
+        }
+
+        private void EditPoint(Func<AnimationCurve, int, Keyframe, Keyframe> edit)
+        {
+            if (m_Syncing || !(m_Curve is PointsResponseCurve points))
+                return;
+            int index = m_View.SelectedIndex;
+            if (index < 0)
+                return;
+            m_View.SelectedIndex = points.Points.MoveKey(index, edit(points.Points, index, points.Points[index]));
+            Store("Edit Curve Point");
+        }
+
         private void PickPoints()
         {
             if (m_Curve is PointsResponseCurve)
@@ -215,6 +310,8 @@ namespace CQC.Game.AI.Utility.Editor
             }
             node.SetCurve(m_Curve);
             node.RefreshHeader();
+            ValueNodeRegistry.NotifyCurveChanged(m_NodeId);
+            m_View.Curve = m_Curve;
             Show(m_Curve);
         }
 

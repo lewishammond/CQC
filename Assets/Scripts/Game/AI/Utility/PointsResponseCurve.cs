@@ -36,16 +36,20 @@ namespace CQC.Game.AI.Utility
         public static PointsResponseCurve Sample(IResponseCurve curve, int count = 5)
         {
             count = Mathf.Max(2, count);
+            float start = curve.Start;
+            float end = curve.End > start ? curve.End : start + 1f;
+            // Slopes measured just inside each side of the point, so corners (like a Step) stay sharp.
+            float h = (end - start) * 1e-3f;
             var keys = new Keyframe[count];
             for (int i = 0; i < count; i++)
             {
-                float x = Mathf.Lerp(curve.Start, curve.End, i / (count - 1f));
-                keys[i] = new Keyframe(x, curve.Evaluate(x));
+                float x = Mathf.Lerp(start, end, i / (count - 1f));
+                float y = curve.Evaluate(x);
+                float inSlope = i > 0 ? (y - curve.Evaluate(x - h)) / h : 0f;
+                float outSlope = i < count - 1 ? (curve.Evaluate(x + h) - y) / h : 0f;
+                keys[i] = new Keyframe(x, y, inSlope, outSlope);
             }
-            var result = new PointsResponseCurve(keys);
-            for (int i = 0; i < count; i++)
-                result.points.SmoothTangents(i, 0f);
-            return result;
+            return new PointsResponseCurve(keys);
         }
 
         public IResponseCurve Clone() => new PointsResponseCurve(points.keys);

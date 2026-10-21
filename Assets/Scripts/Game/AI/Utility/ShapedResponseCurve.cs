@@ -137,6 +137,27 @@ namespace CQC.Game.AI.Utility
             }
         }
 
+        /// <summary>
+        /// The same curve as custom points: enough points, with matching slopes, to trace it closely (a Step becomes an
+        /// exact corner).
+        /// </summary>
+        public PointsResponseCurve ToPoints()
+        {
+            if (shape != ResponseShape.Step || to <= from)
+                return PointsResponseCurve.Sample(this, shape == ResponseShape.Linear || IsConstant ? 2 : 13);
+
+            float at = Mathf.Lerp(from, to, midpoint);
+            float before = Evaluate(from), after = Evaluate(to);
+            float edge = Mathf.Max((to - from) * 1e-4f, 1e-5f);
+            var keys = new System.Collections.Generic.List<Keyframe> { new(from, before, 0f, 0f) };
+            if (at - edge > from)
+                keys.Add(new Keyframe(at - edge, before, 0f, 0f));
+            keys.Add(new Keyframe(at, after, 0f, 0f));
+            if (at < to)
+                keys.Add(new Keyframe(to, after, 0f, 0f));
+            return new PointsResponseCurve(keys.ToArray());
+        }
+
         public static string Name(ResponseShape shape) => shape switch
         {
             ResponseShape.SCurve => "S-curve",

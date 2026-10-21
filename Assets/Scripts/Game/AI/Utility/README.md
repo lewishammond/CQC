@@ -71,7 +71,12 @@ Each Value node shows its curve as a small chart. **Click it** to open the curve
 - Pick a shape from the row of thumbnails.
 - Set **From/To**, the raw values the shape covers. Below From scores as From and above To scores as To.
 - Tune **Steepness** and **Midpoint** (only the shapes that use them show them), **Flip**, and **Lowest/Highest score**.
-- **Custom points** starts from the current shape. Drag a point to move it, double-click to add one, right-click to remove one.
+- **Double-click the chart** to copy the current shape into custom points and edit it point by point. The **Custom points** button does the same with fewer points.
+- Custom points edit like an AnimationCurve:
+  - Drag a point to move it. Click a point to select it, then drag its gold handles to set how steeply the curve passes through it.
+  - Double-click to add a point.
+  - Right-click a point for **Smooth**, **Flat**, **Linear**, **Broken** (separate slopes on each side) or **Delete**.
+  - The selected point's position and slopes can also be typed in below the chart.
 - The chart labels X in the Value's own units (e.g. "Speed (m/s)") and Y as Score 0..1. Hover to read off a point. While the debugger watches an agent, a gold marker shows the value it reads right now.
 
 A new node's curve is a rising line over the range its Value class declares (`Min`/`Max`, below), so 0..1 values pass through unchanged by default.
