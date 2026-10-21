@@ -18,6 +18,8 @@ namespace CQC.Game.AI.Utility.Editor
         public static Color Brain => Superficial35Palette.Magenta;
         public static Color Operation => Superficial35Palette.Mint;
         public static Color Targets => Superficial35Palette.Orange;
+        /// <summary>Values and Preconditions that read the target being scored (TargetValue / TargetPrecondition).</summary>
+        public static Color PerTarget => Superficial35Palette.Petal;
 
         public const string IconFolder = "Assets/Scripts/Game/AI/Utility/Editor/Icons/";
         public const string ValueIcon = IconFolder + "Value.png";
@@ -26,6 +28,7 @@ namespace CQC.Game.AI.Utility.Editor
         public const string BrainIcon = IconFolder + "Brain.png";
         public const string OperationIcon = IconFolder + "Operation.png";
         public const string TargetsIcon = IconFolder + "Targets.png";
+        public const string PerTargetIcon = IconFolder + "PerTarget.png";
 
         public UtilityAIGraphStyles()
         {

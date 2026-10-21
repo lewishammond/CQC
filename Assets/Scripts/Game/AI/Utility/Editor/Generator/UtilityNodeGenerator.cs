@@ -74,9 +74,9 @@ namespace CQC.Game.AI.Utility.Editor
             return builder.ToString().Replace("\r\n", "\n");
         }
 
-        /// <summary>Nodes that read the target being scored get the Targets icon, so they stand out on the graph.</summary>
+        /// <summary>Nodes that read the target being scored get their own icon, so they stand out on the graph.</summary>
         private static string TargetIcon(Type type, string icon) =>
-            typeof(IReadsTarget).IsAssignableFrom(type) ? "TargetsIcon" : icon;
+            typeof(IReadsTarget).IsAssignableFrom(type) ? "PerTargetIcon" : icon;
 
         private static IEnumerable<(Type type, T attribute)> Find<T>(Type contract) where T : UtilityGraphTypeAttribute
         {

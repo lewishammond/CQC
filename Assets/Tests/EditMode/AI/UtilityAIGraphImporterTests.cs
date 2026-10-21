@@ -285,6 +285,9 @@ namespace CQC.Game.AI.Utility.Tests
             Assert.That(plainValue.Subtitle, Does.Not.Contain(TypedNode.PerTargetLabel));
             Assert.That(targetPrecondition.Subtitle, Is.EqualTo(TypedNode.PerTargetLabel));
             Assert.That(plainPrecondition.Subtitle, Is.Null.Or.Empty);
+            Assert.That(targetValue.DefaultColor, Is.EqualTo(UtilityAIGraphStyles.PerTarget));
+            Assert.That(targetPrecondition.DefaultColor, Is.EqualTo(UtilityAIGraphStyles.PerTarget));
+            Assert.That(plainValue.DefaultColor, Is.EqualTo(UtilityAIGraphStyles.Value));
         }
 
         [Test]

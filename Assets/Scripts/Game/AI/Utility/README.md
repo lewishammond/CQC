@@ -22,7 +22,7 @@ There are six node kinds. Values and Preconditions are C# classes you write; the
 
 Use the built-in **Utility** node for almost everything. Write a `Utility` subclass only when you need code: an extra gate (`CanRun`) or your own way of merging inputs (`Combine`). It appears in the node search under **Utilities** and also has a Name.
 
-Each kind has its own colour and icon, and wires take the colour of the node they come from: Value cyan, Precondition gold, Targets orange, Operation mint, Utility green, Brain magenta (named after its Brain Id, e.g. "Movement Brain"). Hover a node's header to see its tooltip.
+Each kind has its own colour and icon, and wires take the colour of the node they come from: Value cyan, Precondition gold, per-target Value or Precondition lavender, Targets orange, Operation mint, Utility green, Brain magenta (named after its Brain Id, e.g. "Movement Brain"). Hover a node's header to see its tooltip.
 
 Node subtitles summarise settings at a glance:
 - **Value:** the curve's X range and shape, e.g. `0–50 · falling` or `0–50 · peak at 25`. `as is` means there is no curve.
@@ -155,7 +155,7 @@ public sealed class TargetInSight : TargetPrecondition<ShipHealth>
 
 If there is no target, or it isn't a `T`, a TargetValue scores 0 and a TargetPrecondition fails.
 
-On the graph these nodes have the orange Targets icon and the subtitle starts with **per target** (e.g. "per target · 10–45 · peak at 25"). Everything else is the same for every target. A plain Value like Health is read once per target and gives the same number each time. The graph warns when a utility has per-target nodes but no For Each, or has For Each with no per-target nodes.
+On the graph these nodes are lavender with a lock-on icon (corner brackets around a dot), and their subtitle starts with **per target** (e.g. "per target · 10–45 · peak at 25"). Everything else is the same for every target. A plain Value like Health is read once per target and gives the same number each time. The graph warns when a utility has per-target nodes but no For Each, or has For Each with no per-target nodes.
 
 How it works, each time the brain evaluates:
 1. The utility asks its Targets node for the current list.

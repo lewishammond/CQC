@@ -76,7 +76,7 @@ namespace CQC.Game.AI.Utility.Editor
 
         protected override Type OutputType => typeof(ValueLink);
 
-        protected override Color Accent => UtilityAIGraphStyles.Value;
+        protected override Color Accent => ReadsTarget ? UtilityAIGraphStyles.PerTarget : UtilityAIGraphStyles.Value;
         protected override string OutputLabel => "Score";
 
         /// <summary>False for <c>UseCurve = false</c> types; generated.</summary>
@@ -159,7 +159,7 @@ namespace CQC.Game.AI.Utility.Editor
     {
         protected override Type OutputType => typeof(RequireLink);
 
-        protected override Color Accent => UtilityAIGraphStyles.Precondition;
+        protected override Color Accent => ReadsTarget ? UtilityAIGraphStyles.PerTarget : UtilityAIGraphStyles.Precondition;
         protected override string OutputLabel => "Pass";
 
         /// <summary>Subtitle "per target" for <see cref="TargetPrecondition{T}"/> types, otherwise none.</summary>
