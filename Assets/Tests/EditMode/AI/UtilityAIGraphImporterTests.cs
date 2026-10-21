@@ -38,6 +38,18 @@ namespace CQC.Game.AI.Utility.Tests
         public override string RuntimeTypeName => typeof(FakeValueProvider).AssemblyQualifiedName;
     }
 
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Tests", null, "Test Target Value")]
+    public sealed class TestTargetValueNode : ValueNode
+    {
+        public override string RuntimeTypeName => typeof(TargetScoreProvider).AssemblyQualifiedName;
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Tests", null, "Test Target Precondition")]
+    public sealed class TestTargetPreconditionNode : PreconditionNode
+    {
+        public override string RuntimeTypeName => typeof(AllowedTargetPrecondition).AssemblyQualifiedName;
+    }
+
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Tests", null, "Test Precondition")]
     public sealed class TestPreconditionNode : PreconditionNode
     {
@@ -254,6 +266,63 @@ namespace CQC.Game.AI.Utility.Tests
 
             utility.RefreshHeader();
             Assert.That(utility.Subtitle, Does.Contain("each FakeTargetSource"));
+        }
+
+        [Test]
+        public void PerTargetNodes_AreLabelled()
+        {
+            var graph = GraphDatabase.CreateGraph<UtilityAIGraph>(GraphPath);
+            var targetValue = Add<TestTargetValueNode>(graph);
+            var plainValue = Add<TestValueNode>(graph);
+            var targetPrecondition = Add<TestTargetPreconditionNode>(graph);
+            var plainPrecondition = Add<TestPreconditionNode>(graph);
+            targetValue.RefreshHeader();
+            plainValue.RefreshHeader();
+            targetPrecondition.RefreshHeader();
+            plainPrecondition.RefreshHeader();
+
+            Assert.That(targetValue.Subtitle, Does.StartWith(TypedNode.PerTargetLabel));
+            Assert.That(plainValue.Subtitle, Does.Not.Contain(TypedNode.PerTargetLabel));
+            Assert.That(targetPrecondition.Subtitle, Is.EqualTo(TypedNode.PerTargetLabel));
+            Assert.That(plainPrecondition.Subtitle, Is.Null.Or.Empty);
+        }
+
+        [Test]
+        public void PerTargetNode_WithoutForEach_Warns()
+        {
+            var graph = GraphDatabase.CreateGraph<UtilityAIGraph>(GraphPath);
+            var utility = Add<GenericUtilityNode>(graph);
+            var precondition = Add<TestTargetPreconditionNode>(graph);
+            graph.Connect(precondition.GetOutputPortByName(TypedNode.OutputPort), utility.GetInputPortByName(UtilityNode.RequiresPort));
+
+            var report = new CollectingReport();
+            UtilityAIGraphCompiler.Compile(graph, report);
+            Assert.That(report.Warnings, Has.Some.Contains("per-target nodes (AllowedTargetPrecondition) but no For Each"));
+        }
+
+        [Test]
+        public void ForEach_WarnsUntilAPerTargetNodeIsWired()
+        {
+            var graph = GraphDatabase.CreateGraph<UtilityAIGraph>(GraphPath);
+            var utility = Add<GenericUtilityNode>(graph);
+            var targets = Add<TestTargetSourceNode>(graph);
+            var plain = Add<TestValueNode>(graph);
+            graph.Connect(targets.GetOutputPortByName(TypedNode.OutputPort), utility.GetInputPortByName(UtilityNode.ForEachPort));
+            graph.Connect(plain.GetOutputPortByName(TypedNode.OutputPort), utility.GetInputPortByName(UtilityNode.InputsPort));
+
+            var report = new CollectingReport();
+            UtilityAIGraphCompiler.Compile(graph, report);
+            Assert.That(report.Warnings, Has.Some.Contains("every target scores the same"));
+
+            // A per-target Value inside an operation counts too.
+            var max = Add<MaxNode>(graph);
+            var perTarget = Add<TestTargetValueNode>(graph);
+            graph.Connect(perTarget.GetOutputPortByName(TypedNode.OutputPort), max.GetInputPortByName(OperationNode.InputsPort));
+            graph.Connect(max.GetOutputPortByName(TypedNode.OutputPort), utility.GetInputPortByName(UtilityNode.InputsPort));
+            report = new CollectingReport();
+            UtilityAIGraphCompiler.Compile(graph, report);
+            Assert.That(report.Warnings, Has.None.Contains("every target scores the same"));
+            Assert.That(report.Warnings, Has.None.Contains("no For Each"));
         }
 
         [Test]

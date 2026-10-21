@@ -62,17 +62,21 @@ namespace CQC.Game.AI.Utility.Editor
             }
             foreach ((Type type, UtilityValueProviderAttribute attribute) in Find<UtilityValueProviderAttribute>(typeof(IUtilityValueProvider)))
             {
-                Emit(builder, type, attribute, "Values", "Value", "ValueNode", "ValueIcon",
+                Emit(builder, type, attribute, "Values", "Value", "ValueNode", TargetIcon(type, "ValueIcon"),
                     attribute.UseCurve ? null : "        public override bool HasCurve => false;\n");
             }
             foreach ((Type type, UtilityPreconditionAttribute attribute) in Find<UtilityPreconditionAttribute>(typeof(IPrecondition)))
-                Emit(builder, type, attribute, "Preconditions", "Precondition", "PreconditionNode", "PreconditionIcon", null);
+                Emit(builder, type, attribute, "Preconditions", "Precondition", "PreconditionNode", TargetIcon(type, "PreconditionIcon"), null);
             foreach ((Type type, UtilityTargetSourceAttribute attribute) in Find<UtilityTargetSourceAttribute>(typeof(IUtilityTargetSource)))
                 Emit(builder, type, attribute, "Targets", "Targets", "TargetSourceNode", "TargetsIcon", null);
 
             builder.AppendLine("}");
             return builder.ToString().Replace("\r\n", "\n");
         }
+
+        /// <summary>Nodes that read the target being scored get the Targets icon, so they stand out on the graph.</summary>
+        private static string TargetIcon(Type type, string icon) =>
+            typeof(IReadsTarget).IsAssignableFrom(type) ? "TargetsIcon" : icon;
 
         private static IEnumerable<(Type type, T attribute)> Find<T>(Type contract) where T : UtilityGraphTypeAttribute
         {

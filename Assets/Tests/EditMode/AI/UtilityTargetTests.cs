@@ -30,15 +30,41 @@ namespace CQC.Game.AI.Utility.Tests
             Object.DestroyImmediate(m_Far);
         }
 
-        private UtilityBrain Build(float idleWeight = 0.1f)
+        private UtilityBrain Build(float idleWeight = 0.1f, IPrecondition[] requires = null)
         {
-            int attack = m_Graph.AddUtility("Attack", UtilityTestGraph.Input(m_Scores));
+            int attack = m_Graph.AddUtility("Attack", requires, UtilityTestGraph.Input(m_Scores));
             m_Graph.Utilities[attack].SetTargets(m_Source);
             var idle = new TestUtility();
             idle.Configure("Idle", null, null, idleWeight);
             int idleIndex = m_Graph.AddUtility(idle);
             m_Graph.Brains.Add(new BrainDefinition(m_Graph.Id("Move"), new[] { attack, idleIndex }, momentum: 0f));
             return m_Graph.Build(out _).Brains[0];
+        }
+
+        [Test]
+        public void TargetPrecondition_SkipsFailingTargets()
+        {
+            m_Source.Targets.Add(m_Far);
+            m_Source.Targets.Add(m_Near);
+            m_Scores.Scores[m_Far] = 0.3f;
+            m_Scores.Scores[m_Near] = 0.8f;
+            var allowed = new AllowedTargetPrecondition();
+            allowed.Allowed.Add((UtilityActionId)m_Far);
+            UtilityBrain brain = Build(requires: new IPrecondition[] { allowed });
+            brain.Set.EvaluateAll(0f, 0);
+
+            Assert.That(brain.Current.Target, Is.EqualTo(m_Far), "Near scores higher but fails its precondition.");
+            Assert.That(brain.Current.Score, Is.EqualTo(0.3f).Within(1e-5f));
+        }
+
+        [Test]
+        public void TargetNodes_WithoutTarget_ScoreZeroAndFail()
+        {
+            m_Scores.Scores[m_Near] = 0.8f;
+            UtilityBrain brain = Build();
+            Assert.That(brain.Target, Is.Null);
+            Assert.That(m_Scores.GetValue(brain), Is.EqualTo(0f));
+            Assert.That(new AllowedTargetPrecondition().IsMet(brain), Is.False);
         }
 
         [Test]

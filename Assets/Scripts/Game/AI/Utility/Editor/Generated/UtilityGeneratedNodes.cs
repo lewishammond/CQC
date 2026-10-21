@@ -51,7 +51,7 @@ namespace CQC.Game.AI.Utility.Editor.Generated
     public sealed class Value_CQC_Game_AI_Utility_Examples_ExampleEnemyDistance : ValueNode
     {
         public override string RuntimeTypeName => "CQC.Game.AI.Utility.Examples.ExampleEnemyDistance, CQC.Game.AI.Utility.Examples";
-        public override string RuntimeTooltip => "Placeholder: metres to the nearest enemy.";
+        public override string RuntimeTooltip => "Placeholder: metres to the nearest enemy, whichever target is being scored.";
     }
 
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Examples", UtilityAIGraphStyles.ValueIcon, "Health")]
@@ -68,7 +68,7 @@ namespace CQC.Game.AI.Utility.Editor.Generated
         public override string RuntimeTooltip => "Placeholder: speed in m/s.";
     }
 
-    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Examples", UtilityAIGraphStyles.ValueIcon, "Target Distance")]
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Examples", UtilityAIGraphStyles.TargetsIcon, "Target Distance")]
     public sealed class Value_CQC_Game_AI_Utility_Examples_ExampleTargetDistance : ValueNode
     {
         public override string RuntimeTypeName => "CQC.Game.AI.Utility.Examples.ExampleTargetDistance, CQC.Game.AI.Utility.Examples";

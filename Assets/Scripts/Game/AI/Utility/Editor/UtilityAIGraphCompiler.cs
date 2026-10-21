@@ -115,6 +115,7 @@ namespace CQC.Game.AI.Utility.Editor
                 else
                     report.Error($"Targets type '{targetNode.RuntimeTypeName}' is missing.", targetNode);
             }
+            CheckTargetReaders(node, utility.Targets != null, wiredTypes, requires, report);
             float commit = GraphValues.Read(node.GetInputPortByName(UtilityNode.CommitTimePort), 0f);
             float cooldown = GraphValues.Read(node.GetInputPortByName(UtilityNode.CooldownPort), 0f);
             if (commit < 0f || cooldown < 0f)
@@ -123,7 +124,36 @@ namespace CQC.Game.AI.Utility.Editor
             return utility;
         }
 
-        /// <summary>A Value node, or an operation over further inputs; null if it can't be built.</summary>
+        /// <summary>
+        /// "Per target" Values and Preconditions only make sense under For Each, and For Each only makes sense with at
+        /// least one of them: otherwise every target scores the same.
+        /// </summary>
+        private static void CheckTargetReaders(UtilityNode node, bool hasForEach, List<Type> wiredTypes,
+            List<IPrecondition> requires, IReport report)
+        {
+            var readers = new List<string>();
+            foreach (Type type in wiredTypes)
+            {
+                if (typeof(IReadsTarget).IsAssignableFrom(type))
+                    readers.Add(Title(type));
+            }
+            foreach (IPrecondition precondition in requires)
+            {
+                if (precondition is IReadsTarget)
+                    readers.Add(Title(precondition.GetType()));
+            }
+
+            if (!hasForEach && readers.Count > 0)
+                report.Warning($"'{node.DisplayTitle}' has per-target nodes ({string.Join(", ", readers)}) but no For Each, " +
+                               "so they only see the target this brain picked last time, or none. Wire a Targets node into For Each.", node);
+            else if (hasForEach && readers.Count == 0)
+                report.Warning($"'{node.DisplayTitle}' has For Each, but none of its Values or Preconditions are per target, " +
+                               "so every target scores the same. Wire in a per-target node (TargetValue / TargetPrecondition).", node);
+        }
+
+        private static string Title(Type type) =>
+            type.GetCustomAttribute<UtilityGraphTypeAttribute>()?.Title(type.Name) ?? type.Name;
+
         /// <summary>
         /// Follows a wire back to what feeds it: a Value, an Operation, or a subgraph (in through its output, and back
         /// out through its inputs). <paramref name="subgraphs"/> holds the subgraph nodes we are inside, innermost last.

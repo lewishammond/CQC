@@ -1,18 +1,20 @@
 {
-  "name": "CQC.Game.AI.Utility.Examples",
-  "rootNamespace": "CQC.Game.AI.Utility.Examples",
-  "references": [
-    "CQC.Game.AI.Utility"
-  ],
-  "includePlatforms": [],
-  "excludePlatforms": [],
-  "allowUnsafeCode": false,
-  "overrideReferences": false,
-  "precompiledReferences": [],
-  "autoReferenced": false,
-  "defineConstraints": [
-    "UTILITY_GRAPH_EXAMPLES"
-  ],
-  "versionDefines": [],
-  "noEngineReferences": false
+    "name": "CQC.Game.AI.Utility.Examples",
+    "rootNamespace": "CQC.Game.AI.Utility.Examples",
+    "references": [
+        "CQC.Game.AI.Utility"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UTILITY_GRAPH_EXAMPLES"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
 }

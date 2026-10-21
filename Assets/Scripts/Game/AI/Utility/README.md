@@ -35,7 +35,8 @@ The graph warns (yellow) about things that are probably mistakes:
 - a curve with a single point, or one that goes outside 0..1,
 - a negative Weight, Commit Time or Cooldown, or a Variety outside 0..1,
 - a Utility with no Action,
-- a Utility that declares `[UtilityUsesInputs(typeof(X))]` but has no X wired in.
+- a Utility that declares `[UtilityUsesInputs(typeof(X))]` but has no X wired in,
+- a **per target** Value or Precondition on a Utility with no For Each, or a For Each with no per-target node (every target would score the same).
 
 See `Examples/LayoutExample.utilityai`. Its placeholder nodes compile only with `UTILITY_GRAPH_EXAMPLES` defined. **Shoot** shows For Each: the **Enemies** node makes three placeholder enemies at 10, 25 and 40 m, and Shoot's **Target Distance** curve peaks at 25 m, so the Shoot brain picks Enemy 2.
 
@@ -133,22 +134,36 @@ public sealed class EnemyShips : IUtilityTargetSource
 }
 ```
 
-While a utility with **For Each** is scored, `brain.Target` is the target being scored, so Values and Preconditions read it:
+#### Per-target Values and Preconditions
+
+A Value or Precondition that is about **the target** derives from `TargetValue<T>` or `TargetPrecondition<T>`. The target being scored is passed in, already cast to `T`:
 
 ```csharp
 [Serializable, UtilityValueProvider("Ship/Distance To Target")]
-public sealed class DistanceToTarget : IUtilityValueProvider
+public sealed class DistanceToTarget : TargetValue<ShipHealth>
 {
-    public float GetValue(IUtilityBrain brain) =>
-        brain.Target is Component target ? Vector2.Distance(brain.Agent.Owner.transform.position, target.transform.position) : 0f;
+    protected override float GetValue(IUtilityBrain brain, ShipHealth target) =>
+        Vector2.Distance(brain.Agent.Owner.transform.position, target.transform.position);
+}
+
+[Serializable, UtilityPrecondition("Ship/Target In Sight")]
+public sealed class TargetInSight : TargetPrecondition<ShipHealth>
+{
+    protected override bool IsMet(IUtilityBrain brain, ShipHealth target) => /* line-of-sight check */ true;
 }
 ```
+
+If there is no target, or it isn't a `T`, a TargetValue scores 0 and a TargetPrecondition fails.
+
+On the graph these nodes have the orange Targets icon and the subtitle starts with **per target** (e.g. "per target · 10–45 · peak at 25"). Everything else is the same for every target. A plain Value like Health is read once per target and gives the same number each time. The graph warns when a utility has per-target nodes but no For Each, or has For Each with no per-target nodes.
 
 How it works, each time the brain evaluates:
 1. The utility asks its Targets node for the current list.
 2. For **every** target, it sets `brain.Target` and scores the whole utility (Requires, Inputs, Combine, Weight).
 3. It keeps the **highest** score, and that becomes the utility's score in the brain, competing with the other options as usual.
 4. If it wins, `decision.Target` is the target that scored best (and `brain.Target` returns it between ticks), so "Attack" knows *who* to attack.
+
+Only **per target** nodes change from one target to the next, so they decide which target wins. The other nodes only decide whether the utility wins.
 
 A utility whose source finds no targets scores 0. The cost is one full scoring per target, so keep target lists short (nearest few enemies) and use Preconditions to drop bad targets early, since a failed Precondition skips that target's Inputs.
 

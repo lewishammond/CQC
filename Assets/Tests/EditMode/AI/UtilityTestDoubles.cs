@@ -120,14 +120,23 @@ namespace CQC.Game.AI.Utility.Tests
         public void GetTargets(IUtilityBrain brain, List<UnityEngine.Object> targets) => targets.AddRange(Targets);
     }
 
-    /// <summary>Scores the brain's current target by looking it up in a table.</summary>
+    /// <summary>Scores the target being scored by looking it up in a table.</summary>
     [Serializable]
-    public sealed class TargetScoreProvider : IUtilityValueProvider
+    public sealed class TargetScoreProvider : TargetValue<UnityEngine.Object>
     {
         public readonly Dictionary<UnityEngine.Object, float> Scores = new();
 
-        public float GetValue(IUtilityBrain brain) =>
-            brain.Target != null && Scores.TryGetValue(brain.Target, out float score) ? score : 0f;
+        protected override float GetValue(IUtilityBrain brain, UnityEngine.Object target) =>
+            Scores.TryGetValue(target, out float score) ? score : 0f;
+    }
+
+    /// <summary>Passes only for the action ids the test allows; any other kind of target fails.</summary>
+    [Serializable]
+    public sealed class AllowedTargetPrecondition : TargetPrecondition<UtilityActionId>
+    {
+        public readonly HashSet<UtilityActionId> Allowed = new();
+
+        protected override bool IsMet(IUtilityBrain brain, UtilityActionId target) => Allowed.Contains(target);
     }
 
     /// <summary>Builds graphs in code and cleans up the ScriptableObjects it made.</summary>

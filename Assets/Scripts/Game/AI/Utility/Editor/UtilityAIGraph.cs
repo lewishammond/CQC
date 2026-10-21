@@ -32,6 +32,8 @@ namespace CQC.Game.AI.Utility.Editor
                     brain.RefreshTitle();
                 else if (node is ValueNode value)
                     value.RefreshHeader();
+                else if (node is PreconditionNode precondition)
+                    precondition.RefreshHeader();
                 else if (node is UtilityNode utility)
                     utility.RefreshHeader();
             }

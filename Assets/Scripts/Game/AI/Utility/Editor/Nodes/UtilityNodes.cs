@@ -31,6 +31,12 @@ namespace CQC.Game.AI.Utility.Editor
             }
         }
 
+        /// <summary>True for <see cref="TargetValue{T}"/> and <see cref="TargetPrecondition{T}"/> types.</summary>
+        public bool ReadsTarget => typeof(IReadsTarget).IsAssignableFrom(RuntimeType);
+
+        /// <summary>Subtitle prefix for nodes that read the target being scored.</summary>
+        public const string PerTargetLabel = "per target";
+
         protected abstract Type OutputType { get; }
 
         /// <summary>Header accent colour for this node kind.</summary>
@@ -98,10 +104,12 @@ namespace CQC.Game.AI.Utility.Editor
         public UtilityInput CreateInput() =>
             new UtilityInput(CreateRuntime() as IUtilityValueProvider, HasCurve ? new AnimationCurve(Curve.keys) : null) { NodeId = ID };
 
-        /// <summary>Header subtitle summarising the curve, e.g. "0–50 · falling".</summary>
+        /// <summary>Header subtitle summarising the curve, e.g. "per target · 0–50 · falling".</summary>
         public void RefreshHeader()
         {
             string subtitle = HasCurve ? Describe(Curve) : "as is";
+            if (ReadsTarget)
+                subtitle = PerTargetLabel + " · " + subtitle;
             if (Subtitle != subtitle)
                 Subtitle = subtitle;
         }
@@ -153,6 +161,14 @@ namespace CQC.Game.AI.Utility.Editor
 
         protected override Color Accent => UtilityAIGraphStyles.Precondition;
         protected override string OutputLabel => "Pass";
+
+        /// <summary>Subtitle "per target" for <see cref="TargetPrecondition{T}"/> types, otherwise none.</summary>
+        public void RefreshHeader()
+        {
+            string subtitle = ReadsTarget ? PerTargetLabel : string.Empty;
+            if (Subtitle != subtitle)
+                Subtitle = subtitle;
+        }
     }
 
     /// <summary>
