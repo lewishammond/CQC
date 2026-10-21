@@ -21,8 +21,8 @@ namespace CQC.Game.AI.Utility
         /// <summary>True when every value gets the same score, e.g. a single point.</summary>
         bool IsConstant { get; }
 
-        /// <summary>Short summary for the node header, e.g. "0–50 · falling".</summary>
-        string Describe();
+        /// <summary>Short summary for the node header, e.g. "0–50 m · falling". <paramref name="unit"/> follows the range.</summary>
+        string Describe(string unit = null);
 
         /// <summary>An independent copy: compiled graphs never share a curve with the node they came from.</summary>
         IResponseCurve Clone();
@@ -31,8 +31,8 @@ namespace CQC.Game.AI.Utility
     /// <summary>Helpers that work on any <see cref="IResponseCurve"/> by sampling <see cref="IResponseCurve.Evaluate"/>.</summary>
     public static class ResponseCurves
     {
-        /// <summary>The curve a new Value node starts with: a straight line 0→0, 1→1, so 0..1 values pass through.</summary>
-        public static IResponseCurve Default() => PointsResponseCurve.Linear(0f, 0f, 1f, 1f);
+        /// <summary>The curve a new Value node starts with: a rising line over <paramref name="from"/>..<paramref name="to"/>.</summary>
+        public static IResponseCurve Default(float from = 0f, float to = 1f) => new ShapedResponseCurve(ResponseShape.Linear, from, to);
 
         /// <summary>Samples across the curve's range, so overshoot between points is caught too.</summary>
         public static bool StaysInScoreRange(IResponseCurve curve)
@@ -48,11 +48,11 @@ namespace CQC.Game.AI.Utility
         }
 
         /// <summary>The curve's X range and shape: rising, falling, peak at X, dip at X or flat.</summary>
-        public static string DescribeShape(IResponseCurve curve)
+        public static string DescribeShape(IResponseCurve curve, string unit = null)
         {
             float start = curve.Start;
             float end = curve.End;
-            string range = $"{Number(start)}–{Number(end)}";
+            string range = Range(start, end, unit);
             if (curve.IsConstant || end <= start)
                 return $"{range} · flat";
 
@@ -80,6 +80,10 @@ namespace CQC.Game.AI.Utility
                 shape = last > first ? "rising" : "falling";
             return $"{range} · {shape}";
         }
+
+        /// <summary>"0–40" or "0–40 m/s".</summary>
+        public static string Range(float start, float end, string unit) =>
+            string.IsNullOrEmpty(unit) ? $"{Number(start)}–{Number(end)}" : $"{Number(start)}–{Number(end)} {unit}";
 
         public static string Number(float value) => value.ToString("0.##", CultureInfo.InvariantCulture);
     }

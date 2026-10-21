@@ -36,6 +36,15 @@ namespace CQC.Game.AI.Utility
         /// values that already are scores, such as a 0..1 aggression slider.
         /// </summary>
         public bool UseCurve { get; set; } = true;
+
+        /// <summary>Unit of the raw value, shown on the curve's X axis and in the node header, e.g. "m/s".</summary>
+        public string Unit { get; set; }
+
+        /// <summary>Lowest raw value a new node's curve covers (its X axis start). Editable per node.</summary>
+        public float Min { get; set; }
+
+        /// <summary>Highest raw value a new node's curve covers (its X axis end). Editable per node.</summary>
+        public float Max { get; set; } = 1f;
     }
 
     /// <summary>Exposes an <see cref="IPrecondition"/> as a Precondition node under <see cref="Path"/>.</summary>

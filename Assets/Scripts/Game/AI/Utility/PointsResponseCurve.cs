@@ -27,7 +27,26 @@ namespace CQC.Game.AI.Utility
         // No points: the raw value is the score.
         public float Evaluate(float raw) => points.length > 0 ? points.Evaluate(raw) : raw;
 
-        public string Describe() => points.length > 0 ? ResponseCurves.DescribeShape(this) : "as is";
+        public string Describe(string unit = null) => points.length > 0 ? ResponseCurves.DescribeShape(this, unit) : "as is";
+
+        /// <summary>
+        /// Points that trace <paramref name="curve"/> over its range, as a starting point for editing by hand (e.g. when
+        /// switching a shaped curve to custom points).
+        /// </summary>
+        public static PointsResponseCurve Sample(IResponseCurve curve, int count = 5)
+        {
+            count = Mathf.Max(2, count);
+            var keys = new Keyframe[count];
+            for (int i = 0; i < count; i++)
+            {
+                float x = Mathf.Lerp(curve.Start, curve.End, i / (count - 1f));
+                keys[i] = new Keyframe(x, curve.Evaluate(x));
+            }
+            var result = new PointsResponseCurve(keys);
+            for (int i = 0; i < count; i++)
+                result.points.SmoothTangents(i, 0f);
+            return result;
+        }
 
         public IResponseCurve Clone() => new PointsResponseCurve(points.keys);
     }

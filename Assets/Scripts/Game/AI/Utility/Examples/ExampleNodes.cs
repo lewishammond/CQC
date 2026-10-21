@@ -15,7 +15,8 @@ namespace CQC.Game.AI.Utility.Examples
         public float GetValue(IUtilityBrain brain) => health;
     }
 
-    [Serializable, UtilityValueProvider("Examples/Enemy Distance", "Placeholder: metres to the nearest enemy, whichever target is being scored.")]
+    [Serializable, UtilityValueProvider("Examples/Enemy Distance", "Placeholder: metres to the nearest enemy, whichever target is being scored.",
+         Unit = "m", Max = 60f)]
     public sealed class ExampleEnemyDistance : IUtilityValueProvider
     {
         [SerializeField] private float metres = 25f;
@@ -23,7 +24,7 @@ namespace CQC.Game.AI.Utility.Examples
         public float GetValue(IUtilityBrain brain) => metres;
     }
 
-    [Serializable, UtilityValueProvider("Examples/Speed", "Placeholder: speed in m/s.")]
+    [Serializable, UtilityValueProvider("Examples/Speed", "Placeholder: speed in m/s.", Unit = "m/s", Max = 40f)]
     public sealed class ExampleSpeed : IUtilityValueProvider
     {
         [SerializeField] private float metresPerSecond = 10f;
@@ -76,7 +77,8 @@ namespace CQC.Game.AI.Utility.Examples
         }
     }
 
-    [Serializable, UtilityValueProvider("Examples/Target Distance", "Placeholder: metres to the target being scored (use with For Each).")]
+    [Serializable, UtilityValueProvider("Examples/Target Distance", "Placeholder: metres to the target being scored (use with For Each).",
+         Unit = "m", Max = 60f)]
     public sealed class ExampleTargetDistance : TargetValue<ExampleTarget>
     {
         protected override float GetValue(IUtilityBrain brain, ExampleTarget target) => target.Metres;

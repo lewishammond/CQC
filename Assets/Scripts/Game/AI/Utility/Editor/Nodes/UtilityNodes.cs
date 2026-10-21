@@ -86,12 +86,34 @@ namespace CQC.Game.AI.Utility.Editor
         {
             if (!HasCurve)
                 return;
-            context.AddOption<ResponseCurveSlot>(CurveOption).WithDefaultValue(new ResponseCurveSlot(ResponseCurves.Default()))
+            context.AddOption<ResponseCurveSlot>(CurveOption).WithDefaultValue(new ResponseCurveSlot(DefaultCurve()))
                 .WithTooltip("X: the raw value. Y: how much this value makes the utility want to win (0 = never, 1 = fully). " +
                              "The default line passes 0..1 values through.").Build();
         }
 
-        public IResponseCurve Curve => GraphValues.ReadOption<ResponseCurveSlot>(this, CurveOption, null)?.Curve ?? ResponseCurves.Default();
+        public IResponseCurve Curve => GraphValues.ReadOption<ResponseCurveSlot>(this, CurveOption, null)?.Curve ?? DefaultCurve();
+
+        private UtilityValueProviderAttribute ValueAttribute => RuntimeType?.GetCustomAttribute<UtilityValueProviderAttribute>();
+
+        /// <summary>Unit of the raw value from the Value class's attribute, e.g. "m/s"; null if none.</summary>
+        public string Unit => ValueAttribute?.Unit;
+
+        /// <summary>Label for the curve's X axis: the node title and unit, e.g. "Speed (m/s)".</summary>
+        public string AxisLabel
+        {
+            get
+            {
+                string title = ValueAttribute?.Title(RuntimeType.Name) ?? "Value";
+                return string.IsNullOrEmpty(Unit) ? title : $"{title} ({Unit})";
+            }
+        }
+
+        /// <summary>A rising line over the attribute's Min..Max.</summary>
+        public IResponseCurve DefaultCurve()
+        {
+            UtilityValueProviderAttribute attribute = ValueAttribute;
+            return attribute != null ? ResponseCurves.Default(attribute.Min, attribute.Max) : ResponseCurves.Default();
+        }
 
         /// <summary>Replaces the node's curve with a copy of <paramref name="curve"/>.</summary>
         public void SetCurve(IResponseCurve curve)
@@ -106,7 +128,7 @@ namespace CQC.Game.AI.Utility.Editor
         /// <summary>Header subtitle summarising the curve, e.g. "per target · 0–50 · falling".</summary>
         public void RefreshHeader()
         {
-            string subtitle = HasCurve ? Curve.Describe() : "as is";
+            string subtitle = HasCurve ? Curve.Describe(Unit) : "as is";
             if (ReadsTarget)
                 subtitle = PerTargetLabel + " · " + subtitle;
             if (Subtitle != subtitle)
