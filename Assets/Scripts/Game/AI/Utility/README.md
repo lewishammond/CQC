@@ -25,14 +25,14 @@ Use the built-in **Utility** node for almost everything. Write a `Utility` subcl
 Each kind has its own colour and icon, and wires take the colour of the node they come from: Value cyan, Precondition gold, per-target Value or Precondition lavender, Targets orange, Operation mint, Utility green, Brain magenta (named after its Brain Id, e.g. "Movement Brain"). Hover a node's header to see its tooltip.
 
 Node subtitles summarise settings at a glance:
-- **Value:** the curve's X range and shape, e.g. `0–50 · falling` or `0–50 · peak at 25`. `as is` means there is no curve.
+- **Value:** the curve's X range, unit and shape, e.g. `0–40 m/s · Linear, falling` or `0–50 m · peak at 25`. `as is` means there is no curve.
 - **Utility:** its action, e.g. `→ Flee`, then `each Enemy Ships` when For Each is wired, plus `×0.2` when its Weight isn't 1. `no action` means the Action port is empty.
 
 The graph warns (yellow) about things that are probably mistakes:
 - a Utility not wired to any Brain, or a Brain with no utilities,
 - a Value, Precondition, Targets or Operation node not wired into anything,
 - an Operation with no inputs (it always scores 0); an Operation wired into itself is an error,
-- a curve with a single point, or one that goes outside 0..1,
+- a curve that gives every value the same score, or one that goes outside 0..1,
 - a negative Weight, Commit Time or Cooldown, or a Variety outside 0..1,
 - a Utility with no Action,
 - a Utility that declares `[UtilityUsesInputs(typeof(X))]` but has no X wired in,
@@ -58,15 +58,25 @@ See `Examples/LayoutExample.utilityai`. Its placeholder nodes compile only with 
 
 Shapes that come up a lot:
 
-| You want | Curve shape | Example |
+| You want | Shape | Example |
 |---|---|---|
-| More X → more wanted | rising line | Ammo → Shoot |
-| More X → less wanted | falling line | Speed 0..40 → Shoot: slow ships shoot more |
-| Only around a sweet spot | hump | Enemy Distance with its peak at 25 m → Strafe |
-| On/off past a threshold | steep step | Health below 0.3 → Flee |
-| Barely matters until extreme | flat, then a sharp bend at one end | Heat → Cool Down |
+| More X → more wanted | Linear | Ammo → Shoot |
+| More X → less wanted | Linear + Flip | Speed 0..40 → Shoot: slow ships shoot more |
+| Only around a sweet spot | Bell (Midpoint at the sweet spot) | Enemy Distance peaking at 25 m → Strafe |
+| On/off past a threshold | Step, or a steep S-Curve | Health below 0.3 → Flee |
+| Barely matters until extreme | Exponential (or Logarithmic + Flip) | Heat → Cool Down |
+| Anything else | Custom points | |
 
-Click a curve on a Value node to edit it. The default curve is a straight line from 0→0 to 1→1, so values that are already 0..1 pass through unchanged. Outside the curve's X range, the score stays at the end value.
+Each Value node shows its curve as a small chart. **Click it** to open the curve editor:
+- Pick a shape from the row of thumbnails.
+- Set **From/To**, the raw values the shape covers. Below From scores as From and above To scores as To.
+- Tune **Steepness** and **Midpoint** (only the shapes that use them show them), **Flip**, and **Lowest/Highest score**.
+- **Custom points** starts from the current shape. Drag a point to move it, double-click to add one, right-click to remove one.
+- The chart labels X in the Value's own units (e.g. "Speed (m/s)") and Y as Score 0..1. Hover to read off a point. While the debugger watches an agent, a gold marker shows the value it reads right now.
+
+A new node's curve is a rising line over the range its Value class declares (`Min`/`Max`, below), so 0..1 values pass through unchanged by default.
+
+Curves are `IResponseCurve`s: `ShapedResponseCurve` (named shapes) and `PointsResponseCurve` (custom points). Scoring, the graph's checks, the header text and the editor only use the interface, so another kind of curve can be added as a new class.
 
 ### Why multiply?
 
@@ -98,7 +108,7 @@ After a recompile, `UtilityNodeGenerator` writes the graph node classes into `Ed
 ### Value
 
 ```csharp
-[Serializable, UtilityValueProvider("Ship/Speed", "Current speed in m/s.")]
+[Serializable, UtilityValueProvider("Ship/Speed", "Current speed in m/s.", Unit = "m/s", Min = 0f, Max = 40f)]
 public sealed class ShipSpeed : IUtilityValueProvider
 {
     public float GetValue(IUtilityBrain brain)
@@ -109,7 +119,7 @@ public sealed class ShipSpeed : IUtilityValueProvider
 }
 ```
 
-Return the raw number in its own units. Don't normalise it yourself; the curve on the node does that.
+Return the raw number in its own units. Don't normalise it yourself; the curve on the node does that. `Unit` labels the curve's X axis and the node header. `Min`/`Max` is the range a new node's curve covers (default 0..1); each node can change it.
 
 ### Precondition
 

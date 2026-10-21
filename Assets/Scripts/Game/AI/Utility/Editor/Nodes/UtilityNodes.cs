@@ -129,6 +129,8 @@ namespace CQC.Game.AI.Utility.Editor
         public void RefreshHeader()
         {
             string subtitle = HasCurve ? Curve.Describe(Unit) : "as is";
+            GraphValues.ReadOption<ResponseCurveSlot>(this, CurveOption, null)?.SetNodeInfo(AxisLabel, Unit, ID);
+            ValueNodeRegistry.Register(this);
             if (ReadsTarget)
                 subtitle = PerTargetLabel + " · " + subtitle;
             if (Subtitle != subtitle)

@@ -35,6 +35,12 @@ namespace CQC.Game.AI.Utility.Editor
         {
             base.OnEnable();
             HideInNodeMenuAttribute.Apply(this);
+            // So the curve editor can find Value nodes straight after a domain reload, before anything changes.
+            foreach (INode node in GetNodes())
+            {
+                if (node is ValueNode value)
+                    ValueNodeRegistry.Register(value);
+            }
         }
 
         public override void OnGraphChanged(GraphLogger logger)

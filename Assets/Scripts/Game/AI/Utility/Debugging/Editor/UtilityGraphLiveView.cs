@@ -54,6 +54,7 @@ namespace CQC.Game.AI.Utility.Debugging.Editor
             m_Agent = null;
             m_Nodes.Clear();
             m_Winners.Clear();
+            ResponseCurveLiveValues.Clear();
         }
 
         public void Refresh()
@@ -117,6 +118,8 @@ namespace CQC.Game.AI.Utility.Debugging.Editor
             if (m_Nodes.TryGetValue(input.NodeId, out INode node))
             {
                 string text = input.Provider is ScoreOperation ? Format(value.Score) : $"{Format(value.Raw)} → {Format(value.Score)}";
+                if (input.HasCurve)
+                    ResponseCurveLiveValues.Report(input.NodeId, value.Raw);
                 SetPreview(node.GetOutputPortByName(TypedNode.OutputPort), text);
                 SetFill(node, value.Score);
             }
