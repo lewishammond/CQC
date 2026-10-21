@@ -18,6 +18,8 @@ namespace CQC.Game.AI.Utility.Editor
         private const int Samples = 96;
         private const float HandleRadius = 5f;
         private const float TangentLength = 40f;
+        /// <summary>The curve line; matches the Utility AI graph's Value colour.</summary>
+        public static readonly Color CurveColor = Superficial35Palette.Cyan;
 
         private readonly bool m_Compact;
         private readonly VisualElement m_Labels = new() { pickingMode = PickingMode.Ignore };
@@ -205,7 +207,7 @@ namespace CQC.Game.AI.Utility.Editor
                 return;
 
             // Area under the curve, then the line.
-            painter.fillColor = WithAlpha(UtilityAIGraphStyles.Value, 0.18f);
+            painter.fillColor = WithAlpha(CurveColor, 0.18f);
             painter.BeginPath();
             painter.MoveTo(ToPixel(xr.Item1, yr.Item1, plot, xr, yr));
             for (int i = 0; i <= Samples; i++)
@@ -218,7 +220,7 @@ namespace CQC.Game.AI.Utility.Editor
             painter.Fill();
 
             painter.lineWidth = m_Compact ? 2f : 2.5f;
-            painter.strokeColor = UtilityAIGraphStyles.Value;
+            painter.strokeColor = CurveColor;
             painter.lineJoin = LineJoin.Round;
             painter.BeginPath();
             for (int i = 0; i <= Samples; i++)

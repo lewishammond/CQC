@@ -3,7 +3,9 @@
   "rootNamespace": "CQC.Game.AI.Utility.Tests",
   "references": [
     "CQC.Game.AI.Utility",
-    "CQC.Game.AI.Utility.Editor"
+    "CQC.Game.AI.Utility.Editor",
+    "CQC.Game.AI.Utility.Curves",
+    "CQC.Game.AI.Utility.Curves.Editor"
   ],
   "includePlatforms": [
     "Editor"

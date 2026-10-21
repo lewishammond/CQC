@@ -1,0 +1,19 @@
+{
+  "name": "CQC.Game.AI.Utility.Curves.Editor",
+  "rootNamespace": "CQC.Game.AI.Utility.Editor",
+  "references": [
+    "CQC.Game.AI.Utility.Curves",
+    "CQC.Game.Palette"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

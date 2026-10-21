@@ -15,7 +15,7 @@ namespace CQC.Game.AI.Utility.Editor
         private const long LiveRefreshMs = 100;
         private static readonly ResponseShape[] Shapes = (ResponseShape[])Enum.GetValues(typeof(ResponseShape));
 
-        private Hash128 m_NodeId;
+        private IResponseCurveHost m_Host;
         private IResponseCurve m_Curve;
         private ResponseCurveView m_View;
         private VisualElement m_ShapeRow, m_ShapeControls, m_PointsHelp;
@@ -27,16 +27,14 @@ namespace CQC.Game.AI.Utility.Editor
         private Toggle m_Broken;
         private bool m_Syncing;
 
-        public static void Open(Hash128 nodeId)
+        /// <summary>Opens the editor on <paramref name="host"/>'s curve; edits go straight back to it.</summary>
+        public static void Open(IResponseCurveHost host)
         {
-            if (ValueNodeRegistry.Find(nodeId) == null)
-            {
-                Debug.LogWarning("Couldn't find this Value node. Change anything on the graph, then click the curve again.");
+            if (host == null || !host.IsAlive)
                 return;
-            }
             var window = GetWindow<ResponseCurveWindow>(utility: true, title: "Response Curve");
             window.minSize = new Vector2(520f, 460f);
-            window.Bind(nodeId);
+            window.Bind(host);
         }
 
         private void OnEnable() => Undo.undoRedoPerformed += Reload;
@@ -169,26 +167,26 @@ namespace CQC.Game.AI.Utility.Editor
             return button;
         }
 
-        private void Bind(Hash128 nodeId)
+        private void Bind(IResponseCurveHost host)
         {
-            m_NodeId = nodeId;
+            m_Host = host;
             Reload();
         }
 
         /// <summary>Reads the node's curve into the window (on open, and after Undo/Redo).</summary>
         private void Reload()
         {
-            if (m_View == null || !m_NodeId.isValid)
+            if (m_View == null)
                 return;
-            ValueNode node = ValueNodeRegistry.Find(m_NodeId);
-            if (node == null)
+            // The host isn't serialized, so after a domain reload (or once its owner is gone) there is nothing to edit.
+            if (m_Host == null || !m_Host.IsAlive)
             {
                 Close();
                 return;
             }
-            titleContent = new GUIContent($"Curve: {node.AxisLabel}");
-            m_Curve = node.Curve.Clone();
-            m_View.SetAxis(node.AxisLabel, node.Unit);
+            titleContent = new GUIContent($"Curve: {m_Host.AxisLabel}");
+            m_Curve = m_Host.Curve?.Clone() ?? ResponseCurves.Default();
+            m_View.SetAxis(m_Host.AxisLabel, m_Host.Unit);
             Show(m_Curve);
         }
 
@@ -205,7 +203,7 @@ namespace CQC.Game.AI.Utility.Editor
             {
                 bool on = (string)button.userData == selected;
                 button.style.borderTopColor = button.style.borderBottomColor = button.style.borderLeftColor = button.style.borderRightColor =
-                    on ? UtilityAIGraphStyles.Value : new StyleColor(StyleKeyword.Null);
+                    on ? ResponseCurveView.CurveColor : new StyleColor(StyleKeyword.Null);
                 button.style.borderTopWidth = button.style.borderBottomWidth = button.style.borderLeftWidth = button.style.borderRightWidth =
                     on ? 2f : new StyleFloat(StyleKeyword.Null);
             }
@@ -302,15 +300,12 @@ namespace CQC.Game.AI.Utility.Editor
 
         private void Store(string action)
         {
-            ValueNode node = ValueNodeRegistry.Find(m_NodeId);
-            if (node == null || m_Curve == null)
+            if (m_Host == null || !m_Host.IsAlive || m_Curve == null)
             {
-                Debug.LogWarning("Couldn't save the curve: its node was deleted or the graph closed.");
+                Debug.LogWarning("Couldn't save the curve: whatever it belongs to was deleted or closed.");
                 return;
             }
-            node.SetCurve(m_Curve);
-            node.RefreshHeader();
-            ValueNodeRegistry.NotifyCurveChanged(m_NodeId);
+            m_Host.SetCurve(m_Curve.Clone(), action);
             m_View.Curve = m_Curve;
             Show(m_Curve);
         }
@@ -318,7 +313,7 @@ namespace CQC.Game.AI.Utility.Editor
         private void UpdateLive()
         {
             if (m_View != null)
-                m_View.Live = ResponseCurveLiveValues.Get(m_NodeId);
+                m_View.Live = m_Host != null && m_Host.IsAlive ? m_Host.Live : null;
         }
     }
 }

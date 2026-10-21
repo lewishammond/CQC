@@ -1608,58 +1608,80 @@ MonoBehaviour:
       data:
         m_Value:
           curve:
-            rid: 2003796664286969916
-          axisLabel: Health
+            rid: 2003796664286970404
+          axisLabel: 
           unit: 
           nodeId:
             serializedVersion: 2
-            Hash: e2e6007a32b1135a0b8d073e4a0913b4
+            Hash: 00000000000000000000000000000000
     - rid: 2003796663358980905
       type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.ResponseCurveSlot, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value:
           curve:
-            rid: 2003796664286969917
-          axisLabel: Enemy Distance (m)
-          unit: m
+            rid: 2003796664286970405
+          axisLabel: 
+          unit: 
           nodeId:
             serializedVersion: 2
-            Hash: fa41b1188d7be4dff728e778513f1329
+            Hash: 00000000000000000000000000000000
     - rid: 2003796663358980906
       type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.ResponseCurveSlot, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value:
           curve:
-            rid: 2003796663358980911
-          axisLabel: Enemy Distance (m)
-          unit: m
+            rid: 2003796664286970406
+          axisLabel: 
+          unit: 
           nodeId:
             serializedVersion: 2
-            Hash: da5c33c093cbd24fe38684fd67a71a80
+            Hash: 00000000000000000000000000000000
     - rid: 2003796663358980907
       type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.ResponseCurveSlot, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value:
           curve:
-            rid: 2003796664286970392
-          axisLabel: Speed (m/s)
-          unit: m/s
+            rid: 2003796664286970407
+          axisLabel: 
+          unit: 
           nodeId:
             serializedVersion: 2
-            Hash: 03effae725d056072febbb602d784e7e
+            Hash: 00000000000000000000000000000000
     - rid: 2003796663358980908
       type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.ResponseCurveSlot, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value:
           curve:
-            rid: 2003796663358980913
-          axisLabel: Target Distance (m)
-          unit: m
+            rid: 2003796664286970408
+          axisLabel: 
+          unit: 
           nodeId:
             serializedVersion: 2
-            Hash: a0dd7b56ae2262f96423908ddb8764cf
-    - rid: 2003796663358980911
-      type: {class: PointsResponseCurve, ns: CQC.Game.AI.Utility, asm: CQC.Game.AI.Utility}
+            Hash: 00000000000000000000000000000000
+    - rid: 2003796664286970404
+      type: {class: ShapedResponseCurve, ns: CQC.Game.AI.Utility, asm: CQC.Game.AI.Utility.Curves}
+      data:
+        shape: 0
+        from: 0
+        to: 1
+        steepness: 1
+        midpoint: 0.5
+        flip: 1
+        low: 0
+        high: 1
+    - rid: 2003796664286970405
+      type: {class: ShapedResponseCurve, ns: CQC.Game.AI.Utility, asm: CQC.Game.AI.Utility.Curves}
+      data:
+        shape: 0
+        from: 0
+        to: 50
+        steepness: 1
+        midpoint: 0.5
+        flip: 1
+        low: 0
+        high: 1
+    - rid: 2003796664286970406
+      type: {class: PointsResponseCurve, ns: CQC.Game.AI.Utility, asm: CQC.Game.AI.Utility.Curves}
       data:
         points:
           serializedVersion: 2
@@ -1694,66 +1716,8 @@ MonoBehaviour:
           m_PreInfinity: 2
           m_PostInfinity: 2
           m_RotationOrder: 4
-    - rid: 2003796663358980913
-      type: {class: PointsResponseCurve, ns: CQC.Game.AI.Utility, asm: CQC.Game.AI.Utility}
-      data:
-        points:
-          serializedVersion: 2
-          m_Curve:
-          - serializedVersion: 3
-            time: 10
-            value: 0.3
-            inSlope: 0
-            outSlope: 0
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          - serializedVersion: 3
-            time: 25
-            value: 1
-            inSlope: 0
-            outSlope: 0
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          - serializedVersion: 3
-            time: 45
-            value: 0.2
-            inSlope: 0
-            outSlope: 0
-            tangentMode: 0
-            weightedMode: 0
-            inWeight: 0
-            outWeight: 0
-          m_PreInfinity: 2
-          m_PostInfinity: 2
-          m_RotationOrder: 4
-    - rid: 2003796664286969916
-      type: {class: ShapedResponseCurve, ns: CQC.Game.AI.Utility, asm: CQC.Game.AI.Utility}
-      data:
-        shape: 0
-        from: 0
-        to: 1
-        steepness: 1
-        midpoint: 0.5
-        flip: 1
-        low: 0
-        high: 1
-    - rid: 2003796664286969917
-      type: {class: ShapedResponseCurve, ns: CQC.Game.AI.Utility, asm: CQC.Game.AI.Utility}
-      data:
-        shape: 0
-        from: 0
-        to: 50
-        steepness: 1
-        midpoint: 0.5
-        flip: 1
-        low: 0
-        high: 1
-    - rid: 2003796664286970392
-      type: {class: PointsResponseCurve, ns: CQC.Game.AI.Utility, asm: CQC.Game.AI.Utility}
+    - rid: 2003796664286970407
+      type: {class: PointsResponseCurve, ns: CQC.Game.AI.Utility, asm: CQC.Game.AI.Utility.Curves}
       data:
         points:
           serializedVersion: 2
@@ -1798,6 +1762,42 @@ MonoBehaviour:
             time: 40
             value: 1
             inSlope: 0.025001166
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+    - rid: 2003796664286970408
+      type: {class: PointsResponseCurve, ns: CQC.Game.AI.Utility, asm: CQC.Game.AI.Utility.Curves}
+      data:
+        points:
+          serializedVersion: 2
+          m_Curve:
+          - serializedVersion: 3
+            time: 10
+            value: 0.3
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          - serializedVersion: 3
+            time: 25
+            value: 1
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          - serializedVersion: 3
+            time: 45
+            value: 0.2
+            inSlope: 0
             outSlope: 0
             tangentMode: 0
             weightedMode: 0

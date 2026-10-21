@@ -4,7 +4,8 @@
   "references": [
     "CQC.Game.AI.Utility",
     "CQC.Game.AI.Utility.Debugging",
-    "UnityEngine.TestRunner"
+    "UnityEngine.TestRunner",
+    "CQC.Game.AI.Utility.Curves"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

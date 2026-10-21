@@ -1,7 +1,9 @@
 {
   "name": "CQC.Game.AI.Utility",
   "rootNamespace": "CQC.Game.AI.Utility",
-  "references": [],
+  "references": [
+    "CQC.Game.AI.Utility.Curves"
+  ],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,

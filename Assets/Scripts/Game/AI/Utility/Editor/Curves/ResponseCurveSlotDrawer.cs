@@ -42,7 +42,12 @@ namespace CQC.Game.AI.Utility.Editor
             view.RegisterCallback<ClickEvent>(_ =>
             {
                 if (ResponseCurveEditing.Read(property) is ResponseCurveSlot slot)
-                    ResponseCurveWindow.Open(slot.NodeId);
+                {
+                    if (ValueNodeRegistry.Find(slot.NodeId) == null)
+                        Debug.LogWarning("Couldn't find this Value node. Change anything on the graph, then click the curve again.");
+                    else
+                        ResponseCurveWindow.Open(new ValueNodeCurveHost(slot.NodeId));
+                }
             });
             view.schedule.Execute(() => view.Live = ResponseCurveLiveValues.Get(nodeId)).Every(LiveRefreshMs);
             return view;

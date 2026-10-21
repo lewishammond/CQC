@@ -4,7 +4,9 @@
   "references": [
     "CQC.Game.AI.Utility",
     "CQC.Game.AI.Utility.Editor.Generator",
-    "CQC.Game.Palette"
+    "CQC.Game.Palette",
+    "CQC.Game.AI.Utility.Curves",
+    "CQC.Game.AI.Utility.Curves.Editor"
   ],
   "includePlatforms": [
     "Editor"

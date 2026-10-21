@@ -81,7 +81,7 @@ Each Value node shows its curve as a small chart. **Click it** to open the curve
 
 A new node's curve is a rising line over the range its Value class declares (`Min`/`Max`, below), so 0..1 values pass through unchanged by default.
 
-Curves are `IResponseCurve`s: `ShapedResponseCurve` (named shapes) and `PointsResponseCurve` (custom points). Scoring, the graph's checks, the header text and the editor only use the interface, so another kind of curve can be added as a new class.
+Curves are `IResponseCurve`s: `ShapedResponseCurve` (named shapes) and `PointsResponseCurve` (custom points). Scoring, the graph's checks, the header text and the editor only use the interface, so another kind of curve can be added as a new class. The curves live in their own assemblies under `Curves/`: `CQC.Game.AI.Utility.Curves` holds the curve types and `CQC.Game.AI.Utility.Curves.Editor` holds the chart and editor window. Neither knows about the graph: the window edits through `IResponseCurveHost`, and the graph supplies `ValueNodeCurveHost`.
 
 ### Why multiply?
 
