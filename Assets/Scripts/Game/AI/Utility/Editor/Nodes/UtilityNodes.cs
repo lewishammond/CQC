@@ -330,7 +330,7 @@ namespace CQC.Game.AI.Utility.Editor
     /// </summary>
     [Serializable]
     [UseWithGraph(typeof(UtilityAIGraph))]
-    [Node("Utility", UtilityAIGraphStyles.UtilityIcon, "Utility")]
+    [Node("", UtilityAIGraphStyles.UtilityIcon, "Utility")]
     public sealed class GenericUtilityNode : UtilityNode
     {
         public override string RuntimeTypeName => typeof(GenericUtility).AssemblyQualifiedName;
@@ -341,7 +341,7 @@ namespace CQC.Game.AI.Utility.Editor
     /// <summary>A decision layer (Movement, Shoot, Plan…). The highest-scoring utility wired into it wins.</summary>
     [Serializable]
     [UseWithGraph(typeof(UtilityAIGraph))]
-    [Node("Brain", UtilityAIGraphStyles.BrainIcon, "Brain")]
+    [Node("", UtilityAIGraphStyles.BrainIcon, "Brain")]
     public sealed class BrainNode : Node
     {
         public const string IdPort = "Brain Id";

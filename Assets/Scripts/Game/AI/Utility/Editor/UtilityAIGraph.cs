@@ -24,6 +24,13 @@ namespace CQC.Game.AI.Utility.Editor
         protected override IEnumerable<Type> BuildAvailableVariableTypes(IReadOnlyCollection<Type> supportedTypes) =>
             new[] { typeof(ValueLink) };
 
+        /// <summary>
+        /// No constant nodes: settings are typed straight into the ports, and constants of the wire types (Value Link…)
+        /// would only clutter the add-node menu.
+        /// </summary>
+        protected override IEnumerable<Type> BuildAvailableConstantTypes(IReadOnlyCollection<Type> supportedTypes) =>
+            Array.Empty<Type>();
+
         public override void OnGraphChanged(GraphLogger logger)
         {
             foreach (INode node in GetNodes())
