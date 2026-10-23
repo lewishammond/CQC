@@ -51,11 +51,25 @@ namespace CQC.Game.AI.Utility.Editor.Generated
         public override string RuntimeTooltip => "Seconds since the target was last seen.";
     }
 
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Perception", UtilityAIGraphStyles.PerTargetIcon, "Target Health")]
+    public sealed class Value_CQC_Game_AI_Ship_Implementations_TargetHealth : ValueNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Implementations.TargetHealth, CQC.Game.AI.Ship.Implementations";
+        public override string RuntimeTooltip => "The target's health as a fraction (1 = full, 0 = dead).";
+    }
+
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Perception", UtilityAIGraphStyles.PerTargetIcon, "Target Speed")]
     public sealed class Value_CQC_Game_AI_Ship_Implementations_TargetSpeed : ValueNode
     {
         public override string RuntimeTypeName => "CQC.Game.AI.Ship.Implementations.TargetSpeed, CQC.Game.AI.Ship.Implementations";
         public override string RuntimeTooltip => "Speed of the target (not relative to us).";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Self", UtilityAIGraphStyles.ValueIcon, "Wall Distance")]
+    public sealed class Value_CQC_Game_AI_Ship_Implementations_WallDistance : ValueNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Implementations.WallDistance, CQC.Game.AI.Ship.Implementations";
+        public override string RuntimeTooltip => "Distance from us to the nearest wall.";
     }
 
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Preconditions/Ship/Perception", UtilityAIGraphStyles.PreconditionIcon, "Has Contact")]
