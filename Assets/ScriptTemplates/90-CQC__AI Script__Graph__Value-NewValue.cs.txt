@@ -1,0 +1,17 @@
+using System;
+using CQC.Game.AI.Utility.Attributes;
+using CQC.Game.AI.Utility.Nodes;
+using CQC.Game.AI.Utility.Runtime;
+
+#ROOTNAMESPACEBEGIN#
+/// <summary>Describe what this Value measures.</summary>
+[Serializable, UtilityValueProvider("Custom/#SCRIPTNAME#", "Tooltip shown in the graph.", Unit = "", Min = 0f, Max = 1f)]
+public sealed class #SCRIPTNAME# : IUtilityValueProvider
+{
+    public float GetValue(IUtilityBrain brain)
+    {
+        #NOTRIM#
+        return 0f;
+    }
+}
+#ROOTNAMESPACEEND#

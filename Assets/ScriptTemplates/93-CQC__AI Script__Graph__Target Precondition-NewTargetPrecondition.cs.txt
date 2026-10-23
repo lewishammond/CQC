@@ -1,0 +1,18 @@
+using System;
+using CQC.Game.AI.Utility.Attributes;
+using CQC.Game.AI.Utility.Nodes;
+using CQC.Game.AI.Utility.Runtime;
+using Object = UnityEngine.Object;
+
+#ROOTNAMESPACEBEGIN#
+/// <summary>Describe when a target passes; targets that fail are skipped.</summary>
+[Serializable, UtilityPrecondition("Custom/#SCRIPTNAME#", "Tooltip shown in the graph.")]
+public sealed class #SCRIPTNAME# : TargetPrecondition<Object>
+{
+    protected override bool IsMet(IUtilityBrain brain, Object target)
+    {
+        #NOTRIM#
+        return true;
+    }
+}
+#ROOTNAMESPACEEND#

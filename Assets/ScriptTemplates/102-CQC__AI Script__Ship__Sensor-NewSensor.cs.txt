@@ -1,0 +1,15 @@
+using CQC.Game.AI.Ship;
+using UnityEngine;
+
+#ROOTNAMESPACEBEGIN#
+/// <summary>Describe the sense this models.</summary>
+[CreateAssetMenu(menuName = "CQC/AI/Ship/Sensors/#SCRIPTNAME#")]
+public sealed class #SCRIPTNAME# : ShipSensor
+{
+    public override bool CanSee(in ShipSensorQuery query)
+    {
+        #NOTRIM#
+        return false;
+    }
+}
+#ROOTNAMESPACEEND#

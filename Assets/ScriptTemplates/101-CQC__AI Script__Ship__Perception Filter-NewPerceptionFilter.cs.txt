@@ -1,0 +1,14 @@
+using CQC.Game.AI.Ship;
+using UnityEngine;
+
+#ROOTNAMESPACEBEGIN#
+/// <summary>Describe how this distorts what the pilot believes about its target.</summary>
+[CreateAssetMenu(menuName = "CQC/AI/Ship/Perception Filters/#SCRIPTNAME#")]
+public sealed class #SCRIPTNAME# : ShipPerceptionFilter<NoState>
+{
+    protected override void Perceive(in ShipPilotContext ctx, NoState s, in ShipSnapshot truth, ref ShipSnapshot perceived)
+    {
+        #NOTRIM#
+    }
+}
+#ROOTNAMESPACEEND#

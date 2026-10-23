@@ -1,0 +1,18 @@
+using System;
+using System.Collections.Generic;
+using CQC.Game.AI.Utility.Attributes;
+using CQC.Game.AI.Utility.Nodes;
+using CQC.Game.AI.Utility.Runtime;
+using Object = UnityEngine.Object;
+
+#ROOTNAMESPACEBEGIN#
+/// <summary>Describe which targets this lists, for a utility's For Each.</summary>
+[Serializable, UtilityTargetSource("Custom/#SCRIPTNAME#", "Tooltip shown in the graph.")]
+public sealed class #SCRIPTNAME# : IUtilityTargetSource
+{
+    public void GetTargets(IUtilityBrain brain, List<Object> targets)
+    {
+        #NOTRIM#
+    }
+}
+#ROOTNAMESPACEEND#

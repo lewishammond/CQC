@@ -1,0 +1,11 @@
+using System;
+using CQC.Game.AI.Utility.Attributes;
+using UtilityBase = CQC.Game.AI.Utility.Utility;
+
+#ROOTNAMESPACEBEGIN#
+/// <summary>Describe the option this scores.</summary>
+[Serializable, Utility("Custom/#SCRIPTNAME#", "Tooltip shown in the graph.")]
+public sealed class #SCRIPTNAME# : UtilityBase
+{
+}
+#ROOTNAMESPACEEND#

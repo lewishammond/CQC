@@ -1,0 +1,15 @@
+using CQC.Game.AI.Ship;
+using CQC.Game.Ship;
+using UnityEngine;
+
+#ROOTNAMESPACEBEGIN#
+/// <summary>Describe how intent becomes stick input.</summary>
+[CreateAssetMenu(menuName = "CQC/AI/Ship/Translators/#SCRIPTNAME#")]
+public sealed class #SCRIPTNAME# : ShipIntentTranslator<NoState>
+{
+    protected override void Translate(in ShipPilotContext ctx, NoState s, ref ShipControls controls)
+    {
+        #NOTRIM#
+    }
+}
+#ROOTNAMESPACEEND#

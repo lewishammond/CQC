@@ -1,0 +1,17 @@
+using System;
+using CQC.Game.AI.Utility.Attributes;
+using CQC.Game.AI.Utility.Nodes;
+using CQC.Game.AI.Utility.Runtime;
+
+#ROOTNAMESPACEBEGIN#
+/// <summary>Describe when this Precondition passes.</summary>
+[Serializable, UtilityPrecondition("Custom/#SCRIPTNAME#", "Tooltip shown in the graph.")]
+public sealed class #SCRIPTNAME# : IPrecondition
+{
+    public bool IsMet(IUtilityBrain brain)
+    {
+        #NOTRIM#
+        return true;
+    }
+}
+#ROOTNAMESPACEEND#

@@ -1,0 +1,19 @@
+using CQC.Game.AI.Ship;
+using UnityEngine;
+
+#ROOTNAMESPACEBEGIN#
+/// <summary>Describe what this does on the Move channel.</summary>
+[CreateAssetMenu(menuName = "CQC/AI/Ship/Move/#SCRIPTNAME#")]
+public sealed class #SCRIPTNAME# : ShipMoveBehaviour<#SCRIPTNAME#.State>
+{
+    /// <summary>Per-ship runtime values.</summary>
+    public sealed class State
+    {
+    }
+
+    protected override void Tick(in ShipPilotContext ctx, State s, ref MoveIntent move)
+    {
+        #NOTRIM#
+    }
+}
+#ROOTNAMESPACEEND#

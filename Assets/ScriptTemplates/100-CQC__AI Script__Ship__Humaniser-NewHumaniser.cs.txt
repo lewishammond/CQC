@@ -1,0 +1,15 @@
+using CQC.Game.AI.Ship;
+using CQC.Game.Ship;
+using UnityEngine;
+
+#ROOTNAMESPACEBEGIN#
+/// <summary>Describe how this makes the input look human.</summary>
+[CreateAssetMenu(menuName = "CQC/AI/Ship/Humanisers/#SCRIPTNAME#")]
+public sealed class #SCRIPTNAME# : ShipHumaniser<NoState>
+{
+    protected override void Apply(in ShipPilotContext ctx, NoState s, in ShipControls translated, ref ShipControls controls)
+    {
+        #NOTRIM#
+    }
+}
+#ROOTNAMESPACEEND#

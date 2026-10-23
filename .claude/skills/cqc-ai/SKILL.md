@@ -84,8 +84,12 @@ Brain decisions → Perception filters → Behaviours (Move → Facing → Trigg
 | Humaniser | `Implementations/Humanisers/` | `ShipHumaniser<T>` |
 | Perception filter | `Implementations/Perception/` | `ShipPerceptionFilter<T>` |
 | Ship graph Values | `Implementations/Values/` | `ShipValueProvider` / `ShipTargetValue` |
+| Perception nodes | `Implementations/Perception/{Values,Preconditions,Targets,Sensors}/` | — |
 | Generic graph nodes | anywhere referencing `CQC.Game.AI.Utility` | interfaces above |
 | Framework changes | `AI/Ship/`, `AI/Utility/` | — |
+
+New scripts: **Assets > Create > CQC > AI Script > {Graph,Ship}** (templates in `Assets/ScriptTemplates`; Unity reads them only at
+startup, so restart the Editor after editing one).
 
 ## Rules
 
