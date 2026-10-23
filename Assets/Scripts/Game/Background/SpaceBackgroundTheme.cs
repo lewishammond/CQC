@@ -8,7 +8,7 @@ namespace CQC.Game.Background
     /// One map's sky for the pixel-art space background. Colours are palette swatches only,
     /// so a theme can never introduce an off-palette colour.
     /// </summary>
-    [CreateAssetMenu(fileName = "SpaceTheme", menuName = "CQC/Background/Space Theme", order = 100)]
+    [CreateAssetMenu(fileName = "SpaceTheme", menuName = "CQC/Visuals/Space Theme", order = -919)]
     public class SpaceBackgroundTheme : ScriptableObject
     {
         [Serializable]

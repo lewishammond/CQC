@@ -8,7 +8,7 @@ namespace CQC.Game.UI.MatchIntro
     /// motion, parts that fade and slide in with a small stagger, pixel-rounded plates and frames, Cyan focus accents,
     /// and one motif (lock-on brackets) shared by the ships, the mode card and the countdown.
     /// </summary>
-    [CreateAssetMenu(fileName = "MatchIntroJuice", menuName = "CQC/Match/Intro Juice")]
+    [CreateAssetMenu(fileName = "MatchIntroJuice", menuName = "CQC/UI/Juice/Match Intro", order = -898)]
     public sealed class MatchIntroJuice : ScriptableObject
     {
         [Header("Look")]

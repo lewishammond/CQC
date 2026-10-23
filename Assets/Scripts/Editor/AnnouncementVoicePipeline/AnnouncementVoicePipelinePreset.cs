@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>A reusable local configuration for the Announcement Voice Pipeline editor window.</summary>
-[CreateAssetMenu(fileName = "Announcement Voice Preset", menuName = "Audio/Announcement Voice Preset")]
+[CreateAssetMenu(fileName = "Announcement Voice Preset", menuName = "CQC/Audio/Announcement Voice Preset", order = -879)]
 public sealed class AnnouncementVoicePipelinePreset : ScriptableObject
 {
     [Header("Tools and folders")]

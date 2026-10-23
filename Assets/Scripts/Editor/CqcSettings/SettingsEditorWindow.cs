@@ -19,7 +19,7 @@ namespace CQC.Settings.Editor
         private Vector2 scroll;
         private string status;
 
-        [MenuItem("CQC/Settings Editor")]
+        [MenuItem("CQC/Settings Editor", priority = -3)]
         public static void Open() => GetWindow<SettingsEditorWindow>("CQC Settings");
 
         private void OnEnable()

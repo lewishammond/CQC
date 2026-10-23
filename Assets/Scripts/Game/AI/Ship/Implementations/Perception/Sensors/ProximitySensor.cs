@@ -6,7 +6,7 @@ using UnityEngine;
 namespace CQC.Game.AI.Ship.Implementations
 {
     /// <summary>Awareness: notices any ship close enough, whichever way it is facing.</summary>
-    [CreateAssetMenu(menuName = "CQC/AI/Ship/Sensors/Proximity")]
+    [CreateAssetMenu(menuName = "CQC/AI/Ship/Sensors/Proximity", order = -834)]
     public sealed class ProximitySensor : ShipSensor
     {
         [Tooltip("Radius in metres within which a ship is noticed from any direction.")]

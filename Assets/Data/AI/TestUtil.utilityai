@@ -391,7 +391,7 @@ MonoBehaviour:
     - rid: 2003796707034268155
       type: {class: 'Constant`1[[System.Boolean, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
-        m_Value: 1
+        m_Value: 0
     - rid: 2003796707034268156
       type: {class: Precondition_CQC_Game_AI_Ship_Implementations_HasContact, ns: CQC.Game.AI.Utility.Editor.Generated, asm: CQC.Game.AI.Utility.Editor}
       data: 
@@ -469,7 +469,7 @@ MonoBehaviour:
     - rid: 2003796707034268170
       type: {class: 'Constant`1[[System.Boolean, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
-        m_Value: 1
+        m_Value: 0
     - rid: 2003796707034268171
       type: {class: Targets_CQC_Game_AI_Ship_Implementations_KnownContacts, ns: CQC.Game.AI.Utility.Editor.Generated, asm: CQC.Game.AI.Utility.Editor}
       data: 

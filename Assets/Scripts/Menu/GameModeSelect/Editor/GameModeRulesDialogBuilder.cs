@@ -27,7 +27,7 @@ namespace CQC.Game.Menu.GameModeSelect.Editor
         private const string DialogName = "RulesDialog";
         private const string OpenHintName = "RulesHint";
 
-        [MenuItem("CQC/Menu/Build Game Mode Rules Dialog")]
+        [MenuItem("CQC/Scene Builders/Game Mode Rules Dialog", priority = 301)]
         public static void BuildMenuItem() => Debug.Log(Build());
 
         public static string Build()

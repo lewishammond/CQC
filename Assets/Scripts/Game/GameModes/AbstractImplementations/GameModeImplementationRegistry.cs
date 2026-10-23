@@ -8,7 +8,7 @@ namespace CQC.Game.GameModes
     /// Links each player-facing <see cref="GameModeDescription"/> to the implementation that runs it, so menus and UI
     /// only depend on descriptions. Edit it in the Content Database window.
     /// </summary>
-    [CreateAssetMenu(fileName = "GameModeImplementationRegistry", menuName = "CQC/Game Mode/Implementation Registry", order = 1998)]
+    [CreateAssetMenu(fileName = "GameModeImplementationRegistry", menuName = "CQC/Game Mode/Implementation Registry", order = -997)]
     public sealed class GameModeImplementationRegistry : ScriptableObject
     {
         [Serializable]

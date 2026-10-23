@@ -23,7 +23,7 @@ namespace CQC.Game.AI.Utility.Editor.Generator
 
         static UtilityNodeGenerator() => EditorApplication.delayCall += () => Generate(false);
 
-        [MenuItem("Tools/CQC/AI/Regenerate Utility AI Nodes")]
+        [MenuItem("CQC/Tools/AI/Regenerate Utility AI Nodes", priority = 570)]
         private static void GenerateFromMenu() => Generate(true);
 
         public static void Generate(bool log)

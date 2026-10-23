@@ -5,8 +5,8 @@ namespace CQC.Game.Destruction
 {
     [CreateAssetMenu(
         fileName = "Destruction Object Settings",
-        menuName = "CQC/Destruction Object Settings",
-        order = 0)]
+        menuName = "CQC/World/Destruction Object Settings",
+        order = -938)]
     public sealed class DestructionObjectSettings : ScriptableObject
     {
         [Header("Damage Shape")]

@@ -8,7 +8,7 @@ namespace CQC.Game.ShipDefinition
     /// The ships players can choose between in the join menu, in browse order. Ships are picked from a
     /// <see cref="ShipDatabase"/>; the inspector lists the database's ships to toggle on and off.
     /// </summary>
-    [CreateAssetMenu(fileName = "ShipRoster", menuName = "CQC/Ship/Ship Roster", order = 5001)]
+    [CreateAssetMenu(fileName = "ShipRoster", menuName = "CQC/Ship/Ship Roster", order = -979)]
     public partial class ShipRoster : ScriptableObject
     {
         [Tooltip("Ships can only be added to the roster from this database.")]

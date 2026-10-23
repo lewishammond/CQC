@@ -11,7 +11,7 @@ namespace CQC.Game.GameModes
     {
         [SerializeField] private RuleStore ruleStore = new();
         
-        protected const string EditorMenuLocation = "CQC/Game Mode/Impl/";
+        protected const string EditorMenuLocation = "CQC/Game Mode/Implementations/";
         private bool m_IsRuntimeInstance;
         private bool m_IsMatchStarted;
         private MatchIntroRule m_DefaultIntroRule;

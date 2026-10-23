@@ -22,10 +22,10 @@ namespace CQC.Game.UI.InputGlyphs.Editor
         // Mipmaps blend neighbouring texels at lower levels, so keep enough clear space for four mip levels.
         private const int GlyphPadding = 16;
 
-        [MenuItem("CQC/UI/Rebuild Input Glyph Catalog")]
+        [MenuItem("CQC/Tools/UI/Rebuild Input Glyph Catalog", priority = 561)]
         public static void Rebuild() => Rebuild(TileSize);
 
-        [MenuItem("CQC/UI/Rebuild Input Glyph Catalog (High Quality 256px)")]
+        [MenuItem("CQC/Tools/UI/Rebuild Input Glyph Catalog (High Quality 256px)", priority = 562)]
         public static void RebuildHighQuality() => Rebuild(HighQualityTileSize);
 
         private static void Rebuild(int tileSize)

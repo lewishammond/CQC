@@ -9,7 +9,7 @@ using System.IO;
 
 public class EditorIcons : EditorWindow
 {
-    [MenuItem("Tools/Editor Icons %e", priority = -1001)]
+    [MenuItem("CQC/Tools/Editor Icons %e", priority = 500)]
     public static void EditorIconsOpen()
     {
 #if UNITY_2018

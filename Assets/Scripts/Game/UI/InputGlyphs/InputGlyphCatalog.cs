@@ -6,7 +6,7 @@ using UnityEngine;
 namespace CQC.Game.UI.InputGlyphs
 {
     [CreateAssetMenu(
-        menuName = "CQC/UI/Input Glyph Catalog",
+        menuName = "CQC/UI/Input Glyph Catalog", order = -900,
         fileName = "InputGlyphCatalog"
     )]
     public sealed class InputGlyphCatalog : ScriptableObject

@@ -34,7 +34,7 @@ namespace CQC.Game.Menu.PlaylistMenu.Editor
         private const string InputActions = "Assets/CQC.inputactions";
         private const string GameModeDatabasePath = "Assets/Data/GameModes/GameModeDB.asset";
 
-        [MenuItem("CQC/Menu/Build Playlist Menu Scene")]
+        [MenuItem("CQC/Scene Builders/Playlist Menu", priority = 300)]
         public static void BuildMenuItem() => Debug.Log(Build());
 
         public static string Build()

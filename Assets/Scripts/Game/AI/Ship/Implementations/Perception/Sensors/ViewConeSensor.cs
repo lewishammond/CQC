@@ -5,7 +5,7 @@ using CQC.Game.AI.Utility.Difficulty;
 namespace CQC.Game.AI.Ship.Implementations
 {
     /// <summary>Eyes: sees ships within range and inside a cone around the nose.</summary>
-    [CreateAssetMenu(menuName = "CQC/AI/Ship/Sensors/View Cone")]
+    [CreateAssetMenu(menuName = "CQC/AI/Ship/Sensors/View Cone", order = -835)]
     public sealed class ViewConeSensor : ShipSensor
     {
         [Tooltip("How far it sees, in metres.")]

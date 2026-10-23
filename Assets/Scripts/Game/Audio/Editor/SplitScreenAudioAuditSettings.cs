@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace CQC.Game.Audio.Editor
 {
-    [CreateAssetMenu(fileName = "SplitScreenAudioAuditSettings", menuName = "CQC/Audio/Split Screen Audio Audit Settings")]
+    [CreateAssetMenu(fileName = "SplitScreenAudioAuditSettings", menuName = "CQC/Audio/Split Screen Audit Settings", order = -880)]
     public sealed class SplitScreenAudioAuditSettings : ScriptableObject
     {
         [Serializable]

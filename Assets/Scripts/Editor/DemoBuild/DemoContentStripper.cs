@@ -61,7 +61,7 @@ namespace CQC.Editor.DemoBuild
             (options.extraScriptingDefines != null && options.extraScriptingDefines.Contains(DemoDefine))
             || EditorUserBuildSettings.activeScriptCompilationDefines.Contains(DemoDefine);
 
-        [MenuItem("CQC/Build/Restore Demo-Stripped Content")]
+        [MenuItem("CQC/Build/Restore Demo-Stripped Content", priority = 400)]
         private static void RestoreMenu() => Restore();
 
         public static void Strip()

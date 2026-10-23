@@ -13,7 +13,7 @@ namespace CQC.Game.GameModes.Editor
         private const int CellHeight = 40;
         private const string AnimationRoot = "Assets/Data/Animations/GameModes";
 
-        [MenuItem("CQC/Game Mode/Assign All Animations From Sheets")]
+        [MenuItem("CQC/Game Mode/Assign All Animations From Sheets", priority = 100)]
         private static void AssignAll()
         {
             var assigned = 0;

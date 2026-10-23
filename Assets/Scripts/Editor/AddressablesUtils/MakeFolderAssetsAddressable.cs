@@ -10,7 +10,7 @@ public class MakeFolderAssetsAddressableWindow : EditorWindow
 {
     private AddressableAssetGroup targetGroup;
 
-    [MenuItem("Tools/Addressables/Make All Folder Assets Addressables")]
+    [MenuItem("CQC/Tools/Addressables/Make All Folder Assets Addressable", priority = 510)]
     public static void ShowWindow()
     {
         var window = GetWindow<MakeFolderAssetsAddressableWindow>(

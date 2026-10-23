@@ -7,7 +7,7 @@ using UnityEngine.Localization;
 
 namespace CQC.Game.Maps
 {
-    [CreateAssetMenu(fileName = "Map", menuName = "CQC/Maps/Map", order = 99)]
+    [CreateAssetMenu(fileName = "Map", menuName = "CQC/World/Map", order = -940)]
     public class Map : ScriptableObject
     {
         [SerializeField, Tooltip("Stable ID saved playlists use. Kept equal to this asset's GUID by the editor.")]

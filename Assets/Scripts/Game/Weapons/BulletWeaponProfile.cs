@@ -2,7 +2,7 @@
 
 namespace CQC.Game.Weapons
 {
-    [CreateAssetMenu(fileName = "Weapon Profile", menuName = "CQC/Weapon Profile", order = 0)]
+    [CreateAssetMenu(fileName = "Weapon Profile", menuName = "CQC/Ship/Weapon Profile", order = -975)]
     public class BulletWeaponProfile : ScriptableObject
     {
         [Header("Fire Pattern")]

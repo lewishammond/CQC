@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace CQC.Game.GameModes.Implementations
 {
-    [CreateAssetMenu(fileName = "New Deathmatch", menuName = EditorMenuLocation + "Deathmatch", order = 2001)]
+    [CreateAssetMenu(fileName = "New Deathmatch", menuName = EditorMenuLocation + "Deathmatch", order = -996)]
     [RequireMatchRule(typeof(TimeLimitRule))]
     [RequireMatchRule(typeof(KillLimitRule))]
     public class Deathmatch : AbstractGameModeImplementation

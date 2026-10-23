@@ -7,7 +7,7 @@ using UnityEngine.InputSystem.Users;
 namespace CQC.Game.UI.InputGlyphs
 {
     [CreateAssetMenu(
-        menuName = "CQC/UI/Controller Icon Catalog",
+        menuName = "CQC/UI/Controller Icon Catalog", order = -899,
         fileName = "ControllerIconCatalog")]
     public sealed class ControllerIconCatalog : ScriptableObject
     {

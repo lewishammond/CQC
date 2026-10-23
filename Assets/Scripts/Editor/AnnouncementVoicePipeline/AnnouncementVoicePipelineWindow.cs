@@ -114,7 +114,7 @@ public sealed class AnnouncementVoicePipelineWindow : EditorWindow
         "StopAllPreviewClips",
         BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
 
-    [MenuItem("Tools/Audio/Announcement Voice Pipeline")]
+    [MenuItem("CQC/Tools/Audio/Announcement Voice Pipeline", priority = 531)]
     private static void Open()
     {
         var window = GetWindow<AnnouncementVoicePipelineWindow>("Announcement Voice Pipeline");

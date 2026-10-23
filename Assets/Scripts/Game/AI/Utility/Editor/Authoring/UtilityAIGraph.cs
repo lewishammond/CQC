@@ -19,7 +19,7 @@ namespace CQC.Game.AI.Utility.Editor.Authoring
     {
         public const string Extension = "utilityai";
 
-        [MenuItem("Assets/Create/CQC/AI/Utility AI Graph", priority = 300)]
+        [MenuItem("Assets/Create/CQC/AI/Utility AI Graph", priority = -840)]
         private static void CreateAsset() => GraphDatabase.PromptInProjectBrowserToCreateNewAsset<UtilityAIGraph>("New Utility AI");
 
         /// <summary>Subgraph inputs and outputs can only carry scores, so the blackboard offers just that type.</summary>

@@ -13,7 +13,7 @@ namespace CQC.Game.ShipDefinition
         AssetReferenceGameObject ShipGameObject { get; }
     }
     
-    [CreateAssetMenu(fileName = "ShipDefinition", menuName = "CQC/Ship/Ship Definition")]
+    [CreateAssetMenu(fileName = "ShipDefinition", menuName = "CQC/Ship/Ship Definition", order = -980)]
     public partial class ShipDefinition : ScriptableObject, IShipDefinition
     {
         [Header("Visuals")]

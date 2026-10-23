@@ -16,7 +16,7 @@ namespace CQC.Editor.Localization
     {
         private static readonly Regex Tokens = new(@"\[Input:[^\]]+\]|\[input\]|<sprite[^>]*>|\{\d+(:[^}]*)?\}");
 
-        [MenuItem("CQC/Localization/Check Tables", priority = 20)]
+        [MenuItem("CQC/Localization/Check Tables", priority = 220)]
         public static void RunFromMenu()
         {
             var problems = Run(out int checkedCount);

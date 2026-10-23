@@ -25,7 +25,7 @@ namespace CQC.Game.UI.Logo.Editor
         /// <summary>World size of one logo pixel.</summary>
         private const float Pixel = 0.1f;
 
-        [MenuItem("Tools/Logo/Bake Sector Skirmish Logo Scene")]
+        [MenuItem("CQC/Scene Builders/Sector Skirmish Logo", priority = 303)]
         public static void Build()
         {
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);

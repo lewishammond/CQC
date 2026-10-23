@@ -6,7 +6,7 @@ namespace CQC.Game.Ship
     /// How much punishment a ship takes. Wall and ram damage scale with impact speed in units/second.
     /// Edit through the custom inspector: feel sliders up top, at-a-glance numbers and damage graphs, raw stats below.
     /// </summary>
-    [CreateAssetMenu(fileName = "Ship Damage-Health", menuName = "CQC/Ship/Health Profile", order = 0)]
+    [CreateAssetMenu(fileName = "Ship Damage-Health", menuName = "CQC/Ship/Health Profile", order = -976)]
     public class ShipDamageProfile : ScriptableObject
     {
         [Header("Health")]

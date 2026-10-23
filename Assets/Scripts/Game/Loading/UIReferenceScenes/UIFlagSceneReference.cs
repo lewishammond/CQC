@@ -4,7 +4,7 @@ using CQC.Game.GameModes;
 
 namespace CQC.Game.Loading.UI.SceneReference
 {
-    [UnityEngine.CreateAssetMenu(fileName = "New UI Scene Reference", menuName = "CQC/Loading/UI Scene Reference", order = 9999)]
+    [UnityEngine.CreateAssetMenu(fileName = "New UI Scene Reference", menuName = "CQC/Loading/UI Scene Reference", order = -859)]
     public class UIFlagSceneReference : UnityEngine.ScriptableObject
     {
         [field: SerializeField] public Eflatun.SceneReference.SceneReference[] AlwaysLoadScenes { get; private set; }

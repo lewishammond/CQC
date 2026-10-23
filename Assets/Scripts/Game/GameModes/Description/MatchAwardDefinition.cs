@@ -28,7 +28,7 @@ namespace CQC.Game.GameModes
     /// One match award a game mode can hand out, e.g. "Most kills". The award goes to whichever pilot has the best value
     /// of <see cref="StatId"/>, which the match's stats provide. Modes list the awards they use on their description.
     /// </summary>
-    [CreateAssetMenu(fileName = "New Match Award", menuName = "CQC/Game Mode/Match Award", order = 2002)]
+    [CreateAssetMenu(fileName = "New Match Award", menuName = "CQC/Game Mode/Match Award", order = -999)]
     public sealed class MatchAwardDefinition : ScriptableObject
     {
         [SerializeField, Tooltip("The stat this award ranks pilots by, e.g. \"kills\". Gameplay records stats under this id.")]

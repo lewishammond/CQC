@@ -47,7 +47,7 @@ namespace CQC.Editor.Tools
         private Texture2D emissionOnlyPreview;
         private Texture2D cachedTexture;
 
-        [MenuItem("Tools/CQC/Emission Map Generator")]
+        [MenuItem("CQC/Tools/Emission Map Generator", priority = 540)]
         public static void Open()
         {
             EmissionMapGeneratorWindow window = GetWindow<EmissionMapGeneratorWindow>("Emission Map Generator");

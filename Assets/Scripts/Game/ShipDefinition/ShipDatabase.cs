@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace CQC.Game.ShipDefinition
 {
-    [CreateAssetMenu(fileName = "ShipDB", menuName = "CQC/Ship/ShipDB", order = 5000)]
+    [CreateAssetMenu(fileName = "ShipDB", menuName = "CQC/Ship/Ship Database", order = -978)]
     public class ShipDatabase : ScriptableObject
     {
         [SerializeField] private List<ShipDefinition> ships = new();

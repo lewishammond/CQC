@@ -5,8 +5,8 @@ namespace CQC.Game.Player.Names
 {
     [CreateAssetMenu(
         fileName = "NamesRegistry",
-        menuName = "CQC/Player/Names/Default Names",
-        order = 0)]
+        menuName = "CQC/Player/Default Names",
+        order = -960)]
     public class DefaultNamesRegistry : ScriptableObject
     {
         [SerializeField, HideInInspector]

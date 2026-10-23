@@ -40,7 +40,7 @@ namespace CQC.Editor.Steamworks
             new NativeLibrary("macOS", new[] { "redistributable_bin/osx/libsteam_api.dylib", "bin/osx/libsteam_api.dylib" }, "libsteam_api.bundle", "macOS/libsteam_api.dylib")
         };
 
-        [MenuItem("Tools/Steamworks/Import SDK")]
+        [MenuItem("CQC/Tools/Steamworks/Import SDK", priority = 520)]
         public static void Open()
         {
             var window = GetWindow<SteamworksImportWindow>("Steamworks Import");

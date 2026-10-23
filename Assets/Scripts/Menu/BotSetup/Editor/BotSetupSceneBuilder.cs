@@ -33,7 +33,7 @@ namespace CQC.Game.Menu.BotSetup.Editor
         private const string InputActions = "Assets/CQC.inputactions";
         private const string NamesRegistry = "Assets/Data/Players/DefaultNamesSet.asset";
 
-        [MenuItem("CQC/Menu/Build Bot Setup Scene")]
+        [MenuItem("CQC/Scene Builders/Bot Setup", priority = 302)]
         public static void BuildMenuItem() => Debug.Log(Build());
 
         public static string Build()

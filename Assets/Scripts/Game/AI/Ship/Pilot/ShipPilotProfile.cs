@@ -8,7 +8,7 @@ namespace CQC.Game.AI.Ship
     /// How an AI ship flies: which brain drives each channel, what it perceives, how intent becomes sticks, and how
     /// human the result looks. Shared by any number of AI ships.
     /// </summary>
-    [CreateAssetMenu(menuName = "CQC/AI/Ship Pilot Profile", fileName = "ShipPilotProfile")]
+    [CreateAssetMenu(menuName = "CQC/AI/Ship/Pilot Profile", order = -836, fileName = "ShipPilotProfile")]
     public sealed class ShipPilotProfile : ScriptableObject
     {
         /// <summary>Which brain picks the behaviour for one channel, and what runs when it picks nothing usable.</summary>

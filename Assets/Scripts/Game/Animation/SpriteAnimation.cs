@@ -5,7 +5,7 @@ using UnityEngine;
 namespace CQC.Game.Animation
 {
     /// <summary>A looping, low frame rate sprite animation (e.g. the banner that explains a game mode).</summary>
-    [CreateAssetMenu(fileName = "New Sprite Animation", menuName = "CQC/Sprite Animation", order = 2001)]
+    [CreateAssetMenu(fileName = "New Sprite Animation", menuName = "CQC/Visuals/Sprite Animation", order = -920)]
     public class SpriteAnimation : ScriptableObject
     {
         [SerializeField] private Sprite[] frames = Array.Empty<Sprite>();

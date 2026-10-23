@@ -9,7 +9,7 @@ namespace CQC.Game.UI.MatchResults
     /// menu-style entrances, pixel plates and frames, and one climax per screen (the match winner, or the playlist
     /// champion after a playlist's last match).
     /// </summary>
-    [CreateAssetMenu(fileName = "MatchResultsJuice", menuName = "CQC/Match/Results Juice")]
+    [CreateAssetMenu(fileName = "MatchResultsJuice", menuName = "CQC/UI/Juice/Match Results", order = -897)]
     public sealed class MatchResultsJuice : ScriptableObject
     {
         [Header("Look")]

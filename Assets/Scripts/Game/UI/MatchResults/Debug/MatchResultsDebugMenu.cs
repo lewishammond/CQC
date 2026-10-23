@@ -10,7 +10,7 @@ namespace CQC.Game.UI.MatchResults.Debug
     {
         private const string SceneName = "MatchResultsDebug";
 
-        [MenuItem("CQC/Debug/Show Match Results (Additive)")]
+        [MenuItem("CQC/Debug/Show Match Results (Additive)", priority = 900)]
         private static void Show()
         {
             var loaded = SceneManager.GetSceneByName(SceneName);
@@ -33,7 +33,7 @@ namespace CQC.Game.UI.MatchResults.Debug
         [MenuItem("CQC/Debug/Show Match Results (Additive)", true)]
         private static bool CanShow() => Application.isPlaying;
 
-        [MenuItem("CQC/Debug/Hide Match Results")]
+        [MenuItem("CQC/Debug/Hide Match Results", priority = 901)]
         private static void Hide()
         {
             var loaded = SceneManager.GetSceneByName(SceneName);

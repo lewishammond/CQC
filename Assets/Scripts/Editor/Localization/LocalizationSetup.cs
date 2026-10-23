@@ -41,7 +41,7 @@ namespace CQC.Editor.Localization
             ["Intro.Go"] = "GO!",
         };
 
-        [MenuItem("CQC/Localization/1. Set Up Localization", priority = 1)]
+        [MenuItem("CQC/Localization/1. Set Up Localization", priority = 201)]
         public static void Run()
         {
             Directory.CreateDirectory(LocalizationTables.TablesFolder);

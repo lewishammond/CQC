@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Game.Player
 {
-    [CreateAssetMenu(menuName = "CQC/Player Count Settings")]
+    [CreateAssetMenu(menuName = "CQC/Player/Player Count Settings", order = -958)]
     public sealed class PlayerCountSettings : ScriptableObject
     {
         public enum PlayerLimit

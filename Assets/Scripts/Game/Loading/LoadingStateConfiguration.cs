@@ -5,7 +5,7 @@ using UnityEngine.Localization;
 
 namespace CQC.Game.Loading
 {
-    [CreateAssetMenu(fileName = "Loading States", menuName = "CQC/Loading/Loading States", order = 100)]
+    [CreateAssetMenu(fileName = "Loading States", menuName = "CQC/Loading/Loading States", order = -860)]
     public sealed class LoadingStateConfiguration : ScriptableObject
     {
         [SerializeField] private LoadingStateDefinition[] states = Array.Empty<LoadingStateDefinition>();

@@ -19,8 +19,8 @@ namespace CQC.Game.Player.Names
 
     [CreateAssetMenu(
         fileName = "FontValidCharacters",
-        menuName = "CQC/Player/Names/Font Valid Characters",
-        order = 1)]
+        menuName = "CQC/Player/Font Valid Characters",
+        order = -959)]
     public class FontValidCharactersSet : ScriptableObject
     {
         [SerializeField] private TMP_FontAsset[] fonts = Array.Empty<TMP_FontAsset>();

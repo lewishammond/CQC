@@ -12,7 +12,7 @@ namespace CQC.Game.UI.DamageNumbers
     /// kept for the kill, and the motion steps on a pixel grid. Every hit throws square sparks and a white cross flash; bigger hits add ring shockwaves and a light
     /// pulse, and the hit that kills slams in. Quick follow-up hits count up on the number already showing.
     /// </summary>
-    [CreateAssetMenu(fileName = "DamageNumberJuice", menuName = "CQC/Match/Damage Number Juice")]
+    [CreateAssetMenu(fileName = "DamageNumberJuice", menuName = "CQC/UI/Juice/Damage Numbers", order = -896)]
     public sealed class DamageNumberJuice : ScriptableObject
     {
         /// <summary>Colours for one band of hit size: the digits' face and the drop under them (palette swatches).</summary>

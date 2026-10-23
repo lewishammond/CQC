@@ -26,7 +26,7 @@ namespace CQC.Editor.Localization
     [NoAutoStaticsCleanup] // Editor-only regex and per-script cache.
     internal static class StaticLabelLocalizer
     {
-        [MenuItem("CQC/Localization/2. Localize Static Labels", priority = 2)]
+        [MenuItem("CQC/Localization/2. Localize Static Labels", priority = 202)]
         public static void RunFromMenu()
         {
             if (!EditorUtility.DisplayDialog("Localize static labels",

@@ -88,7 +88,7 @@ Brain decisions → Perception filters → Behaviours (Move → Facing → Trigg
 | Generic graph nodes | anywhere referencing `CQC.Game.AI.Utility` | interfaces above |
 | Framework changes | `AI/Ship/`, `AI/Utility/` | — |
 
-New scripts: **Assets > Create > CQC > AI Script > {Graph,Ship}** (templates in `Assets/ScriptTemplates`; Unity reads them only at
+New scripts: **Assets > Create > CQC > Custom Scripts > AI > {Graph (incl. Ship Value / Ship Target Value), Pilot (behaviours, translator, humaniser, filter, sensor)}** (templates in `Assets/ScriptTemplates`; Unity reads them only at
 startup, so restart the Editor after editing one).
 
 ## Rules
