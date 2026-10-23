@@ -15,7 +15,7 @@ namespace CQC.Game.AI.Ship
     /// Graph nodes read it through <c>brain.Agent.GetCachedComponent&lt;ShipPerception&gt;()</c>, so it must sit on the
     /// same GameObject as the <see cref="UtilityAgent"/>.
     /// </summary>
-    public sealed class ShipPerception : MonoBehaviour
+    public sealed class ShipPerception : MonoBehaviour, IShipContactSource
     {
         [Tooltip("Seconds between sensor scans.")]
         [FormerlySerializedAs("refreshInterval")]
@@ -37,6 +37,9 @@ namespace CQC.Game.AI.Ship
 
         /// <summary>Every known contact. Index it with a for loop; foreach through the interface allocates.</summary>
         public IReadOnlyList<ShipContact> Contacts => m_Contacts;
+
+        /// <summary>The sensors this AI notices ships with (for debug drawing).</summary>
+        public IReadOnlyList<ShipSensor> Sensors => m_Sensors;
 
         /// <summary>The contact for <paramref name="source"/>, if this AI knows about it.</summary>
         public bool TryGet(Object source, out ShipContact contact)

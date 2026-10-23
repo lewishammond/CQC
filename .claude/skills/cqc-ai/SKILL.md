@@ -55,11 +55,21 @@ Brain decisions → Perception filters → Behaviours (Move → Facing → Trigg
 
 1. **Perception filters** (`ShipPerceptionFilter<TState>`, exists): distort the *already chosen* target (reaction
    delay, noise, late noticing). They run after the decision, per channel.
-2. **Sensing / awareness** (what the AI knows exists, *before* deciding): **no framework yet.** Targets nodes today
-   would have to read the world directly. If building it: a per-agent component (sensor ticks on its own interval,
-   keeps a contact list with last-seen snapshot + memory/forget time, no per-tick allocation), graph nodes that read
-   it via `GetCachedComponent`, sensors as interface/ScriptableObject extension points. Keep it separate from
-   perception filters.
+2. **Sensing / awareness** (what the AI knows exists, *before* deciding), in `AI/Ship/Perception/`:
+   - `ShipPerception` (MonoBehaviour, `IShipContactSource`) on the **same GameObject as `UtilityAgent`**. On a
+     `ByDifficulty` interval it checks every ship in `ShipRegistry` (static list of enabled `ShipMovement`s, in
+     `CQC.Game.Ship`) with its sensors, keeps a `List<ShipContact>` (Source, Trackable, cached `PhysicsBody`, LastSeen
+     snapshot, IsVisible, First/LastSeenTime) and forgets contacts after a `ByDifficulty` memory time.
+   - `ShipSensor` (ScriptableObject): `CanSee(in ShipSensorQuery)`; seen if **any** sensor sees it, so one sensor =
+     one complete sense. Helpers: `HasLineOfSight`; raycast/body lookup live in `CQC.Game.Physics.PhysicsUtils`.
+     Concrete sensors (`ViewConeSensor`, `ProximitySensor`) in `Implementations/Perception/`.
+   - Graph nodes in `Implementations/Perception/`: Has Contact, Known Contacts (Targets), Target Visible,
+     Seconds Since Seen.
+   - Pilot: `AIShipPilot` passes the `IShipContactSource` to `ShipPilot`; targets are live while visible, frozen at
+     `LastSeen` while remembered, invalid (filters skipped) when unknown; live truth when there is no contact source.
+   - `ByDifficulty<T>` (`AI/Utility`) = Default + per-difficulty overrides for asset/component tuning.
+   - `TransformTrackable` (`CQC.Game.Ship`) makes non-ship test objects trackable; ships use `ShipMovement`.
+   - Test rig: "AI Perception Test Cube" in `TestLevel` with `TestUtil.utilityai` and `Assets/Data/AI/Sensors/`.
 
 ## Where code goes
 

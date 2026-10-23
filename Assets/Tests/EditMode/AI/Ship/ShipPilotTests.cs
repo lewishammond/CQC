@@ -47,11 +47,12 @@ namespace CQC.Game.AI.Ship.Tests
             new(0, 0, action, target, action != null ? action.name : "none", 1f, -1, 0f, 0f, 0, true);
 
         private ShipPilot CreatePilot(ShipPilotProfile.ChannelBinding move = default,
-            ShipPerceptionFilter[] perception = null, ShipHumaniser[] humanisers = null, uint seed = 7)
+            ShipPerceptionFilter[] perception = null, ShipHumaniser[] humanisers = null, uint seed = 7,
+            IShipContactSource contacts = null)
         {
             ShipPilotProfile profile = ShipPilotProfile.Create(move, default, default, m_Translator, perception, humanisers);
             m_Created.Add(profile);
-            return new ShipPilot(profile, null, m_Self, new FakeKinematics(), null, seed);
+            return new ShipPilot(profile, null, m_Self, new FakeKinematics(), null, seed, contacts);
         }
 
         [Test]
@@ -307,6 +308,58 @@ namespace CQC.Game.AI.Ship.Tests
             pilot.Tick(k_Dt, k_Dt, null);
 
             Assert.That(chase.LastContext.HasTarget, Is.False);
+        }
+
+        [Test]
+        public void Contacts_VisibleTarget_IsPerceivedLive()
+        {
+            var target = Make<FakeTrackable>("Target");
+            target.At = new Vector2(3f, 0f);
+            var contacts = new FakeContacts();
+            contacts.Add(target, visible: true, lastSeenAt: new Vector2(1f, 1f));
+            var chase = Make<RecordingMove>("Chase");
+            ShipPilot pilot = CreatePilot(contacts: contacts);
+
+            pilot.SetDecision(ShipChannel.Move, Decision(chase, target));
+            pilot.Tick(0f, k_Dt, null);
+
+            Assert.That(pilot.GetTarget(ShipChannel.Move).Perceived.Position, Is.EqualTo(new Vector2(3f, 0f)));
+        }
+
+        [Test]
+        public void Contacts_RememberedTarget_IsPerceivedWhereLastSeen()
+        {
+            var target = Make<FakeTrackable>("Target");
+            target.At = new Vector2(3f, 0f);
+            var contacts = new FakeContacts();
+            contacts.Add(target, visible: false, lastSeenAt: new Vector2(1f, 1f));
+            var chase = Make<RecordingMove>("Chase");
+            ShipPilot pilot = CreatePilot(contacts: contacts);
+
+            pilot.SetDecision(ShipChannel.Move, Decision(chase, target));
+            pilot.Tick(0f, k_Dt, null);
+
+            IPerceivedTarget seen = pilot.GetTarget(ShipChannel.Move);
+            Assert.That(seen.Perceived.Position, Is.EqualTo(new Vector2(1f, 1f)));
+            Assert.That(seen.Truth.Position, Is.EqualTo(new Vector2(3f, 0f)));
+            Assert.That(pilot.TryPerceive(target, out ShipSnapshot viaView), Is.True);
+            Assert.That(viaView.Position, Is.EqualTo(new Vector2(1f, 1f)));
+        }
+
+        [Test]
+        public void Contacts_UnknownTarget_IsNotPerceived_EvenThroughFilters()
+        {
+            var target = Make<FakeTrackable>("Target");
+            var filter = Make<ShiftPerception>("Late");
+            var chase = Make<RecordingMove>("Chase");
+            ShipPilot pilot = CreatePilot(perception: new ShipPerceptionFilter[] { filter }, contacts: new FakeContacts());
+
+            pilot.SetDecision(ShipChannel.Move, Decision(chase, target));
+            pilot.Tick(0f, k_Dt, null);
+
+            Assert.That(chase.LastContext.HasTarget, Is.False);
+            Assert.That(pilot.TryPerceive(target, out _), Is.False);
+            Assert.That(pilot.TryPerceive(Make<FakeTrackable>("Stranger"), out _), Is.False);
         }
     }
 }

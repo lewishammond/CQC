@@ -21,7 +21,8 @@ namespace CQC.Game.AI.Ship
 
         /// <summary>
         /// How the pilot sees <paramref name="target"/>: perceived (filtered) when it is one of the channels' targets,
-        /// otherwise its true current state. False when it is not trackable.
+        /// otherwise what its contact source knows (live, last seen, or nothing), or the true state when it has none.
+        /// False when it is not trackable or not known.
         /// </summary>
         bool TryPerceive(UnityEngine.Object target, out ShipSnapshot snapshot);
 

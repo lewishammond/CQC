@@ -51,6 +51,7 @@ namespace CQC.Game.AI.Ship
         private readonly object[] m_HumaniserStates;
         private readonly Dictionary<Object, ITrackable> m_Resolved = new();
         private readonly HashSet<UtilityActionId> m_Warned = new();
+        private readonly IShipContactSource m_Contacts;
 
         private ShipSnapshot m_Self;
         private ShipIntent m_Intent;
@@ -61,11 +62,12 @@ namespace CQC.Game.AI.Ship
         private float m_DeltaTime;
 
         public ShipPilot(ShipPilotProfile profile, GameObject owner, ITrackable self, IShipKinematics kinematics,
-            IShipArmament armament, uint seed)
+            IShipArmament armament, uint seed, IShipContactSource contacts = null)
         {
             m_Profile = profile;
             m_Owner = owner;
             m_SelfTrackable = self;
+            m_Contacts = contacts;
             Kinematics = kinematics;
             Armament = armament;
             Random = new PilotRandom(seed);
@@ -204,8 +206,23 @@ namespace CQC.Game.AI.Ship
                 }
             }
 
-            snapshot = ShipSnapshot.Capture(Resolve(target), m_Time);
+            snapshot = Sense(target, Resolve(target));
             return snapshot.IsValid;
+        }
+
+        /// <summary>
+        /// What the pilot knows about <paramref name="source"/> before any filter: the live state with no contact source;
+        /// otherwise live while visible, last seen while remembered, and invalid when it isn't a contact.
+        /// </summary>
+        private ShipSnapshot Sense(Object source, ITrackable trackable)
+        {
+            if (m_Contacts == null)
+                return ShipSnapshot.Capture(trackable, m_Time);
+
+            if (!m_Contacts.TryGet(source, out ShipContact contact))
+                return default;
+
+            return contact.IsVisible ? ShipSnapshot.Capture(trackable, m_Time) : contact.LastSeen;
         }
 
         private void TickChannel(Channel slot)
@@ -263,10 +280,11 @@ namespace CQC.Game.AI.Ship
                 return;
 
             ShipSnapshot truth = ShipSnapshot.Capture(target.Trackable, m_Time);
-            ShipSnapshot perceived = truth;
+            ShipSnapshot perceived = Sense(target.Source, target.Trackable);
 
+            // Filters only distort what the pilot knows; an unknown target stays unknown rather than leaking the truth.
             ShipPerceptionFilter[] filters = m_Profile.Perception;
-            if (filters != null)
+            if (filters != null && perceived.IsValid)
             {
                 // Filters see the previous perceived state through context.Target until they write the new one.
                 ShipPilotContext context = CreateContext(target, slot.Decision, slot.Id);

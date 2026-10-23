@@ -79,7 +79,9 @@ namespace CQC.Game.AI.Ship
             uint pilotSeed = seed != 0 ? seed : (uint)Random.Range(1, int.MaxValue);
             // Strip Unity's fake-null so the pipeline's Armament is a real null for unarmed ships.
             IShipArmament armament = shooting != null ? shooting : null;
-            m_Pilot = new ShipPilot(profile, gameObject, movement, movement, armament, pilotSeed);
+            // Optional: with a ShipPerception beside the agent, the pilot only knows what its sensors have seen.
+            TryGetComponent(out IShipContactSource contacts);
+            m_Pilot = new ShipPilot(profile, gameObject, movement, movement, armament, pilotSeed, contacts);
         }
 
         private void OnEnable()

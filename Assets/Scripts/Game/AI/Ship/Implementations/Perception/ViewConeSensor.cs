@@ -31,5 +31,8 @@ namespace CQC.Game.AI.Ship.Implementations
             
             return HasLineOfSight(in query, PhysicsQuery.QueryFilter.defaultFilter);
         }
+
+        public override void DrawGizmos(in ShipSnapshot self, UtilityDifficulty difficulty) =>
+            DrawArc(self.Position, self.Forward, m_HalfAngle.Get(difficulty), m_Range.Get(difficulty));
     }
 }

@@ -24,7 +24,8 @@ namespace CQC.Game.AI.Ship.Implementations
             // Seen unless something other than the two ships is in the way.
             return HasLineOfSight(in query, PhysicsQuery.QueryFilter.defaultFilter);
         }
-        
 
+        public override void DrawGizmos(in ShipSnapshot self, UtilityDifficulty difficulty) =>
+            DrawArc(self.Position, self.Forward, 180f, radius.Get(difficulty));
     }
 }

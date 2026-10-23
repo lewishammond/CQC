@@ -148,4 +148,34 @@ namespace CQC.Game.AI.Ship.Tests
             perceived.Position += Shift;
         }
     }
+
+    /// <summary>A contact list the test fills by hand.</summary>
+    public sealed class FakeContacts : IShipContactSource
+    {
+        public readonly List<ShipContact> Contacts = new();
+
+        public void Add(FakeTrackable ship, bool visible, Vector2 lastSeenAt)
+        {
+            Contacts.Add(new ShipContact(ship, ship, default)
+            {
+                IsVisible = visible,
+                LastSeen = new ShipSnapshot { Position = lastSeenAt, IsValid = true }
+            });
+        }
+
+        public bool TryGet(Object source, out ShipContact contact)
+        {
+            for (int i = 0; i < Contacts.Count; i++)
+            {
+                if (Contacts[i].Source == source)
+                {
+                    contact = Contacts[i];
+                    return true;
+                }
+            }
+
+            contact = default;
+            return false;
+        }
+    }
 }

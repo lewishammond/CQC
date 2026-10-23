@@ -58,7 +58,46 @@ namespace CQC.Game.AI.Ship
     {
         /// <summary>True if this sensor sees <see cref="ShipSensorQuery.CandidateState"/> right now. Don't allocate.</summary>
         public abstract bool CanSee(in ShipSensorQuery query);
-        
+
+        /// <summary>
+        /// Scene view debug: draw where this sensor can see from <paramref name="self"/>, in the current Gizmos colour.
+        /// Called only from gizmo drawing. Optional; <see cref="DrawArc"/> covers cones and rings.
+        /// </summary>
+        public virtual void DrawGizmos(in ShipSnapshot self, UtilityDifficulty difficulty) { }
+
+        /// <summary>
+        /// Draws a wedge of <paramref name="radius"/> spanning <paramref name="halfAngle"/> either side of
+        /// <paramref name="forward"/>; 180 or more draws a full ring.
+        /// </summary>
+        protected static void DrawArc(Vector2 center, Vector2 forward, float halfAngle, float radius)
+        {
+            const int segments = 32;
+            bool ring = halfAngle >= 180f;
+            float span = ring ? 360f : halfAngle * 2f;
+            float start = Vector2.SignedAngle(Vector2.up, forward) - span * 0.5f;
+
+            Vector2 previous = center + Rotate(start, radius);
+            if (!ring)
+                Gizmos.DrawLine(center, previous);
+
+            for (int i = 1; i <= segments; i++)
+            {
+                Vector2 next = center + Rotate(start + span * i / segments, radius);
+                Gizmos.DrawLine(previous, next);
+                previous = next;
+            }
+
+            if (!ring)
+                Gizmos.DrawLine(previous, center);
+        }
+
+        // Degrees about Z from +Y, matching ShipSnapshot.HeadingDegrees.
+        private static Vector2 Rotate(float degrees, float length)
+        {
+            float radians = degrees * Mathf.Deg2Rad;
+            return new Vector2(-Mathf.Sin(radians), Mathf.Cos(radians)) * length;
+        }
+
         protected static bool HasLineOfSight(in ShipSensorQuery q, PhysicsQuery.QueryFilter filter)
         {
             return !PhysicsUtils.TryRaycastBetween(PhysicsStepper2D.World,
