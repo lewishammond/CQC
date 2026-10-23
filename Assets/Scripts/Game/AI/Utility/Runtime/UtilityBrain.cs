@@ -1,7 +1,8 @@
 using System;
+using CQC.Game.AI.Utility.Definitions;
 using Object = UnityEngine.Object;
 
-namespace CQC.Game.AI.Utility
+namespace CQC.Game.AI.Utility.Runtime
 {
     /// <summary>Per-agent runtime state of one decision layer. Created by <see cref="UtilityBrainSet"/>.</summary>
     public sealed class UtilityBrain : IUtilityBrain

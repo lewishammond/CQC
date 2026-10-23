@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Generic;
+using CQC.Game.AI.Utility.Difficulty;
+using CQC.Game.AI.Utility.Definitions;
+using CQC.Game.AI.Utility.Scoring;
 using Object = UnityEngine.Object;
 using Random = System.Random;
 
-namespace CQC.Game.AI.Utility
+namespace CQC.Game.AI.Utility.Runtime
 {
     /// <summary>
     /// All brains of one agent, evaluated side by side. Each tick: score the utilities due brains need (once each,

@@ -2,6 +2,7 @@
   "name": "CQC.Game.AI.Utility",
   "rootNamespace": "CQC.Game.AI.Utility",
   "references": [
+    "CQC.Game.AI.Utility.Difficulty",
     "CQC.Game.AI.Utility.Curves"
   ],
   "includePlatforms": [],

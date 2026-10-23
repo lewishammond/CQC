@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace CQC.Game.AI.Utility
+namespace CQC.Game.AI.Utility.Curves
 {
     /// <summary>
     /// A response curve to put on any component or asset: <c>public ResponseCurve falloff = new(0f, 50f);</c> then

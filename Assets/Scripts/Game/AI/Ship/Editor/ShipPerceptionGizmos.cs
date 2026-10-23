@@ -1,6 +1,7 @@
 using System.Collections.Generic;
-using CQC.Game.AI.Utility;
 using CQC.Game.Ship;
+using CQC.Game.AI.Utility.Difficulty;
+using CQC.Game.AI.Utility.Runtime;
 using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEngine;

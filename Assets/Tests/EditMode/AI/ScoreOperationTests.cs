@@ -1,4 +1,6 @@
 using NUnit.Framework;
+using CQC.Game.AI.Utility.Nodes;
+using CQC.Game.AI.Utility.Scoring;
 
 namespace CQC.Game.AI.Utility.Tests
 {

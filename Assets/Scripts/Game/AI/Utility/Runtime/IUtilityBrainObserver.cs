@@ -1,4 +1,4 @@
-namespace CQC.Game.AI.Utility
+namespace CQC.Game.AI.Utility.Runtime
 {
     /// <summary>
     /// Notified after each brain evaluation, once every due brain has published. Read <see cref="UtilityBrain.Trace"/>

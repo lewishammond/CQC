@@ -304,7 +304,7 @@ MonoBehaviour:
         - rid: 2003796663358980866
         m_Title: 
     - rid: 2003796641366147803
-      type: {class: UtilityAIGraph, ns: CQC.Game.AI.Utility.Editor, asm: CQC.Game.AI.Utility.Editor}
+      type: {class: UtilityAIGraph, ns: CQC.Game.AI.Utility.Editor.Authoring, asm: CQC.Game.AI.Utility.Editor}
       data: 
     - rid: 2003796641366147804
       type: {class: UserNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: UnityEditor.GraphToolkitModule}
@@ -1136,10 +1136,10 @@ MonoBehaviour:
       type: {class: Precondition_CQC_Game_AI_Utility_Examples_ExampleHasTarget, ns: CQC.Game.AI.Utility.Editor.Generated, asm: CQC.Game.AI.Utility.Editor}
       data: 
     - rid: 2003796641366147836
-      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.ValueLink, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.Nodes.ValueLink, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data: 
     - rid: 2003796641366147837
-      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.RequireLink, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.Nodes.RequireLink, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data: 
     - rid: 2003796641366147838
       type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
@@ -1149,10 +1149,10 @@ MonoBehaviour:
       type: {class: Utility_CQC_Game_AI_Utility_Examples_ExampleFlee, ns: CQC.Game.AI.Utility.Editor.Generated, asm: CQC.Game.AI.Utility.Editor}
       data: 
     - rid: 2003796641366147840
-      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.ValueLink, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.Nodes.ValueLink, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data: 
     - rid: 2003796641366147841
-      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.RequireLink, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.Nodes.RequireLink, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data: 
     - rid: 2003796641366147842
       type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
@@ -1169,10 +1169,10 @@ MonoBehaviour:
       type: {class: Value_CQC_Game_AI_Utility_Examples_ExampleSpeed, ns: CQC.Game.AI.Utility.Editor.Generated, asm: CQC.Game.AI.Utility.Editor}
       data: 
     - rid: 2003796641366147847
-      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.ValueLink, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.Nodes.ValueLink, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data: 
     - rid: 2003796641366147848
-      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.RequireLink, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.Nodes.RequireLink, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data: 
     - rid: 2003796641366147849
       type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
@@ -1182,10 +1182,10 @@ MonoBehaviour:
       type: {class: Utility_CQC_Game_AI_Utility_Examples_ExampleShoot, ns: CQC.Game.AI.Utility.Editor.Generated, asm: CQC.Game.AI.Utility.Editor}
       data: 
     - rid: 2003796641366147851
-      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.ValueLink, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.Nodes.ValueLink, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data: 
     - rid: 2003796641366147852
-      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.RequireLink, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.Nodes.RequireLink, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data: 
     - rid: 2003796641366147853
       type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
@@ -1195,11 +1195,11 @@ MonoBehaviour:
       type: {class: Utility_CQC_Game_AI_Utility_Examples_ExampleHoldFire, ns: CQC.Game.AI.Utility.Editor.Generated, asm: CQC.Game.AI.Utility.Editor}
       data: 
     - rid: 2003796641366147855
-      type: {class: 'Constant`1[[CQC.Game.AI.Utility.UtilityBrainId, CQC.Game.AI.Utility]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Definitions.UtilityBrainId, CQC.Game.AI.Utility]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value: {fileID: 11400000, guid: c2448382cee40ae46a84ab27354dd4d6, type: 2}
     - rid: 2003796641366147856
-      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.UtilityLink, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.Nodes.UtilityLink, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data: 
     - rid: 2003796641366147857
       type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
@@ -1214,14 +1214,14 @@ MonoBehaviour:
       data:
         m_Value: 0.1
     - rid: 2003796641366147860
-      type: {class: BrainNode, ns: CQC.Game.AI.Utility.Editor, asm: CQC.Game.AI.Utility.Editor}
+      type: {class: BrainNode, ns: CQC.Game.AI.Utility.Editor.Nodes, asm: CQC.Game.AI.Utility.Editor}
       data: 
     - rid: 2003796641366147861
-      type: {class: 'Constant`1[[CQC.Game.AI.Utility.UtilityBrainId, CQC.Game.AI.Utility]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Definitions.UtilityBrainId, CQC.Game.AI.Utility]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value: {fileID: 11400000, guid: d47a65e2564854e4a9a5510303254d5c, type: 2}
     - rid: 2003796641366147862
-      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.UtilityLink, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.Nodes.UtilityLink, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data: 
     - rid: 2003796641366147863
       type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
@@ -1236,22 +1236,22 @@ MonoBehaviour:
       data:
         m_Value: 0
     - rid: 2003796641366147866
-      type: {class: BrainNode, ns: CQC.Game.AI.Utility.Editor, asm: CQC.Game.AI.Utility.Editor}
+      type: {class: BrainNode, ns: CQC.Game.AI.Utility.Editor.Nodes, asm: CQC.Game.AI.Utility.Editor}
       data: 
     - rid: 2003796641366148077
-      type: {class: 'Constant`1[[CQC.Game.AI.Utility.UtilityActionId, CQC.Game.AI.Utility]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Definitions.UtilityActionId, CQC.Game.AI.Utility]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value: {fileID: 11400000, guid: 27b7ea0a3a6ff43458b26b245b35f343, type: 2}
     - rid: 2003796641366148078
-      type: {class: 'Constant`1[[CQC.Game.AI.Utility.UtilityActionId, CQC.Game.AI.Utility]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Definitions.UtilityActionId, CQC.Game.AI.Utility]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value: {fileID: 11400000, guid: f7ea762ceb7fefa4fb1b8b27f79cabbe, type: 2}
     - rid: 2003796641366148079
-      type: {class: 'Constant`1[[CQC.Game.AI.Utility.UtilityActionId, CQC.Game.AI.Utility]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Definitions.UtilityActionId, CQC.Game.AI.Utility]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value: {fileID: 11400000, guid: a56e4414457507d40a927dea1e4db2c0, type: 2}
     - rid: 2003796641366148080
-      type: {class: 'Constant`1[[CQC.Game.AI.Utility.UtilityActionId, CQC.Game.AI.Utility]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Definitions.UtilityActionId, CQC.Game.AI.Utility]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value: {fileID: 11400000, guid: 21e3d24f360ddfa4b9ca055d3139e64a, type: 2}
     - rid: 2003796662259548293
@@ -1405,7 +1405,7 @@ MonoBehaviour:
       data:
         m_Value: 
     - rid: 2003796662259548298
-      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.TargetLink, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.Nodes.TargetLink, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data: 
     - rid: 2003796662259548299
       type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
@@ -1420,7 +1420,7 @@ MonoBehaviour:
       data:
         m_Value: 
     - rid: 2003796662259548302
-      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.TargetLink, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.Nodes.TargetLink, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data: 
     - rid: 2003796662259548303
       type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
@@ -1435,7 +1435,7 @@ MonoBehaviour:
       data:
         m_Value: 
     - rid: 2003796662259548306
-      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.TargetLink, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.Nodes.TargetLink, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data: 
     - rid: 2003796662259548307
       type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
@@ -1450,7 +1450,7 @@ MonoBehaviour:
       data:
         m_Value: 
     - rid: 2003796662259548310
-      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.TargetLink, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.Nodes.TargetLink, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data: 
     - rid: 2003796662259548311
       type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
@@ -1588,7 +1588,7 @@ MonoBehaviour:
           m_PortOrientation: 0
           m_Title: Weight
     - rid: 2003796663358980876
-      type: {class: 'Constant`1[[CQC.Game.AI.Utility.UtilityDifficulty[], CQC.Game.AI.Utility]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Difficulty.UtilityDifficulty[], CQC.Game.AI.Utility.Difficulty]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value:
         - {fileID: 11400000, guid: c77efe4b7086fd049b1cfb4807dd6724, type: 2}
@@ -1601,10 +1601,10 @@ MonoBehaviour:
       data:
         m_Value: 2
     - rid: 2003796663358980879
-      type: {class: ByDifficultyNode, ns: CQC.Game.AI.Utility.Editor, asm: CQC.Game.AI.Utility.Editor}
+      type: {class: ByDifficultyNode, ns: CQC.Game.AI.Utility.Editor.Nodes, asm: CQC.Game.AI.Utility.Editor}
       data: 
     - rid: 2003796663358980904
-      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.ResponseCurveSlot, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.Nodes.ResponseCurveSlot, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value:
           curve:
@@ -1615,7 +1615,7 @@ MonoBehaviour:
             serializedVersion: 2
             Hash: 00000000000000000000000000000000
     - rid: 2003796663358980905
-      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.ResponseCurveSlot, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.Nodes.ResponseCurveSlot, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value:
           curve:
@@ -1626,7 +1626,7 @@ MonoBehaviour:
             serializedVersion: 2
             Hash: 00000000000000000000000000000000
     - rid: 2003796663358980906
-      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.ResponseCurveSlot, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.Nodes.ResponseCurveSlot, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value:
           curve:
@@ -1637,7 +1637,7 @@ MonoBehaviour:
             serializedVersion: 2
             Hash: 00000000000000000000000000000000
     - rid: 2003796663358980907
-      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.ResponseCurveSlot, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.Nodes.ResponseCurveSlot, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value:
           curve:
@@ -1648,7 +1648,7 @@ MonoBehaviour:
             serializedVersion: 2
             Hash: 00000000000000000000000000000000
     - rid: 2003796663358980908
-      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.ResponseCurveSlot, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.Nodes.ResponseCurveSlot, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value:
           curve:
@@ -1659,7 +1659,7 @@ MonoBehaviour:
             serializedVersion: 2
             Hash: 00000000000000000000000000000000
     - rid: 2003796664286970404
-      type: {class: ShapedResponseCurve, ns: CQC.Game.AI.Utility, asm: CQC.Game.AI.Utility.Curves}
+      type: {class: ShapedResponseCurve, ns: CQC.Game.AI.Utility.Curves, asm: CQC.Game.AI.Utility.Curves}
       data:
         shape: 0
         from: 0
@@ -1670,7 +1670,7 @@ MonoBehaviour:
         low: 0
         high: 1
     - rid: 2003796664286970405
-      type: {class: ShapedResponseCurve, ns: CQC.Game.AI.Utility, asm: CQC.Game.AI.Utility.Curves}
+      type: {class: ShapedResponseCurve, ns: CQC.Game.AI.Utility.Curves, asm: CQC.Game.AI.Utility.Curves}
       data:
         shape: 0
         from: 0
@@ -1681,7 +1681,7 @@ MonoBehaviour:
         low: 0
         high: 1
     - rid: 2003796664286970406
-      type: {class: PointsResponseCurve, ns: CQC.Game.AI.Utility, asm: CQC.Game.AI.Utility.Curves}
+      type: {class: PointsResponseCurve, ns: CQC.Game.AI.Utility.Curves, asm: CQC.Game.AI.Utility.Curves}
       data:
         points:
           serializedVersion: 2
@@ -1717,7 +1717,7 @@ MonoBehaviour:
           m_PostInfinity: 2
           m_RotationOrder: 4
     - rid: 2003796664286970407
-      type: {class: PointsResponseCurve, ns: CQC.Game.AI.Utility, asm: CQC.Game.AI.Utility.Curves}
+      type: {class: PointsResponseCurve, ns: CQC.Game.AI.Utility.Curves, asm: CQC.Game.AI.Utility.Curves}
       data:
         points:
           serializedVersion: 2
@@ -1771,7 +1771,7 @@ MonoBehaviour:
           m_PostInfinity: 2
           m_RotationOrder: 4
     - rid: 2003796664286970408
-      type: {class: PointsResponseCurve, ns: CQC.Game.AI.Utility, asm: CQC.Game.AI.Utility.Curves}
+      type: {class: PointsResponseCurve, ns: CQC.Game.AI.Utility.Curves, asm: CQC.Game.AI.Utility.Curves}
       data:
         points:
           serializedVersion: 2

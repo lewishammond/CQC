@@ -2,8 +2,10 @@ using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine;
 using UnityEngine.UIElements;
+using CQC.Game.AI.Utility.Curves.Editor;
+using CQC.Game.AI.Utility.Editor.Nodes;
 
-namespace CQC.Game.AI.Utility.Editor
+namespace CQC.Game.AI.Utility.Editor.Curves
 {
     /// <summary>A Value node's curve as a small chart. Click it to open the curve editor.</summary>
     [CustomPropertyDrawer(typeof(ResponseCurveSlot))]

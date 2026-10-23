@@ -1,8 +1,8 @@
 using System;
 using System.Collections;
-using CQC.Game.AI.Utility;
 using CQC.Game.Ship;
 using CQC.Game.Ship.Playtest;
+using CQC.Game.AI.Utility.Runtime;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;

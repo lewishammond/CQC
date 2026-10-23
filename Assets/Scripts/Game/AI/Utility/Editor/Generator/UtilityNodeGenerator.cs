@@ -5,8 +5,10 @@ using System.Linq;
 using System.Text;
 using UnityEditor;
 using UnityEngine;
+using CQC.Game.AI.Utility.Attributes;
+using CQC.Game.AI.Utility.Nodes;
 
-namespace CQC.Game.AI.Utility.Editor
+namespace CQC.Game.AI.Utility.Editor.Generator
 {
     /// <summary>
     /// Graph Toolkit only shows node types that carry <c>[UseWithGraph]</c>. Rather than hand-writing one node class per
@@ -49,6 +51,8 @@ namespace CQC.Game.AI.Utility.Editor
                 .AppendLine("// Do not edit; regenerate via Tools > CQC > AI > Regenerate Utility AI Nodes.")
                 .AppendLine("// </auto-generated>")
                 .AppendLine("using System;")
+                .AppendLine("using CQC.Game.AI.Utility.Editor.Authoring;")
+                .AppendLine("using CQC.Game.AI.Utility.Editor.Nodes;")
                 .AppendLine("using Unity.GraphToolkit.Editor;")
                 .AppendLine()
                 .AppendLine("namespace CQC.Game.AI.Utility.Editor.Generated")

@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using Debug = UnityEngine.Debug;
 
-namespace CQC.Game.AI.Utility
+namespace CQC.Game.AI.Utility.Scoring
 {
     /// <summary>
     /// Every node outputs a score in 0..1. These checks raise an assertion when one does not (development builds and

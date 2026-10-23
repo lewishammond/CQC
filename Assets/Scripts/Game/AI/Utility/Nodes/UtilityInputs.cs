@@ -1,7 +1,8 @@
 using System;
 using System.Collections.Generic;
+using CQC.Game.AI.Utility.Scoring;
 
-namespace CQC.Game.AI.Utility
+namespace CQC.Game.AI.Utility.Nodes
 {
     /// <summary>
     /// The scored inputs of a utility, handed to <see cref="Utility"/>'s <c>Combine</c>. Look inputs up by their Value

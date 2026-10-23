@@ -1,9 +1,10 @@
 using CQC.Game.UI.Palette;
+using CQC.Game.AI.Utility.Editor.Nodes;
 using Unity.GraphToolkit.Editor;
 using UnityEditor;
 using UnityEngine;
 
-namespace CQC.Game.AI.Utility.Editor
+namespace CQC.Game.AI.Utility.Editor.Authoring
 {
     /// <summary>
     /// One colour and icon per node kind, used for the node's accent and header and for the wires and ports it outputs,

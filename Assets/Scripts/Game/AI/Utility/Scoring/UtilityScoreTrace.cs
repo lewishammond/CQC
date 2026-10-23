@@ -1,6 +1,7 @@
 using System;
+using CQC.Game.AI.Utility.Nodes;
 
-namespace CQC.Game.AI.Utility
+namespace CQC.Game.AI.Utility.Scoring
 {
     /// <summary>How one input became a score: the provider's raw value, then the curve's output.</summary>
     public struct InputTrace

@@ -1,8 +1,10 @@
 using System;
 using System.Text;
+using CQC.Game.AI.Utility.Definitions;
+using CQC.Game.AI.Utility.Scoring;
 using Object = UnityEngine.Object;
 
-namespace CQC.Game.AI.Utility
+namespace CQC.Game.AI.Utility.Runtime
 {
     /// <summary>A brain's published choice. Plain value; the full breakdown is in <see cref="UtilityBrain.Trace"/>.</summary>
     public readonly struct BrainDecision

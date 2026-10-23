@@ -1,8 +1,9 @@
 using System;
-using CQC.Game.AI.Utility.Editor;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using CQC.Game.AI.Utility.Curves.Editor;
+using CQC.Game.AI.Utility.Curves;
 
 namespace CQC.Game.AI.Utility.Tests
 {

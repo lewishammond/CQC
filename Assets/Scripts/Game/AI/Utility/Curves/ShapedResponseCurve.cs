@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 using UnityEngine.Scripting.APIUpdating;
 
-namespace CQC.Game.AI.Utility
+namespace CQC.Game.AI.Utility.Curves
 {
     /// <summary>The named shapes a <see cref="ShapedResponseCurve"/> can take.</summary>
     public enum ResponseShape
@@ -28,7 +28,7 @@ namespace CQC.Game.AI.Utility
     /// flipped, then scaled to Low..High. Raw values outside From..To score as the nearest end.
     /// </summary>
     [Serializable]
-    [MovedFrom(false, sourceAssembly: "CQC.Game.AI.Utility")]
+    [MovedFrom(false, sourceNamespace: "CQC.Game.AI.Utility", sourceAssembly: "CQC.Game.AI.Utility")]
     public sealed class ShapedResponseCurve : IResponseCurve
     {
         [SerializeField] private ResponseShape shape;

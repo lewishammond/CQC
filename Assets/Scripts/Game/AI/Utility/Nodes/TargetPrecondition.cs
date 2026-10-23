@@ -1,6 +1,7 @@
 using System;
+using CQC.Game.AI.Utility.Runtime;
 
-namespace CQC.Game.AI.Utility
+namespace CQC.Game.AI.Utility.Nodes
 {
     /// <summary>
     /// A Precondition about one target, e.g. "in line of sight". Under a utility's For Each it is checked once per

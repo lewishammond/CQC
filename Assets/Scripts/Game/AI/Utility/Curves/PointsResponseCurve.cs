@@ -2,11 +2,11 @@ using System;
 using UnityEngine;
 using UnityEngine.Scripting.APIUpdating;
 
-namespace CQC.Game.AI.Utility
+namespace CQC.Game.AI.Utility.Curves
 {
     /// <summary>A curve through points you place yourself (a Unity <see cref="AnimationCurve"/>).</summary>
     [Serializable]
-    [MovedFrom(false, sourceAssembly: "CQC.Game.AI.Utility")]
+    [MovedFrom(false, sourceNamespace: "CQC.Game.AI.Utility", sourceAssembly: "CQC.Game.AI.Utility")]
     public sealed class PointsResponseCurve : IResponseCurve
     {
         [SerializeField] private AnimationCurve points = new();

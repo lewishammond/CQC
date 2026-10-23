@@ -5,7 +5,7 @@ using UnityEditor.UIElements;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace CQC.Game.AI.Utility.Editor
+namespace CQC.Game.AI.Utility.Curves.Editor
 {
     /// <summary>
     /// Inspector for <see cref="ResponseCurve"/> fields: the field name, a small chart and a summary. Click the chart to

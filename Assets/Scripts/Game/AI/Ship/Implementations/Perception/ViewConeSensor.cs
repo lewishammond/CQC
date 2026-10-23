@@ -1,6 +1,6 @@
-using CQC.Game.AI.Utility;
 using Unity.U2D.Physics;
 using UnityEngine;
+using CQC.Game.AI.Utility.Difficulty;
 
 namespace CQC.Game.AI.Ship.Implementations
 {

@@ -1,8 +1,9 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using CQC.Game.AI.Utility.Definitions;
 
-namespace CQC.Game.AI.Utility
+namespace CQC.Game.AI.Utility.Runtime
 {
     public enum TickOffsetMode
     {

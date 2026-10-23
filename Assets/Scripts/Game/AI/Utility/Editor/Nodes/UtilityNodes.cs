@@ -3,8 +3,15 @@ using System.Globalization;
 using System.Reflection;
 using Unity.GraphToolkit.Editor;
 using UnityEngine;
+using CQC.Game.AI.Utility.Attributes;
+using CQC.Game.AI.Utility.Curves;
+using CQC.Game.AI.Utility.Editor.Authoring;
+using CQC.Game.AI.Utility.Editor.Curves;
+using CQC.Game.AI.Utility.Definitions;
+using CQC.Game.AI.Utility.Nodes;
+using CQC.Game.AI.Utility.Scoring;
 
-namespace CQC.Game.AI.Utility.Editor
+namespace CQC.Game.AI.Utility.Editor.Nodes
 {
     /// <summary>
     /// Base for generated nodes that create a runtime object: the object's serialized fields become input ports, so

@@ -1,7 +1,8 @@
 using System;
 using UnityEngine;
+using CQC.Game.AI.Utility.Curves;
 
-namespace CQC.Game.AI.Utility.Editor
+namespace CQC.Game.AI.Utility.Editor.Nodes
 {
     /// <summary>
     /// How a Value node stores its curve as a Graph Toolkit option: a holder around any <see cref="IResponseCurve"/>,

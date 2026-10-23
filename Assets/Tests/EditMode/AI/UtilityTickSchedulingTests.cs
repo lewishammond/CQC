@@ -1,4 +1,6 @@
 using NUnit.Framework;
+using CQC.Game.AI.Utility.Definitions;
+using CQC.Game.AI.Utility.Runtime;
 
 namespace CQC.Game.AI.Utility.Tests
 {

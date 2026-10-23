@@ -1,6 +1,7 @@
 using System.Collections.Generic;
+using CQC.Game.AI.Utility.Runtime;
 
-namespace CQC.Game.AI.Utility
+namespace CQC.Game.AI.Utility.Nodes
 {
     /// <summary>
     /// Lists what a utility is scored against, e.g. every enemy ship. Wired into a Utility's For Each port, the utility

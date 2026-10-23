@@ -1,5 +1,6 @@
 using System;
-using CQC.Game.AI.Utility;
+using CQC.Game.AI.Utility.Nodes;
+using CQC.Game.AI.Utility.Runtime;
 
 namespace CQC.Game.AI.Ship
 {

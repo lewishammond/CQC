@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace CQC.Game.AI.Utility
+namespace CQC.Game.AI.Utility.Definitions
 {
     /// <summary>
     /// What a winning utility asks the agent to do (Flee, Strafe, Fire…). Utilities only score; game code maps the

@@ -17,6 +17,10 @@ The user writes concrete implementations; Claude builds framework/extension poin
 
 ## Layer 1: Utility AI (`AI/Utility`, asmdef `CQC.Game.AI.Utility`)
 
+- Namespaces mirror folders under `AI/Utility` (namespace `CQC.Game.AI.Utility.<Folder>`): `Nodes`, `Scoring`, `Definitions`,
+  `Runtime`, `Attributes`, `Curves`, `Difficulty` (own asmdef `CQC.Game.AI.Utility.Difficulty`). `Utility` and `GenericUtility` sit in the
+  root namespace/folder (a `Utility.Nodes` namespace would clash with the `Utility` class). Editor code is `...Editor.<Folder>`
+  (`Authoring`, `Inspectors`, `Nodes`, `Curves`, `Generator`, `Generated`). Don't name a namespace `Graph` (clashes with `Unity.GraphToolkit.Editor.Graph`).
 - `UtilityAgent` (MonoBehaviour) runs a compiled `.utilityai` graph. Brains tick in **`Update`**, each on its own
   interval with a random phase offset. Several brains (Movement, Aim, Shoot…) run side by side; siblings see each
   other's *previous* decision.

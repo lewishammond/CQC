@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using Unity.GraphToolkit.Editor;
 
-namespace CQC.Game.AI.Utility.Editor
+namespace CQC.Game.AI.Utility.Editor.Nodes
 {
     /// <summary>
     /// Keeps a node type out of the graph's add-node menu while code (tests) can still add it. Graph Toolkit lists every

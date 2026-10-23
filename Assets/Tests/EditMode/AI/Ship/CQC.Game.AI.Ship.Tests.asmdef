@@ -2,6 +2,7 @@
   "name": "CQC.Game.AI.Ship.Tests",
   "rootNamespace": "CQC.Game.AI.Ship.Tests",
   "references": [
+    "CQC.Game.AI.Utility.Difficulty",
     "CQC.Game.AI.Ship",
     "CQC.Game.AI.Utility",
     "CQC.Game.Ship",

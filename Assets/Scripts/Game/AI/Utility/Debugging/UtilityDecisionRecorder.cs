@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using CQC.Game.AI.Utility.Runtime;
+using CQC.Game.AI.Utility.Scoring;
 
 namespace CQC.Game.AI.Utility.Debugging
 {

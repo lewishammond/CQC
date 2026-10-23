@@ -1,5 +1,6 @@
-using CQC.Game.AI.Utility;
 using CQC.Game.Ship;
+using CQC.Game.AI.Utility.Difficulty;
+using CQC.Game.AI.Utility.Runtime;
 using UnityEngine;
 
 namespace CQC.Game.AI.Ship

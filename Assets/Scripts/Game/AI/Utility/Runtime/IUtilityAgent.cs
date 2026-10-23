@@ -1,6 +1,8 @@
 using UnityEngine;
+using CQC.Game.AI.Utility.Difficulty;
+using CQC.Game.AI.Utility.Definitions;
 
-namespace CQC.Game.AI.Utility
+namespace CQC.Game.AI.Utility.Runtime
 {
     /// <summary>The agent hosting a set of brains that evaluate side by side.</summary>
     public interface IUtilityAgent

@@ -1,8 +1,10 @@
 using Unity.GraphToolkit.Editor;
 using UnityEditor.AssetImporters;
 using UnityEngine;
+using CQC.Game.AI.Utility.Difficulty;
+using CQC.Game.AI.Utility.Definitions;
 
-namespace CQC.Game.AI.Utility.Editor
+namespace CQC.Game.AI.Utility.Editor.Authoring
 {
     /// <summary>Compiles a <c>.utilityai</c> graph into a <see cref="UtilityGraphAsset"/> (the asset's main object).</summary>
     [ScriptedImporter(1, UtilityAIGraph.Extension)]

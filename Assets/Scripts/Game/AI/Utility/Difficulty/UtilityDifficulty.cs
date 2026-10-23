@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace CQC.Game.AI.Utility
+namespace CQC.Game.AI.Utility.Difficulty
 {
     /// <summary>
     /// A difficulty level (Easy, Normal, Hard…). Agents run the graph at one difficulty; By Difficulty nodes in the graph

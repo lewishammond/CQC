@@ -1,6 +1,7 @@
 using System;
+using CQC.Game.AI.Utility.Runtime;
 
-namespace CQC.Game.AI.Utility
+namespace CQC.Game.AI.Utility.Nodes
 {
     /// <summary>
     /// A Value about one target, e.g. distance to it. Under a utility's For Each it is read once per target, with that

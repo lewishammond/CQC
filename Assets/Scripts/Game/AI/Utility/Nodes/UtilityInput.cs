@@ -1,7 +1,10 @@
 using System;
 using UnityEngine;
+using CQC.Game.AI.Utility.Curves;
+using CQC.Game.AI.Utility.Runtime;
+using CQC.Game.AI.Utility.Scoring;
 
-namespace CQC.Game.AI.Utility
+namespace CQC.Game.AI.Utility.Nodes
 {
     /// <summary>
     /// A value node as wired into a utility: the provider's raw value goes through the curve to become a 0..1 score.

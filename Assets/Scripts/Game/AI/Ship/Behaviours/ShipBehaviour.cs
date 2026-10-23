@@ -1,4 +1,6 @@
-using CQC.Game.AI.Utility;
+using CQC.Game.AI.Utility.Definitions;
+
+
 
 namespace CQC.Game.AI.Ship
 {

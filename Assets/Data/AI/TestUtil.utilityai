@@ -123,7 +123,7 @@ MonoBehaviour:
         m_Items: []
         m_Title: 
     - rid: 2003796707034268133
-      type: {class: UtilityAIGraph, ns: CQC.Game.AI.Utility.Editor, asm: CQC.Game.AI.Utility.Editor}
+      type: {class: UtilityAIGraph, ns: CQC.Game.AI.Utility.Editor.Authoring, asm: CQC.Game.AI.Utility.Editor}
       data: 
     - rid: 2003796707034268134
       type: {class: UserNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: UnityEditor.GraphToolkitModule}
@@ -175,11 +175,11 @@ MonoBehaviour:
         m_Node:
           rid: 2003796707034268141
     - rid: 2003796707034268135
-      type: {class: 'Constant`1[[CQC.Game.AI.Utility.UtilityBrainId, CQC.Game.AI.Utility]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Definitions.UtilityBrainId, CQC.Game.AI.Utility]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value: {fileID: 11400000, guid: 75c27f9f9f524a04f901c3f9e06452b4, type: 2}
     - rid: 2003796707034268136
-      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.UtilityLink, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.Nodes.UtilityLink, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data: 
     - rid: 2003796707034268137
       type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
@@ -198,7 +198,7 @@ MonoBehaviour:
       data:
         m_Value: 0
     - rid: 2003796707034268141
-      type: {class: BrainNode, ns: CQC.Game.AI.Utility.Editor, asm: CQC.Game.AI.Utility.Editor}
+      type: {class: BrainNode, ns: CQC.Game.AI.Utility.Editor.Nodes, asm: CQC.Game.AI.Utility.Editor}
       data: 
     - rid: 2003796707034268142
       type: {class: UserNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: UnityEditor.GraphToolkitModule}
@@ -290,17 +290,17 @@ MonoBehaviour:
       data:
         m_Value: Chase After
     - rid: 2003796707034268145
-      type: {class: 'Constant`1[[CQC.Game.AI.Utility.UtilityActionId, CQC.Game.AI.Utility]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Definitions.UtilityActionId, CQC.Game.AI.Utility]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
         m_Value: {fileID: 11400000, guid: d935c7b9c9f4fc54bbadc9da1bcd427d, type: 2}
     - rid: 2003796707034268146
-      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.TargetLink, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.Nodes.TargetLink, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data: 
     - rid: 2003796707034268147
-      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.ValueLink, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.Nodes.ValueLink, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data: 
     - rid: 2003796707034268148
-      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.RequireLink, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
+      type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.Nodes.RequireLink, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data: 
     - rid: 2003796707034268149
       type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
@@ -315,7 +315,7 @@ MonoBehaviour:
       data:
         m_Value: 0
     - rid: 2003796707034268152
-      type: {class: GenericUtilityNode, ns: CQC.Game.AI.Utility.Editor, asm: CQC.Game.AI.Utility.Editor}
+      type: {class: GenericUtilityNode, ns: CQC.Game.AI.Utility.Editor.Nodes, asm: CQC.Game.AI.Utility.Editor}
       data: 
     - rid: 2003796707034268153
       type: {class: UserNodeModelImp, ns: Unity.GraphToolkit.Editor.Implementation, asm: UnityEditor.GraphToolkitModule}

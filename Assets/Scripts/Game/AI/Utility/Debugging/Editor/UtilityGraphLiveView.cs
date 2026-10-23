@@ -1,9 +1,14 @@
 using System.Collections.Generic;
-using CQC.Game.AI.Utility.Editor;
 using Unity.GraphToolkit.Editor;
 using Unity.GraphToolkit.Editor.GraphVisualization;
 using UnityEditor;
 using UnityEngine;
+using CQC.Game.AI.Utility.Editor.Authoring;
+using CQC.Game.AI.Utility.Editor.Curves;
+using CQC.Game.AI.Utility.Editor.Nodes;
+using CQC.Game.AI.Utility.Nodes;
+using CQC.Game.AI.Utility.Runtime;
+using CQC.Game.AI.Utility.Scoring;
 using Object = UnityEngine.Object;
 
 namespace CQC.Game.AI.Utility.Debugging.Editor

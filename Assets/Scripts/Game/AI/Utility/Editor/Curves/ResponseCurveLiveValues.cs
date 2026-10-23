@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
-namespace CQC.Game.AI.Utility.Editor
+namespace CQC.Game.AI.Utility.Editor.Curves
 {
     /// <summary>
     /// The raw value each Value node read on the agent being watched, so curve charts can mark "now". The live debugger

@@ -2,8 +2,9 @@ using System;
 using System.Collections.Generic;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
+using CQC.Game.AI.Utility.Editor.Nodes;
 
-namespace CQC.Game.AI.Utility.Editor
+namespace CQC.Game.AI.Utility.Editor.Curves
 {
     /// <summary>
     /// Finds an open Value node by id, so the curve editor can change it through the node (Graph Toolkit only picks up

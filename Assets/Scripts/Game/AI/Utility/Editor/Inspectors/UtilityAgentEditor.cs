@@ -1,7 +1,8 @@
 using UnityEditor;
 using UnityEngine;
+using CQC.Game.AI.Utility.Runtime;
 
-namespace CQC.Game.AI.Utility.Editor
+namespace CQC.Game.AI.Utility.Editor.Inspectors
 {
     /// <summary>Adds a live "current winner per brain" summary to the UtilityAgent inspector during Play.</summary>
     [CustomEditor(typeof(UtilityAgent))]

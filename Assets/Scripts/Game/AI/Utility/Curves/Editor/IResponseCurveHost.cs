@@ -1,4 +1,4 @@
-namespace CQC.Game.AI.Utility.Editor
+namespace CQC.Game.AI.Utility.Curves.Editor
 {
     /// <summary>
     /// Whatever owns a curve being edited in <see cref="ResponseCurveWindow"/> (e.g. a Utility AI Value node). Keeps

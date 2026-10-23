@@ -2,6 +2,7 @@
   "name": "CQC.Game.AI.Ship.Implementations",
   "rootNamespace": "CQC.Game.AI.Ship.Implementations",
   "references": [
+    "CQC.Game.AI.Utility.Difficulty",
     "CQC.Game.AI.Ship",
     "CQC.Game.AI.Utility",
     "CQC.Game.AI.Utility.Curves",

@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
-using CQC.Game.AI.Utility;
 using CQC.Game.Ship;
+using CQC.Game.AI.Utility.Difficulty;
+using CQC.Game.AI.Utility.Definitions;
+using CQC.Game.AI.Utility.Runtime;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;

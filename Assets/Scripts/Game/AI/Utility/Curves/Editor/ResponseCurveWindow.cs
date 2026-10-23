@@ -4,7 +4,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace CQC.Game.AI.Utility.Editor
+namespace CQC.Game.AI.Utility.Curves.Editor
 {
     /// <summary>
     /// Edits one Value node's curve: pick a shape (or custom points), tune it with sliders and read the result off a

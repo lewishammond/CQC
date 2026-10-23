@@ -2,6 +2,7 @@
   "name": "CQC.Game.AI.Utility.Tests",
   "rootNamespace": "CQC.Game.AI.Utility.Tests",
   "references": [
+    "CQC.Game.AI.Utility.Difficulty",
     "CQC.Game.AI.Utility",
     "CQC.Game.AI.Utility.Editor",
     "CQC.Game.AI.Utility.Curves",

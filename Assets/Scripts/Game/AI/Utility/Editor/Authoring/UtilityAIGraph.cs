@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using Unity.GraphToolkit.Editor;
 using UnityEditor;
+using CQC.Game.AI.Utility.Editor.Curves;
+using CQC.Game.AI.Utility.Editor.Nodes;
 
-namespace CQC.Game.AI.Utility.Editor
+namespace CQC.Game.AI.Utility.Editor.Authoring
 {
     /// <summary>
     /// The Utility AI graph (<c>.utilityai</c>). Only node types marked <c>[UseWithGraph(typeof(UtilityAIGraph))]</c>

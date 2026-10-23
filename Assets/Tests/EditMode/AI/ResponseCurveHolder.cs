@@ -1,4 +1,5 @@
 using UnityEngine;
+using CQC.Game.AI.Utility.Curves;
 
 namespace CQC.Game.AI.Utility.Tests
 {

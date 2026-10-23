@@ -1,11 +1,17 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using CQC.Game.AI.Utility.Editor;
 using NUnit.Framework;
 using Unity.GraphToolkit.Editor;
 using UnityEditor;
 using UnityEngine;
+using CQC.Game.AI.Utility.Curves;
+using CQC.Game.AI.Utility.Difficulty;
+using CQC.Game.AI.Utility.Editor.Authoring;
+using CQC.Game.AI.Utility.Editor.Nodes;
+using CQC.Game.AI.Utility.Definitions;
+using CQC.Game.AI.Utility.Nodes;
+using CQC.Game.AI.Utility.Scoring;
 
 namespace CQC.Game.AI.Utility.Tests
 {

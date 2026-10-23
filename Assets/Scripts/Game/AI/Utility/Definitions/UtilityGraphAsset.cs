@@ -1,8 +1,9 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using CQC.Game.AI.Utility.Difficulty;
 
-namespace CQC.Game.AI.Utility
+namespace CQC.Game.AI.Utility.Definitions
 {
     /// <summary>
     /// Compiled Utility AI graph: shared utilities plus the brains that choose between them. Produced by the

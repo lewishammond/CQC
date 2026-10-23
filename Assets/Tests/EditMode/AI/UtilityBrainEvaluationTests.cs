@@ -4,6 +4,11 @@ using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEngine.TestTools;
 using UnityEngine;
+using CQC.Game.AI.Utility.Curves;
+using CQC.Game.AI.Utility.Definitions;
+using CQC.Game.AI.Utility.Nodes;
+using CQC.Game.AI.Utility.Runtime;
+using CQC.Game.AI.Utility.Scoring;
 
 namespace CQC.Game.AI.Utility.Tests
 {

@@ -1,7 +1,7 @@
 using System.Globalization;
 using UnityEngine;
 
-namespace CQC.Game.AI.Utility
+namespace CQC.Game.AI.Utility.Curves
 {
     /// <summary>
     /// Turns a Value's raw reading (X, e.g. speed in m/s) into a score (Y, 0..1). Everything that scores, checks or

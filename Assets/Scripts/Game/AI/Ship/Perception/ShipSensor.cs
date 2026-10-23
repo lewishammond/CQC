@@ -1,5 +1,5 @@
-using CQC.Game.AI.Utility;
 using CQC.Game.Physics;
+using CQC.Game.AI.Utility.Difficulty;
 using Unity.U2D.Physics;
 using UnityEngine;
 

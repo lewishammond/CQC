@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace CQC.Game.AI.Utility
+namespace CQC.Game.AI.Utility.Definitions
 {
     /// <summary>A decision layer (Movement, Shoot, Plan…): the utilities it chooses between. Highest score wins.</summary>
     [Serializable]

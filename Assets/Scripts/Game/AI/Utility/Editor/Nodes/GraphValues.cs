@@ -6,8 +6,9 @@ using Unity.GraphToolkit.Editor;
 using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEngine;
+using CQC.Game.AI.Utility.Difficulty;
 
-namespace CQC.Game.AI.Utility.Editor
+namespace CQC.Game.AI.Utility.Editor.Nodes
 {
     /// <summary>
     /// Reads node port values (inline value, or a wired constant/variable) and maps a runtime type's serialized fields

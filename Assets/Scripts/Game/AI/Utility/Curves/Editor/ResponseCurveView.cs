@@ -5,7 +5,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
 
-namespace CQC.Game.AI.Utility.Editor
+namespace CQC.Game.AI.Utility.Curves.Editor
 {
     /// <summary>
     /// Draws any <see cref="IResponseCurve"/> as a chart: the raw value along the bottom in its own units, the score

@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using CQC.Game.AI.Utility.Nodes;
+using CQC.Game.AI.Utility.Runtime;
 
-namespace CQC.Game.AI.Utility
+namespace CQC.Game.AI.Utility.Scoring
 {
     public enum ScoreOperationKind
     {

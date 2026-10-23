@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace CQC.Game.AI.Utility
+namespace CQC.Game.AI.Utility.Difficulty
 {
     /// <summary>
     /// A tuning value that can differ per <see cref="UtilityDifficulty"/>, for fields on assets and components (the

@@ -2,6 +2,7 @@
     "name": "CQC.Game.AI.Ship",
     "rootNamespace": "CQC.Game.AI.Ship",
     "references": [
+        "CQC.Game.AI.Utility.Difficulty",
         "GUID:ad0b3bfbccd866841844edb03582ecc5",
         "GUID:139bd6d7acdd7fd4ca2f133eeebe5e56",
         "GUID:76779f897e7048d42b69a98f75683ea5",

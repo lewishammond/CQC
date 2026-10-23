@@ -1,6 +1,9 @@
 using UnityEngine;
+using CQC.Game.AI.Utility.Curves.Editor;
+using CQC.Game.AI.Utility.Curves;
+using CQC.Game.AI.Utility.Editor.Nodes;
 
-namespace CQC.Game.AI.Utility.Editor
+namespace CQC.Game.AI.Utility.Editor.Curves
 {
     /// <summary>Lets the curve editor edit a Value node's curve, looking the node up by id each time.</summary>
     public sealed class ValueNodeCurveHost : IResponseCurveHost

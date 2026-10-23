@@ -1,6 +1,6 @@
 using System;
 
-namespace CQC.Game.AI.Utility
+namespace CQC.Game.AI.Utility.Attributes
 {
     /// <summary>Exposes a <see cref="Utility"/> subclass as a node in the Utility AI graph under <see cref="Path"/>.</summary>
     [AttributeUsage(AttributeTargets.Class, Inherited = false)]

@@ -1,8 +1,9 @@
 ﻿using System.Collections.Generic;
-using CQC.Game.AI.Utility;
 using CQC.Game.Physics;
 using CQC.Game.Ship;
 using CQC.Game.Utils.Timers;
+using CQC.Game.AI.Utility.Difficulty;
+using CQC.Game.AI.Utility.Runtime;
 using Unity.U2D.Physics;
 using UnityEngine;
 using UnityEngine.Serialization;

@@ -252,7 +252,7 @@ Create one with `Create > CQC > AI > Utility Brain Id` (Movement, Shoot, Plan…
 The same curve and editor work on any component or asset, not just in the graph:
 
 ```csharp
-using CQC.Game.AI.Utility;
+using CQC.Game.AI.Utility.Curves;
 
 public sealed class Turret : MonoBehaviour
 {

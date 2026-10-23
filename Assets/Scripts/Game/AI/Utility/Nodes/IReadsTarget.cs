@@ -1,4 +1,4 @@
-namespace CQC.Game.AI.Utility
+namespace CQC.Game.AI.Utility.Nodes
 {
     /// <summary>
     /// Marks a Value or Precondition that scores "the target being scored" (<see cref="IUtilityBrain.Target"/>), so it

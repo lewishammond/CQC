@@ -1,6 +1,6 @@
 using System;
-using CQC.Game.AI.Utility;
 using UnityEngine;
+using CQC.Game.AI.Utility.Definitions;
 
 namespace CQC.Game.AI.Ship
 {

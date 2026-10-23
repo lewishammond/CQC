@@ -1,4 +1,7 @@
-namespace CQC.Game.AI.Utility
+using CQC.Game.AI.Utility.Runtime;
+
+
+namespace CQC.Game.AI.Utility.Nodes
 {
     /// <summary>
     /// Supplies one raw input value for a utility (distance in metres, speed in m/s, ammo count…). Return raw units:

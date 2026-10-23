@@ -3,8 +3,15 @@ using System.Collections.Generic;
 using System.Reflection;
 using Unity.GraphToolkit.Editor;
 using UnityEngine;
+using CQC.Game.AI.Utility.Attributes;
+using CQC.Game.AI.Utility.Curves;
+using CQC.Game.AI.Utility.Difficulty;
+using CQC.Game.AI.Utility.Editor.Nodes;
+using CQC.Game.AI.Utility.Definitions;
+using CQC.Game.AI.Utility.Nodes;
+using CQC.Game.AI.Utility.Scoring;
 
-namespace CQC.Game.AI.Utility.Editor
+namespace CQC.Game.AI.Utility.Editor.Authoring
 {
     /// <summary>
     /// Turns a <see cref="UtilityAIGraph"/> into runtime data and validates it. Shared by the importer and by the

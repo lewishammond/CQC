@@ -3,8 +3,12 @@ using System.Collections.Generic;
 using Unity.GraphToolkit.Editor;
 using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
+using CQC.Game.AI.Utility.Attributes;
+using CQC.Game.AI.Utility.Difficulty;
+using CQC.Game.AI.Utility.Editor.Authoring;
+using CQC.Game.AI.Utility.Definitions;
 
-namespace CQC.Game.AI.Utility.Editor
+namespace CQC.Game.AI.Utility.Editor.Nodes
 {
     /// <summary>
     /// A setting that depends on the agent's difficulty. Wire Value into any setting port (Weight, Cooldown, a Value

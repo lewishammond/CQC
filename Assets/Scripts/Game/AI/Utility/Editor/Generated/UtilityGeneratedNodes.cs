@@ -3,6 +3,8 @@
 // Do not edit; regenerate via Tools > CQC > AI > Regenerate Utility AI Nodes.
 // </auto-generated>
 using System;
+using CQC.Game.AI.Utility.Editor.Authoring;
+using CQC.Game.AI.Utility.Editor.Nodes;
 using Unity.GraphToolkit.Editor;
 
 namespace CQC.Game.AI.Utility.Editor.Generated

@@ -1,4 +1,4 @@
-namespace CQC.Game.AI.Utility.Editor
+namespace CQC.Game.AI.Utility.Editor.Nodes
 {
     // Marker port types: only matching ports can be wired together. A wire takes its colour from its type.
 

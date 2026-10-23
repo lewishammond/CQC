@@ -2,6 +2,7 @@
   "name": "CQC.Game.AI.Ship.Editor",
   "rootNamespace": "CQC.Game.AI.Ship.Editor",
   "references": [
+    "CQC.Game.AI.Utility.Difficulty",
     "CQC.Game.AI.Ship",
     "CQC.Game.AI.Utility",
     "CQC.Game.Ship",
