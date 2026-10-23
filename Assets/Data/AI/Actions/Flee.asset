@@ -9,6 +9,6 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 497d70c11506e6845a751e05dbb5c16b, type: 3}
-  m_Name: Strafe
-  m_EditorClassIdentifier: CQC.Game.AI.Utility::CQC.Game.AI.Utility.UtilityActionId
+  m_Script: {fileID: 11500000, guid: 9985f664eeef4f8a86cdf6339723d907, type: 3}
+  m_Name: Flee
+  m_EditorClassIdentifier: CQC.Game.AI.Ship.Implementations::CQC.Game.AI.Ship.Implementations.FleeFromTarget

@@ -186,6 +186,7 @@ namespace CQC.Game.AI.Utility.Editor.Nodes
     public abstract class UtilityNode : TypedNode
     {
         public const string NameOption = "Name";
+        public const string FoldInputsOption = "Fold Inputs";
         public const string ActionPort = "Action";
         public const string ForEachPort = "For Each";
         public const string InputsPort = "Inputs";
@@ -214,7 +215,13 @@ namespace CQC.Game.AI.Utility.Editor.Nodes
         {
             context.AddOption<string>(NameOption).WithDefaultValue(string.Empty)
                 .WithTooltip("The node's title, and the utility's name in the debugger (e.g. \"Flee: hurt\").").Build();
+            context.AddOption<bool>(FoldInputsOption).WithDefaultValue(false).ShowInInspectorOnly()
+                .WithTooltip("Hides the nodes wired into this utility (and their wires) to tidy the graph. Nodes that also " +
+                             "feed something else stay visible. Also on the node's right-click menu.").Build();
         }
+
+        /// <summary>Sets the Fold Inputs option; false if the node has no such option.</summary>
+        public bool SetFolded(bool folded) => GetNodeOptionByName(FoldInputsOption)?.TrySetValue(folded) ?? false;
 
         protected override Type OutputType => typeof(UtilityLink);
 
@@ -261,6 +268,12 @@ namespace CQC.Game.AI.Utility.Editor.Nodes
                 subtitle += " · commit " + commit.ToString("0.##", CultureInfo.InvariantCulture) + "s";
             if (cooldown > 0f)
                 subtitle += " · cooldown " + cooldown.ToString("0.##", CultureInfo.InvariantCulture) + "s";
+            if (InputFolding.IsFolded(this))
+            {
+                var folded = new System.Collections.Generic.HashSet<INode>();
+                InputFolding.CollectFolded(this, folded);
+                subtitle += $" · {folded.Count} inputs folded";
+            }
             if (Subtitle != subtitle)
                 Subtitle = subtitle;
         }

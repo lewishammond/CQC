@@ -9,38 +9,6 @@ using Unity.GraphToolkit.Editor;
 
 namespace CQC.Game.AI.Utility.Editor.Generated
 {
-    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Utilities/Examples", UtilityAIGraphStyles.UtilityIcon, "Flee")]
-    public sealed class Utility_CQC_Game_AI_Utility_Examples_ExampleFlee : UtilityNode
-    {
-        public override string RuntimeTypeName => "CQC.Game.AI.Utility.Examples.ExampleFlee, CQC.Game.AI.Utility.Examples";
-        public override string RuntimeTooltip => "Get away when hurt and enemies are close.";
-        public override string DefaultTitle => "Flee";
-    }
-
-    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Utilities/Examples", UtilityAIGraphStyles.UtilityIcon, "Hold Fire")]
-    public sealed class Utility_CQC_Game_AI_Utility_Examples_ExampleHoldFire : UtilityNode
-    {
-        public override string RuntimeTypeName => "CQC.Game.AI.Utility.Examples.ExampleHoldFire, CQC.Game.AI.Utility.Examples";
-        public override string RuntimeTooltip => "Baseline: wins when nothing else wants to.";
-        public override string DefaultTitle => "Hold Fire";
-    }
-
-    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Utilities/Examples", UtilityAIGraphStyles.UtilityIcon, "Shoot")]
-    public sealed class Utility_CQC_Game_AI_Utility_Examples_ExampleShoot : UtilityNode
-    {
-        public override string RuntimeTypeName => "CQC.Game.AI.Utility.Examples.ExampleShoot, CQC.Game.AI.Utility.Examples";
-        public override string RuntimeTooltip => "Fire, more willingly when slow.";
-        public override string DefaultTitle => "Shoot";
-    }
-
-    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Utilities/Examples", UtilityAIGraphStyles.UtilityIcon, "Strafe")]
-    public sealed class Utility_CQC_Game_AI_Utility_Examples_ExampleStrafe : UtilityNode
-    {
-        public override string RuntimeTypeName => "CQC.Game.AI.Utility.Examples.ExampleStrafe, CQC.Game.AI.Utility.Examples";
-        public override string RuntimeTooltip => "Circle the target at mid range.";
-        public override string DefaultTitle => "Strafe";
-    }
-
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Perception", UtilityAIGraphStyles.PerTargetIcon, "Distance From Us")]
     public sealed class Value_CQC_Game_AI_Ship_Implementations_DistanceToTarget : ValueNode
     {
@@ -48,11 +16,25 @@ namespace CQC.Game.AI.Utility.Editor.Generated
         public override string RuntimeTooltip => "Distance from us to the target.";
     }
 
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Perception", UtilityAIGraphStyles.PerTargetIcon, "Escape Margin")]
+    public sealed class Value_CQC_Game_AI_Ship_Implementations_EscapeMargin : ValueNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Implementations.EscapeMargin, CQC.Game.AI.Ship.Implementations";
+        public override string RuntimeTooltip => "Our top speed minus the target's speed (negative = it can catch us).";
+    }
+
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Perception", UtilityAIGraphStyles.PerTargetIcon, "Heading To Us")]
     public sealed class Value_CQC_Game_AI_Ship_Implementations_HeadingToUs : ValueNode
     {
         public override string RuntimeTypeName => "CQC.Game.AI.Ship.Implementations.HeadingToUs, CQC.Game.AI.Ship.Implementations";
         public override string RuntimeTooltip => "Angle between the target's heading and the direction to us (0 = towards us, 180 = away).";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Self", UtilityAIGraphStyles.ValueIcon, "Own Health")]
+    public sealed class Value_CQC_Game_AI_Ship_Implementations_OwnHealth : ValueNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Implementations.OwnHealth, CQC.Game.AI.Ship.Implementations";
+        public override string RuntimeTooltip => "Our health as a fraction (1 = full, 0 = dead).";
     }
 
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Perception", UtilityAIGraphStyles.PerTargetIcon, "Relative Speed")]
@@ -76,42 +58,6 @@ namespace CQC.Game.AI.Utility.Editor.Generated
         public override string RuntimeTooltip => "Speed of the target (not relative to us).";
     }
 
-    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Examples", UtilityAIGraphStyles.ValueIcon, "Aggression")]
-    public sealed class Value_CQC_Game_AI_Utility_Examples_ExampleAggression : ValueNode
-    {
-        public override string RuntimeTypeName => "CQC.Game.AI.Utility.Examples.ExampleAggression, CQC.Game.AI.Utility.Examples";
-        public override string RuntimeTooltip => "Placeholder: 0..1 personality slider, used as is.";
-        public override bool HasCurve => false;
-    }
-
-    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Examples", UtilityAIGraphStyles.ValueIcon, "Enemy Distance")]
-    public sealed class Value_CQC_Game_AI_Utility_Examples_ExampleEnemyDistance : ValueNode
-    {
-        public override string RuntimeTypeName => "CQC.Game.AI.Utility.Examples.ExampleEnemyDistance, CQC.Game.AI.Utility.Examples";
-        public override string RuntimeTooltip => "Placeholder: metres to the nearest enemy, whichever target is being scored.";
-    }
-
-    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Examples", UtilityAIGraphStyles.ValueIcon, "Health")]
-    public sealed class Value_CQC_Game_AI_Utility_Examples_ExampleHealth : ValueNode
-    {
-        public override string RuntimeTypeName => "CQC.Game.AI.Utility.Examples.ExampleHealth, CQC.Game.AI.Utility.Examples";
-        public override string RuntimeTooltip => "Placeholder: health 0..1.";
-    }
-
-    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Examples", UtilityAIGraphStyles.ValueIcon, "Speed")]
-    public sealed class Value_CQC_Game_AI_Utility_Examples_ExampleSpeed : ValueNode
-    {
-        public override string RuntimeTypeName => "CQC.Game.AI.Utility.Examples.ExampleSpeed, CQC.Game.AI.Utility.Examples";
-        public override string RuntimeTooltip => "Placeholder: speed in m/s.";
-    }
-
-    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Examples", UtilityAIGraphStyles.PerTargetIcon, "Target Distance")]
-    public sealed class Value_CQC_Game_AI_Utility_Examples_ExampleTargetDistance : ValueNode
-    {
-        public override string RuntimeTypeName => "CQC.Game.AI.Utility.Examples.ExampleTargetDistance, CQC.Game.AI.Utility.Examples";
-        public override string RuntimeTooltip => "Placeholder: metres to the target being scored (use with For Each).";
-    }
-
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Preconditions/Ship/Perception", UtilityAIGraphStyles.PreconditionIcon, "Has Contact")]
     public sealed class Precondition_CQC_Game_AI_Ship_Implementations_HasContact : PreconditionNode
     {
@@ -126,25 +72,11 @@ namespace CQC.Game.AI.Utility.Editor.Generated
         public override string RuntimeTooltip => "The target was seen on the latest sensor scan.";
     }
 
-    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Preconditions/Examples", UtilityAIGraphStyles.PreconditionIcon, "Has Target")]
-    public sealed class Precondition_CQC_Game_AI_Utility_Examples_ExampleHasTarget : PreconditionNode
-    {
-        public override string RuntimeTypeName => "CQC.Game.AI.Utility.Examples.ExampleHasTarget, CQC.Game.AI.Utility.Examples";
-        public override string RuntimeTooltip => "Placeholder: passes while Has Target is ticked.";
-    }
-
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Targets/Ship/Perception", UtilityAIGraphStyles.TargetsIcon, "Known Contacts")]
     public sealed class Targets_CQC_Game_AI_Ship_Implementations_KnownContacts : TargetSourceNode
     {
         public override string RuntimeTypeName => "CQC.Game.AI.Ship.Implementations.KnownContacts, CQC.Game.AI.Ship.Implementations";
         public override string RuntimeTooltip => "Every ship this AI currently knows about.";
-    }
-
-    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Targets/Examples", UtilityAIGraphStyles.TargetsIcon, "Enemies")]
-    public sealed class Targets_CQC_Game_AI_Utility_Examples_ExampleEnemies : TargetSourceNode
-    {
-        public override string RuntimeTypeName => "CQC.Game.AI.Utility.Examples.ExampleEnemies, CQC.Game.AI.Utility.Examples";
-        public override string RuntimeTooltip => "Placeholder: Count enemies, Nearest metres away, then Spacing apart.";
     }
 
 }

@@ -35,6 +35,8 @@ The user writes concrete implementations; Claude builds framework/extension poin
 - Access the world from a node via `brain.Agent.Owner` and `brain.Agent.GetCachedComponent<T>()` (cached; nulls stored).
 - Output of a brain is a `BrainDecision` (`Action` = `UtilityActionId` asset, `Target`). Difficulty via By Difficulty
   nodes (graph compiled per difficulty) and `UtilityDifficulty` assets.
+- Utility nodes have a **Fold Inputs** option (inspector / right-click) that hides the nodes wired into them
+  (`InputFolding` = which nodes; `UtilityAIGraphFoldView` = hides views via Graph Toolkit internals by reflection).
 - Debugger: `CQC_DEBUG_AI_DECISIONS` define, `Window > CQC > AI > Utility AI Debugger`.
 
 ## Layer 2: Ship pilot (`AI/Ship`, asmdef `CQC.Game.AI.Ship`)
