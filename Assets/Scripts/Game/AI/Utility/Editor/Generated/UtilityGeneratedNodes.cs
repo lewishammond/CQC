@@ -41,11 +41,39 @@ namespace CQC.Game.AI.Utility.Editor.Generated
         public override string DefaultTitle => "Strafe";
     }
 
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Perception", UtilityAIGraphStyles.PerTargetIcon, "Distance From Us")]
+    public sealed class Value_CQC_Game_AI_Ship_Implementations_DistanceToTarget : ValueNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Implementations.DistanceToTarget, CQC.Game.AI.Ship.Implementations";
+        public override string RuntimeTooltip => "Distance from us to the target.";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Perception", UtilityAIGraphStyles.PerTargetIcon, "Heading To Us")]
+    public sealed class Value_CQC_Game_AI_Ship_Implementations_HeadingToUs : ValueNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Implementations.HeadingToUs, CQC.Game.AI.Ship.Implementations";
+        public override string RuntimeTooltip => "Angle between the target's heading and the direction to us (0 = towards us, 180 = away).";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Perception", UtilityAIGraphStyles.PerTargetIcon, "Relative Speed")]
+    public sealed class Value_CQC_Game_AI_Ship_Implementations_RelativeSpeed : ValueNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Implementations.RelativeSpeed, CQC.Game.AI.Ship.Implementations";
+        public override string RuntimeTooltip => "Speed of the target relative to this ship.";
+    }
+
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Perception", UtilityAIGraphStyles.PerTargetIcon, "Seconds Since Seen")]
     public sealed class Value_CQC_Game_AI_Ship_Implementations_SecondsSinceSeen : ValueNode
     {
         public override string RuntimeTypeName => "CQC.Game.AI.Ship.Implementations.SecondsSinceSeen, CQC.Game.AI.Ship.Implementations";
         public override string RuntimeTooltip => "Seconds since the target was last seen.";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Perception", UtilityAIGraphStyles.PerTargetIcon, "Target Speed")]
+    public sealed class Value_CQC_Game_AI_Ship_Implementations_TargetSpeed : ValueNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Implementations.TargetSpeed, CQC.Game.AI.Ship.Implementations";
+        public override string RuntimeTooltip => "Speed of the target (not relative to us).";
     }
 
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Examples", UtilityAIGraphStyles.ValueIcon, "Aggression")]
