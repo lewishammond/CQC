@@ -1,0 +1,69 @@
+using CQC.Game.AI.Utility;
+using CQC.Game.Physics;
+using Unity.U2D.Physics;
+using UnityEngine;
+
+namespace CQC.Game.AI.Ship
+{
+    /// <summary>
+    /// Everything a sensor may use to decide whether it sees one candidate. Bundled so new inputs can be added without
+    /// changing every sensor's signature.
+    /// </summary>
+    public readonly struct ShipSensorQuery
+    {
+        public ShipSensorQuery(GameObject owner, in ShipSnapshot self, Object candidate, in ShipSnapshot candidateState,
+            UtilityDifficulty difficulty, float time, PhysicsBody ownerBody, PhysicsBody candidateBody)
+        {
+            Owner = owner;
+            Self = self;
+            Candidate = candidate;
+            CandidateState = candidateState;
+            Difficulty = difficulty;
+            Time = time;
+            OwnerBody = ownerBody;
+            CandidateBody = candidateBody;
+        }
+
+        /// <summary>The AI ship's GameObject (to ignore its own colliders in line-of-sight casts).</summary>
+        public GameObject Owner { get; }
+
+        /// <summary>The AI ship's own state this scan.</summary>
+        public ShipSnapshot Self { get; }
+
+        /// <summary>The object being checked; becomes <see cref="ShipContact.Source"/> if seen.</summary>
+        public Object Candidate { get; }
+
+        /// <summary>The candidate's true state this scan.</summary>
+        public ShipSnapshot CandidateState { get; }
+
+        /// <summary>The agent's difficulty, or null for Default. Pass it to <see cref="ByDifficulty{T}.Get"/>.</summary>
+        public UtilityDifficulty Difficulty { get; }
+
+        /// <summary>Game time of the scan.</summary>
+        public float Time { get; }
+
+        /// <summary>The AI ship's physics body, looked up once by the caller (see <see cref="PhysicsUtils.BodyOf"/>).</summary>
+        public PhysicsBody OwnerBody { get; }
+
+        /// <summary>The candidate's physics body, looked up once by the caller (see <see cref="PhysicsUtils.BodyOf"/>).</summary>
+        public PhysicsBody CandidateBody { get; }
+    }
+
+    /// <summary>
+    /// One complete way of noticing a ship (eyes, radar, hearing gunfire). A ship counts as seen when <b>any</b> of the
+    /// pilot's sensors sees it, so put every condition of one sense (range and cone, say) in the same sensor. The asset
+    /// is shared by every AI ship: fields are tuning only.
+    /// </summary>
+    public abstract class ShipSensor : ScriptableObject
+    {
+        /// <summary>True if this sensor sees <see cref="ShipSensorQuery.CandidateState"/> right now. Don't allocate.</summary>
+        public abstract bool CanSee(in ShipSensorQuery query);
+        
+        protected static bool HasLineOfSight(in ShipSensorQuery q, PhysicsQuery.QueryFilter filter)
+        {
+            return !PhysicsUtils.TryRaycastBetween(PhysicsStepper2D.World,
+                q.Self.Position, q.CandidateState.Position,
+                q.OwnerBody, q.CandidateBody, filter, out _);
+        }
+    }
+}

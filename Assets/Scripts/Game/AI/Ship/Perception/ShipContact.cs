@@ -1,4 +1,5 @@
 using CQC.Game.Ship;
+using Unity.U2D.Physics;
 
 namespace CQC.Game.AI.Ship
 {
@@ -8,10 +9,11 @@ namespace CQC.Game.AI.Ship
     /// </summary>
     public struct ShipContact
     {
-        public ShipContact(UnityEngine.Object source, ITrackable trackable)
+        public ShipContact(UnityEngine.Object source, ITrackable trackable, PhysicsBody body)
         {
             Source = source;
             Trackable = trackable;
+            Body = body;
             LastSeen = default;
             IsVisible = false;
             FirstSeenTime = 0f;
@@ -23,6 +25,9 @@ namespace CQC.Game.AI.Ship
 
         /// <summary>The live object behind <see cref="Source"/>.</summary>
         public ITrackable Trackable { get; }
+
+        /// <summary>Its physics body, looked up once when first noticed; sensors ignore it in line-of-sight casts.</summary>
+        public PhysicsBody Body { get; }
 
         /// <summary>Where it was at <see cref="LastSeenTime"/>; not where it is now.</summary>
         public ShipSnapshot LastSeen;

@@ -1,19 +1,22 @@
 {
-  "name": "CQC.Game.AI.Ship",
-  "rootNamespace": "CQC.Game.AI.Ship",
-  "references": [
-    "CQC.Game.AI.Utility",
-    "CQC.Game.AI.Utility.Curves",
-    "CQC.Game.Ship",
-    "GUID:d8b63aba1907145bea998dd612889d6b"
-  ],
-  "includePlatforms": [],
-  "excludePlatforms": [],
-  "allowUnsafeCode": false,
-  "overrideReferences": false,
-  "precompiledReferences": [],
-  "autoReferenced": true,
-  "defineConstraints": [],
-  "versionDefines": [],
-  "noEngineReferences": false
+    "name": "CQC.Game.AI.Ship",
+    "rootNamespace": "CQC.Game.AI.Ship",
+    "references": [
+        "GUID:ad0b3bfbccd866841844edb03582ecc5",
+        "GUID:139bd6d7acdd7fd4ca2f133eeebe5e56",
+        "GUID:76779f897e7048d42b69a98f75683ea5",
+        "GUID:d8b63aba1907145bea998dd612889d6b",
+        "GUID:ad63dfa8aa5c0484b804e2f56206bf82",
+        "GUID:546aa8e398a6ec84e9f32fc41688bbc2",
+        "CQC.Game.Utils.Timers"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
 }

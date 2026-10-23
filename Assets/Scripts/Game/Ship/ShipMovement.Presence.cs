@@ -17,10 +17,13 @@ namespace CQC.Game.Ship
         private void OnEnable()
         {
             SubscribeToProfile();
+            ShipRegistry.Register(this);
         }
 
         private void OnDisable()
         {
+            ShipRegistry.Unregister(this);
+
             if (m_SubscribedProfile != null)
                 m_SubscribedProfile.Changed -= ApplyPresence;
             m_SubscribedProfile = null;

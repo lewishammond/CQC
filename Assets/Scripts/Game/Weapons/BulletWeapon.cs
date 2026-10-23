@@ -1,4 +1,5 @@
 using CQC.Game.Utils.ObjectPools;
+using CQC.Game.Utils.Timers;
 using Unity.U2D.Physics;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
@@ -49,7 +50,7 @@ namespace CQC.Game.Weapons
                 yield break;
 
             m_GamePool = PrefabPoolManager.Instance.GetPool(bulletPrefab);
-            bulletTimer = new FireTimer();
+            bulletTimer = new CountdownTimer();
             bulletTimer.Start(0f);
             m_IsPoolReady = true;
         }
