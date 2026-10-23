@@ -1,0 +1,30 @@
+using UnityEngine;
+
+namespace CQC.Game.Ship
+{
+    // What other systems (AI pilots, homing, cameras) may read about the ship's motion and handling.
+    public partial class ShipMovement : ITrackable, IShipKinematics
+    {
+        public bool IsTrackable => this != null && Body.isValid;
+
+        public Vector2 Position => Body.isValid ? Body.position : (Vector2)transform.position;
+
+        public float HeadingDegrees => Body.isValid ? Body.rotation.degrees : transform.eulerAngles.z;
+
+        public float AngularVelocity => Body.isValid ? Body.angularVelocity : 0f;
+
+        float IShipKinematics.TopSpeed => TopSpeed;
+
+        public float AccelerationTime => movementProfile != null ? movementProfile.accelTime : 0f;
+
+        public float StopTime => movementProfile != null ? movementProfile.stopTime : 0f;
+
+        public float MaxTurnRate => movementProfile != null ? movementProfile.maxTurnRate : 0f;
+
+        public float TurnSettleTime => movementProfile != null ? movementProfile.turnSettleTime : 0f;
+
+        public float StrafeEfficiency => movementProfile != null ? movementProfile.strafeEfficiency : 0f;
+
+        public float ReverseEfficiency => movementProfile != null ? movementProfile.reverseEfficiency : 0f;
+    }
+}

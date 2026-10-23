@@ -1,0 +1,19 @@
+{
+  "name": "CQC.Game.AI.Ship",
+  "rootNamespace": "CQC.Game.AI.Ship",
+  "references": [
+    "CQC.Game.AI.Utility",
+    "CQC.Game.AI.Utility.Curves",
+    "CQC.Game.Ship",
+    "GUID:d8b63aba1907145bea998dd612889d6b"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

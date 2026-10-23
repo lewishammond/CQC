@@ -22,6 +22,13 @@ namespace CQC.Game.Weapons
         private PhysicsPose ownerPose;
         private int ownerCollisionGroup;
 
+        public override float ProjectileSpeed => profile != null ? profile.BulletSpeed : 0f;
+
+        public override float ProjectileLifetime => profile != null ? profile.BulletLife : 0f;
+
+        // Bullets fly along the launch point's +X (see Bullet.StartFire).
+        public override Vector2 FireDirection => launchTransform != null ? launchTransform.right : transform.right;
+
         private void Awake()
         {
             ownerPose = GetComponentInParent<PhysicsPose>();

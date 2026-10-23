@@ -1,0 +1,80 @@
+# AI ship pilots
+
+Turns Utility AI decisions into ship controls that feel human. This folder is the **framework**. Your concrete behaviours go in `Implementations/`, and you don't edit anything else to add them.
+
+## Pipeline (every fixed step, per AI ship)
+
+```
+Brain decisions ─► Perception filters ─► Behaviours ─────────► Translator ──────► Humanisers ───────► ShipControls ─► ShipController / ShipShooting
+(UtilityAgent)     (target: late,         Move → Facing →       (intent → sticks)   (wander, slew,       (same sticks + trigger a player has)
+                    noisy)                Trigger: ShipIntent                       trigger hesitation)
+```
+
+`AIShipPilot` (component) feeds brain decisions into `ShipPilot` (plain C#), which runs the stages. While enabled, the pilot replaces the ship's `ShipInput` as the control source.
+
+## Assemblies
+
+| Assembly | Folder | What |
+|---|---|---|
+| `CQC.Game.AI.Ship` | `AI/Ship/` | Framework: base classes, pipeline, `AIShipPilot`, `ShipPilotProfile`. Don't add behaviours here. |
+| `CQC.Game.AI.Ship.Implementations` | `AI/Ship/Implementations/` | **Your code.** Already references the framework, Utility AI, Curves, Ship and Unity.Mathematics. |
+| `CQC.Game.AI.Ship.Editor` | `AI/Ship/Editor/` | Scene gizmos for a selected pilot. |
+| `CQC.Game.AI.Ship.Tests` / `.PlayModeTests` | `Assets/Tests/{EditMode,PlayMode}/AI/Ship/` | Framework tests. |
+
+Ship-side seams live in `CQC.Game.Ship`: `ShipControls`, `IShipControlSource`, `ITrackable`, `IShipKinematics` and `IShipArmament`.
+
+## Where you write implementation code
+
+| You want… | Put it in | Derive from | Override |
+|---|---|---|---|
+| Where to fly (chase behind a target, strafe orbit, flee…) | `Implementations/Behaviours/Move/` | `ShipMoveBehaviour<TState>` | `Tick(in ShipPilotContext ctx, TState s, ref MoveIntent move)`: call `move.GoTo(point, urgency, arriveRadius)` or `move.Fly(velocity)` |
+| Where to point (face target, face heading…) | `Implementations/Behaviours/Facing/` | `ShipFacingBehaviour<TState>` | `Tick(…, ref FacingIntent facing)`: call `facing.LookAt(point)` or `facing.Face(direction)`. `ctx.Intent.Move` is this tick's move intent. |
+| When to shoot | `Implementations/Behaviours/Trigger/` | `ShipTriggerBehaviour<TState>` | `Tick(…, ref TriggerIntent trigger)`: call `trigger.Fire(maxAimError)` or `trigger.Hold()` |
+| Intent → sticks (arrival, braking, lead) | `Implementations/Translators/` | `ShipIntentTranslator<TState>` | `Translate(in ctx, TState s, ref ShipControls controls)`: write `controls.Move`, `controls.Aim`, `controls.PrimaryFire` from `ctx.Intent` |
+| Human feel (aim wander, overshoot, sloppy sticks, trigger discipline) | `Implementations/Humanisers/` | `ShipHumaniser<TState>` | `Apply(in ctx, TState s, in ShipControls translated, ref ShipControls controls)` |
+| Reaction delay, late noticing | `Implementations/Perception/` | `ShipPerceptionFilter<TState>` | `Perceive(in ctx, TState s, in ShipSnapshot truth, ref ShipSnapshot perceived)`; optional `OnTargetChanged` |
+| Graph inputs (distance to target, angle off nose…) | `Implementations/Values/` | `ShipValueProvider` / `ShipTargetValue` | `GetValue(brain, pilot)` / `GetValue(brain, pilot, in target)`; mark `[Serializable, UtilityValueProvider("Ship/…")]` |
+
+Behaviours also have optional `Enter`/`Exit` overrides, called when the behaviour starts (it won, or its target changed) and when it stops.
+
+### Rules
+
+- **Keep runtime state in `TState`.** Every asset (behaviour, translator, humaniser, filter) is shared by all AI ships, so serialized fields are tuning only. The pilot creates one `TState` per ship and keeps it, so reset it in `Enter` / `OnTargetChanged`. Use `NoState` when you need none.
+- **Use `ctx.Random`**, never `UnityEngine.Random`, so each pilot is different but reproducible from its seed.
+- **Don't allocate per tick.** Allocate in `TState`'s constructor.
+- **Tune by difficulty** with `ctx.Difficulty`. A `ResponseCurve` field gives you the curve editor for "error vs skill".
+- **Read the world the way the AI sees it.** Use `ctx.Target.Perceived` for the target and `ctx.Self` for your own ship (always true). Handling limits are in `ctx.Kinematics`; muzzle speed and fire direction are in `ctx.Armament` (null when the ship is unarmed).
+- **Need data that isn't exposed?** Add a getter to `IShipKinematics` / `ITrackable` / `IShipArmament`. Don't reach into ship internals.
+
+### Skeleton
+
+```csharp
+namespace CQC.Game.AI.Ship.Implementations
+{
+    [CreateAssetMenu(menuName = "CQC/AI/Ship/Move/My Behaviour")]
+    public sealed class MyMoveBehaviour : ShipMoveBehaviour<MyMoveBehaviour.State>
+    {
+        public sealed class State { /* per-ship runtime values */ }
+
+        [SerializeField] private float someTuning = 1f;
+
+        protected override void Enter(in ShipPilotContext ctx, State s) { /* reset s */ }
+
+        protected override void Tick(in ShipPilotContext ctx, State s, ref MoveIntent move)
+        {
+            // your code: decide where to fly, then move.GoTo(...) or move.Fly(...)
+        }
+    }
+}
+```
+
+## Wiring an AI ship
+
+1. Create a `ShipPilotProfile` (`Create > CQC > AI > Ship Pilot Profile`):
+   - Bind one brain per channel, e.g. Movement → Move, Aim → Facing, Shoot → Trigger. Each channel takes an optional fallback behaviour.
+   - Set the translator, perception filters and humanisers. Lists run in order.
+2. Create behaviour assets from your classes and pick them on Utility nodes' **Action** ports, in the brain bound to the behaviour's channel. A utility's For Each target becomes `ctx.Target`.
+3. On the ship, add `UtilityAgent` (graph and difficulty) and `AIShipPilot` (profile and seed) to the same GameObject.
+4. Add `AIShipPilot` to `ShipActivation`'s **Controls** so it stops with the ship.
+
+If a channel's winning action isn't a behaviour for that channel, the fallback runs and a warning is logged once.

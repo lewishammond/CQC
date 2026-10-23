@@ -241,6 +241,8 @@ public sealed class ShipAIDriver : MonoBehaviour
 
 `decision.Action` is null when the brain has no winner. `OptionName` is for logs and the debugger only.
 
+**Ships:** you rarely write a driver like this. A ship behaviour (`ShipMoveBehaviour<T>`, `ShipFacingBehaviour<T>`, `ShipTriggerBehaviour<T>`) *is* a `UtilityActionId`, so you pick it on the Action port and `AIShipPilot` runs it. See `Assets/Scripts/Game/AI/Ship/README.md`.
+
 ### Brain id
 
 Create one with `Create > CQC > AI > Utility Brain Id` (Movement, Shoot, Plan…). Assign it on the Brain node, and use the same asset in code.

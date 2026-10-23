@@ -1,51 +1,66 @@
 ﻿using CQC.Game.Weapons;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 namespace CQC.Game.Ship
 {
-    public class ShipShooting : MonoBehaviour
+    public class ShipShooting : MonoBehaviour, IShipArmament
     {
         [SerializeField] private ShipInput input;
 
-        [SerializeField] private Weapon[] weapons; 
-        
-        private void Start()
+        [SerializeField] private Weapon[] weapons;
+
+        private IShipControlSource m_Source;
+        private bool m_Firing;
+
+        /// <summary>Where fire commands come from. Defaults to the ship's <see cref="ShipInput"/>.</summary>
+        public IShipControlSource ControlSource
         {
-            input.Actions["PrimaryFire"].performed += OnPrimaryFire;
-            input.Actions["PrimaryFire"].started += OnPrimaryFire;
-            input.Actions["PrimaryFire"].canceled += OnPrimaryFire;
-            //input.Actions["SecondaryFire"].started += OnPrimaryFire;
+            get => ShipControlSources.IsAlive(m_Source) ? m_Source : input;
+            set
+            {
+                // Release the trigger so a held shot doesn't carry over to the new pilot.
+                SetFiring(false);
+                m_Source = value;
+            }
         }
 
-        private void OnPrimaryFire(InputAction.CallbackContext obj)
+        public float PrimaryProjectileSpeed => PrimaryWeapon != null ? PrimaryWeapon.ProjectileSpeed : 0f;
+
+        public float PrimaryProjectileLifetime => PrimaryWeapon != null ? PrimaryWeapon.ProjectileLifetime : 0f;
+
+        public Vector2 PrimaryFireDirection => PrimaryWeapon != null ? PrimaryWeapon.FireDirection : (Vector2)transform.up;
+
+        private Weapon PrimaryWeapon => weapons != null && weapons.Length > 0 ? weapons[0] : null;
+
+        private void Update()
         {
-            if (obj.started)
+            IShipControlSource source = ControlSource;
+            SetFiring(source != null && source.Read().PrimaryFire);
+        }
+
+        private void OnDisable()
+        {
+            SetFiring(false);
+        }
+
+        private void SetFiring(bool firing)
+        {
+            if (firing == m_Firing || weapons == null)
+                return;
+
+            m_Firing = firing;
+            foreach (var weapon in weapons)
             {
-                foreach (var weapon in weapons)
+                if (firing)
                 {
                     weapon.PrimaryFireStarted();
+                    weapon.PrimaryFirePerformed();
                 }
-            }
-            else if (obj.canceled)
-            {
-                foreach (var weapon in weapons)
+                else
                 {
                     weapon.PrimaryFireEnded();
                 }
             }
-            else if(obj.performed)
-            {
-                foreach (var weapon in weapons)
-                {
-                    weapon.PrimaryFirePerformed();
-                }
-            }
-        }
-
-        public void PrimaryFire()
-        {
-            
         }
     }
 }

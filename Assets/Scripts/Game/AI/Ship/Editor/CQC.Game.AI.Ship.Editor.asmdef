@@ -1,0 +1,20 @@
+{
+  "name": "CQC.Game.AI.Ship.Editor",
+  "rootNamespace": "CQC.Game.AI.Ship.Editor",
+  "references": [
+    "CQC.Game.AI.Ship",
+    "CQC.Game.Ship",
+    "CQC.Game.Palette"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

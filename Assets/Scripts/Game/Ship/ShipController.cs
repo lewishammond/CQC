@@ -1,10 +1,5 @@
-using System;
-using Unity.Profiling;
 using Unity.U2D.Physics;
 using UnityEngine;
-using UnityEngine.InputSystem;
-using UnityEngine.Profiling;
-using UnityEngine.Serialization;
 
 namespace CQC.Game.Ship
 {
@@ -12,57 +7,36 @@ namespace CQC.Game.Ship
     {
         [SerializeField] ShipInput input;
 
-        [Header("Components")] 
+        [Header("Components")]
         [SerializeField] ShipMovement shipMovement;
         [SerializeField] private PhysicsPose pose;
 
-        private Input lastInput;
-        private struct Input
-        {
-            public Vector2 rotation;
-            public Vector2 move;
-        }
+        private IShipControlSource m_Source;
+        private ShipControls lastControls;
 
-        private void OnEnable()
+        /// <summary>Who flies the ship. Defaults to the ship's <see cref="ShipInput"/>; an AI pilot sets itself here.</summary>
+        public IShipControlSource ControlSource
         {
-            input.Actions["FlightAssistToggle"].started += OnToggleFlightAssist;
-            input.Actions["PrimaryFire"].started += OnPrimaryFire;
-        }
-
-        private void OnDisable()
-        {
-            if (input == null)
-                return;
-
-            input.Actions["FlightAssistToggle"].started -= OnToggleFlightAssist;
-            input.Actions["PrimaryFire"].started -= OnPrimaryFire;
-        }
-
-        private void OnPrimaryFire(InputAction.CallbackContext obj)
-        {
-            
+            get => ShipControlSources.IsAlive(m_Source) ? m_Source : input;
+            set
+            {
+                m_Source = value;
+                lastControls = ShipControls.None;
+            }
         }
 
         private void Update()
         {
-            UpdatePlayerInput();
+            IShipControlSource source = ControlSource;
+            lastControls = source != null ? source.Read() : ShipControls.None;
+
+            if (lastControls.ToggleFlightAssist)
+                shipMovement.SetFlightAssist(!shipMovement.FlightAssistOn);
         }
-        
+
         private void FixedUpdate()
         {
-            shipMovement.UpdateMovement(lastInput.rotation, lastInput.move);
+            shipMovement.UpdateMovement(lastControls.Aim, lastControls.Move);
         }
-
-        private void UpdatePlayerInput()
-        {
-            lastInput.rotation = input.Actions["Rotate"].ReadValue<Vector2>();
-            lastInput.move = input.Actions["Move"].ReadValue<Vector2>();
-        }
-        
-        private void OnToggleFlightAssist(InputAction.CallbackContext obj)
-        {
-           shipMovement.SetFlightAssist(!shipMovement.FlightAssistOn);
-        }
-
     }
 }

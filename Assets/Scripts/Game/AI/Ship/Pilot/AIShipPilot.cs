@@ -1,0 +1,134 @@
+using CQC.Game.AI.Utility;
+using CQC.Game.Ship;
+using UnityEngine;
+
+namespace CQC.Game.AI.Ship
+{
+    /// <summary>
+    /// Flies a ship from its <see cref="UtilityAgent"/>'s decisions. Each fixed step it reads the brains bound in the
+    /// profile, runs the <see cref="ShipPilot"/> pipeline, and while enabled replaces the ship's player input as the
+    /// control source of its <see cref="ShipController"/> and <see cref="ShipShooting"/>. Add it to the ship's
+    /// <see cref="ShipActivation"/> controls so it stops with them.
+    /// </summary>
+    [DisallowMultipleComponent]
+    [RequireComponent(typeof(UtilityAgent))]
+    public sealed class AIShipPilot : MonoBehaviour, IShipControlSource
+    {
+        [SerializeField] private ShipPilotProfile profile;
+        [Tooltip("Seeds this pilot's random stream. 0 = a different seed each run.")]
+        [SerializeField] private uint seed;
+
+        [Header("Ship (found on this object, its children or parents when empty)")]
+        [SerializeField] private ShipMovement movement;
+        [SerializeField] private ShipController controller;
+        [SerializeField] private ShipShooting shooting;
+
+        private UtilityAgent m_Agent;
+        private ShipPilot m_Pilot;
+        private ShipControls m_Controls;
+        private int m_ToggleFrame = -1;
+
+        /// <summary>The running pipeline, or null with no profile. Read it for debugging and Values.</summary>
+        public ShipPilot Pilot => m_Pilot;
+
+        public ShipPilotProfile Profile => profile;
+
+        private void Awake()
+        {
+            m_Agent = GetComponent<UtilityAgent>();
+            if (movement == null)
+                movement = FindOnShip<ShipMovement>();
+            if (controller == null)
+                controller = FindOnShip<ShipController>();
+            if (shooting == null)
+                shooting = FindOnShip<ShipShooting>();
+
+            Build();
+        }
+
+        private T FindOnShip<T>() where T : Component
+        {
+            T found = GetComponentInChildren<T>();
+            return found != null ? found : GetComponentInParent<T>();
+        }
+
+        /// <summary>Swaps the profile at runtime (bot spawner, difficulty change). Running behaviours exit first.</summary>
+        public void SetProfile(ShipPilotProfile newProfile)
+        {
+            m_Pilot?.Stop();
+            profile = newProfile;
+            Build();
+        }
+
+        private void Build()
+        {
+            m_Pilot = null;
+            m_Controls = ShipControls.None;
+            if (profile == null)
+                return;
+
+            if (movement == null)
+            {
+                Debug.LogError($"{nameof(AIShipPilot)} on {name} needs a {nameof(ShipMovement)} on this object, a child or a parent.", this);
+                return;
+            }
+
+            if (profile.Translator == null)
+                Debug.LogWarning($"{nameof(AIShipPilot)} on {name}: {profile.name} has no translator, so the ship won't move.", this);
+
+            uint pilotSeed = seed != 0 ? seed : (uint)Random.Range(1, int.MaxValue);
+            // Strip Unity's fake-null so the pipeline's Armament is a real null for unarmed ships.
+            IShipArmament armament = shooting != null ? shooting : null;
+            m_Pilot = new ShipPilot(profile, gameObject, movement, movement, armament, pilotSeed);
+        }
+
+        private void OnEnable()
+        {
+            if (controller != null)
+                controller.ControlSource = this;
+            if (shooting != null)
+                shooting.ControlSource = this;
+        }
+
+        private void OnDisable()
+        {
+            if (controller != null && ReferenceEquals(controller.ControlSource, this))
+                controller.ControlSource = null;
+            if (shooting != null && ReferenceEquals(shooting.ControlSource, this))
+                shooting.ControlSource = null;
+
+            m_Pilot?.Stop();
+            m_Controls = ShipControls.None;
+        }
+
+        private void FixedUpdate()
+        {
+            if (m_Pilot == null)
+                return;
+
+            Feed(ShipChannel.Move);
+            Feed(ShipChannel.Facing);
+            Feed(ShipChannel.Trigger);
+
+            m_Controls = m_Pilot.Tick(Time.time, Time.fixedDeltaTime, m_Agent.Difficulty);
+
+            // Fixed steps run before Update in the same frame, so the toggle shows for exactly that frame's readers.
+            if (m_Controls.ToggleFlightAssist)
+                m_ToggleFrame = Time.frameCount;
+        }
+
+        public ShipControls Read()
+        {
+            ShipControls controls = m_Controls;
+            controls.ToggleFlightAssist = m_ToggleFrame == Time.frameCount;
+            return controls;
+        }
+
+        private void Feed(ShipChannel channel)
+        {
+            UtilityBrainId id = profile.GetBinding(channel).brain;
+            IUtilityBrain brain = id != null ? m_Agent.GetBrain(id) : null;
+            m_Pilot.SetDecision(channel, brain != null ? brain.Current : BrainDecision.None);
+        }
+    }
+}
