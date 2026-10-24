@@ -92,7 +92,7 @@ Brain decisions → Perception filters → Behaviours (Move → Facing → Trigg
 | Thing | Folder (asmdef `CQC.Game.AI.Ship.Implementations` unless noted) | Base |
 |---|---|---|
 | Move / Facing / Trigger behaviour | `Implementations/Behaviours/{Move,Facing,Trigger}/` | `ShipMoveBehaviour<T>` / `ShipTargetMoveBehaviour<T>` etc. |
-| Shared steering helpers | `Implementations/Behaviours/Common/`, `Implementations/Common/` | static classes / `TimedHistory<T>` |
+| Shared steering helpers | `Implementations/Common/` | static classes / `TimedHistory<T>` |
 | Translator | `Implementations/Translators/` | `ShipIntentTranslator<T>` |
 | Humaniser | `Implementations/Humanisers/` | `ShipHumaniser<T>` |
 | Perception filter | `Implementations/Perception/` | `ShipPerceptionFilter<T>` |

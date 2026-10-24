@@ -12,8 +12,7 @@ namespace CQC.Game.AI.Ship.Implementations
         /// <summary>Per-ship runtime values.</summary>
         public sealed class State
         {
-            public bool HasHome;
-            /// <summary>Where the ship first started wandering; waypoints stay near it.</summary>
+            /// <summary>Where the ship was when it started wandering this time; waypoints stay near it.</summary>
             public Vector2 Home;
             public Vector2 Waypoint;
             /// <summary>Game time to give up on the waypoint and pick another.</summary>
@@ -34,11 +33,8 @@ namespace CQC.Game.AI.Ship.Implementations
 
         protected override void Enter(in ShipPilotContext ctx, State state)
         {
-            if (!state.HasHome)
-            {
-                state.HasHome = true;
-                state.Home = ctx.Self.Position;
-            }
+            // Fresh each time, so after a respawn the ship roams around where it is now, not its old spawn.
+            state.Home = ctx.Self.Position;
             PickWaypoint(in ctx, state);
         }
 

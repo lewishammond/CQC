@@ -38,7 +38,7 @@ namespace CQC.Game.AI.Ship.Implementations
                 PickPattern(in ctx, state);
 
             float unsteadiness = unsteadinessBySkill.Evaluate(ctx.Skill);
-            if (unsteadiness <= 0.001f || controls.Move.sqrMagnitude < 0.0001f)
+            if (SkillCurve.IsOff(unsteadiness) || Steering.IsZero(controls.Move))
                 return;
 
             // Two sine waves at unrelated speeds add up to a wobble that doesn't visibly repeat. Range -1..1.

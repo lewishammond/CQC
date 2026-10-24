@@ -40,7 +40,7 @@ namespace CQC.Game.AI.Ship.Implementations
             target.Position - target.Forward * distance;
 
         /// <summary>+1 when <paramref name="point"/> is on the target's left, -1 on its right.</summary>
-        public static float SideOf(in ShipSnapshot target, Vector2 point) =>
+        public static float SideSign(in ShipSnapshot target, Vector2 point) =>
             Steering.SideSign(target.Forward, point - target.Position);
     }
 }

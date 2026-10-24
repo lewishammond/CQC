@@ -48,9 +48,15 @@ namespace CQC.Game.AI.Ship.Preview
             set
             {
                 pattern = value;
-                m_PatternTime = 0f;
-                m_RandomPoint = m_Centre;
+                Restart();
             }
+        }
+
+        /// <summary>Starts the current pattern again from the beginning, around <see cref="Centre"/>.</summary>
+        public void Restart()
+        {
+            m_PatternTime = 0f;
+            m_RandomPoint = m_Centre;
         }
 
         public float PatternSize { get => patternSize; set => patternSize = Mathf.Max(1f, value); }

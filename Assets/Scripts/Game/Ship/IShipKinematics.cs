@@ -1,3 +1,5 @@
+using UnityEngine;
+
 namespace CQC.Game.Ship
 {
     /// <summary>
@@ -28,5 +30,13 @@ namespace CQC.Game.Ship
         float ReverseEfficiency { get; }
 
         bool FlightAssistOn { get; }
+
+        /// <summary>
+        /// Speed multiplier for thrusting along <paramref name="direction"/> while the nose points along
+        /// <paramref name="nose"/> (both unit vectors): 1 forward, <see cref="StrafeEfficiency"/> side-on,
+        /// <see cref="ReverseEfficiency"/> backwards. The same rule the flight model uses.
+        /// </summary>
+        float ThrustEfficiency(Vector2 nose, Vector2 direction) =>
+            ShipFlightModel.FacingEfficiency(Vector2.Dot(nose, direction), StrafeEfficiency, ReverseEfficiency);
     }
 }

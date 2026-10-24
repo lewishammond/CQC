@@ -47,14 +47,16 @@ namespace CQC.Game.AI.Ship.Implementations
             if (m_Count == 0)
                 return fallback;
 
+            // Walk back from the newest entry until one is old enough.
             int index = m_Newest;
-            for (int i = 0; i < m_Count; i++)
+            for (int stepsBack = 0; stepsBack < m_Count; stepsBack++)
             {
+                index = (m_Newest - stepsBack + m_Values.Length) % m_Values.Length;
                 if (m_Times[index] <= time)
                     return m_Values[index];
-                if (i < m_Count - 1)
-                    index = (index - 1 + m_Values.Length) % m_Values.Length;
             }
+
+            // Everything kept is newer than that: the oldest entry is the closest we have.
             return m_Values[index];
         }
     }

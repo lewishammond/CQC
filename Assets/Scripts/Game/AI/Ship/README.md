@@ -78,21 +78,22 @@ Behaviours also have optional `Enter`/`Exit` overrides, called when the behaviou
 
 A Move behaviour that needs a target can derive from `ShipTargetMoveBehaviour<TState>` instead: it skips the tick while the target is unknown and hands you the perceived target as `in ShipSnapshot target`.
 
-### Shared helpers (`Implementations/Behaviours/Common/`, `Implementations/Common/`)
+### Shared helpers (`Implementations/Common/`)
 
 Use these instead of re-deriving the maths in each behaviour:
 
 | Helper | For |
 |---|---|
-| `Steering` | Rotate, side-of (left/right), left perpendicular, safe direction, orbit point. Degrees, 0 = +Y, CCW positive. |
-| `TargetPrediction` | Where a target will be, intercept point, angle off its nose, gun-arc check, tail point. |
+| `Steering` | Rotate, `SideOf` (signed amount left/right), left perpendicular, safe direction, orbit point, `IsZero` / `ZeroLength`. Degrees, 0 = +Y, CCW positive. |
+| `TargetPrediction` | Where a target will be, intercept point, angle off its nose, gun-arc check, tail point, `SideSign` (+1/-1). |
 | `WallProbe` | Raycast feelers: clear distance, clearest escape direction, push away from walls, nearest wall. Look up `FindOwnBody` once in `Enter`. |
 | `TimedHistory<T>` | Fixed-size "what was it N seconds ago" buffer (reaction delay, latency). No per-tick allocation. |
-| `SkillCurve.Falling()` | Default `ResponseCurve` for "how sloppy at this skill": 1 at skill 0, 0 at skill 1. |
+| `SkillCurve` | `Falling()`: default `ResponseCurve` for "how sloppy at this skill" (1 at skill 0, 0 at skill 1). `IsOff(amount)`: skip the stage when the error is negligible. |
+| `IShipKinematics.ThrustEfficiency` | How much of top speed a thrust direction gets for a given nose; the same rule the flight model uses. |
 
 ## Difficulty and skill
 
-`UtilityDifficulty.Skill` (0 = clumsy, 1 = flawless; Easy 0.2 / Normal 0.55 / Hard 0.9) reaches every stage as `ctx.Skill`. Humanisers and filters read a `ResponseCurve` over skill, so a new difficulty asset needs no code. `ShipPilot.SkillOverride` replaces it for tuning tools.
+`UtilityDifficulty.Skill` (0 = clumsy, 1 = flawless; Easy 0.2 / Normal 0.55 / Hard 0.9) reaches every stage as `ctx.Skill`. Humanisers and filters read a `ResponseCurve` over skill, so a new difficulty asset needs no code. `ShipPilot.SkillOverride` replaces it for tuning tools; `ShipPilot.Skill` is the value in use.
 
 ## What's implemented
 
@@ -104,7 +105,7 @@ Use these instead of re-deriving the maths in each behaviour:
 
 ## Preview scene: `Assets/Scenes/Devs/AIBehaviourPreview.unity`
 
-Open it and press Play. An AI ship and a target ship in a walled arena; the overlay (F1) lets you force any Move behaviour or let the brain decide, switch difficulty or override skill, turn humanisers and filters on/off, pick a target pattern or fly the target yourself (keyboard/gamepad), change time scale, pause (F2), step (F3) and reset (F5). Game-view lines show the move goal, clean vs humanised stick, perceived target and both paths. "Edit" buttons select the asset; edits made in Play Mode are kept.
+Open it and press Play. An AI ship and a target ship in a walled arena; the overlay (F1) lets you force any Move behaviour or let the brain decide, switch difficulty or override skill, turn humanisers and filters on/off, pick a target pattern or fly the target yourself (keyboard/gamepad), change time scale, pause (F2), step (F3) and reset (F5). Time controls are their own `PreviewTimeControls` component; `AIPreviewDirector` handles the AI settings. Game-view lines show the move goal, clean vs humanised stick, perceived target and both paths. "Edit" buttons select the asset; edits made in Play Mode are kept.
 
 `IShipDecisionSource` (on the AI ship) is how the preview forces behaviours: when present and returning true, it decides that channel instead of the brain. `ShipPilot.IgnoreSensors` lets the pilot see the truth while the brains still use sensors (the view cone follows the nose, which won't turn until there is a Facing brain).
 

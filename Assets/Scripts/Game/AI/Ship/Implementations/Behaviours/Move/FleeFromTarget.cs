@@ -33,7 +33,7 @@ namespace CQC.Game.AI.Ship.Implementations
             Vector2 away = Steering.Direction(target.Position, ctx.Self.Position, ctx.Self.Forward);
 
             // Running straight down its nose keeps us in its sights; bend the escape off to our side of the gun line.
-            Vector2 sideways = Steering.LeftOf(away) * TargetPrediction.SideOf(in target, ctx.Self.Position);
+            Vector2 sideways = Steering.LeftOf(away) * TargetPrediction.SideSign(in target, ctx.Self.Position);
             away = (away + sideways * dodgeOutOfGunLine).normalized;
 
             Vector2 escape = WallProbe.ClearestDirection(ctx.Self.Position, away, lookAhead, escapeAngles, state.OwnBody);

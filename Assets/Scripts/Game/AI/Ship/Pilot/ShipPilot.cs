@@ -106,6 +106,11 @@ namespace CQC.Game.AI.Ship
         /// </summary>
         public float? SkillOverride { get; set; }
 
+        /// <summary>The skill every stage sees: <see cref="SkillOverride"/> when set, else the difficulty's (as of the last tick).</summary>
+        public float Skill => SkillOverride.HasValue
+            ? Mathf.Clamp01(SkillOverride.Value)
+            : UtilityDifficulty.SkillOf(m_Difficulty);
+
         /// <summary>
         /// True = the pilot knows exactly where every target is, whatever its sensors have seen. For tuning tools; the
         /// brains still only see what the sensors report.
@@ -347,12 +352,8 @@ namespace CQC.Game.AI.Ship
         }
 
         private ShipPilotContext CreateContext(IPerceivedTarget target, in BrainDecision decision, ShipChannel channel) =>
-            new(m_Owner, in m_Self, target, Kinematics, Armament, m_Difficulty, CurrentSkill, Random, m_Time,
+            new(m_Owner, in m_Self, target, Kinematics, Armament, m_Difficulty, Skill, Random, m_Time,
                 m_DeltaTime, in m_Intent, in decision, channel);
-
-        private float CurrentSkill => SkillOverride.HasValue
-            ? Mathf.Clamp01(SkillOverride.Value)
-            : UtilityDifficulty.SkillOf(m_Difficulty);
 
         private ITrackable Resolve(Object target)
         {

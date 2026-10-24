@@ -8,6 +8,12 @@ namespace CQC.Game.AI.Ship.Implementations
     /// </summary>
     public static class Steering
     {
+        /// <summary>Vectors (offsets, velocities, sticks) shorter than this are treated as zero: they have no usable direction.</summary>
+        public const float ZeroLength = 0.01f;
+
+        /// <summary>True when <paramref name="vector"/> is too short to have a usable direction.</summary>
+        public static bool IsZero(Vector2 vector) => vector.sqrMagnitude < ZeroLength * ZeroLength;
+
         /// <summary><paramref name="direction"/> turned by <paramref name="degrees"/> (positive = counter-clockwise).</summary>
         public static Vector2 Rotate(Vector2 direction, float degrees)
         {
@@ -34,14 +40,14 @@ namespace CQC.Game.AI.Ship.Implementations
         {
             Vector2 offset = to - from;
             float length = offset.magnitude;
-            return length > 0.01f ? offset / length : fallback;
+            return length > ZeroLength ? offset / length : fallback;
         }
 
-        /// <summary><paramref name="vector"/> normalised, or zero when it is (almost) zero.</summary>
+        /// <summary><paramref name="vector"/> normalised, or zero when it is too short to have a direction.</summary>
         public static Vector2 SafeNormalize(Vector2 vector)
         {
             float length = vector.magnitude;
-            return length > 0.0001f ? vector / length : Vector2.zero;
+            return length > ZeroLength ? vector / length : Vector2.zero;
         }
 
         /// <summary>

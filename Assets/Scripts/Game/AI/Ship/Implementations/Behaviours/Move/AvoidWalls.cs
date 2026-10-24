@@ -31,7 +31,7 @@ namespace CQC.Game.AI.Ship.Implementations
         protected override void Tick(in ShipPilotContext ctx, State state, ref MoveIntent move)
         {
             Vector2 push = WallProbe.PushAwayFromWalls(ctx.Self.Position, probeLength, probeCount, state.OwnBody);
-            if (push.sqrMagnitude < 0.0001f)
+            if (Steering.IsZero(push))
                 return;
 
             Vector2 travel = Steering.SafeNormalize(ctx.Self.Velocity);

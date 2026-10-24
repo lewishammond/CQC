@@ -389,6 +389,50 @@ SpriteRenderer:
   m_WasSpriteAssigned: 0
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!1 &349135108
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 349135110}
+  - component: {fileID: 349135109}
+  m_Layer: 0
+  m_Name: Time Controls
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &349135109
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 349135108}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a591d6dacdf84c40b156951f18fd5a3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.AI.Ship.Preview::CQC.Game.AI.Ship.Preview.PreviewTimeControls
+--- !u!4 &349135110
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 349135108}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &403496557
 GameObject:
   m_ObjectHideFlags: 0
@@ -832,6 +876,7 @@ MonoBehaviour:
   perception: {fileID: 417523749}
   aiShip: {fileID: 417523747}
   target: {fileID: 468806646}
+  timeControls: {fileID: 349135109}
   baseProfile: {fileID: 11400000, guid: fde61481cb3e67a4681e91d361a1995c, type: 2}
   moveBehaviours:
   - {fileID: 11400000, guid: 4d80e26963ad4362a0fbc1ddd508fff7, type: 2}
@@ -858,6 +903,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 564234628e464021be7432dc13c96682, type: 2}
   mode: 0
   forcedMoveIndex: 1
+  useSensors: 0
   aiSpawn: {x: 0, y: -12}
   targetSpawn: {x: 0, y: 12}
 --- !u!1001 &468806641
@@ -2951,3 +2997,4 @@ SceneRoots:
   - {fileID: 468806641}
   - {fileID: 1611895515}
   - {fileID: 745228502}
+  - {fileID: 349135110}

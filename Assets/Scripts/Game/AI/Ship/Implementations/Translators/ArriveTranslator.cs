@@ -30,7 +30,7 @@ namespace CQC.Game.AI.Ship.Implementations
             controls.Move = MoveStick(in ctx, in intent.Move);
 
             Vector2 aim = intent.Facing.DirectionFrom(ctx.Self.Position);
-            controls.Aim = aim.sqrMagnitude > 0.0001f ? aim.normalized : Vector2.zero;
+            controls.Aim = Steering.SafeNormalize(aim);
 
             controls.PrimaryFire = intent.Trigger.WantsFire;
         }
@@ -89,21 +89,12 @@ namespace CQC.Game.AI.Ship.Implementations
 
             Vector2 error = wanted - ctx.Self.Velocity;
             Vector2 push = wanted + error * slideCorrection;
-            if (push.sqrMagnitude < 0.0001f)
+            if (Steering.IsZero(push))
                 return Vector2.zero;
 
-            float efficiency = ThrustEfficiency(kinematics, ctx.Self.Forward, push.normalized);
+            // Thrusting sideways or backwards to the nose is weaker, so push harder to get the same velocity.
+            float efficiency = Mathf.Max(0.1f, kinematics.ThrustEfficiency(ctx.Self.Forward, push.normalized));
             return Vector2.ClampMagnitude(push / (kinematics.TopSpeed * efficiency), 1f);
-        }
-
-        // Same rule as the flight model: full speed along the nose, Strafe Efficiency side-on, Reverse Efficiency backwards.
-        private static float ThrustEfficiency(IShipKinematics kinematics, Vector2 nose, Vector2 direction)
-        {
-            float alongNose = Vector2.Dot(nose, direction);
-            float efficiency = alongNose >= 0f
-                ? Mathf.Lerp(kinematics.StrafeEfficiency, 1f, alongNose)
-                : Mathf.Lerp(kinematics.StrafeEfficiency, kinematics.ReverseEfficiency, -alongNose);
-            return Mathf.Max(0.1f, efficiency);
         }
     }
 }

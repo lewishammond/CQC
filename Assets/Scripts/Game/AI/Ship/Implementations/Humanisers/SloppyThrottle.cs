@@ -43,7 +43,7 @@ namespace CQC.Game.AI.Ship.Implementations
             }
 
             float sloppiness = sloppinessBySkill.Evaluate(ctx.Skill);
-            if (sloppiness <= 0.001f)
+            if (SkillCurve.IsOff(sloppiness))
                 return;
 
             controls.Move = Coarsen(controls.Move, sloppiness);
@@ -60,7 +60,7 @@ namespace CQC.Game.AI.Ship.Implementations
         private Vector2 Coarsen(Vector2 stick, float sloppiness)
         {
             float push = stick.magnitude;
-            if (push < 0.0001f)
+            if (push < Steering.ZeroLength)
                 return stick;
 
             float coarsePush = push > fullPushAbove ? 1f : 0f;

@@ -78,6 +78,15 @@ namespace CQC.Game.AI.Ship.Tests
         }
     }
 
+    /// <summary>Flies in whatever direction the test sets, so humanisers get a known clean stick.</summary>
+    public sealed class FlyDirection : ShipMoveBehaviour<NoState>
+    {
+        public Vector2 Direction = Vector2.right;
+
+        protected override void Tick(in ShipPilotContext context, NoState state, ref MoveIntent move) =>
+            move.Fly(Direction * 100f);
+    }
+
     /// <summary>Faces wherever the move intent points, to prove Facing sees Move.</summary>
     public sealed class FaceMoveIntent : ShipFacingBehaviour<NoState>
     {

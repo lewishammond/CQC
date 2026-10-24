@@ -38,8 +38,6 @@ namespace CQC.Game.AI.Ship
         private void Awake()
         {
             m_Agent = GetComponent<UtilityAgent>();
-            // Optional: something on this object that decides channels instead of the brains (tuning tools).
-            TryGetComponent(out m_DecisionSource);
             if (movement == null)
                 movement = FindOnShip<ShipMovement>();
             if (controller == null)
@@ -68,6 +66,11 @@ namespace CQC.Game.AI.Ship
         {
             m_Pilot = null;
             m_Controls = ShipControls.None;
+
+            // Optional: something on this object that decides channels instead of the brains (tuning tools). Looked up
+            // on every build, so one added after this component is picked up by the next SetProfile.
+            TryGetComponent(out m_DecisionSource);
+
             if (profile == null)
                 return;
 

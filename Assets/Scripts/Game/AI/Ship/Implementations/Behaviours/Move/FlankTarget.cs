@@ -32,7 +32,7 @@ namespace CQC.Game.AI.Ship.Implementations
             }
 
             // In front of its guns: get out sideways first, on whichever side we're already on.
-            float side = TargetPrediction.SideOf(in target, us);
+            float side = TargetPrediction.SideSign(in target, us);
             Vector2 wideSpot = target.Position + Steering.LeftOf(target.Forward) * (side * swingWidth);
             move.GoTo(wideSpot, 1f, arriveRadius);
         }

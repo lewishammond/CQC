@@ -10,12 +10,16 @@ namespace CQC.Game.AI.Ship.Preview
     /// <summary>
     /// Dev-only: runs the AI behaviour preview scene. Sits on the AI ship beside its <see cref="AIShipPilot"/> and lets
     /// you force any Move behaviour (or hand control back to the brain), change difficulty or skill, switch humanisers
-    /// and perception filters on and off, slow or pause time, and reset the ships. The overlay (F1) drives all of it.
+    /// and perception filters on and off, and reset the ships. The overlay (F1) drives it, plus the scene's
+    /// <see cref="PreviewTimeControls"/> for slowing and pausing time.
     /// Behaviour, humaniser and translator assets edited in the Inspector during Play Mode keep their changes.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed partial class AIPreviewDirector : MonoBehaviour, IShipDecisionSource
     {
+        // Shown as the forced decision's name in debug views; a constant so deciding every tick doesn't allocate.
+        private const string k_ForcedDecisionName = "Preview (forced)";
+
         public enum Mode
         {
             /// <summary>The Move channel runs the behaviour picked in the overlay, against the target ship.</summary>
@@ -30,6 +34,7 @@ namespace CQC.Game.AI.Ship.Preview
         [SerializeField] private ShipPerception perception;
         [SerializeField] private ShipMovement aiShip;
         [SerializeField] private PreviewTargetDriver target;
+        [SerializeField] private PreviewTimeControls timeControls;
 
         [Header("Choices shown in the overlay")]
         [Tooltip("Brains, translator and the starting humanisers/filters. Never modified; the preview flies a copy.")]
@@ -54,14 +59,13 @@ namespace CQC.Game.AI.Ship.Preview
         private ShipPilotProfile m_RuntimeProfile;
         private bool m_Ready;
 
-        private float m_TimeScale = 1f;
-        private bool m_Paused;
-        private bool m_StepRequested;
-
         public Mode CurrentMode => mode;
         public ShipBehaviour ForcedMove => IsValidIndex(forcedMoveIndex, moveBehaviours) ? moveBehaviours[forcedMoveIndex] : null;
         public ShipPilot Pilot => pilot != null ? pilot.Pilot : null;
-        public float EffectiveSkill => m_SkillOverride ?? UtilityDifficulty.SkillOf(agent != null ? agent.Difficulty : null);
+        public bool UseSensors => useSensors;
+
+        /// <summary>The skill the pilot is flying with right now.</summary>
+        public float CurrentSkill => Pilot != null ? Pilot.Skill : UtilityDifficulty.DefaultSkill;
 
         private void Awake()
         {
@@ -93,7 +97,6 @@ namespace CQC.Game.AI.Ship.Preview
 
         private void OnDestroy()
         {
-            Time.timeScale = 1f;
             if (m_RuntimeProfile != null)
                 Destroy(m_RuntimeProfile);
             if (m_Backing != null)
@@ -110,7 +113,7 @@ namespace CQC.Game.AI.Ship.Preview
 
             ShipBehaviour behaviour = ForcedMove;
             Object targetShip = target != null ? target.Ship : null;
-            decision = new BrainDecision(0, -1, behaviour, targetShip, behaviour != null ? behaviour.name : "(none)",
+            decision = new BrainDecision(0, -1, behaviour, targetShip, k_ForcedDecisionName,
                 1f, -1, 0f, Time.time, Time.frameCount, false);
             return true;
         }
@@ -125,16 +128,6 @@ namespace CQC.Game.AI.Ship.Preview
             }
 
             HandleKeys();
-        }
-
-        private void FixedUpdate()
-        {
-            // A single step while paused: time ran for exactly this fixed update, so stop it again.
-            if (m_StepRequested)
-            {
-                m_StepRequested = false;
-                Time.timeScale = 0f;
-            }
         }
 
         // ---- Controls the overlay calls ----
@@ -181,29 +174,6 @@ namespace CQC.Game.AI.Ship.Preview
 
         /// <summary>Off = the pilot knows exactly where the target is; on = only what its sensors have seen.</summary>
         public void SetUseSensors(bool on) => useSensors = on;
-
-        public bool UseSensors => useSensors;
-
-        public void SetTimeScale(float scale)
-        {
-            m_TimeScale = scale;
-            if (!m_Paused)
-                Time.timeScale = scale;
-        }
-
-        public void SetPaused(bool paused)
-        {
-            m_Paused = paused;
-            Time.timeScale = paused ? 0f : m_TimeScale;
-        }
-
-        public void StepOnce()
-        {
-            if (!m_Paused)
-                return;
-            m_StepRequested = true;
-            Time.timeScale = 1f;
-        }
 
         /// <summary>Puts both ships back at their spawns, at rest, and restarts the pilot with a new random seed.</summary>
         public void ResetAll()
@@ -264,7 +234,7 @@ namespace CQC.Game.AI.Ship.Preview
             {
                 PlaceShip(target.Ship, targetSpawn, 180f);
                 target.Centre = targetSpawn;
-                target.Pattern = target.Pattern;
+                target.Restart();
             }
         }
 

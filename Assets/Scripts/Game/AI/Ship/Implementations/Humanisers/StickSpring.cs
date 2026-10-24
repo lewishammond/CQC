@@ -36,7 +36,7 @@ namespace CQC.Game.AI.Ship.Implementations
             Vector2 wanted = controls.Move;
             float sloppiness = sloppinessBySkill.Evaluate(ctx.Skill);
 
-            if (sloppiness <= 0.001f)
+            if (SkillCurve.IsOff(sloppiness))
             {
                 // Perfect pilot: no spring. Keep the state in step so turning sloppiness up later doesn't jolt.
                 state.Stick = wanted;

@@ -7,7 +7,7 @@ namespace CQC.Game.AI.Ship.Preview
 {
     /// <summary>
     /// The preview's control panel (IMGUI, debug only, so it is styled for readability, not the game's look).
-    /// F1 shows/hides it, F2 pauses, F3 steps one physics tick while paused, F5 resets the ships.
+    /// F1 shows/hides it, F5 resets the ships. Pause and step keys live on <see cref="PreviewTimeControls"/>.
     /// </summary>
     public sealed partial class AIPreviewDirector
     {
@@ -36,10 +36,6 @@ namespace CQC.Game.AI.Ship.Preview
 
             if (keyboard.f1Key.wasPressedThisFrame)
                 showOverlay = !showOverlay;
-            if (keyboard.f2Key.wasPressedThisFrame)
-                SetPaused(!m_Paused);
-            if (keyboard.f3Key.wasPressedThisFrame)
-                StepOnce();
             if (keyboard.f5Key.wasPressedThisFrame)
                 ResetAll();
         }
@@ -93,7 +89,7 @@ namespace CQC.Game.AI.Ship.Preview
 
             GUILayout.Label($"Move behaviour: {(active != null ? active.name : "none")}", m_Readout);
             GUILayout.Label($"Intent: {move.Mode}   urgency {move.Urgency:0.00}", m_Readout);
-            GUILayout.Label($"Skill: {EffectiveSkill:0.00}{(m_SkillOverride.HasValue ? " (override)" : "")}", m_Readout);
+            GUILayout.Label($"Skill: {CurrentSkill:0.00}{(m_SkillOverride.HasValue ? " (override)" : "")}", m_Readout);
             if (aiShip != null)
                 GUILayout.Label($"Speed: {aiShip.Speed:0.0} m/s", m_Readout);
             if (aiShip != null && target != null && target.Ship != null)
@@ -149,7 +145,7 @@ namespace CQC.Game.AI.Ship.Preview
             bool overriding = GUILayout.Toggle(m_SkillOverride.HasValue, " Override skill");
             if (overriding)
             {
-                float skill = m_SkillOverride ?? EffectiveSkill;
+                float skill = m_SkillOverride ?? CurrentSkill;
                 GUILayout.BeginHorizontal();
                 skill = GUILayout.HorizontalSlider(skill, 0f, 1f);
                 GUILayout.Label(skill.ToString("0.00"), m_Text, GUILayout.Width(40f));
@@ -236,18 +232,23 @@ namespace CQC.Game.AI.Ship.Preview
         private void DrawTimeSection()
         {
             Section("Time");
-            int current = System.Array.IndexOf(m_TimeScales, m_TimeScale);
-            int picked = GUILayout.Toolbar(current, m_TimeScaleNames);
-            if (picked != current && picked >= 0)
-                SetTimeScale(m_TimeScales[picked]);
-
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button(m_Paused ? "Resume (F2)" : "Pause (F2)"))
-                SetPaused(!m_Paused);
-            GUI.enabled = m_Paused;
-            if (GUILayout.Button("Step (F3)"))
-                StepOnce();
-            GUI.enabled = true;
+            if (timeControls != null)
+            {
+                int current = System.Array.IndexOf(m_TimeScales, timeControls.Scale);
+                int picked = GUILayout.Toolbar(current, m_TimeScaleNames);
+                if (picked != current && picked >= 0)
+                    timeControls.SetScale(m_TimeScales[picked]);
+                GUILayout.EndHorizontal();
+
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button(timeControls.Paused ? "Resume (F2)" : "Pause (F2)"))
+                    timeControls.SetPaused(!timeControls.Paused);
+                GUI.enabled = timeControls.Paused;
+                if (GUILayout.Button("Step (F3)"))
+                    timeControls.StepOnce();
+                GUI.enabled = true;
+            }
             if (GUILayout.Button("Reset (F5)"))
                 ResetAll();
             GUILayout.EndHorizontal();
