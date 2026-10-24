@@ -14,12 +14,25 @@ namespace CQC.Game.Ship
 
         public static IReadOnlyList<ShipMovement> All => s_Ships;
 
+        /// <summary>Raised after a ship enables and joins <see cref="All"/>.</summary>
+        public static event System.Action<ShipMovement> Registered;
+
+        /// <summary>Raised after a ship disables and leaves <see cref="All"/>.</summary>
+        public static event System.Action<ShipMovement> Unregistered;
+
         internal static void Register(ShipMovement ship)
         {
-            if (!s_Ships.Contains(ship))
-                s_Ships.Add(ship);
+            if (s_Ships.Contains(ship))
+                return;
+
+            s_Ships.Add(ship);
+            Registered?.Invoke(ship);
         }
 
-        internal static void Unregister(ShipMovement ship) => s_Ships.Remove(ship);
+        internal static void Unregister(ShipMovement ship)
+        {
+            if (s_Ships.Remove(ship))
+                Unregistered?.Invoke(ship);
+        }
     }
 }

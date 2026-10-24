@@ -24,6 +24,7 @@ namespace CQC.Game.Match
         private IGameModeImplementation m_GameMode;
         private IGameModeDescription m_Description;
         private IReadOnlyCollection<IPlayer> m_Players;
+        private ShipDeathReporter m_DeathReporter;
         private bool m_Ended;
 
         public event Action MatchStarted;
@@ -135,6 +136,8 @@ namespace CQC.Game.Match
                 return;
 
             m_GameMode.StartMatch();
+            if (MatchContext.Instance != null)
+                m_DeathReporter = new ShipDeathReporter(MatchContext.Instance);
             foreach (var ship in m_Ships)
             {
                 if (ship != null)
@@ -159,6 +162,8 @@ namespace CQC.Game.Match
                 return;
 
             m_Ended = true;
+            m_DeathReporter?.Dispose();
+            m_DeathReporter = null;
             foreach (var ship in m_Ships)
             {
                 if (ship != null)
@@ -170,6 +175,8 @@ namespace CQC.Game.Match
 
         protected override void OnSingletonDestroy()
         {
+            m_DeathReporter?.Dispose();
+            m_DeathReporter = null;
             // Prepared modes hold rule bindings even before GO; release them whatever stage we reached.
             if (m_GameMode != null && !m_Ended)
                 m_GameMode.EndGameMode();

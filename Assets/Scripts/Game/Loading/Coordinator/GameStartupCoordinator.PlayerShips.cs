@@ -162,6 +162,7 @@ namespace CQC.Game.Loading
                         shipsByPlayer.Add(player, ship);
                         player.SpawnedShip = ship;
                         AssignPilot(player, ship);
+                        ShipOwner.Assign(ship, player.PlayerID);
 
                         playerIndex++;
                         m_OnProgress?.Invoke(playerIndex / (float)players.Count, ship.name);

@@ -3,6 +3,7 @@
     "rootNamespace": "CQC.Game.Match",
     "references": [
         "CQC.Game.GameModes",
+        "CQC.Game.GameModes.MatchContext",
         "CQC.Game.GameModes.Implementations",
         "CQC.Game.GameModes.Rules",
         "CQC.Game.Utils.Singleton",
