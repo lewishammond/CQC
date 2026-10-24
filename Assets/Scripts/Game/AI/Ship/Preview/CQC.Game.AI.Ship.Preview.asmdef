@@ -1,0 +1,23 @@
+{
+  "name": "CQC.Game.AI.Ship.Preview",
+  "rootNamespace": "CQC.Game.AI.Ship.Preview",
+  "references": [
+    "CQC.Game.AI.Ship",
+    "CQC.Game.AI.Utility",
+    "CQC.Game.AI.Utility.Difficulty",
+    "CQC.Game.Ship",
+    "CQC.Game.Loading.LoadBeforePlay",
+    "Unity.InputSystem",
+    "GUID:546aa8e398a6ec84e9f32fc41688bbc2",
+    "GUID:13a6fdc14ca9df84eb8019bc66fa9e5d"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

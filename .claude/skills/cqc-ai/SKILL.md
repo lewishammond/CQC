@@ -77,11 +77,22 @@ Brain decisions → Perception filters → Behaviours (Move → Facing → Trigg
    - `TransformTrackable` (`CQC.Game.Ship`) makes non-ship test objects trackable; ships use `ShipMovement`.
    - Test rig: "AI Perception Test Cube" in `TestLevel` with `TestUtil.utilityai` and `Assets/Data/AI/Sensors/`.
 
+### Movement harness (implemented)
+
+- Facing (and aim) is a **separate brain**; movement code never implements facing. `ArriveTranslator` passes Facing/Trigger through.
+- `ArriveTranslator`, 11 Move behaviours, Move-stick humanisers (`StickLatency`, `StickSpring`, `StickWander`, `SloppyThrottle`), `ReactionDelay` filter. Assets in `Assets/Data/AI/{Pilot,Humanisers,Perception}`.
+- Skill: `UtilityDifficulty.Skill` → `ctx.Skill` (override: `ShipPilot.SkillOverride`). Scale error with a `ResponseCurve` over skill (`SkillCurve.Falling()`), never per-difficulty branches.
+- Reuse helpers before writing maths: `ShipTargetMoveBehaviour<T>` (target-only Move base), `Steering`, `TargetPrediction`, `WallProbe`, `TimedHistory<T>`.
+- `IShipDecisionSource` on the AI ship overrides brains per channel; `ShipPilot.IgnoreSensors` = pilot sees truth.
+- Preview: `Assets/Scenes/Devs/AIBehaviourPreview.unity` (runtime code in `AI/Ship/Preview`, asmdef `CQC.Game.AI.Ship.Preview`, dev-only). Shapes immediate-mode instancing drops multi-line batches here; the preview drawer turns it off while drawing.
+- Spring-style humanisers: integrate implicitly (explicit Euler blows up when ω·dt ≈ 1).
+
 ## Where code goes
 
 | Thing | Folder (asmdef `CQC.Game.AI.Ship.Implementations` unless noted) | Base |
 |---|---|---|
-| Move / Facing / Trigger behaviour | `Implementations/Behaviours/{Move,Facing,Trigger}/` | `ShipMoveBehaviour<T>` etc. |
+| Move / Facing / Trigger behaviour | `Implementations/Behaviours/{Move,Facing,Trigger}/` | `ShipMoveBehaviour<T>` / `ShipTargetMoveBehaviour<T>` etc. |
+| Shared steering helpers | `Implementations/Behaviours/Common/`, `Implementations/Common/` | static classes / `TimedHistory<T>` |
 | Translator | `Implementations/Translators/` | `ShipIntentTranslator<T>` |
 | Humaniser | `Implementations/Humanisers/` | `ShipHumaniser<T>` |
 | Perception filter | `Implementations/Perception/` | `ShipPerceptionFilter<T>` |

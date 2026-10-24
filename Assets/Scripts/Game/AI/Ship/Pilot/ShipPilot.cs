@@ -100,6 +100,18 @@ namespace CQC.Game.AI.Ship
         public ShipControls Translated => m_Translated;
         public ShipControls Controls => m_Controls;
 
+        /// <summary>
+        /// When set, every stage sees this skill (0..1) instead of the difficulty's. For tuning tools; null = use the
+        /// difficulty.
+        /// </summary>
+        public float? SkillOverride { get; set; }
+
+        /// <summary>
+        /// True = the pilot knows exactly where every target is, whatever its sensors have seen. For tuning tools; the
+        /// brains still only see what the sensors report.
+        /// </summary>
+        public bool IgnoreSensors { get; set; }
+
         /// <summary>The behaviour running on <paramref name="channel"/>, or null.</summary>
         public ShipBehaviour GetActiveBehaviour(ShipChannel channel) => m_Channels[(int)channel].Active;
 
@@ -218,7 +230,7 @@ namespace CQC.Game.AI.Ship
         /// </summary>
         private ShipSnapshot Sense(Object source, ITrackable trackable)
         {
-            if (m_Contacts == null)
+            if (m_Contacts == null || IgnoreSensors)
                 return ShipSnapshot.Capture(trackable, m_Time);
 
             if (!m_Contacts.TryGet(source, out ShipContact contact))
@@ -335,8 +347,12 @@ namespace CQC.Game.AI.Ship
         }
 
         private ShipPilotContext CreateContext(IPerceivedTarget target, in BrainDecision decision, ShipChannel channel) =>
-            new(m_Owner, in m_Self, target, Kinematics, Armament, m_Difficulty, Random, m_Time, m_DeltaTime,
-                in m_Intent, in decision, channel);
+            new(m_Owner, in m_Self, target, Kinematics, Armament, m_Difficulty, CurrentSkill, Random, m_Time,
+                m_DeltaTime, in m_Intent, in decision, channel);
+
+        private float CurrentSkill => SkillOverride.HasValue
+            ? Mathf.Clamp01(SkillOverride.Value)
+            : UtilityDifficulty.SkillOf(m_Difficulty);
 
         private ITrackable Resolve(Object target)
         {

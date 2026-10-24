@@ -11,8 +11,9 @@ namespace CQC.Game.AI.Ship
     public readonly struct ShipPilotContext
     {
         internal ShipPilotContext(GameObject owner, in ShipSnapshot self, IPerceivedTarget target,
-            IShipKinematics kinematics, IShipArmament armament, UtilityDifficulty difficulty, PilotRandom random,
-            float time, float deltaTime, in ShipIntent intent, in BrainDecision decision, ShipChannel channel)
+            IShipKinematics kinematics, IShipArmament armament, UtilityDifficulty difficulty, float skill,
+            PilotRandom random, float time, float deltaTime, in ShipIntent intent, in BrainDecision decision,
+            ShipChannel channel)
         {
             Owner = owner;
             Self = self;
@@ -20,6 +21,7 @@ namespace CQC.Game.AI.Ship
             Kinematics = kinematics;
             Armament = armament;
             Difficulty = difficulty;
+            Skill = skill;
             Random = random;
             Time = time;
             DeltaTime = deltaTime;
@@ -51,6 +53,12 @@ namespace CQC.Game.AI.Ship
 
         /// <summary>The agent's difficulty, or null for Default. Use it as the key for difficulty-scaled tuning.</summary>
         public UtilityDifficulty Difficulty { get; }
+
+        /// <summary>
+        /// How good this pilot is, 0 = clumsy beginner, 1 = flawless; from <see cref="Difficulty"/>, or its override
+        /// (see <see cref="ShipPilot.SkillOverride"/>). Humanisers and filters scale with it.
+        /// </summary>
+        public float Skill { get; }
 
         /// <summary>This pilot's random stream.</summary>
         public PilotRandom Random { get; }

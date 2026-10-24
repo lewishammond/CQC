@@ -37,6 +37,38 @@ Ship-side seams live in `CQC.Game.Ship`: `ShipControls`, `IShipControlSource`, `
 
 Behaviours also have optional `Enter`/`Exit` overrides, called when the behaviour starts (it won, or its target changed) and when it stops.
 
+A Move behaviour that needs a target can derive from `ShipTargetMoveBehaviour<TState>` instead: it skips the tick while the target is unknown and hands you the perceived target as `in ShipSnapshot target`.
+
+### Shared helpers (`Implementations/Behaviours/Common/`, `Implementations/Common/`)
+
+Use these instead of re-deriving the maths in each behaviour:
+
+| Helper | For |
+|---|---|
+| `Steering` | Rotate, side-of (left/right), left perpendicular, safe direction, orbit point. Degrees, 0 = +Y, CCW positive. |
+| `TargetPrediction` | Where a target will be, intercept point, angle off its nose, gun-arc check, tail point. |
+| `WallProbe` | Raycast feelers: clear distance, clearest escape direction, push away from walls, nearest wall. Look up `FindOwnBody` once in `Enter`. |
+| `TimedHistory<T>` | Fixed-size "what was it N seconds ago" buffer (reaction delay, latency). No per-tick allocation. |
+| `SkillCurve.Falling()` | Default `ResponseCurve` for "how sloppy at this skill": 1 at skill 0, 0 at skill 1. |
+
+## Difficulty and skill
+
+`UtilityDifficulty.Skill` (0 = clumsy, 1 = flawless; Easy 0.2 / Normal 0.55 / Hard 0.9) reaches every stage as `ctx.Skill`. Humanisers and filters read a `ResponseCurve` over skill, so a new difficulty asset needs no code. `ShipPilot.SkillOverride` replaces it for tuning tools.
+
+## What's implemented
+
+- **Translator** `ArriveTranslator`: cruise → brake in time to stop at the arrive radius → settle, correcting sideways slide and allowing for strafe/reverse efficiency. Facing and Trigger intent pass straight through (Facing is its own brain).
+- **Move behaviours** (all in `TestUtil.utilityai`): Chase, Intercept, Hold Range, Strafe, Flank, Flee, Ram, Dodge, Search Last Known, Avoid Walls, Wander. `WallDistance` value feeds Avoid Walls.
+- **Humanisers** (move stick only): `StickLatency`, `StickSpring` (lag + overshoot), `StickWander` (unsteady hand), `SloppyThrottle` (all-or-nothing push, favoured directions, attention lapses).
+- **Perception filter** `ReactionDelay`: sees the target as it was a moment ago.
+- Assets: `Assets/Data/AI/Pilot/` (profile, translator), `Humanisers/`, `Perception/`.
+
+## Preview scene: `Assets/Scenes/Devs/AIBehaviourPreview.unity`
+
+Open it and press Play. An AI ship and a target ship in a walled arena; the overlay (F1) lets you force any Move behaviour or let the brain decide, switch difficulty or override skill, turn humanisers and filters on/off, pick a target pattern or fly the target yourself (keyboard/gamepad), change time scale, pause (F2), step (F3) and reset (F5). Game-view lines show the move goal, clean vs humanised stick, perceived target and both paths. "Edit" buttons select the asset; edits made in Play Mode are kept.
+
+`IShipDecisionSource` (on the AI ship) is how the preview forces behaviours: when present and returning true, it decides that channel instead of the brain. `ShipPilot.IgnoreSensors` lets the pilot see the truth while the brains still use sensors (the view cone follows the nose, which won't turn until there is a Facing brain).
+
 ### Rules
 
 - **Keep runtime state in `TState`.** Every asset (behaviour, translator, humaniser, filter) is shared by all AI ships, so serialized fields are tuning only. The pilot creates one `TState` per ship and keeps it, so reset it in `Enter` / `OnTargetChanged`. Use `NoState` when you need none.

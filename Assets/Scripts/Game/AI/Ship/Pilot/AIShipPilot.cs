@@ -25,6 +25,7 @@ namespace CQC.Game.AI.Ship
         [SerializeField] private ShipShooting shooting;
 
         private UtilityAgent m_Agent;
+        private IShipDecisionSource m_DecisionSource;
         private ShipPilot m_Pilot;
         private ShipControls m_Controls;
         private int m_ToggleFrame = -1;
@@ -37,6 +38,8 @@ namespace CQC.Game.AI.Ship
         private void Awake()
         {
             m_Agent = GetComponent<UtilityAgent>();
+            // Optional: something on this object that decides channels instead of the brains (tuning tools).
+            TryGetComponent(out m_DecisionSource);
             if (movement == null)
                 movement = FindOnShip<ShipMovement>();
             if (controller == null)
@@ -129,6 +132,12 @@ namespace CQC.Game.AI.Ship
 
         private void Feed(ShipChannel channel)
         {
+            if (m_DecisionSource != null && m_DecisionSource.TryGetDecision(channel, out BrainDecision forced))
+            {
+                m_Pilot.SetDecision(channel, forced);
+                return;
+            }
+
             UtilityBrainId id = profile.GetBinding(channel).brain;
             IUtilityBrain brain = id != null ? m_Agent.GetBrain(id) : null;
             m_Pilot.SetDecision(channel, brain != null ? brain.Current : BrainDecision.None);

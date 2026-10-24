@@ -4,7 +4,9 @@
   "references": [
     "CQC.Game.AI.Utility.Difficulty",
     "CQC.Game.AI.Ship",
+    "CQC.Game.AI.Ship.Implementations",
     "CQC.Game.AI.Utility",
+    "CQC.Game.AI.Utility.Curves",
     "CQC.Game.Ship",
     "GUID:546aa8e398a6ec84e9f32fc41688bbc2"
   ],

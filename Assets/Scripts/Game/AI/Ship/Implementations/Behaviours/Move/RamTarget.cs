@@ -7,15 +7,18 @@ namespace CQC.Game.AI.Ship.Implementations
     /// Target Health and Own Health values).
     /// </summary>
     [CreateAssetMenu(menuName = "CQC/AI/Ship/Move/Ram Target", order = -824)]
-    public sealed class RamTarget : ShipMoveBehaviour<RamTarget.State>
+    public sealed class RamTarget : ShipTargetMoveBehaviour<NoState>
     {
-        /// <summary>Per-ship runtime values.</summary>
-        public sealed class State
-        {
-        }
+        [Tooltip("Aim this many seconds ahead of the target so a moving one doesn't slip past.")]
+        [SerializeField, Min(0f)] private float leadSeconds = 0.3f;
 
-        protected override void Tick(in ShipPilotContext ctx, State s, ref MoveIntent move)
+        protected override void Tick(in ShipPilotContext ctx, NoState state, in ShipSnapshot target, ref MoveIntent move)
         {
+            Vector2 impactPoint = TargetPrediction.PositionIn(in target, leadSeconds);
+            Vector2 charge = Steering.Direction(ctx.Self.Position, impactPoint, ctx.Self.Forward);
+
+            // Fly rather than GoTo: no slowing down on arrival.
+            move.Fly(charge * ctx.Kinematics.TopSpeed, 1f);
         }
     }
 }
