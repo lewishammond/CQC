@@ -15,7 +15,7 @@ namespace CQC.Game.Match
     public sealed class ShipDeathReporter : IDisposable
     {
         private readonly MatchContext m_Match;
-        private readonly Dictionary<ShipMovement, Watch> m_Watches = new();
+        private readonly Dictionary<ShipMovement, ShipWatch> m_Watches = new();
 
         public ShipDeathReporter(MatchContext match)
         {
@@ -50,7 +50,7 @@ namespace CQC.Game.Match
             if (health == null)
                 return;
 
-            m_Watches.Add(ship, new Watch(this, ship.gameObject, health));
+            m_Watches.Add(ship, new ShipWatch(this, ship.gameObject, health));
         }
 
         private void Unwatch(ShipMovement ship)
@@ -93,13 +93,13 @@ namespace CQC.Game.Match
                     new BotScoreable($"Bot {shipId - ShipOwner.FirstNonPlayerId + 1}", Superficial35Palette.Cyan));
         }
 
-        private sealed class Watch
+        private sealed class ShipWatch
         {
             private readonly ShipDeathReporter m_Reporter;
             private readonly GameObject m_Ship;
             private readonly ShipHealth m_Health;
 
-            public Watch(ShipDeathReporter reporter, GameObject ship, ShipHealth health)
+            public ShipWatch(ShipDeathReporter reporter, GameObject ship, ShipHealth health)
             {
                 m_Reporter = reporter;
                 m_Ship = ship;

@@ -62,6 +62,15 @@ namespace CQC.Game.Loading
 
             gameMode.ApplyRuleOverrides(loadingParams.RuleOverrides);
 
+            // The match context must live in the level scene: made on demand it would land in this loading scene,
+            // which unloads when loading completes and takes the rules' subscriptions with it.
+            if (!MatchContext.HasInstance)
+            {
+                var contextObject = new GameObject(nameof(MatchContext));
+                SceneManager.MoveGameObjectToScene(contextObject, loadingParams.Map.Scene.LoadedScene);
+                contextObject.AddComponent<MatchContext>();
+            }
+
             if (!await SpawnPlayerShipsAsync(loadingParams, loadingParams.Map.Scene.LoadedScene, gameMode.SpawnBehaviour))
                 return;
 

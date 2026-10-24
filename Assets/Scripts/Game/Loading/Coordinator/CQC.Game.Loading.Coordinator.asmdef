@@ -4,6 +4,7 @@
   "references": [
         "CQC.Game.GameModes.Implementations",
     "CQC.Game.GameModes.Rules",
+    "CQC.Game.GameModes.MatchContext",
     "CQC.Game.Match",
     "CQC.Game.MatchSpawning",
     "CQC.Game.Utils.Singleton",

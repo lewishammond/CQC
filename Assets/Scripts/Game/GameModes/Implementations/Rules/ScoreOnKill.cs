@@ -8,7 +8,7 @@ namespace CQC.Game.GameModes.Modes.Rules
     public sealed class ScoreOnKill : IMatchRule
     {
         [SerializeField] private int killPoints = 1;
-        [SerializeField] private int suicidePoints = -1;
+        [SerializeField] private int suicidePoints = 0;
 
         [NonSerialized] private IntScoreboard m_Scores;
         [NonSerialized] private MatchContext m_Match;
@@ -17,8 +17,7 @@ namespace CQC.Game.GameModes.Modes.Rules
         {
             m_Scores = ctx.GetScoreboard<IntScoreboard>();
             m_Match = ctx.Match;
-            m_Match.ShipKilled += OnShipKilled;
-        }
+            m_Match.ShipKilled += OnShipKilled;        }
 
         public void Unbind(MatchRuleContext ctx)
         {

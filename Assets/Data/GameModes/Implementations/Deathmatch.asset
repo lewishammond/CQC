@@ -16,6 +16,7 @@ MonoBehaviour:
     rules:
     - rid: 2003796436641907371
     - rid: 2003796436641907372
+    - rid: 2003796732908929316
   references:
     version: 2
     RefIds:
@@ -53,3 +54,8 @@ MonoBehaviour:
           m_FallbackState: 0
           m_WaitForCompletion: 0
           m_LocalVariables: []
+    - rid: 2003796732908929316
+      type: {class: ScoreOnKill, ns: CQC.Game.GameModes.Modes.Rules, asm: CQC.Game.GameModes.Modes.Rules}
+      data:
+        killPoints: 1
+        suicidePoints: 0

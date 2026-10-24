@@ -23,6 +23,7 @@ namespace CQC.Game.Ship
             m_DebugItems.Add(DM.Add(branch + "Big Hit (35%)", _ => DebugHitFraction(0.35f, false)));
             m_DebugItems.Add(DM.Add(branch + "Combo (4 quick hits)", _ => StartCoroutine(DebugCombo())));
             m_DebugItems.Add(DM.Add(branch + "Critical Crash", _ => DebugHitFraction(1f, true)));
+            m_DebugItems.Add(DM.Add(branch + "Kill", _ => DebugHitFraction(1f, true)));
             m_DebugItems.Add(DM.Add(branch + "Heal To Full", _ => ResetHealth()));
         }
 
