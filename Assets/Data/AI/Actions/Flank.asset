@@ -12,3 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8513b5eec61444fdaf41e3234ac6e235, type: 3}
   m_Name: Flank
   m_EditorClassIdentifier: CQC.Game.AI.Ship.Implementations::CQC.Game.AI.Ship.Implementations.FlankTarget
+  stance: 1
+  tailDistance: 7
+  gunArcHalfAngle: 40
+  swingWidth: 10
+  arriveRadius: 1.5

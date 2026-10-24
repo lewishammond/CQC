@@ -5,8 +5,8 @@ namespace CQC.Game.AI.Ship.Implementations
 {
     /// <summary>
     /// Flies the move intent like a tidy pilot: cruises toward the point, starts braking just early enough to stop at the
-    /// arrive radius, and steers out unwanted sideways slide. Aim and trigger are passed straight through; working out
-    /// where to point and when to shoot is the Facing and Trigger behaviours' job.
+    /// arrive radius, and steers out unwanted sideways slide. Writes the move stick only; pair it with
+    /// <see cref="AimTranslator"/> for the aim stick and trigger.
     /// </summary>
     [CreateAssetMenu(menuName = "CQC/AI/Ship/Translators/Arrive", order = -830)]
     public sealed class ArriveTranslator : ShipIntentTranslator<NoState>
@@ -26,13 +26,7 @@ namespace CQC.Game.AI.Ship.Implementations
         protected override void Translate(in ShipPilotContext ctx, NoState state, ref ShipControls controls)
         {
             ShipIntent intent = ctx.Intent;
-
             controls.Move = MoveStick(in ctx, in intent.Move);
-
-            Vector2 aim = intent.Facing.DirectionFrom(ctx.Self.Position);
-            controls.Aim = Steering.SafeNormalize(aim);
-
-            controls.PrimaryFire = intent.Trigger.WantsFire;
         }
 
         private Vector2 MoveStick(in ShipPilotContext ctx, in MoveIntent move)

@@ -121,7 +121,7 @@ namespace CQC.Game.UI.DamageNumbers
                 Release(number);
             foreach (var spark in m_Sparks)
             {
-                if (spark != null)
+                if (spark?.Shape != null)
                     spark.Shape.enabled = false;
             }
         }
@@ -288,7 +288,9 @@ namespace CQC.Game.UI.DamageNumbers
             if (number == null)
                 return;
             number.Alive = false;
-            number.Root.SetActive(false);
+            // The pool root lives outside the ship, so on scene unload it can be destroyed before this OnDisable runs.
+            if (number.Root != null)
+                number.Root.SetActive(false);
         }
 
         // The impact: sparks and a cross flash on every hit; rings and light for Accent and lethal hits.

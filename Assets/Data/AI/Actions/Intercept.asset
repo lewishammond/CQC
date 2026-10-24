@@ -12,3 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 50cd11294ecc41b892033d0c0b8f48f4, type: 3}
   m_Name: Intercept
   m_EditorClassIdentifier: CQC.Game.AI.Ship.Implementations::CQC.Game.AI.Ship.Implementations.InterceptTarget
+  stance: 1
+  maxLeadSeconds: 1.5
+  arriveRadius: 2

@@ -198,7 +198,7 @@ namespace CQC.Game.AI.Ship.Preview
                 baseProfile.GetBinding(ShipChannel.Move),
                 baseProfile.GetBinding(ShipChannel.Facing),
                 baseProfile.GetBinding(ShipChannel.Trigger),
-                baseProfile.Translator,
+                baseProfile.Translators,
                 Enabled(perceptionFilters, m_FilterOn),
                 Enabled(humanisers, m_HumaniserOn));
             m_RuntimeProfile.name = baseProfile.name + " (preview)";

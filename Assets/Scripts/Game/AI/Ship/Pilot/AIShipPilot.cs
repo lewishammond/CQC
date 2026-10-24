@@ -80,8 +80,8 @@ namespace CQC.Game.AI.Ship
                 return;
             }
 
-            if (profile.Translator == null)
-                Debug.LogWarning($"{nameof(AIShipPilot)} on {name}: {profile.name} has no translator, so the ship won't move.", this);
+            if (profile.Translators == null || profile.Translators.Length == 0)
+                Debug.LogWarning($"{nameof(AIShipPilot)} on {name}: {profile.name} has no translators, so the ship won't move.", this);
 
             uint pilotSeed = seed != 0 ? seed : (uint)Random.Range(1, int.MaxValue);
             // Strip Unity's fake-null so the pipeline's Armament is a real null for unarmed ships.

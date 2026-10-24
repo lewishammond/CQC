@@ -12,3 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a94ef236c9bf4671aacc4d603a7fdfbb, type: 3}
   m_Name: HoldRange
   m_EditorClassIdentifier: CQC.Game.AI.Ship.Implementations::CQC.Game.AI.Ship.Implementations.HoldRange
+  stance: 1
+  preferredRange: 12
+  tolerance: 2

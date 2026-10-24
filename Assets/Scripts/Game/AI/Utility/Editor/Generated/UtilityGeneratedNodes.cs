@@ -9,6 +9,13 @@ using Unity.GraphToolkit.Editor;
 
 namespace CQC.Game.AI.Utility.Editor.Generated
 {
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Perception", UtilityAIGraphStyles.PerTargetIcon, "Distance In Weapon Range")]
+    public sealed class Value_CQC_Game_AI_Ship_Implementations_DistanceInWeaponRange : ValueNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Implementations.DistanceInWeaponRange, CQC.Game.AI.Ship.Implementations";
+        public override string RuntimeTooltip => "Distance to the target ÷ our primary weapon's range (below 1 = in range).";
+    }
+
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Perception", UtilityAIGraphStyles.PerTargetIcon, "Distance From Us")]
     public sealed class Value_CQC_Game_AI_Ship_Implementations_DistanceToTarget : ValueNode
     {
@@ -28,6 +35,13 @@ namespace CQC.Game.AI.Utility.Editor.Generated
     {
         public override string RuntimeTypeName => "CQC.Game.AI.Ship.Implementations.HeadingToUs, CQC.Game.AI.Ship.Implementations";
         public override string RuntimeTooltip => "Angle between the target's heading and the direction to us (0 = towards us, 180 = away).";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Move", UtilityAIGraphStyles.ValueIcon, "Move Urgency")]
+    public sealed class Value_CQC_Game_AI_Ship_Implementations_MoveUrgency : ValueNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Implementations.MoveUrgency, CQC.Game.AI.Ship.Implementations";
+        public override string RuntimeTooltip => "How hard the current movement wants to go (0 = lazy, 1 = flat out).";
     }
 
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Self", UtilityAIGraphStyles.ValueIcon, "Own Health")]
@@ -65,6 +79,13 @@ namespace CQC.Game.AI.Utility.Editor.Generated
         public override string RuntimeTooltip => "Speed of the target (not relative to us).";
     }
 
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Move", UtilityAIGraphStyles.ValueIcon, "Turn Needed")]
+    public sealed class Value_CQC_Game_AI_Ship_Implementations_TurnNeeded : ValueNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Implementations.TurnNeeded, CQC.Game.AI.Ship.Implementations";
+        public override string RuntimeTooltip => "Degrees between our travel and where the movement wants to go.";
+    }
+
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Self", UtilityAIGraphStyles.ValueIcon, "Wall Distance")]
     public sealed class Value_CQC_Game_AI_Ship_Implementations_WallDistance : ValueNode
     {
@@ -77,6 +98,13 @@ namespace CQC.Game.AI.Utility.Editor.Generated
     {
         public override string RuntimeTypeName => "CQC.Game.AI.Ship.Implementations.HasContact, CQC.Game.AI.Ship.Implementations";
         public override string RuntimeTooltip => "This AI knows about at least one ship.";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Preconditions/Ship/Move", UtilityAIGraphStyles.PreconditionIcon, "Move Stance Is")]
+    public sealed class Precondition_CQC_Game_AI_Ship_Implementations_MoveStanceIs : PreconditionNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Implementations.MoveStanceIs, CQC.Game.AI.Ship.Implementations";
+        public override string RuntimeTooltip => "The running Move behaviour is attacking, evading or travelling.";
     }
 
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Preconditions/Ship/Perception", UtilityAIGraphStyles.PerTargetIcon, "Target Visible")]

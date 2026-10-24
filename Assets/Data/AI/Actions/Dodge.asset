@@ -12,3 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 13d80a0ec918413b9936bc6d8aa07128, type: 3}
   m_Name: Dodge
   m_EditorClassIdentifier: CQC.Game.AI.Ship.Implementations::CQC.Game.AI.Ship.Implementations.DodgeFire
+  stance: 2
+  minBurstSeconds: 0.35
+  maxBurstSeconds: 0.8
+  switchChance: 0.7
+  keepClosing: 0.2

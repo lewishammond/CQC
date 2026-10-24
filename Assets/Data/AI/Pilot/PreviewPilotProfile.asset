@@ -16,16 +16,21 @@ MonoBehaviour:
     brain: {fileID: 11400000, guid: 75c27f9f9f524a04f901c3f9e06452b4, type: 2}
     fallback: {fileID: 11400000, guid: d2485b0c43e746e2b05a19e596934272, type: 2}
   facing:
-    brain: {fileID: 0}
-    fallback: {fileID: 0}
+    brain: {fileID: 11400000, guid: 7091606ffc6d1484db439d60ebe5ba31, type: 2}
+    fallback: {fileID: 11400000, guid: f798e4b1bf9cbda48b5590a1b3840fce, type: 2}
   trigger:
     brain: {fileID: 0}
     fallback: {fileID: 0}
   perception:
   - {fileID: 11400000, guid: c96a24f97edd0a54f82219a340a72594, type: 2}
-  translator: {fileID: 11400000, guid: 2e7c4c9a2d111ee41a6f857407451b47, type: 2}
+  translators:
+  - {fileID: 11400000, guid: 2e7c4c9a2d111ee41a6f857407451b47, type: 2}
+  - {fileID: 11400000, guid: 1f70eae19ec54d6448913f36292e758d, type: 2}
   humanisers:
   - {fileID: 11400000, guid: ad08e7e8c39929a4681f90b1f3f3f2bf, type: 2}
   - {fileID: 11400000, guid: 6a0d23f64bdf90f4bbe217656174ebbf, type: 2}
   - {fileID: 11400000, guid: 0799b5a62c7ca1c4282d78a0415d4838, type: 2}
   - {fileID: 11400000, guid: c1334fb9c40937340876ac3f4bf904da, type: 2}
+  - {fileID: 11400000, guid: 9d5c1983d6477004b826a300cbed797a, type: 2}
+  - {fileID: 11400000, guid: e6bde4715facac54f91e8acef8b5d49e, type: 2}
+  - {fileID: 11400000, guid: b5ffe6479b6e6d14ba657fe57bb29a29, type: 2}

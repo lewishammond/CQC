@@ -31,14 +31,14 @@ namespace CQC.Game.AI.Ship
         [Tooltip("Run in order on each channel's target before behaviours see it (reaction delay, late noticing).")]
         [SerializeField] private ShipPerceptionFilter[] perception = Array.Empty<ShipPerceptionFilter>();
 
-        [Tooltip("Turns intent into stick input. Required.")]
-        [SerializeField] private ShipIntentTranslator translator;
+        [Tooltip("Turn intent into stick input, in order; each writes its own part (move stick, aim, trigger). At least one required.")]
+        [SerializeField] private ShipIntentTranslator[] translators = Array.Empty<ShipIntentTranslator>();
 
         [Tooltip("Run in order on the translator's output (aim wander, sloppy sticks, trigger discipline).")]
         [SerializeField] private ShipHumaniser[] humanisers = Array.Empty<ShipHumaniser>();
 
         public ShipPerceptionFilter[] Perception => perception;
-        public ShipIntentTranslator Translator => translator;
+        public ShipIntentTranslator[] Translators => translators;
         public ShipHumaniser[] Humanisers => humanisers;
 
         public ChannelBinding GetBinding(ShipChannel channel) => channel switch
@@ -50,14 +50,14 @@ namespace CQC.Game.AI.Ship
 
         /// <summary>Builds a profile in code (tests, tools).</summary>
         public static ShipPilotProfile Create(ChannelBinding moveBinding, ChannelBinding facingBinding,
-            ChannelBinding triggerBinding, ShipIntentTranslator intentTranslator,
+            ChannelBinding triggerBinding, ShipIntentTranslator[] intentTranslators,
             ShipPerceptionFilter[] perceptionFilters = null, ShipHumaniser[] humaniserStages = null)
         {
             var profile = CreateInstance<ShipPilotProfile>();
             profile.move = moveBinding;
             profile.facing = facingBinding;
             profile.trigger = triggerBinding;
-            profile.translator = intentTranslator;
+            profile.translators = intentTranslators ?? Array.Empty<ShipIntentTranslator>();
             profile.perception = perceptionFilters ?? Array.Empty<ShipPerceptionFilter>();
             profile.humanisers = humaniserStages ?? Array.Empty<ShipHumaniser>();
             return profile;

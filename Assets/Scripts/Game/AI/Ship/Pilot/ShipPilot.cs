@@ -49,7 +49,7 @@ namespace CQC.Game.AI.Ship
         private readonly ITrackable m_SelfTrackable;
         private readonly Channel[] m_Channels = new Channel[k_ChannelCount];
         private readonly Dictionary<ShipBehaviour, object> m_BehaviourStates = new();
-        private readonly object m_TranslatorState;
+        private readonly object[] m_TranslatorStates;
         private readonly object[] m_HumaniserStates;
         private readonly Dictionary<Object, ITrackable> m_Resolved = new();
         private readonly HashSet<UtilityActionId> m_Warned = new();
@@ -83,7 +83,10 @@ namespace CQC.Game.AI.Ship
                 m_Channels[i] = channel;
             }
 
-            m_TranslatorState = profile.Translator != null ? profile.Translator.CreateStateObject() : null;
+            ShipIntentTranslator[] translators = profile.Translators ?? System.Array.Empty<ShipIntentTranslator>();
+            m_TranslatorStates = new object[translators.Length];
+            for (int t = 0; t < translators.Length; t++)
+                m_TranslatorStates[t] = translators[t] != null ? translators[t].CreateStateObject() : null;
 
             ShipHumaniser[] humanisers = profile.Humanisers ?? System.Array.Empty<ShipHumaniser>();
             m_HumaniserStates = new object[humanisers.Length];
@@ -165,8 +168,15 @@ namespace CQC.Game.AI.Ship
 
             ShipPilotContext context = CreateContext(PrimaryTarget(), BrainDecision.None, ShipChannel.Move);
             var controls = ShipControls.None;
-            if (m_Profile.Translator != null)
-                m_Profile.Translator.TranslateInternal(in context, m_TranslatorState, ref controls);
+            ShipIntentTranslator[] translators = m_Profile.Translators;
+            if (translators != null)
+            {
+                for (int t = 0; t < translators.Length; t++)
+                {
+                    if (translators[t] != null)
+                        translators[t].TranslateInternal(in context, m_TranslatorStates[t], ref controls);
+                }
+            }
             controls.Move = Vector2.ClampMagnitude(controls.Move, 1f);
             m_Translated = controls;
 

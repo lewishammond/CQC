@@ -13,6 +13,9 @@ namespace CQC.Game.Weapons
         /// <summary>World direction shots leave in.</summary>
         public virtual Vector2 FireDirection => transform.right;
 
+        /// <summary>World position shots start from.</summary>
+        public virtual Vector2 MuzzlePosition => transform.position;
+
         public virtual void PrimaryFireStarted() { }
 
         public virtual void PrimaryFirePerformed() { }

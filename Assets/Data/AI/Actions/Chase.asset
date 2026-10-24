@@ -12,3 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a46202a1a0d7449459b1897e850e0c69, type: 3}
   m_Name: Chase
   m_EditorClassIdentifier: CQC.Game.AI.Ship.Implementations::CQC.Game.AI.Ship.Implementations.ChaseTarget
+  stance: 1
+  followDistance: 6
+  urgency: 1

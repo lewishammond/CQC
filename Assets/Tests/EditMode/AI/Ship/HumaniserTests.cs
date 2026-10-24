@@ -70,7 +70,7 @@ namespace CQC.Game.AI.Ship.Tests
                 new ShipPilotProfile.ChannelBinding { fallback = Make<FlyDirection>("Fly") },
                 new ShipPilotProfile.ChannelBinding { fallback = face },
                 new ShipPilotProfile.ChannelBinding { fallback = Make<AlwaysFire>("Fire") },
-                Make<DirectTranslator>("Direct"), null, AllHumanisers());
+                Translators(Make<DirectTranslator>("Direct")), null, AllHumanisers());
             Created.Add(profile);
             var pilot = new ShipPilot(profile, null, Self, new FakeKinematics(), null, 1) { SkillOverride = 0f };
             pilot.SetDecision(ShipChannel.Facing, BrainDecision.None);

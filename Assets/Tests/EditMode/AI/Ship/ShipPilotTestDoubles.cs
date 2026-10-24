@@ -50,9 +50,9 @@ namespace CQC.Game.AI.Ship.Tests
     /// <summary>Records lifecycle calls and moves to the perceived target.</summary>
     public sealed class RecordingMove : ShipMoveBehaviour<CountingState>
     {
-        public CallLog Log;
-        public CountingState LastState;
-        public ShipPilotContext LastContext;
+        [System.NonSerialized] public CallLog Log;
+        [System.NonSerialized] public CountingState LastState;
+        [System.NonSerialized] public ShipPilotContext LastContext;
 
         protected override void Enter(in ShipPilotContext context, CountingState state)
         {
@@ -90,13 +90,37 @@ namespace CQC.Game.AI.Ship.Tests
     /// <summary>Faces wherever the move intent points, to prove Facing sees Move.</summary>
     public sealed class FaceMoveIntent : ShipFacingBehaviour<NoState>
     {
-        public MoveIntent SeenMove;
+        [System.NonSerialized] public MoveIntent SeenMove;
 
         protected override void Tick(in ShipPilotContext context, NoState state, ref FacingIntent facing)
         {
             SeenMove = context.Intent.Move;
             facing.LookAt(context.Intent.Move.Point);
         }
+    }
+
+    /// <summary>Faces whatever direction the test sets.</summary>
+    public sealed class FaceDirection : ShipFacingBehaviour<NoState>
+    {
+        public Vector2 Direction = Vector2.up;
+        public float Tolerance;
+
+        protected override void Tick(in ShipPilotContext context, NoState state, ref FacingIntent facing) =>
+            facing.Face(Direction, Tolerance);
+    }
+
+    /// <summary>Guns with fixed facts the test sets.</summary>
+    public sealed class FakeArmament : IShipArmament
+    {
+        public float Speed = 50f;
+        public float Lifetime = 2f;
+        public Vector2 Barrel = Vector2.up;
+        public Vector2 Muzzle;
+
+        public float PrimaryProjectileSpeed => Speed;
+        public float PrimaryProjectileLifetime => Lifetime;
+        public Vector2 PrimaryFireDirection => Barrel;
+        public Vector2 PrimaryMuzzlePosition => Muzzle;
     }
 
     public sealed class AlwaysFire : ShipTriggerBehaviour<NoState>
@@ -124,10 +148,10 @@ namespace CQC.Game.AI.Ship.Tests
     /// <summary>Adds a fixed offset to aim and logs what it received.</summary>
     public sealed class OffsetHumaniser : ShipHumaniser<NoState>
     {
-        public CallLog Log;
+        [System.NonSerialized] public CallLog Log;
         public Vector2 Offset;
-        public ShipControls Received;
-        public ShipControls Translated;
+        [System.NonSerialized] public ShipControls Received;
+        [System.NonSerialized] public ShipControls Translated;
 
         protected override void Apply(in ShipPilotContext context, NoState state, in ShipControls translated, ref ShipControls controls)
         {
@@ -142,7 +166,7 @@ namespace CQC.Game.AI.Ship.Tests
     public sealed class ShiftPerception : ShipPerceptionFilter<CountingState>
     {
         public Vector2 Shift;
-        public CountingState LastState;
+        [System.NonSerialized] public CountingState LastState;
 
         protected override void OnTargetChanged(in ShipPilotContext context, CountingState state)
         {

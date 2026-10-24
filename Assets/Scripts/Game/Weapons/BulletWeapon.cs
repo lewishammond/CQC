@@ -30,6 +30,9 @@ namespace CQC.Game.Weapons
         // Bullets fly along the launch point's +X (see Bullet.StartFire).
         public override Vector2 FireDirection => launchTransform != null ? launchTransform.right : transform.right;
 
+        // Bullets spawn at the launch point (see Bullet.StartFire).
+        public override Vector2 MuzzlePosition => launchTransform != null ? launchTransform.position : transform.position;
+
         private void Awake()
         {
             ownerPose = GetComponentInParent<PhysicsPose>();

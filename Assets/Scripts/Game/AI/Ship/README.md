@@ -27,8 +27,8 @@ flowchart TD
         Decision["Per channel: BrainDecision<br/>= behaviour asset + target"]
         Filters["Perception filters<br/>ReactionDelay…<br/>(target seen late / noisy)"]
         Behaviours["Behaviours<br/>Move → Facing → Trigger<br/>write ShipIntent"]
-        Translator["Translator<br/>ArriveTranslator<br/>(intent → clean sticks)"]
-        Humanisers["Humanisers<br/>StickLatency → StickSpring →<br/>StickWander → SloppyThrottle"]
+        Translator["Translators<br/>ArriveTranslator (move) → AimTranslator (aim, trigger)<br/>(intent → clean sticks)"]
+        Humanisers["Humanisers<br/>StickLatency → StickSpring → StickWander → SloppyThrottle →<br/>AimLatency → AimOvershoot → AimWander"]
         Decision --> Filters --> Behaviours --> Translator --> Humanisers
     end
 
@@ -48,8 +48,8 @@ flowchart TD
 
 - **Decide** runs in `Update` on each brain's own interval; **Fly** runs every fixed step, so a decision lasts until the brain changes its mind.
 - Each channel's target is what the AI **perceives**: live while the sensors see it, frozen at the last sighting while remembered, unknown after that. Filters then make that view late or noisy.
-- Behaviours only say *where* (`GoTo` / `Fly`); the translator decides *how hard to push*; humanisers make the push human. Skill only reaches the last two stages, so a behaviour plays the same at every difficulty and only the execution gets sloppier.
-- Facing and Trigger are separate brains; the translator passes their intent through untouched.
+- Behaviours only say *where* (`GoTo` / `Fly`); the translators decide *how hard to push*; humanisers make the push human. Skill mostly reaches the last two stages, so a behaviour plays the same at every difficulty and only the execution gets sloppier. (The one exception is lead judgement in `FaceTargetLead`: misjudging lead is a decision error, not a stick error.)
+- Facing and Trigger are separate brains. A profile runs a **list** of translators in order on the same controls, each owning its part: `ArriveTranslator` the move stick, `AimTranslator` the aim stick and trigger.
 
 ## Assemblies
 
@@ -69,7 +69,7 @@ Ship-side seams live in `CQC.Game.Ship`: `ShipControls`, `IShipControlSource`, `
 | Where to fly (chase behind a target, strafe orbit, flee…) | `Implementations/Behaviours/Move/` | `ShipMoveBehaviour<TState>` | `Tick(in ShipPilotContext ctx, TState s, ref MoveIntent move)`: call `move.GoTo(point, urgency, arriveRadius)` or `move.Fly(velocity)` |
 | Where to point (face target, face heading…) | `Implementations/Behaviours/Facing/` | `ShipFacingBehaviour<TState>` | `Tick(…, ref FacingIntent facing)`: call `facing.LookAt(point)` or `facing.Face(direction)`. `ctx.Intent.Move` is this tick's move intent. |
 | When to shoot | `Implementations/Behaviours/Trigger/` | `ShipTriggerBehaviour<TState>` | `Tick(…, ref TriggerIntent trigger)`: call `trigger.Fire(maxAimError)` or `trigger.Hold()` |
-| Intent → sticks (arrival, braking, lead) | `Implementations/Translators/` | `ShipIntentTranslator<TState>` | `Translate(in ctx, TState s, ref ShipControls controls)`: write `controls.Move`, `controls.Aim`, `controls.PrimaryFire` from `ctx.Intent` |
+| Intent → sticks (arrival, braking, aiming) | `Implementations/Translators/` | `ShipIntentTranslator<TState>` | `Translate(in ctx, TState s, ref ShipControls controls)`: write your part (`controls.Move`, or `controls.Aim` / `controls.PrimaryFire`) from `ctx.Intent`, leaving the rest to the profile's other translators |
 | Human feel (aim wander, overshoot, sloppy sticks, trigger discipline) | `Implementations/Humanisers/` | `ShipHumaniser<TState>` | `Apply(in ctx, TState s, in ShipControls translated, ref ShipControls controls)` |
 | Reaction delay, late noticing | `Implementations/Perception/` | `ShipPerceptionFilter<TState>` | `Perceive(in ctx, TState s, in ShipSnapshot truth, ref ShipSnapshot perceived)`; optional `OnTargetChanged` |
 | Graph inputs (distance to target, angle off nose…) | `Implementations/Values/` | `ShipValueProvider` / `ShipTargetValue` | `GetValue(brain, pilot)` / `GetValue(brain, pilot, in target)`; mark `[Serializable, UtilityValueProvider("Ship/…")]` |
@@ -85,7 +85,7 @@ Use these instead of re-deriving the maths in each behaviour:
 | Helper | For |
 |---|---|
 | `Steering` | Rotate, `SideOf` (signed amount left/right), left perpendicular, safe direction, orbit point, `IsZero` / `ZeroLength`. Degrees, 0 = +Y, CCW positive. |
-| `TargetPrediction` | Where a target will be, intercept point, angle off its nose, gun-arc check, tail point, `SideSign` (+1/-1). |
+| `TargetPrediction` | Where a target will be, intercept point, angle off its nose, gun-arc check, tail point, `SideSign` (+1/-1). `FiringSolution`: which way to fire so a shot hits, using the weapon's real facts (muzzle position, muzzle speed, lifetime, shots inheriting our velocity; bullets fly straight, with no damping or gravity). `NoseForFireDirection`: allows for a barrel that isn't on the nose. |
 | `WallProbe` | Raycast feelers: clear distance, clearest escape direction, push away from walls, nearest wall. Look up `FindOwnBody` once in `Enter`. |
 | `TimedHistory<T>` | Fixed-size "what was it N seconds ago" buffer (reaction delay, latency). No per-tick allocation. |
 | `SkillCurve` | `Falling()`: default `ResponseCurve` for "how sloppy at this skill" (1 at skill 0, 0 at skill 1). `IsOff(amount)`: skip the stage when the error is negligible. |
@@ -97,9 +97,12 @@ Use these instead of re-deriving the maths in each behaviour:
 
 ## What's implemented
 
-- **Translator** `ArriveTranslator`: cruise → brake in time to stop at the arrive radius → settle, correcting sideways slide and allowing for strafe/reverse efficiency. Facing and Trigger intent pass straight through (Facing is its own brain).
-- **Move behaviours** (all in `TestUtil.utilityai`): Chase, Intercept, Hold Range, Strafe, Flank, Flee, Ram, Dodge, Search Last Known, Avoid Walls, Wander. `WallDistance` value feeds Avoid Walls.
-- **Humanisers** (move stick only): `StickLatency`, `StickSpring` (lag + overshoot), `StickWander` (unsteady hand), `SloppyThrottle` (all-or-nothing push, favoured directions, attention lapses).
+- **Translators**: `ArriveTranslator` (move stick only): cruise → brake in time to stop at the arrive radius → settle, correcting sideways slide and allowing for strafe/reverse efficiency. `AimTranslator` (aim stick + trigger): aims along the Facing intent; while the wanted direction keeps sweeping round, it aims ahead by the nose's turn lag; inside the facing tolerance it holds the nose still. It pulls the trigger only while the nose is within the Trigger behaviour's `MaxAimError`, widened at low skill (spray).
+- **Move behaviours** (all in `TestUtil.utilityai`): Chase, Intercept, Hold Range, Strafe, Flank, Flee, Ram, Dodge, Search Last Known, Avoid Walls, Wander. `WallDistance` value feeds Avoid Walls. Each Move asset has a **stance** (`MoveStance`: Attack, Evade, Travel) so other brains can react to what movement is for without knowing each behaviour.
+- **Facing behaviours**: `FaceTargetLead` (Face Target): points the **barrel** at the firing solution on the Facing target; out of range or unarmed, it points straight at the target. Weaker pilots misjudge lead for a few seconds at a time (`leadErrorBySkill`). `FaceTravelDirection` (Face Travel): points where the Move intent wants to go (move point or wanted velocity), else along the drift.
+- **Facing brain** (`FacingBrain` in `TestUtil.utilityai`): *Aim: attacking* (stance Attack → Face Target, each visible contact, favouring targets in weapon range); *Aim: covering retreat* (stance Evade, target close and pointing at us → Face Target; weight By Difficulty: Easy 0.6, Default 1.3, Hard 1.6); *Face travel: fast* (not attacking, Move Urgency high); *Face travel: hard turn* (not attacking, Turn Needed high); *Face travel: wander* (stance Travel). The profile's facing fallback is Face Travel.
+- **Graph nodes**: `Move Stance Is` (precondition, with Not), `Move Urgency`, `Turn Needed`, `Distance In Weapon Range` (distance ÷ the weapon's real range).
+- **Humanisers**: move stick: `StickLatency`, `StickSpring` (lag + overshoot), `StickWander` (unsteady hand), `SloppyThrottle` (all-or-nothing push, favoured directions, attention lapses). Aim stick: `AimLatency` (late onto targets), `AimOvershoot` (big flicks swing past), `AimWander` (shots scatter; steadier when fine-tracking).
 - **Perception filter** `ReactionDelay`: sees the target as it was a moment ago.
 - Assets: `Assets/Data/AI/Pilot/` (profile, translator), `Humanisers/`, `Perception/`.
 
@@ -107,7 +110,7 @@ Use these instead of re-deriving the maths in each behaviour:
 
 Open it and press Play. An AI ship and a target ship in a walled arena; the overlay (F1) lets you force any Move behaviour or let the brain decide, switch difficulty or override skill, turn humanisers and filters on/off, pick a target pattern or fly the target yourself (keyboard/gamepad), change time scale, pause (F2), step (F3) and reset (F5). Time controls are their own `PreviewTimeControls` component; `AIPreviewDirector` handles the AI settings. Game-view lines show the move goal, clean vs humanised stick, perceived target and both paths. "Edit" buttons select the asset; edits made in Play Mode are kept.
 
-`IShipDecisionSource` (on the AI ship) is how the preview forces behaviours: when present and returning true, it decides that channel instead of the brain. `ShipPilot.IgnoreSensors` lets the pilot see the truth while the brains still use sensors (the view cone follows the nose, which won't turn until there is a Facing brain).
+`IShipDecisionSource` (on the AI ship) is how the preview forces behaviours: when present and returning true, it decides that channel instead of the brain. The preview forces Move only; Facing always comes from the Facing brain, which reacts to the forced Move behaviour's stance. `ShipPilot.IgnoreSensors` lets the pilot see the truth while the brains still use sensors (the view cone follows the nose).
 
 ### Rules
 
@@ -116,7 +119,7 @@ Open it and press Play. An AI ship and a target ship in a walled arena; the over
 - **Don't allocate per tick.** Allocate in `TState`'s constructor.
 - **Tune by difficulty** with `ctx.Difficulty`. A `ResponseCurve` field gives you the curve editor for "error vs skill".
 - **Read the world the way the AI sees it.** Use `ctx.Target.Perceived` for the target and `ctx.Self` for your own ship (always true). Handling limits are in `ctx.Kinematics`; muzzle speed and fire direction are in `ctx.Armament` (null when the ship is unarmed).
-- **Need data that isn't exposed?** Add a getter to `IShipKinematics` / `ITrackable` / `IShipArmament`. Don't reach into ship internals.
+- **Need data that isn't exposed?** Add a getter to `IShipKinematics` / `ITrackable` / `IShipArmament`. Don't reach into ship internals. (`IShipArmament` has the primary weapon's muzzle speed, lifetime, range, fire direction and muzzle position, read live from the weapon.)
 
 ### Skeleton
 
@@ -144,7 +147,7 @@ namespace CQC.Game.AI.Ship.Implementations
 
 1. Create a `ShipPilotProfile` (`Create > CQC > AI > Ship Pilot Profile`):
    - Bind one brain per channel, e.g. Movement → Move, Aim → Facing, Shoot → Trigger. Each channel takes an optional fallback behaviour.
-   - Set the translator, perception filters and humanisers. Lists run in order.
+   - Set the translators (e.g. Arrive, then Aim), perception filters and humanisers. Lists run in order.
 2. Create behaviour assets from your classes and pick them on Utility nodes' **Action** ports, in the brain bound to the behaviour's channel. A utility's For Each target becomes `ctx.Target`.
 3. On the ship, add `UtilityAgent` (graph and difficulty) and `AIShipPilot` (profile and seed) to the same GameObject.
 4. Add `AIShipPilot` to `ShipActivation`'s **Controls** so it stops with the ship.

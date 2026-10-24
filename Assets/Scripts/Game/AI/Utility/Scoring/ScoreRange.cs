@@ -9,7 +9,11 @@ namespace CQC.Game.AI.Utility.Scoring
     /// </summary>
     public static class ScoreRange
     {
-        public static bool Contains(float score) => score >= 0f && score <= 1f;
+        // Smooth custom-point curves overshoot by a hair between keys; that is harmless once clamped, so only flag
+        // real excursions. Matches the editor's ResponseCurves.StaysInScoreRange check.
+        private const float Tolerance = 0.001f;
+
+        public static bool Contains(float score) => score >= -Tolerance && score <= 1f + Tolerance;
 
         [Conditional("UNITY_ASSERTIONS")]
         public static void Assert(float score, string node, string what)

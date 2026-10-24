@@ -12,3 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d00d6e99919e4573b22960261f821879, type: 3}
   m_Name: Ram
   m_EditorClassIdentifier: CQC.Game.AI.Ship.Implementations::CQC.Game.AI.Ship.Implementations.RamTarget
+  stance: 1
+  leadSeconds: 0.3

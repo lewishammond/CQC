@@ -1,5 +1,5 @@
 using CQC.Game.AI.Utility.Definitions;
-
+using UnityEngine;
 
 
 namespace CQC.Game.AI.Ship
@@ -53,9 +53,14 @@ namespace CQC.Game.AI.Ship
     }
 
     /// <summary>Decides where the ship flies. Write <see cref="MoveIntent"/> in <see cref="Tick(in ShipPilotContext, TState, ref MoveIntent)"/>.</summary>
-    public abstract class ShipMoveBehaviour<TState> : ShipBehaviour<TState> where TState : class, new()
+    public abstract class ShipMoveBehaviour<TState> : ShipBehaviour<TState>, IMoveStance where TState : class, new()
     {
+        [Tooltip("What this movement is for. The Facing brain reads it: Attack faces the target, Evade may turn to shoot back, Travel faces where it's going.")]
+        [SerializeField] private MoveStance stance = MoveStance.Travel;
+
         public sealed override ShipChannel Channel => ShipChannel.Move;
+
+        public MoveStance Stance => stance;
 
         protected abstract void Tick(in ShipPilotContext context, TState state, ref MoveIntent move);
 

@@ -12,3 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5ec6f6dec47d4c969c1a7fbd3dc85b28, type: 3}
   m_Name: Search
   m_EditorClassIdentifier: CQC.Game.AI.Ship.Implementations::CQC.Game.AI.Ship.Implementations.SearchLastKnown
+  stance: 0
+  sweepRadius: 10
+  sweepPoints: 6
+  arriveRadius: 2
+  urgency: 0.6

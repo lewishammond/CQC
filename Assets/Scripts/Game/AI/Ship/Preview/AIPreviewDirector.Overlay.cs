@@ -180,8 +180,15 @@ namespace CQC.Game.AI.Ship.Preview
                 GUILayout.EndHorizontal();
             }
 
-            ShipIntentTranslator translator = baseProfile != null ? baseProfile.Translator : null;
-            SelectAssetButton("Edit translator", translator);
+            ShipIntentTranslator[] translators = baseProfile != null ? baseProfile.Translators : null;
+            if (translators != null)
+            {
+                foreach (ShipIntentTranslator translator in translators)
+                {
+                    if (translator != null)
+                        SelectAssetButton("Edit " + translator.name, translator);
+                }
+            }
         }
 
         private void DrawPerceptionSection()

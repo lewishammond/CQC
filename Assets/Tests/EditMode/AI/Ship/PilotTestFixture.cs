@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using CQC.Game.AI.Ship.Implementations;
 using CQC.Game.AI.Utility.Runtime;
+using CQC.Game.Ship;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -45,10 +46,65 @@ namespace CQC.Game.AI.Ship.Tests
             IShipContactSource contacts = null)
         {
             ShipPilotProfile profile = ShipPilotProfile.Create(
-                new ShipPilotProfile.ChannelBinding { fallback = move }, default, default, translator, perception,
-                humanisers);
+                new ShipPilotProfile.ChannelBinding { fallback = move }, default, default, Translators(translator),
+                perception, humanisers);
             Created.Add(profile);
             return new ShipPilot(profile, null, Self, new FakeKinematics(), null, seed, contacts);
+        }
+
+        /// <summary>
+        /// A pilot that runs <paramref name="move"/>, <paramref name="facing"/> and <paramref name="trigger"/> as
+        /// fallbacks, with <paramref name="armament"/> as its guns. Every channel is started.
+        /// </summary>
+        protected ShipPilot FullPilot(ShipBehaviour move, ShipBehaviour facing, ShipBehaviour trigger,
+            ShipIntentTranslator[] translators, ShipHumaniser[] humanisers = null, IShipArmament armament = null,
+            uint seed = 7)
+        {
+            ShipPilotProfile profile = ShipPilotProfile.Create(
+                new ShipPilotProfile.ChannelBinding { fallback = move },
+                new ShipPilotProfile.ChannelBinding { fallback = facing },
+                new ShipPilotProfile.ChannelBinding { fallback = trigger },
+                translators, null, humanisers);
+            Created.Add(profile);
+            var pilot = new ShipPilot(profile, null, Self, new FakeKinematics(), armament, seed);
+
+            // Fallbacks start once their channel has had a decision.
+            pilot.SetDecision(ShipChannel.Facing, BrainDecision.None);
+            pilot.SetDecision(ShipChannel.Trigger, BrainDecision.None);
+            return pilot;
+        }
+
+        /// <summary>One fixed step with <paramref name="target"/> as the Move and Facing channels' target.</summary>
+        protected void StepFacing(ShipPilot pilot, Object target)
+        {
+            BrainDecision decision = target != null
+                ? new BrainDecision(0, 0, null, target, "test", 1f, -1, 0f, m_Time, 0, false)
+                : BrainDecision.None;
+            pilot.SetDecision(ShipChannel.Facing, decision);
+            Step(pilot, target);
+        }
+
+        protected static ShipIntentTranslator[] Translators(params ShipIntentTranslator[] translators)
+        {
+            // A single null argument arrives as a null array, not an array holding null.
+            if (translators == null)
+                return System.Array.Empty<ShipIntentTranslator>();
+
+            int count = 0;
+            foreach (ShipIntentTranslator translator in translators)
+            {
+                if (translator != null)
+                    count++;
+            }
+
+            var kept = new ShipIntentTranslator[count];
+            int next = 0;
+            foreach (ShipIntentTranslator translator in translators)
+            {
+                if (translator != null)
+                    kept[next++] = translator;
+            }
+            return kept;
         }
 
         /// <summary>One fixed step, with <paramref name="target"/> as the Move channel's target (or none).</summary>

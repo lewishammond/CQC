@@ -1,7 +1,4 @@
 using CQC.Game.AI.Ship.Implementations;
-using CQC.Game.AI.Utility.Difficulty;
-using CQC.Game.AI.Utility.Runtime;
-using CQC.Game.Ship;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -48,26 +45,17 @@ namespace CQC.Game.AI.Ship.Tests
         }
 
         [Test]
-        public void Translator_PassesFacingAndTriggerStraightThrough()
+        public void Translator_LeavesAimAndTriggerToTheAimTranslator()
         {
-            var face = Make<FaceMoveIntent>("Face");
-            var fire = Make<AlwaysFire>("Fire");
-            ShipPilotProfile profile = ShipPilotProfile.Create(
-                new ShipPilotProfile.ChannelBinding { fallback = Make<ChaseTarget>("Chase") },
-                new ShipPilotProfile.ChannelBinding { fallback = face },
-                new ShipPilotProfile.ChannelBinding { fallback = fire },
-                Make<ArriveTranslator>("Arrive"));
-            Created.Add(profile);
-            var pilot = new ShipPilot(profile, null, Self, new FakeKinematics(), null, 1);
+            ShipPilot pilot = FullPilot(Make<ChaseTarget>("Chase"), Make<FaceMoveIntent>("Face"),
+                Make<AlwaysFire>("Fire"), Translators(Make<ArriveTranslator>("Arrive")));
             Target.At = new Vector2(30f, 0f);
 
-            // Fallbacks start once their channel has had a decision.
-            pilot.SetDecision(ShipChannel.Facing, BrainDecision.None);
-            pilot.SetDecision(ShipChannel.Trigger, BrainDecision.None);
             Step(pilot, Target);
 
-            Assert.That(pilot.Translated.PrimaryFire, Is.True);
-            Assert.That(pilot.Translated.Aim.magnitude, Is.EqualTo(1f).Within(0.001f));
+            Assert.That(pilot.Translated.Move, Is.Not.EqualTo(Vector2.zero));
+            Assert.That(pilot.Translated.Aim, Is.EqualTo(Vector2.zero));
+            Assert.That(pilot.Translated.PrimaryFire, Is.False);
         }
     }
 }

@@ -13,5 +13,11 @@ namespace CQC.Game.Ship
 
         /// <summary>World direction primary shots leave the ship (the barrel, not necessarily the nose).</summary>
         Vector2 PrimaryFireDirection { get; }
+
+        /// <summary>World position primary shots start from (the muzzle, not necessarily the ship's centre).</summary>
+        Vector2 PrimaryMuzzlePosition { get; }
+
+        /// <summary>How far a primary shot travels relative to the shooter before it expires, metres. 0 = none.</summary>
+        float PrimaryRange => PrimaryProjectileSpeed * PrimaryProjectileLifetime;
     }
 }

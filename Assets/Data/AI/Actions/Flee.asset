@@ -12,3 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9985f664eeef4f8a86cdf6339723d907, type: 3}
   m_Name: Flee
   m_EditorClassIdentifier: CQC.Game.AI.Ship.Implementations::CQC.Game.AI.Ship.Implementations.FleeFromTarget
+  stance: 2
+  lookAhead: 10
+  escapeAngles:
+  - 30
+  - 60
+  - 90
+  - 135
+  dodgeOutOfGunLine: 0.3

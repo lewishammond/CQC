@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee0e3214fa4e52c4f82345b8bb5cccb6, type: 3}
+  m_Name: FaceTarget
+  m_EditorClassIdentifier: CQC.Game.AI.Ship.Implementations::CQC.Game.AI.Ship.Implementations.FaceTargetLead
+  tolerance: 0.5
+  maxLeadError: 0.5
+  rejudgeSeconds: {x: 1.5, y: 3.5}
+  leadErrorBySkill:
+    curve:
+      rid: 2003796722812190980
+  references:
+    version: 2
+    RefIds:
+    - rid: 2003796722812190980
+      type: {class: ShapedResponseCurve, ns: CQC.Game.AI.Utility.Curves, asm: CQC.Game.AI.Utility.Curves}
+      data:
+        shape: 0
+        from: 0
+        to: 1
+        steepness: 1
+        midpoint: 0.5
+        flip: 1
+        low: 0
+        high: 1

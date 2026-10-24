@@ -19,6 +19,9 @@ namespace CQC.Game.AI.Ship
         /// <summary>The channel's current target, or null.</summary>
         IPerceivedTarget GetTarget(ShipChannel channel);
 
+        /// <summary>The behaviour running on <paramref name="channel"/>, or null.</summary>
+        ShipBehaviour GetActiveBehaviour(ShipChannel channel);
+
         /// <summary>
         /// How the pilot sees <paramref name="target"/>: perceived (filtered) when it is one of the channels' targets,
         /// otherwise what its contact source knows (live, last seen, or nothing), or the true state when it has none.

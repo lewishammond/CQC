@@ -61,7 +61,7 @@ namespace CQC.Game.AI.Ship.PlayModeTests
 
             var translator = ScriptableObject.CreateInstance<ConstantStickTranslator>();
             translator.Move = Vector2.right;
-            ShipPilotProfile profile = ShipPilotProfile.Create(default, default, default, translator);
+            ShipPilotProfile profile = ShipPilotProfile.Create(default, default, default, new ShipIntentTranslator[] { translator });
 
             ship.gameObject.AddComponent<UtilityAgent>();
             var pilot = ship.gameObject.AddComponent<AIShipPilot>();
@@ -102,7 +102,7 @@ namespace CQC.Game.AI.Ship.PlayModeTests
 
             var chase = ScriptableObject.CreateInstance<Implementations.ChaseTarget>();
             var translator = ScriptableObject.CreateInstance<Implementations.ArriveTranslator>();
-            ShipPilotProfile profile = ShipPilotProfile.Create(default, default, default, translator);
+            ShipPilotProfile profile = ShipPilotProfile.Create(default, default, default, new ShipIntentTranslator[] { translator });
 
             ship.gameObject.AddComponent<UtilityAgent>();
             var forced = ship.gameObject.AddComponent<ForcedMoveDecision>();

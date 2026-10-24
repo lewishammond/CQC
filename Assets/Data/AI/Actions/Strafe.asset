@@ -12,3 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 459a79466e33495989d1b25d82115ceb, type: 3}
   m_Name: Strafe
   m_EditorClassIdentifier: CQC.Game.AI.Ship.Implementations::CQC.Game.AI.Ship.Implementations.StrafeTarget
+  stance: 1
+  orbitRadius: 8
+  leadAngle: 35
+  switchHysteresis: 0.3

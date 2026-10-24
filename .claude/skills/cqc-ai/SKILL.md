@@ -79,9 +79,11 @@ Brain decisions → Perception filters → Behaviours (Move → Facing → Trigg
 
 ### Movement harness (implemented)
 
-- Facing (and aim) is a **separate brain**; movement code never implements facing. `ArriveTranslator` passes Facing/Trigger through.
-- `ArriveTranslator`, 11 Move behaviours, Move-stick humanisers (`StickLatency`, `StickSpring`, `StickWander`, `SloppyThrottle`), `ReactionDelay` filter. Assets in `Assets/Data/AI/{Pilot,Humanisers,Perception}`.
+- Facing (and aim) is a **separate brain**; movement code never implements facing. Profiles take a **list** of translators: `ArriveTranslator` writes the move stick only, `AimTranslator` the aim stick (turn-lag lead, tolerance hold) and trigger (only within `MaxAimError`, plus spray at low skill).
+- 11 Move behaviours, Move-stick humanisers (`StickLatency`, `StickSpring`, `StickWander`, `SloppyThrottle`), `ReactionDelay` filter. Assets in `Assets/Data/AI/{Pilot,Humanisers,Perception}`.
 - Skill: `UtilityDifficulty.Skill` → `ctx.Skill` (override: `ShipPilot.SkillOverride`). Scale error with a `ResponseCurve` over skill (`SkillCurve.Falling()`), never per-difficulty branches.
+- Facing (implemented): `FaceTargetLead` (barrel on the real firing solution: `TargetPrediction.FiringSolution` uses `IShipArmament` muzzle position/speed/lifetime + inherited shooter velocity; lead misjudged at low skill) and `FaceTravelDirection`. `FacingBrain` in `TestUtil.utilityai` picks them via the `Move Stance Is` precondition. Every Move asset has a `MoveStance` (Attack/Evade/Travel), plus `Move Urgency`, `Turn Needed` and `Distance In Weapon Range`. Aim humanisers: `AimLatency`, `AimOvershoot`, `AimWander`.
+- Graph authoring from code (Editor eval): `GraphDatabase.LoadGraph<UtilityAIGraph>(path)`, `graph.AddNode(new GeneratedNode())`, `node.Position`, `graph.Connect(out, in)`, `port.TrySetValue<T>(v)` (**pass the type explicitly for bools**; boxed `object` bools fail), `ValueNode.SetCurve`, `GraphDatabase.SaveGraph`, then reimport.
 - Reuse helpers before writing maths: `ShipTargetMoveBehaviour<T>` (target-only Move base), `Steering`, `TargetPrediction`, `WallProbe`, `TimedHistory<T>`.
 - `IShipDecisionSource` on the AI ship overrides brains per channel; `ShipPilot.IgnoreSensors` = pilot sees truth.
 - Preview: `Assets/Scenes/Devs/AIBehaviourPreview.unity` (runtime code in `AI/Ship/Preview`, asmdef `CQC.Game.AI.Ship.Preview`, dev-only). Shapes immediate-mode instancing drops multi-line batches here; the preview drawer turns it off while drawing.

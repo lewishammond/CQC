@@ -12,3 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f72c200b22694b59ac1de048e5b3ab30, type: 3}
   m_Name: Wander
   m_EditorClassIdentifier: CQC.Game.AI.Ship.Implementations::CQC.Game.AI.Ship.Implementations.Wander
+  stance: 0
+  roamRadius: 25
+  giveUpSeconds: 6
+  arriveRadius: 3
+  urgency: 0.3

@@ -30,6 +30,8 @@ namespace CQC.Game.Ship
 
         public Vector2 PrimaryFireDirection => PrimaryWeapon != null ? PrimaryWeapon.FireDirection : (Vector2)transform.up;
 
+        public Vector2 PrimaryMuzzlePosition => PrimaryWeapon != null ? PrimaryWeapon.MuzzlePosition : (Vector2)transform.position;
+
         private Weapon PrimaryWeapon => weapons != null && weapons.Length > 0 ? weapons[0] : null;
 
         private void Update()

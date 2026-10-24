@@ -52,7 +52,8 @@ namespace CQC.Game.AI.Ship.Tests
             ShipPerceptionFilter[] perception = null, ShipHumaniser[] humanisers = null, uint seed = 7,
             IShipContactSource contacts = null)
         {
-            ShipPilotProfile profile = ShipPilotProfile.Create(move, default, default, m_Translator, perception, humanisers);
+            ShipPilotProfile profile = ShipPilotProfile.Create(move, default, default,
+                new ShipIntentTranslator[] { m_Translator }, perception, humanisers);
             m_Created.Add(profile);
             return new ShipPilot(profile, null, m_Self, new FakeKinematics(), null, seed, contacts);
         }
