@@ -3,6 +3,7 @@
     "rootNamespace": "CQC.Game.GameModes",
     "references": [
         "CQC.Game.GameModes",
+        "CQC.Game.Player",
         "CQC.Game.Utils.Singleton"
     ],
     "includePlatforms": [],

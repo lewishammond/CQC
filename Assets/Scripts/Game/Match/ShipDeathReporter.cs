@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using CQC.Game.GameModes;
 using CQC.Game.Ship;
+using CQC.Game.UI.Palette;
+using Game.Player;
 using UnityEngine;
 
 namespace CQC.Game.Match
@@ -72,12 +74,27 @@ namespace CQC.Game.Match
         private int IdOrAssign(GameObject ship)
         {
             int id = ShipOwner.IdOf(ship);
-            if (id != ShipOwner.NoOwner)
-                return id;
+            if (id == ShipOwner.NoOwner)
+            {
+                id = m_NextShipId++;
+                ShipOwner.Assign(ship, id);
+            }
 
-            id = m_NextShipId++;
-            ShipOwner.Assign(ship, id);
+            EnsureScoreable(id);
             return id;
+        }
+
+        // Players score as themselves. Any other ship gets a generic bot entry unless its spawner registered a named one.
+        private void EnsureScoreable(int shipId)
+        {
+            if (m_Match.HasScoreable(shipId))
+                return;
+
+            if (IPlayerDatabase.Get().TryGetPlayer(shipId, out IPlayer player))
+                m_Match.RegisterScoreable(shipId, player);
+            else
+                m_Match.RegisterScoreable(shipId,
+                    new BotScoreable($"Bot {shipId - FirstNonPlayerId + 1}", Superficial35Palette.Cyan));
         }
 
         private sealed class Watch
