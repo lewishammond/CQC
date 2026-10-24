@@ -794,6 +794,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.Splitscreen::CQC.Game.Splitscreen.DefaultSplitscreenPlayerUI
   healthUI: {fileID: 5276981670933018385}
+  weaponChargeUI: {fileID: 7251757196742470340}
 --- !u!1 &8942394472764411242
 GameObject:
   m_ObjectHideFlags: 0
@@ -2424,13 +2425,45 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5942102038744636652, guid: 7b6c2cc0033d4ee488a97137297800c4, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7251757196742470340}
   m_SourcePrefab: {fileID: 100100000, guid: 7b6c2cc0033d4ee488a97137297800c4, type: 3}
+--- !u!1 &1841862068438915945 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5942102038744636652, guid: 7b6c2cc0033d4ee488a97137297800c4, type: 3}
+  m_PrefabInstance: {fileID: 5474421771701503877}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7251757196742470340
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1841862068438915945}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d4206221298468e97efd29825e5ae75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.UI.Player.WeaponCharge::CQC.Game.UI.Player.WeaponCharge.WeaponChargeUI
+  fill: {fileID: 7856966950208539433}
 --- !u!224 &2054724596845726460 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6303584527391493497, guid: 7b6c2cc0033d4ee488a97137297800c4, type: 3}
   m_PrefabInstance: {fileID: 5474421771701503877}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7856966950208539433 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2805883617056967852, guid: 7b6c2cc0033d4ee488a97137297800c4, type: 3}
+  m_PrefabInstance: {fileID: 5474421771701503877}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: daee03344ad99ec4bb324fb758be78d8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.UI::CQC.Game.UI.FillImage
 --- !u!1001 &8859218559833479088
 PrefabInstance:
   m_ObjectHideFlags: 0

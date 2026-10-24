@@ -48,11 +48,11 @@ Material:
     m_Floats:
     - _GLOW: 1
     - _Glow: 1
-    - _GlowRatio: 0.822
-    - _GlowStrength: 0.04
+    - _GlowRatio: 0.5
+    - _GlowStrength: 1
     m_Colors:
     - White: {r: 1, g: 1, b: 1, a: 1}
-    - _GlowCol: {r: 0, g: 93.452644, b: 191.74907, a: 1}
+    - _GlowCol: {r: 1281.0228, g: 6331.261, b: 7853.1826, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &1350846866874680983
