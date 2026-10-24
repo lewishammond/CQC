@@ -12,6 +12,45 @@ Brain decisions ─► Perception filters ─► Behaviours ──────�
 
 `AIShipPilot` (component) feeds brain decisions into `ShipPilot` (plain C#), which runs the stages. While enabled, the pilot replaces the ship's `ShipInput` as the control source.
 
+### How it fits together
+
+```mermaid
+flowchart TD
+    subgraph Decide["1 · Decide what (Utility AI, Update)"]
+        Sensors["ShipPerception + ShipSensors<br/>(what ships we know about)"]
+        Brains["UtilityAgent brains<br/>Movement · Facing · Trigger"]
+        Source["IShipDecisionSource (optional)<br/>e.g. preview director"]
+        Sensors -->|Known Contacts| Brains
+    end
+
+    subgraph Pilot["2 · Fly it (ShipPilot, every FixedUpdate)"]
+        Decision["Per channel: BrainDecision<br/>= behaviour asset + target"]
+        Filters["Perception filters<br/>ReactionDelay…<br/>(target seen late / noisy)"]
+        Behaviours["Behaviours<br/>Move → Facing → Trigger<br/>write ShipIntent"]
+        Translator["Translator<br/>ArriveTranslator<br/>(intent → clean sticks)"]
+        Humanisers["Humanisers<br/>StickLatency → StickSpring →<br/>StickWander → SloppyThrottle"]
+        Decision --> Filters --> Behaviours --> Translator --> Humanisers
+    end
+
+    Brains -->|winning action + For Each target| Decision
+    Source -.->|overrides a channel| Decision
+    Sensors -.->|visible / last seen / unknown| Filters
+
+    Skill["UtilityDifficulty.Skill<br/>(Easy 0.2 · Normal 0.55 · Hard 0.9)<br/>→ ctx.Skill"]
+    Skill -.->|ResponseCurve over skill| Filters
+    Skill -.->|ResponseCurve over skill| Humanisers
+
+    Helpers["Shared helpers<br/>ShipTargetMoveBehaviour · Steering ·<br/>TargetPrediction · WallProbe · TimedHistory"]
+    Helpers -.-> Behaviours
+
+    Humanisers -->|ShipControls<br/>same sticks as a player| Ship["ShipController / ShipShooting<br/>→ flight model"]
+```
+
+- **Decide** runs in `Update` on each brain's own interval; **Fly** runs every fixed step, so a decision lasts until the brain changes its mind.
+- Each channel's target is what the AI **perceives**: live while the sensors see it, frozen at the last sighting while remembered, unknown after that. Filters then make that view late or noisy.
+- Behaviours only say *where* (`GoTo` / `Fly`); the translator decides *how hard to push*; humanisers make the push human. Skill only reaches the last two stages, so a behaviour plays the same at every difficulty and only the execution gets sloppier.
+- Facing and Trigger are separate brains; the translator passes their intent through untouched.
+
 ## Assemblies
 
 | Assembly | Folder | What |
