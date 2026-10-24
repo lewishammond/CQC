@@ -8,9 +8,9 @@ namespace CQC.Game.GameModes
     /// </summary>
     public sealed class MatchContext : MonoBehaviourSingleton<MatchContext, SceneScoped>
     {
-        public event Action<PlayerKilledEvent> PlayerKilled;
+        public event Action<PlayerKilledEvent> ShipKilled;
 
-        public void RaisePlayerKilled(int victimId, int killerId) =>
-            PlayerKilled?.Invoke(new PlayerKilledEvent(victimId, killerId));
+        public void RaiseShipKilled(int victimId, int killerId) =>
+            ShipKilled?.Invoke(new PlayerKilledEvent(victimId, killerId));
     }
 }

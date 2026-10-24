@@ -15,16 +15,16 @@ namespace CQC.Game.GameModes.Modes.Rules
         public void Bind(MatchRuleContext ctx)
         {
             m_Scores = ctx.GetScoreboard<IntScoreboard>();
-            ctx.Match.PlayerKilled += OnPlayerKilled;
+            ctx.Match.ShipKilled += OnShipKilled;
         }
 
         public void Unbind(MatchRuleContext ctx)
         {
-            ctx.Match.PlayerKilled -= OnPlayerKilled;
+            ctx.Match.ShipKilled -= OnShipKilled;
             m_Scores = null;
         }
 
-        private void OnPlayerKilled(PlayerKilledEvent e)
+        private void OnShipKilled(PlayerKilledEvent e)
         {
             if (e.IsSuicide)
                 AddScore(e.VictimId, suicidePoints);
