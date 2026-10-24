@@ -13,6 +13,8 @@ namespace CQC.Game.Match
         public IGameModeDescription Description;
         public IReadOnlyCollection<IPlayer> Players;
         public IReadOnlyDictionary<IPlayer, GameObject> ShipsByPlayer;
+        /// <summary>Bot-flown ships: locked and unlocked with the players', but not part of the intro.</summary>
+        public IReadOnlyList<GameObject> BotShips;
         public IReadOnlyDictionary<IPlayer, SplitscreenCamera> CamerasByPlayer;
         /// <summary>Per-player HUD roots, hidden until GO.</summary>
         public IReadOnlyList<GameObject> HudRoots;

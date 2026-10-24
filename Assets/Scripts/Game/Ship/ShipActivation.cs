@@ -37,6 +37,19 @@ namespace CQC.Game.Ship
             ApplyControls(ControlsActive);
         }
 
+        /// <summary>
+        /// Adds a behaviour, such as an AI pilot added at runtime, to the controls that start and stop with the ship.
+        /// It takes the current state immediately.
+        /// </summary>
+        public void AddControl(Behaviour control)
+        {
+            var extended = new Behaviour[controls != null ? controls.Length + 1 : 1];
+            controls?.CopyTo(extended, 0);
+            extended[^1] = control;
+            controls = extended;
+            control.enabled = ControlsActive;
+        }
+
         public void ActivateVisuals(bool activate)
         {
             ApplyVisuals(activate);

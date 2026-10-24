@@ -52,11 +52,7 @@ namespace CQC.Game.Loading
             if (!await LoadBeforePlayRequirementsAsync())
                 return;
 
-            if (!await SpawnPlayerShipsAsync(loadingParams, loadingParams.Map.Scene.LoadedScene))
-                return;
-            
-            SetLoadingState(LoadingState.PreparingGameMode, loadingParams.GameModeDescription.Name);
-
+            // The mode exists before the ships do: it decides how its combatants are spawned.
             var gameMode = loadingParams.GameModeImplementationPrefab;
             if (loadingParams.GameModeImplementationPrefab is IMustCreateRuntimeInstance mustCreate)
             {
@@ -65,6 +61,11 @@ namespace CQC.Game.Loading
             }
 
             gameMode.ApplyRuleOverrides(loadingParams.RuleOverrides);
+
+            if (!await SpawnPlayerShipsAsync(loadingParams, loadingParams.Map.Scene.LoadedScene, gameMode.SpawnBehaviour))
+                return;
+
+            SetLoadingState(LoadingState.PreparingGameMode, loadingParams.GameModeDescription.Name);
             await gameMode.PrepareGameMode();
 
             // The intro starts revealing the arena while the loading screen fades off.
@@ -101,6 +102,7 @@ namespace CQC.Game.Loading
                 Description = loadingParams.GameModeDescription,
                 Players = loadingParams.Players,
                 ShipsByPlayer = m_PlayerShipsByPlayer,
+                BotShips = m_BotShips,
                 CamerasByPlayer = m_PlayerCamerasByPlayer,
                 HudRoots = hudRoots,
                 IntroJuice = matchIntroJuice,

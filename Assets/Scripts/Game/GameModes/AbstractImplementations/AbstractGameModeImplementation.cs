@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using CQC.Game.GameModes.Game.GameModes.Implementations;
 using CQC.Game.GameModes.Modes.Rules;
+using CQC.Game.MatchSpawning;
 using UnityEngine;
 
 namespace CQC.Game.GameModes
@@ -16,6 +17,24 @@ namespace CQC.Game.GameModes
         private bool m_IsMatchStarted;
         private MatchIntroRule m_DefaultIntroRule;
         private IScoreboard m_Scoreboard;
+
+        private IMatchSpawnBehaviour m_SpawnBehaviour;
+
+        /// <summary>How this mode puts players and bots into the arena.</summary>
+        public IMatchSpawnBehaviour SpawnBehaviour => m_SpawnBehaviour ??= CreateSpawnBehaviour();
+
+        /// <summary>
+        /// Override to spawn differently: teams on their own spawners, waves, spectators. The default puts players on
+        /// their numbered spawners and bots on the empty ones.
+        /// </summary>
+        protected virtual IMatchSpawnBehaviour CreateSpawnBehaviour()
+            => new DefaultMatchSpawnBehaviour(CreateBotPilotInstaller());
+
+        /// <summary>
+        /// Override to make this mode's bots fly: add their pilot components and apply the bot's difficulty. Null leaves
+        /// bots spawned but idle.
+        /// </summary>
+        protected virtual IBotPilotInstaller CreateBotPilotInstaller() => null;
 
         /// <summary>The bound match's rule context; null outside a match. Use it to read scoreboards.</summary>
         protected MatchRuleContext RuleContext => ruleStore.BoundContext;

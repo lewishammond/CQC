@@ -14,12 +14,8 @@ namespace CQC.Game.Match
     /// </summary>
     public sealed class ShipDeathReporter : IDisposable
     {
-        // Player ids are small; other ships count up from here so they never collide with a player.
-        private const int FirstNonPlayerId = 100;
-
         private readonly MatchContext m_Match;
         private readonly Dictionary<ShipMovement, Watch> m_Watches = new();
-        private int m_NextShipId = FirstNonPlayerId;
 
         public ShipDeathReporter(MatchContext match)
         {
@@ -76,7 +72,7 @@ namespace CQC.Game.Match
             int id = ShipOwner.IdOf(ship);
             if (id == ShipOwner.NoOwner)
             {
-                id = m_NextShipId++;
+                id = ShipOwner.AllocateNonPlayerId();
                 ShipOwner.Assign(ship, id);
             }
 
@@ -94,7 +90,7 @@ namespace CQC.Game.Match
                 m_Match.RegisterScoreable(shipId, player);
             else
                 m_Match.RegisterScoreable(shipId,
-                    new BotScoreable($"Bot {shipId - FirstNonPlayerId + 1}", Superficial35Palette.Cyan));
+                    new BotScoreable($"Bot {shipId - ShipOwner.FirstNonPlayerId + 1}", Superficial35Palette.Cyan));
         }
 
         private sealed class Watch

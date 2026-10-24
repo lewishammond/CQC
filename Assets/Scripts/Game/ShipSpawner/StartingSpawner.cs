@@ -7,12 +7,17 @@ namespace CQC.Game.ShipSpawner
     {
         public void SpawnShipStarting(GameObject ship);
         public bool IsStartingSpawnerForPlayer(IPlayer player);
+
+        /// <summary>The spawner's number (the player id it belongs to); lower numbers fill first.</summary>
+        public int StartingId { get; }
     }
     
     public class StartingSpawner : ShipSpawner, IStartingSpawner
     {
         [SerializeField, Range(1, 8)] private int startingSpawnerForPlayerId = 1;
         
+        public int StartingId => startingSpawnerForPlayerId;
+
         public void SpawnShipStarting(GameObject ship)
         {
             TeleportShipHere(ship);

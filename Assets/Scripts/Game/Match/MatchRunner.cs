@@ -116,6 +116,21 @@ namespace CQC.Game.Match
                 });
             }
 
+            if (info.BotShips != null)
+            {
+                foreach (var botShip in info.BotShips)
+                {
+                    if (botShip == null)
+                        continue;
+
+                    if (!botShip.activeSelf)
+                        botShip.SetActive(true);
+                    var activation = botShip.GetComponentInChildren<ShipActivation>(true);
+                    if (activation != null)
+                        m_Ships.Add(activation);
+                }
+            }
+
             return new MatchIntroRequest
             {
                 Ships = ships,

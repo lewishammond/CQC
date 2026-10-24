@@ -1,13 +1,8 @@
 using System;
 using System.Collections.Generic;
+using CQC.Game.MatchSpawning;
 using CQC.Game.Ship;
-using CQC.Game.ShipDefinition;
-using CQC.Game.ShipSpawner;
-using CQC.Game.Utils;
-using CQC.Game.Utils.AssetUtils;
 using Game.Player;
-using UnityEngine.AddressableAssets;
-using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 #if CQC_DEBUG_LOADING && EXT_DEBUG_ENABLE
@@ -32,7 +27,8 @@ namespace CQC.Game.Loading
             private void OnPlayerShipSpawnProgress(float progress, string shipName) =>
                 m_Coordinator.SetLoadingState(LoadingState.SpawningPlayerShips, progress, shipName);
 
-            internal async Awaitable<bool> SpawnPlayerShipsAsync(GameLoadingParams loadingParams, Scene levelScene)
+            internal async Awaitable<bool> SpawnPlayerShipsAsync(
+                GameLoadingParams loadingParams, Scene levelScene, IMatchSpawnBehaviour spawnBehaviour)
             {
                 await Awaitable.MainThreadAsync();
                 ClearSpawnedPlayerShips();
@@ -40,12 +36,13 @@ namespace CQC.Game.Loading
 
                 try
                 {
-                    var spawnedShips = await SpawnAsync(loadingParams, levelScene);
+                    var spawned = await spawnBehaviour.SpawnAsync(BuildRequest(loadingParams, levelScene));
 
-                    m_Coordinator.m_PlayerShips.AddRange(spawnedShips.Ships);
-                    foreach (var (player, ship) in spawnedShips.ShipsByPlayer)
+                    m_Coordinator.m_PlayerShips.AddRange(spawned.Ships);
+                    m_Coordinator.m_BotShips.AddRange(spawned.BotShips);
+                    foreach (var (player, ship) in spawned.ShipsByPlayer)
                         m_Coordinator.m_PlayerShipsByPlayer.Add(player, ship);
-                    ApplyMatchSettings(loadingParams.Match, spawnedShips.Ships);
+                    ApplyMatchSettings(loadingParams.Match, spawned.Ships);
 
                     SetupPlayerCameras(loadingParams.Players);
 
@@ -67,6 +64,34 @@ namespace CQC.Game.Loading
                     m_Coordinator.Fail(exception.Message);
                     return false;
                 }
+            }
+
+            private MatchSpawnRequest BuildRequest(GameLoadingParams loadingParams, Scene levelScene)
+            {
+                var players = new List<PlayerShipChoice>();
+                foreach (var player in loadingParams.Players)
+                {
+                    if (!loadingParams.GetShipForPlayer(player, out var shipDefinition) ||
+                        shipDefinition?.ShipGameObject == null)
+                    {
+                        throw new InvalidOperationException(
+                            $"No ship prefab was configured for player {player.PlayerID}.");
+                    }
+
+                    players.Add(new PlayerShipChoice(player, shipDefinition));
+                }
+
+                var bots = new List<BotRequest>();
+                foreach (var bot in loadingParams.Bots.Bots)
+                    bots.Add(new BotRequest(bot.Name, (int)bot.Difficulty));
+
+                return new MatchSpawnRequest
+                {
+                    LevelScene = levelScene,
+                    Players = players,
+                    Bots = bots,
+                    OnProgress = m_OnProgress,
+                };
             }
 
             // Ships start with the match's flight assist; pilots can still toggle it from there.
@@ -124,161 +149,20 @@ namespace CQC.Game.Loading
                 }
 
                 m_Coordinator.m_PlayerShips.Clear();
+                m_Coordinator.m_BotShips.Clear();
                 m_Coordinator.m_PlayerShipsByPlayer.Clear();
                 m_Coordinator.m_PlayerCamerasByPlayer.Clear();
             }
-
-            private async Awaitable<Result> SpawnAsync(GameLoadingParams loadingParams, Scene levelScene)
-            {
-                if (!levelScene.IsValid() || !levelScene.isLoaded)
-                    throw new InvalidOperationException(
-                        "Player ships cannot be spawned before the level scene is loaded.");
-
-                var ships = new List<GameObject>();
-                var shipsByPlayer = new Dictionary<IPlayer, GameObject>();
-                var players = loadingParams.Players;
-
-                var spawners = MonoBehaviourUtils.FindMonoBehavioursInSceneThatImplements<IStartingSpawner>();
-
-                try
-                {
-                    var playerIndex = 0;
-                    foreach (var player in players)
-                    {
-                        if (!loadingParams.GetShipForPlayer(player, out var shipDefinition) ||
-                            shipDefinition?.ShipGameObject == null)
-                        {
-                            throw new InvalidOperationException(
-                                $"No ship prefab was configured for player {playerIndex + 1}.");
-                        }
-
-#if CQC_DEBUG_LOADING && EXT_DEBUG_ENABLE
-                        DN.Notify($"Spawning player {playerIndex + 1}'s ship", 1f);
-#endif
-                        var ship = await InstantiateShipAsync(shipDefinition, playerIndex + 1);
-                        SceneManager.MoveGameObjectToScene(ship, levelScene);
-                        ship.SetActive(false);
-                        ships.Add(ship);
-                        shipsByPlayer.Add(player, ship);
-                        player.SpawnedShip = ship;
-                        AssignPilot(player, ship);
-                        ShipOwner.Assign(ship, player.PlayerID);
-
-                        playerIndex++;
-                        m_OnProgress?.Invoke(playerIndex / (float)players.Count, ship.name);
-#if CQC_DEBUG_LOADING && EXT_DEBUG_ENABLE
-                        DN.Notify($"Player {playerIndex}'s ship ready: {ship.name}", 1f);
-#endif
-                        await Awaitable.NextFrameAsync();
-
-                        SetShipSpawn(player, spawners);
-                        ActivateLocked(ship);
-
-                        await Awaitable.NextFrameAsync();
-                    }
-
-                    return new Result(ships, shipsByPlayer);
-                }
-                catch
-                {
-                    foreach (var ship in ships)
-                    {
-                        if (ship != null)
-                            Destroy(ship);
-                    }
-
-                    throw;
-                }
-            }
-
-            // In the arena and simulated from here on, but inert until the match runner hands over control on GO.
-            private static void ActivateLocked(GameObject ship)
-            {
-                ship.SetActive(true);
-                var activation = ship.GetComponentInChildren<ShipActivation>(true);
-                if (activation != null)
-                    activation.ActivateControls(false);
-            }
-
-            // The ship is flown through the pilot's own InputUser, paired with their devices when they joined.
-            private static void AssignPilot(IPlayer player, GameObject ship)
-            {
-                if (!player.InputUser.valid)
-                    return;
-
-                var shipInput = ship.GetComponentInChildren<ShipInput>(true);
-                if (shipInput == null)
-                    throw new InvalidOperationException($"Ship {ship.name} has no ShipInput to assign player {player.PlayerID}'s input to.");
-
-                shipInput.AssignUser(player.InputUser);
-            }
-
-            private void SetShipSpawn(IPlayer player, IEnumerable<IStartingSpawner> spawners)
-            {
-                Debug.Assert(player.SpawnedShip != null, "Spawned Ship is NULL");
-
-                foreach (var startingSpawner in spawners)
-                {
-                    if (startingSpawner.IsStartingSpawnerForPlayer(player) && startingSpawner.CanSpawnNow())
-                    {
-                        startingSpawner.SpawnShipStarting(player.SpawnedShip);
-                        return;
-                    }
-                }
-
-                throw new InvalidOperationException($"Did not find Spawner for {player.PlayerID}");
-            }
-
-            private static async Awaitable<GameObject> InstantiateShipAsync(
-                IShipDefinition shipDefinition,
-                int playerIndex)
-            {
-                var handle = shipDefinition.ShipGameObject.InstantiateAsync();
-                GameObject ship;
-                try
-                {
-                    ship = await handle;
-                }
-                catch (Exception exception)
-                {
-                    if (handle.IsValid())
-                        Addressables.Release(handle);
-
-                    throw new InvalidOperationException(
-                        $"Could not spawn player {playerIndex}'s ship: {exception.Message}", exception);
-                }
-
-                if (!handle.IsValid() || handle.Status != AsyncOperationStatus.Succeeded || ship == null)
-                {
-                    if (handle.IsValid())
-                        Addressables.Release(handle);
-
-                    throw new InvalidOperationException($"Could not spawn player {playerIndex}'s ship.");
-                }
-
-                ReleaseAddressableInstanceOnDestroy.Attach(ship, handle);
-                ship.SetActive(false);
-                return ship;
-            }
-
-            private sealed class Result
-            {
-                public Result(List<GameObject> ships, Dictionary<IPlayer, GameObject> shipsByPlayer)
-                {
-                    Ships = ships;
-                    ShipsByPlayer = shipsByPlayer;
-                }
-
-                public IReadOnlyList<GameObject> Ships { get; }
-                public IReadOnlyDictionary<IPlayer, GameObject> ShipsByPlayer { get; }
-            }
         }
 
+        // Every ship in the match, bots included.
         private readonly List<GameObject> m_PlayerShips = new();
+        private readonly List<GameObject> m_BotShips = new();
         private readonly Dictionary<IPlayer, GameObject> m_PlayerShipsByPlayer = new();
         private readonly Dictionary<IPlayer, CQC.Game.Splitscreen.SplitscreenCamera> m_PlayerCamerasByPlayer = new();
 
         public IReadOnlyList<GameObject> PlayerShips => m_PlayerShips;
+        public IReadOnlyList<GameObject> BotShips => m_BotShips;
         public IReadOnlyDictionary<IPlayer, GameObject> PlayerShipsByPlayer => m_PlayerShipsByPlayer;
         public IReadOnlyDictionary<IPlayer, CQC.Game.Splitscreen.SplitscreenCamera> PlayerCamerasByPlayer => m_PlayerCamerasByPlayer;
 
@@ -289,10 +173,11 @@ namespace CQC.Game.Loading
             return foundCamera;
         }
 
-        private async Awaitable<bool> SpawnPlayerShipsAsync(GameLoadingParams loadingParams, Scene levelScene)
+        private async Awaitable<bool> SpawnPlayerShipsAsync(
+            GameLoadingParams loadingParams, Scene levelScene, IMatchSpawnBehaviour spawnBehaviour)
         {
             var spawner = new ShipSpawnerService(this);
-            return await spawner.SpawnPlayerShipsAsync(loadingParams, levelScene);
+            return await spawner.SpawnPlayerShipsAsync(loadingParams, levelScene, spawnBehaviour);
         }
 
     }
