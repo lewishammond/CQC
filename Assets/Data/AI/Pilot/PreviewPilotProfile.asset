@@ -19,8 +19,8 @@ MonoBehaviour:
     brain: {fileID: 11400000, guid: 7091606ffc6d1484db439d60ebe5ba31, type: 2}
     fallback: {fileID: 11400000, guid: f798e4b1bf9cbda48b5590a1b3840fce, type: 2}
   trigger:
-    brain: {fileID: 0}
-    fallback: {fileID: 0}
+    brain: {fileID: 11400000, guid: ad18d532669764c40b83fcb7dab40b44, type: 2}
+    fallback: {fileID: 11400000, guid: fa04befff496d9b47b08e261af9b9c33, type: 2}
   perception:
   - {fileID: 11400000, guid: c96a24f97edd0a54f82219a340a72594, type: 2}
   translators:

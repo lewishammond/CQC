@@ -9,6 +9,13 @@ using Unity.GraphToolkit.Editor;
 
 namespace CQC.Game.AI.Utility.Editor.Generated
 {
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Threat", UtilityAIGraphStyles.PerTargetIcon, "Damage From Target")]
+    public sealed class Value_CQC_Game_AI_Ship_Implementations_DamageFromTarget : ValueNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Implementations.DamageFromTarget, CQC.Game.AI.Ship.Implementations";
+        public override string RuntimeTooltip => "Recent damage this target dealt us, as a share of our max health (fades over time).";
+    }
+
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Perception", UtilityAIGraphStyles.PerTargetIcon, "Distance In Weapon Range")]
     public sealed class Value_CQC_Game_AI_Ship_Implementations_DistanceInWeaponRange : ValueNode
     {
@@ -37,6 +44,27 @@ namespace CQC.Game.AI.Utility.Editor.Generated
         public override string RuntimeTooltip => "Angle between the target's heading and the direction to us (0 = towards us, 180 = away).";
     }
 
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Weapons", UtilityAIGraphStyles.PerTargetIcon, "Hit Chance")]
+    public sealed class Value_CQC_Game_AI_Ship_Implementations_HitChance : ValueNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Implementations.HitChance, CQC.Game.AI.Ship.Implementations";
+        public override string RuntimeTooltip => "Chance a shot fired now hits the target (0..1).";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Threat", UtilityAIGraphStyles.ValueIcon, "Incoming Fire")]
+    public sealed class Value_CQC_Game_AI_Ship_Implementations_IncomingFire : ValueNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Implementations.IncomingFire, CQC.Game.AI.Ship.Implementations";
+        public override string RuntimeTooltip => "Damage from shots on course to hit us soon, as a share of our current health (1 = lethal).";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Threat", UtilityAIGraphStyles.PerTargetIcon, "Is Channel Target")]
+    public sealed class Value_CQC_Game_AI_Ship_Implementations_IsChannelTarget : ValueNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Implementations.IsChannelTarget, CQC.Game.AI.Ship.Implementations";
+        public override string RuntimeTooltip => "1 when this target is the chosen channel's current target, else 0.";
+    }
+
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Move", UtilityAIGraphStyles.ValueIcon, "Move Urgency")]
     public sealed class Value_CQC_Game_AI_Ship_Implementations_MoveUrgency : ValueNode
     {
@@ -49,6 +77,13 @@ namespace CQC.Game.AI.Utility.Editor.Generated
     {
         public override string RuntimeTypeName => "CQC.Game.AI.Ship.Implementations.OwnHealth, CQC.Game.AI.Ship.Implementations";
         public override string RuntimeTooltip => "Our health as a fraction (1 = full, 0 = dead).";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Weapons", UtilityAIGraphStyles.ValueIcon, "Weapon Charge")]
+    public sealed class Value_CQC_Game_AI_Ship_Implementations_OwnWeaponCharge : ValueNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Implementations.OwnWeaponCharge, CQC.Game.AI.Ship.Implementations";
+        public override string RuntimeTooltip => "Our primary weapon's charge (1 = full, 0 = empty).";
     }
 
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Perception", UtilityAIGraphStyles.PerTargetIcon, "Relative Speed")]
@@ -65,11 +100,39 @@ namespace CQC.Game.AI.Utility.Editor.Generated
         public override string RuntimeTooltip => "Seconds since the target was last seen.";
     }
 
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Weapons", UtilityAIGraphStyles.ValueIcon, "Self Hit Risk")]
+    public sealed class Value_CQC_Game_AI_Ship_Implementations_SelfHitRisk : ValueNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Implementations.SelfHitRisk, CQC.Game.AI.Ship.Implementations";
+        public override string RuntimeTooltip => "Risk that firing now hurts us (0 = safe, 1 = we'd hit ourselves).";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Weapons", UtilityAIGraphStyles.PerTargetIcon, "Shot Damage")]
+    public sealed class Value_CQC_Game_AI_Ship_Implementations_ShotDamage : ValueNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Implementations.ShotDamage, CQC.Game.AI.Ship.Implementations";
+        public override string RuntimeTooltip => "Share of the target's current health one hit takes (0 = none, 1 = kills).";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Threat", UtilityAIGraphStyles.PerTargetIcon, "Target Aim On Us")]
+    public sealed class Value_CQC_Game_AI_Ship_Implementations_TargetAimOnUs : ValueNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Implementations.TargetAimOnUs, CQC.Game.AI.Ship.Implementations";
+        public override string RuntimeTooltip => "Degrees between the target's gun and a shot that would hit us (0 = dead on, 180 = can't reach us).";
+    }
+
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Perception", UtilityAIGraphStyles.PerTargetIcon, "Target Health")]
     public sealed class Value_CQC_Game_AI_Ship_Implementations_TargetHealth : ValueNode
     {
         public override string RuntimeTypeName => "CQC.Game.AI.Ship.Implementations.TargetHealth, CQC.Game.AI.Ship.Implementations";
         public override string RuntimeTooltip => "The target's health as a fraction (1 = full, 0 = dead).";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Threat", UtilityAIGraphStyles.PerTargetIcon, "Target Shots Incoming")]
+    public sealed class Value_CQC_Game_AI_Ship_Implementations_TargetShotsIncoming : ValueNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Implementations.TargetShotsIncoming, CQC.Game.AI.Ship.Implementations";
+        public override string RuntimeTooltip => "Damage from this target's shots on course to hit us soon, as a share of our current health.";
     }
 
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Perception", UtilityAIGraphStyles.PerTargetIcon, "Target Speed")]
@@ -112,6 +175,13 @@ namespace CQC.Game.AI.Utility.Editor.Generated
     {
         public override string RuntimeTypeName => "CQC.Game.AI.Ship.Implementations.TargetVisible, CQC.Game.AI.Ship.Implementations";
         public override string RuntimeTooltip => "The target was seen on the latest sensor scan.";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Preconditions/Ship/Weapons", UtilityAIGraphStyles.PreconditionIcon, "Weapon Ready")]
+    public sealed class Precondition_CQC_Game_AI_Ship_Implementations_WeaponReady : PreconditionNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Implementations.WeaponReady, CQC.Game.AI.Ship.Implementations";
+        public override string RuntimeTooltip => "Our primary weapon can fire right now (shot spacing passed, charge for a shot).";
     }
 
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Targets/Ship/Perception", UtilityAIGraphStyles.TargetsIcon, "Known Contacts")]

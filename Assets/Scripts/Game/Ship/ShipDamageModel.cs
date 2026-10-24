@@ -20,6 +20,14 @@ namespace CQC.Game.Ship
         public static bool IsCritical(ShipDamageProfile profile, float rawDamage) =>
             profile.criticalWallDamage > 0f && rawDamage >= profile.criticalWallDamage;
 
+        /// <summary>Raw damage from a weapon hit after the profile's per-source multiplier.</summary>
+        public static float WeaponDamage(ShipDamageProfile profile, float rawDamage, ImpactSource source) => source switch
+        {
+            ImpactSource.Bullet => rawDamage * profile.bulletDamageMultiplier,
+            ImpactSource.Explosion => rawDamage * profile.explosionDamageMultiplier,
+            _ => rawDamage
+        };
+
         /// <summary>Damage actually taken after resistance.</summary>
         public static float Resist(ShipDamageProfile profile, float rawDamage) => rawDamage * (1f - profile.damageResistance);
 

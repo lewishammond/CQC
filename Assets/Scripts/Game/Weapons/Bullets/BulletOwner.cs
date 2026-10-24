@@ -12,10 +12,14 @@ namespace CQC.Game.Weapons
         public readonly PhysicsBody Body;
         public readonly int CollisionGroup;
 
-        public BulletOwner(PhysicsBody body, int collisionGroup)
+        /// <summary>The ship credited with the bullet's hits; null when unknown.</summary>
+        public readonly GameObject Instigator;
+
+        public BulletOwner(PhysicsBody body, int collisionGroup, GameObject instigator = null)
         {
             Body = body;
             CollisionGroup = collisionGroup;
+            Instigator = instigator;
         }
     }
 

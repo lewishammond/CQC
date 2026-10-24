@@ -7,8 +7,9 @@ namespace CQC.Game.Ship
     public readonly struct ShipDamage
     {
         public ShipDamage(float amount, ImpactSource source, Vector2 point, Vector2 direction, bool critical, bool fatal,
-            float maxHealth)
+            float maxHealth, GameObject instigator = null)
         {
+            Instigator = instigator;
             Amount = amount;
             Source = source;
             Point = point;
@@ -35,6 +36,9 @@ namespace CQC.Game.Ship
         public bool Fatal { get; }
 
         public float MaxHealth { get; }
+
+        /// <summary>Who dealt the hit, e.g. the ship that fired the bullet; null for walls or when unknown.</summary>
+        public GameObject Instigator { get; }
 
         /// <summary>Share of full health this hit took.</summary>
         public float Fraction => MaxHealth > 0f ? Amount / MaxHealth : 0f;

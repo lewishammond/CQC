@@ -76,6 +76,23 @@ Brain decisions → Perception filters → Behaviours (Move → Facing → Trigg
    - `ByDifficulty<T>` (`AI/Utility`) = Default + per-difficulty overrides for asset/component tuning.
    - `TransformTrackable` (`CQC.Game.Ship`) makes non-ship test objects trackable; ships use `ShipMovement`.
    - Test rig: "AI Perception Test Cube" in `TestLevel` with `TestUtil.utilityai` and `Assets/Data/AI/Sensors/`.
+   - `ShipThreatMemory` (same GameObject as `UtilityAgent`): fading recent damage per attacker (from
+     `ShipDamage.Instigator`) + cached `IShipArmament`/`ShipHealth` of other ships (`ShipThreatMemory.Find<T>` falls back
+     to GetComponent), plus the cached `OwnBody`.
+
+### Shooting (implemented)
+
+- Gameplay: bullets deal damage (`BulletWeaponProfile.Damage` × `damageOverLifetime` curve); `ImpactInfo`/`ShipDamage`
+  carry `Damage` + `Instigator`; own bullets can hit the shooter after clearing the hull. Optional splash
+  (`AreaDamageData`, radius 0 = off; `AreaDamage.Apply` on any bullet contact, `ImpactSource.Explosion`). Energy charge
+  (`WeaponChargeData`/`WeaponCharge`); shot spacing timer runs even with the trigger up. `LiveProjectiles` (static,
+  `IProjectileInfo`) lists shots in flight. `IShipArmament` exposes damage after flight time, splash, charge, interval,
+  seconds until ready, `PrimaryReady`.
+- AI: `ShotAssessment` (HitChance, SelfHitRisk, IncomingDamage, PlannedVelocity). Trigger behaviours `FireAtTarget`
+  (per-step self-hit veto scaled by health) and `HoldFire`. `ShootBrain`: Fire: at threat / Fire: return fire / Hold
+  fire. Threat = Max(Damage From Target, Target Shots Incoming, Target Aim On Us, Distance In Weapon Range), wired into
+  every target-scored Movement/Facing utility; `Is Channel Target` gives stickiness. Health-scaled self-damage concern
+  = `Max(Self Hit Risk falling, Own Health rising)` in the graph.
 
 ### Movement harness (implemented)
 
@@ -83,6 +100,7 @@ Brain decisions → Perception filters → Behaviours (Move → Facing → Trigg
 - 11 Move behaviours, Move-stick humanisers (`StickLatency`, `StickSpring`, `StickWander`, `SloppyThrottle`), `ReactionDelay` filter. Assets in `Assets/Data/AI/{Pilot,Humanisers,Perception}`.
 - Skill: `UtilityDifficulty.Skill` → `ctx.Skill` (override: `ShipPilot.SkillOverride`). Scale error with a `ResponseCurve` over skill (`SkillCurve.Falling()`), never per-difficulty branches.
 - Facing (implemented): `FaceTargetLead` (barrel on the real firing solution: `TargetPrediction.FiringSolution` uses `IShipArmament` muzzle position/speed/lifetime + inherited shooter velocity; lead misjudged at low skill) and `FaceTravelDirection`. `FacingBrain` in `TestUtil.utilityai` picks them via the `Move Stance Is` precondition. Every Move asset has a `MoveStance` (Attack/Evade/Travel), plus `Move Urgency`, `Turn Needed` and `Distance In Weapon Range`. Aim humanisers: `AimLatency`, `AimOvershoot`, `AimWander`.
+- Graph authoring from code: `IPort.GetNode()` is an extension in `Unity.GraphToolkit.Editor.INodeExtensions`; in `unity command eval` (no usings) call it statically and fully qualify every type.
 - Graph authoring from code (Editor eval): `GraphDatabase.LoadGraph<UtilityAIGraph>(path)`, `graph.AddNode(new GeneratedNode())`, `node.Position`, `graph.Connect(out, in)`, `port.TrySetValue<T>(v)` (**pass the type explicitly for bools**; boxed `object` bools fail), `ValueNode.SetCurve`, `GraphDatabase.SaveGraph`, then reimport.
 - Reuse helpers before writing maths: `ShipTargetMoveBehaviour<T>` (target-only Move base), `Steering`, `TargetPrediction`, `WallProbe`, `TimedHistory<T>`.
 - `IShipDecisionSource` on the AI ship overrides brains per channel; `ShipPilot.IgnoreSensors` = pilot sees truth.

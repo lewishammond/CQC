@@ -32,6 +32,20 @@ namespace CQC.Game.Ship
 
         public Vector2 PrimaryMuzzlePosition => PrimaryWeapon != null ? PrimaryWeapon.MuzzlePosition : (Vector2)transform.position;
 
+        public float PrimaryDamageAfter(float flightSeconds) => PrimaryWeapon != null ? PrimaryWeapon.DamageAfter(flightSeconds) : 0f;
+
+        public float PrimaryAreaRadius => PrimaryWeapon != null ? PrimaryWeapon.AreaRadius : 0f;
+
+        public float PrimaryAreaDamage => PrimaryWeapon != null ? PrimaryWeapon.AreaDamage : 0f;
+
+        public float PrimaryCharge01 => PrimaryWeapon != null ? PrimaryWeapon.Charge01 : 0f;
+
+        public bool PrimaryHasChargeForShot => PrimaryWeapon != null && PrimaryWeapon.HasChargeForShot;
+
+        public float PrimaryShotInterval => PrimaryWeapon != null ? PrimaryWeapon.ShotInterval : 0f;
+
+        public float PrimarySecondsUntilReady => PrimaryWeapon != null ? PrimaryWeapon.SecondsUntilReady : 0f;
+
         private Weapon PrimaryWeapon => weapons != null && weapons.Length > 0 ? weapons[0] : null;
 
         private void Update()

@@ -30,6 +30,8 @@ namespace CQC.Game.Ship
         [SerializeField, Min(0f)] internal float ramDamageMultiplier = 0.75f;
         [Tooltip("Multiplier on damage from bullets.")]
         [SerializeField, Min(0f)] internal float bulletDamageMultiplier = 1f;
+        [Tooltip("Multiplier on splash damage from explosive weapons.")]
+        [SerializeField, Min(0f)] internal float explosionDamageMultiplier = 1f;
 
         [Header("Grace")]
         [Tooltip("Seconds the ship ignores damage after taking a hit, so one crash can't count several times.")]

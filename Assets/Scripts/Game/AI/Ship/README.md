@@ -84,6 +84,7 @@ Use these instead of re-deriving the maths in each behaviour:
 
 | Helper | For |
 |---|---|
+| `ShotAssessment` | Trigger maths: `HitChance` (how close a shot fired now passes, how far the target could dodge, walls in the way, splash), `SelfHitRisk` (flying into our own bullet as our ship eases to its planned velocity, or splash bursting near us), `IncomingDamage` (live shots on course to hit us, via `LiveProjectiles`), `PlannedVelocity` (velocity a `MoveIntent` asks for), `ClosestApproach`. |
 | `Steering` | Rotate, `SideOf` (signed amount left/right), left perpendicular, safe direction, orbit point, `IsZero` / `ZeroLength`. Degrees, 0 = +Y, CCW positive. |
 | `TargetPrediction` | Where a target will be, intercept point, angle off its nose, gun-arc check, tail point, `SideSign` (+1/-1). `FiringSolution`: which way to fire so a shot hits, using the weapon's real facts (muzzle position, muzzle speed, lifetime, shots inheriting our velocity; bullets fly straight, with no damping or gravity). `NoseForFireDirection`: allows for a barrel that isn't on the nose. |
 | `WallProbe` | Raycast feelers: clear distance, clearest escape direction, push away from walls, nearest wall. Look up `FindOwnBody` once in `Enter`. |
@@ -103,6 +104,11 @@ Use these instead of re-deriving the maths in each behaviour:
 - **Facing brain** (`FacingBrain` in `TestUtil.utilityai`): *Aim: attacking* (stance Attack → Face Target, each visible contact, favouring targets in weapon range); *Aim: covering retreat* (stance Evade, target close and pointing at us → Face Target; weight By Difficulty: Easy 0.6, Default 1.3, Hard 1.6); *Face travel: fast* (not attacking, Move Urgency high); *Face travel: hard turn* (not attacking, Turn Needed high); *Face travel: wander* (stance Travel). The profile's facing fallback is Face Travel.
 - **Graph nodes**: `Move Stance Is` (precondition, with Not), `Move Urgency`, `Turn Needed`, `Distance In Weapon Range` (distance ÷ the weapon's real range).
 - **Humanisers**: move stick: `StickLatency`, `StickSpring` (lag + overshoot), `StickWander` (unsteady hand), `SloppyThrottle` (all-or-nothing push, favoured directions, attention lapses). Aim stick: `AimLatency` (late onto targets), `AimOvershoot` (big flicks swing past), `AimWander` (shots scatter; steadier when fine-tracking).
+- **Trigger behaviours**: `FireAtTarget`: fires on the Trigger target once the barrel is within the target's apparent size plus skill-scaled slack; every step it re-checks `SelfHitRisk` against the current Move intent and holds above a risk limit that tightens as health drops (`riskLimitAtFullHealth` → `riskLimitAtNoHealth`). `HoldFire`: releases the trigger (the profile's trigger fallback). Assets `FireAtTarget`, `ReturnFire` (looser aim) and `HoldFire` in `Assets/Data/AI/Actions/`.
+- **Shoot brain** (`ShootBrain` in `TestUtil.utilityai`): *Fire: at threat* (each visible contact, requires Weapon Ready; Hit Chance × Shot Damage × Threat × safety × charge × Is Channel Target (Facing)); *Fire: return fire* (weight 0.8; only targets whose shots are incoming, looser Hit Chance); *Hold fire* (weight 0.15 baseline, lets charge recover). Safety = `Max(Self Hit Risk falling, Own Health rising)`: at high health the risk barely matters, near death it decides. Charge = `Max(Weapon Charge, Hit Chance steep)`: low on charge, only near-certain shots.
+- **Threat**: one `Max` of Damage From Target, Target Shots Incoming, Target Aim On Us and Distance In Weapon Range (each floored at 0.5 so it ranks targets rather than gating them). It feeds every target-scored Movement and Facing utility and Fire: at threat, so all brains favour the biggest threat; `Is Channel Target` (own channel) adds stickiness. Incoming Fire boosts Dodge Fire.
+- **Weapon / threat graph nodes**: `Hit Chance`, `Shot Damage` (share of the target's current health one hit takes, after damage-over-lifetime falloff, resistance and invulnerability), `Weapon Charge`, `Weapon Ready` (precondition: shot spacing passed + charge for a shot), `Self Hit Risk`, `Incoming Fire`, `Target Shots Incoming`, `Target Aim On Us`, `Damage From Target`, `Is Channel Target`.
+- **`ShipThreatMemory`** (`Perception/`, framework): on the same GameObject as `UtilityAgent`. Remembers recent damage per attacker (from `ShipHealth.Damaged`'s `Instigator`, fading with a `ByDifficulty` half-life) and caches other ships' `IShipArmament` / `ShipHealth` for threat nodes. Nodes fall back to a direct lookup without it, but Damage From Target then reads 0.
 - **Perception filter** `ReactionDelay`: sees the target as it was a moment ago.
 - Assets: `Assets/Data/AI/Pilot/` (profile, translator), `Humanisers/`, `Perception/`.
 
@@ -119,7 +125,7 @@ Open it and press Play. An AI ship and a target ship in a walled arena; the over
 - **Don't allocate per tick.** Allocate in `TState`'s constructor.
 - **Tune by difficulty** with `ctx.Difficulty`. A `ResponseCurve` field gives you the curve editor for "error vs skill".
 - **Read the world the way the AI sees it.** Use `ctx.Target.Perceived` for the target and `ctx.Self` for your own ship (always true). Handling limits are in `ctx.Kinematics`; muzzle speed and fire direction are in `ctx.Armament` (null when the ship is unarmed).
-- **Need data that isn't exposed?** Add a getter to `IShipKinematics` / `ITrackable` / `IShipArmament`. Don't reach into ship internals. (`IShipArmament` has the primary weapon's muzzle speed, lifetime, range, fire direction and muzzle position, read live from the weapon.)
+- **Need data that isn't exposed?** Add a getter to `IShipKinematics` / `ITrackable` / `IShipArmament`. Don't reach into ship internals. (`IShipArmament` has the primary weapon's muzzle speed, lifetime, range, fire direction, muzzle position, damage after a flight time (`PrimaryDamageAfter`), splash radius/damage, charge, shot interval, seconds until ready and `PrimaryReady`, read live from the weapon.)
 
 ### Skeleton
 
@@ -149,7 +155,7 @@ namespace CQC.Game.AI.Ship.Implementations
    - Bind one brain per channel, e.g. Movement → Move, Aim → Facing, Shoot → Trigger. Each channel takes an optional fallback behaviour.
    - Set the translators (e.g. Arrive, then Aim), perception filters and humanisers. Lists run in order.
 2. Create behaviour assets from your classes and pick them on Utility nodes' **Action** ports, in the brain bound to the behaviour's channel. A utility's For Each target becomes `ctx.Target`.
-3. On the ship, add `UtilityAgent` (graph and difficulty) and `AIShipPilot` (profile and seed) to the same GameObject.
+3. On the ship, add `UtilityAgent` (graph and difficulty), `AIShipPilot` (profile and seed), `ShipPerception` and `ShipThreatMemory` to the same GameObject.
 4. Add `AIShipPilot` to `ShipActivation`'s **Controls** so it stops with the ship.
 
 If a channel's winning action isn't a behaviour for that channel, the fallback runs and a warning is logged once.

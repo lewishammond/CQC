@@ -19,5 +19,30 @@ namespace CQC.Game.Ship
 
         /// <summary>How far a primary shot travels relative to the shooter before it expires, metres. 0 = none.</summary>
         float PrimaryRange => PrimaryProjectileSpeed * PrimaryProjectileLifetime;
+
+        /// <summary>Direct-hit damage of a primary shot landing <paramref name="flightSeconds"/> after firing, before the
+        /// target's resistances (includes damage falloff over the shot's life).</summary>
+        float PrimaryDamageAfter(float flightSeconds);
+
+        /// <summary>Splash radius around a primary shot's impact, metres; 0 = direct contact only.</summary>
+        float PrimaryAreaRadius { get; }
+
+        /// <summary>Splash damage at the centre of a primary shot's impact; 0 without splash.</summary>
+        float PrimaryAreaDamage { get; }
+
+        /// <summary>Primary weapon charge, 1 = full. Always 1 for a weapon that needs no charge.</summary>
+        float PrimaryCharge01 { get; }
+
+        /// <summary>Whether the primary weapon has enough charge for one more shot.</summary>
+        bool PrimaryHasChargeForShot { get; }
+
+        /// <summary>Minimum seconds between primary shots.</summary>
+        float PrimaryShotInterval { get; }
+
+        /// <summary>Seconds until the primary weapon's shot spacing allows another shot; 0 = ready (charge permitting).</summary>
+        float PrimarySecondsUntilReady { get; }
+
+        /// <summary>Whether the primary weapon would fire a shot this instant if the trigger were held.</summary>
+        bool PrimaryReady => PrimaryProjectileSpeed > 0f && PrimaryHasChargeForShot && PrimarySecondsUntilReady <= 0f;
     }
 }

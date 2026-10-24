@@ -67,6 +67,8 @@ namespace CQC.Game.Ship
                 pose = GetComponent<PhysicsPose>();
             }
 
+            m_Health = GetComponentInParent<ShipHealth>();
+
             if (movementProfile == null)
             {
                 Debug.LogError($"{nameof(ShipMovement)} on {name} requires a {nameof(ShipMovementProfile)}.", this);

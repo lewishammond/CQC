@@ -7,7 +7,7 @@ using UnityEngine.AddressableAssets;
 
 namespace CQC.Game.Weapons
 {
-    public class Bullet : MonoBehaviour, IBullet, IProjectile, PhysicsAreaCallbacks.IContactCallback
+    public class Bullet : MonoBehaviour, IBullet, IProjectile, IProjectileInfo, PhysicsAreaCallbacks.IContactCallback
     {
         [SerializeField] private AssetReferenceGameObject explosionPrefab;
         [SerializeField] private PhysicsArea area;
@@ -19,15 +19,41 @@ namespace CQC.Game.Weapons
         private PhysicsBody ownerBody;
         private bool isIgnoringOwner;
         private bool isReturnedToPool;
+        private BulletWeaponProfile profile;
+        private BulletOwner shooter;
+        private float firedAt;
+        private float lifetime;
 
         internal PhysicsShape Shape => area != null ? area.shape : default;
         internal PhysicsBody OwnerBody => ownerBody;
 
+        /// <summary>Counts each firing of this pooled bullet, so a check made during an earlier flight can be told apart.</summary>
+        internal int Flight { get; private set; }
+
+        public Vector2 Position => pose != null && pose.body.isValid ? pose.body.position : (Vector2)transform.position;
+        public Vector2 Velocity => pose != null && pose.body.isValid ? pose.body.linearVelocity : Vector2.zero;
+        public GameObject Owner => shooter.Instigator;
+        public float Damage => profile != null ? profile.DamageAt(Time.time - firedAt) : 0f;
+        public float AreaRadius => profile != null && profile.AreaDamage != null && profile.AreaDamage.IsEnabled ? profile.AreaDamage.radius : 0f;
+        public float SecondsLeft => Mathf.Max(0f, firedAt + lifetime - Time.time);
+
+        public void StartFire(Transform launchTransform, BulletWeaponProfile weaponProfile, BulletOwner owner)
+        {
+            StartFire(launchTransform, weaponProfile.BulletSpeed, weaponProfile.BulletLife, owner);
+            profile = weaponProfile;
+        }
+
         public void StartFire(Transform launchTransform, float speed, float lifeTime, BulletOwner owner)
         {
             StopAllCoroutines();
+            Flight++;
             isReturnedToPool = false;
             RestoreOwnerCollisions();
+            profile = null;
+            shooter = owner;
+            firedAt = Time.time;
+            lifetime = lifeTime;
+            LiveProjectiles.Add(this);
 
             transform.SetPositionAndRotation(launchTransform.position, launchTransform.rotation);
             PhysicsBody body = pose.body;
@@ -92,18 +118,25 @@ namespace CQC.Game.Weapons
                 : other.resolvedPose != null ? other.resolvedPose.transform
                 : other.transform;
 
+            // The struck body took the direct hit, so splash skips it and it never blocks the splash's line of sight.
+            PhysicsBody bodyA = beginEvent.beginEvent.shapeA.body;
+            PhysicsBody struck = bodyA == pose.body ? beginEvent.beginEvent.shapeB.body : bodyA;
             if (otherTransform.GetComponentInParent<ImpactReceiver>() is { } receiver)
             {
                 Vector2 normalAToB = PhysicsContacts2D.TryGetFirstPoint(beginEvent.beginEvent, out _, out Vector2 n) ? n : Vector2.zero;
                 Vector2 normalIntoReceiver = beginEvent.areaA == area ? normalAToB : -normalAToB;
-                receiver.ReportBulletHit(point, normalIntoReceiver, pose.body.linearVelocity);
+                receiver.ReportBulletHit(point, normalIntoReceiver, pose.body.linearVelocity, Damage, shooter.Instigator);
             }
+
+            if (profile != null)
+                AreaDamage.Apply(profile.AreaDamage, point, shooter.Instigator, shooter.Body, struck);
 
             pool ??= PrefabPoolManager.Instance.GetPool(explosionPrefab);
             pool.Pool.Get(out GameObject explosionVFX);
             explosionVFX.transform.SetPositionAndRotation(point, otherTransform.rotation);
 
             isReturnedToPool = true;
+            LiveProjectiles.Remove(this);
             BulletPhysicsSystem.ReturnAfterCallbacks(this);
         }
 
@@ -122,11 +155,13 @@ namespace CQC.Game.Weapons
                 return;
 
             isReturnedToPool = true;
+            LiveProjectiles.Remove(this);
             returnToPool.Return();
         }
 
         private void OnDisable()
         {
+            LiveProjectiles.Remove(this);
             PhysicsBody body = pose != null ? pose.body : default;
             if (body.isValid)
             {

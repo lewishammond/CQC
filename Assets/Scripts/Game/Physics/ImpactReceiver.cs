@@ -16,18 +16,23 @@ namespace CQC.Game.Physics
         Bullet,
         Wall,
         /// <summary>Another body that has its own <see cref="ImpactReceiver"/>, e.g. a ship ramming this one.</summary>
-        Ship
+        Ship,
+        /// <summary>Splash damage from a nearby impact, e.g. an explosive shot.</summary>
+        Explosion
     }
 
     /// <summary>One impact on an <see cref="ImpactReceiver"/>.</summary>
     public readonly struct ImpactInfo
     {
-        public ImpactInfo(ImpactSource source, Vector2 point, Vector2 normal, Vector2 velocity)
+        public ImpactInfo(ImpactSource source, Vector2 point, Vector2 normal, Vector2 velocity, float damage = 0f,
+            GameObject instigator = null)
         {
             Source = source;
             Point = point;
             Normal = normal;
             Velocity = velocity;
+            Damage = damage;
+            Instigator = instigator;
         }
 
         public ImpactSource Source { get; }
@@ -42,6 +47,12 @@ namespace CQC.Game.Physics
         public Vector2 Velocity { get; }
 
         public float Speed => Velocity.magnitude;
+
+        /// <summary>Damage the impact carries, for weapon hits; 0 for walls and rams (their damage comes from speed).</summary>
+        public float Damage { get; }
+
+        /// <summary>Who caused the impact, e.g. the ship that fired the bullet; null when unknown or for walls.</summary>
+        public GameObject Instigator { get; }
     }
 
     [Serializable]
@@ -71,6 +82,9 @@ namespace CQC.Game.Physics
 
         public ImpactUnityEvent OnImpact => onImpact;
 
+        /// <summary>The body hits are reported for; invalid until the pose has created it.</summary>
+        public PhysicsBody Body => TryResolveBody() ? body : default;
+
         private void Awake()
         {
             if (pose == null)
@@ -92,10 +106,17 @@ namespace CQC.Game.Physics
         }
 
         /// <summary>Called by a bullet when it hits this receiver.</summary>
-        public void ReportBulletHit(Vector2 point, Vector2 normalIntoReceiver, Vector2 bulletVelocity)
+        public void ReportBulletHit(Vector2 point, Vector2 normalIntoReceiver, Vector2 bulletVelocity, float damage = 0f,
+            GameObject instigator = null)
         {
             Vector2 receiverVelocity = body.isValid ? body.linearVelocity : Vector2.zero;
-            Raise(new ImpactInfo(ImpactSource.Bullet, point, normalIntoReceiver, bulletVelocity - receiverVelocity));
+            Raise(new ImpactInfo(ImpactSource.Bullet, point, normalIntoReceiver, bulletVelocity - receiverVelocity, damage, instigator));
+        }
+
+        /// <summary>Called by splash damage that reaches this receiver; <paramref name="directionFromCentre"/> points away from the blast.</summary>
+        public void ReportAreaHit(Vector2 point, Vector2 directionFromCentre, float damage, GameObject instigator)
+        {
+            Raise(new ImpactInfo(ImpactSource.Explosion, point, directionFromCentre, Vector2.zero, damage, instigator));
         }
 
         // The pose may create its body after this component enables, so resolve it lazily.

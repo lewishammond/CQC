@@ -22,6 +22,7 @@ namespace CQC.Game.Weapons
         private bool m_IsPoolReady;
         private PhysicsPose ownerPose;
         private int ownerCollisionGroup;
+        private WeaponCharge charge;
 
         public override float ProjectileSpeed => profile != null ? profile.BulletSpeed : 0f;
 
@@ -33,11 +34,28 @@ namespace CQC.Game.Weapons
         // Bullets spawn at the launch point (see Bullet.StartFire).
         public override Vector2 MuzzlePosition => launchTransform != null ? launchTransform.position : transform.position;
 
+        public override float Damage => profile != null ? profile.DamageAt(0f) : 0f;
+
+        public override float DamageAfter(float flightSeconds) => profile != null ? profile.DamageAt(flightSeconds) : 0f;
+
+        public override float AreaRadius => profile != null && profile.AreaDamage.IsEnabled ? profile.AreaDamage.radius : 0f;
+
+        public override float AreaDamage => profile != null && profile.AreaDamage.IsEnabled ? profile.AreaDamage.damage : 0f;
+
+        public override float Charge01 => charge != null ? charge.Charge01 : 1f;
+
+        public override bool HasChargeForShot => charge == null || charge.CanAfford;
+
+        public override float ShotInterval => profile != null ? 1f / profile.FirePattern.bulletsPerSecond : 0f;
+
+        public override float SecondsUntilReady => bulletTimer != null ? Mathf.Max(0f, bulletTimer.Remaining) : 0f;
+
         private void Awake()
         {
             ownerPose = GetComponentInParent<PhysicsPose>();
             var ownerRoot = ownerPose != null ? ownerPose.transform : transform.root;
             ownerCollisionGroup = BulletCollisionGroups.Assign(ownerRoot);
+            charge = new WeaponCharge(profile != null ? profile.Charge : null);
         }
 
         private void Start()
@@ -60,16 +78,18 @@ namespace CQC.Game.Weapons
 
         private void Update()
         {
-            if (!m_IsPoolReady || !m_IsFiring)
+            charge.Tick(Time.deltaTime);
+            if (!m_IsPoolReady)
                 return;
 
+            // The shot spacing counts down whether or not the trigger is held, so a re-press can't fire early or late.
             bulletTimer.Advance(Time.deltaTime);
 
-            if (!bulletTimer.IsDone())
+            if (!m_IsFiring || !bulletTimer.IsDone() || !charge.TrySpend())
                 return;
 
             FireBullet();
-            bulletTimer.Start(1f / profile.FirePattern.bulletsPerSecond);
+            bulletTimer.Start(ShotInterval);
         }
 
         public override void PrimaryFireStarted()
@@ -93,8 +113,9 @@ namespace CQC.Game.Weapons
                 return;
             }
 
-            var owner = new BulletOwner(ownerPose != null ? ownerPose.body : default, ownerCollisionGroup);
-            bullet.StartFire(launchTransform, profile.BulletSpeed, profile.BulletLife, owner);
+            var owner = new BulletOwner(ownerPose != null ? ownerPose.body : default, ownerCollisionGroup,
+                ownerPose != null ? ownerPose.gameObject : transform.root.gameObject);
+            bullet.StartFire(launchTransform, profile, owner);
         }
 
         private void OnDrawGizmosSelected()

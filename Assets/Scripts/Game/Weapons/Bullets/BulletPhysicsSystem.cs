@@ -14,6 +14,10 @@ namespace CQC.Game.Weapons
     {
         private const int k_OverlapBatchSize = 16;
 
+        // A bullet barely clear of its owner still begins a (speculative) contact with it on the next step, so the owner
+        // stays ignored until the bullet has this much space. Bullets leave at 20+ units/s, so this costs about one step.
+        private const float k_OwnerClearance = 0.1f;
+
         private static readonly HashSet<Bullet> s_Tracked = new();
         private static readonly List<Bullet> s_Checked = new();
         private static readonly List<Bullet> s_PendingReturns = new();
@@ -91,7 +95,8 @@ namespace CQC.Game.Weapons
                 s_Queries[i] = new OwnerOverlapQuery
                 {
                     Shape = s_Checked[i].Shape,
-                    Owner = s_Checked[i].OwnerBody
+                    Owner = s_Checked[i].OwnerBody,
+                    Flight = s_Checked[i].Flight
                 };
             }
 
@@ -110,8 +115,9 @@ namespace CQC.Game.Weapons
             s_OverlapHandle.Complete();
             for (int i = 0; i < s_Checked.Count; i++)
             {
+                // A pooled bullet can be refired after its check was scheduled; that result is for its old flight.
                 Bullet bullet = s_Checked[i];
-                if (!s_Overlaps[i] && bullet != null && s_Tracked.Contains(bullet))
+                if (!s_Overlaps[i] && bullet != null && s_Tracked.Contains(bullet) && bullet.Flight == s_Queries[i].Flight)
                     bullet.RestoreOwnerCollisions();
             }
 
@@ -136,6 +142,7 @@ namespace CQC.Game.Weapons
         {
             public PhysicsShape Shape;
             public PhysicsBody Owner;
+            public int Flight;
         }
 
         [BurstCompile]
@@ -150,7 +157,7 @@ namespace CQC.Game.Weapons
                 Overlaps[index] = query.Shape.isValid &&
                     query.Owner.isValid &&
                     query.Owner.enabled &&
-                    query.Shape.Distance(query.Owner, true).distance <= 0f;
+                    query.Shape.Distance(query.Owner, true).distance <= k_OwnerClearance;
             }
         }
     }

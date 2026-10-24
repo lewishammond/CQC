@@ -64,7 +64,7 @@ namespace CQC.Game.Ship
             if (profile == null)
                 return;
             invulnerableUntil = 0f;
-            TakeDamage(rawDamage, source, critical, point, direction);
+            TakeDamage(rawDamage, source, critical, point, direction, null);
         }
     }
 }

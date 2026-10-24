@@ -181,7 +181,7 @@ MonoBehaviour:
     m_Awake: 1
     m_Enabled: 1
     m_WorldDrawing: 1
-    m_MassOverride: 7
+    m_MassOverride: -1
     m_MassConfiguration:
       m_Mass: 1
       m_Center: {x: -0.0010000002, y: -3.1164148e-11}

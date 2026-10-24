@@ -16,6 +16,30 @@ namespace CQC.Game.Weapons
         /// <summary>World position shots start from.</summary>
         public virtual Vector2 MuzzlePosition => transform.position;
 
+        /// <summary>Direct-hit damage of a shot fired now, at the start of its life (before the target's resistances).</summary>
+        public virtual float Damage => 0f;
+
+        /// <summary>Direct-hit damage of a shot that lands <paramref name="flightSeconds"/> after firing.</summary>
+        public virtual float DamageAfter(float flightSeconds) => Damage;
+
+        /// <summary>Splash radius around a shot's impact, metres; 0 = direct contact only.</summary>
+        public virtual float AreaRadius => 0f;
+
+        /// <summary>Splash damage at the centre of the impact; 0 without splash.</summary>
+        public virtual float AreaDamage => 0f;
+
+        /// <summary>Remaining charge, 1 = full. Always 1 for a weapon that needs no charge.</summary>
+        public virtual float Charge01 => 1f;
+
+        /// <summary>Whether there is enough charge for one more shot.</summary>
+        public virtual bool HasChargeForShot => true;
+
+        /// <summary>Minimum seconds between shots.</summary>
+        public virtual float ShotInterval => 0f;
+
+        /// <summary>Seconds until the shot spacing allows the next shot; 0 = it could fire now (charge permitting).</summary>
+        public virtual float SecondsUntilReady => 0f;
+
         public virtual void PrimaryFireStarted() { }
 
         public virtual void PrimaryFirePerformed() { }

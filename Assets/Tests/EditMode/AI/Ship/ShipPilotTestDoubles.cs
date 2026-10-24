@@ -121,6 +121,22 @@ namespace CQC.Game.AI.Ship.Tests
         public float PrimaryProjectileLifetime => Lifetime;
         public Vector2 PrimaryFireDirection => Barrel;
         public Vector2 PrimaryMuzzlePosition => Muzzle;
+
+        public float Damage = 10f;
+        public float AreaRadius;
+        public float AreaDamage;
+        public float Charge01 = 1f;
+        public bool HasCharge = true;
+        public float ShotInterval = 0.1f;
+        public float SecondsUntilReady;
+
+        public float PrimaryDamageAfter(float flightSeconds) => Damage;
+        public float PrimaryAreaRadius => AreaRadius;
+        public float PrimaryAreaDamage => AreaDamage;
+        public float PrimaryCharge01 => Charge01;
+        public bool PrimaryHasChargeForShot => HasCharge;
+        public float PrimaryShotInterval => ShotInterval;
+        public float PrimarySecondsUntilReady => SecondsUntilReady;
     }
 
     public sealed class AlwaysFire : ShipTriggerBehaviour<NoState>

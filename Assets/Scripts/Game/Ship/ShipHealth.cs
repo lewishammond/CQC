@@ -44,6 +44,12 @@ namespace CQC.Game.Ship
         public float Normalized => Max > 0f ? Current / Max : 0f;
         public bool IsDead { get; private set; }
 
+        /// <summary>Inside the grace window after a hit, when further damage is ignored.</summary>
+        public bool IsInvulnerable => Time.time < invulnerableUntil;
+
+        /// <summary>Seconds left in the grace window after a hit; 0 when the ship can be hurt.</summary>
+        public float InvulnerableFor => Mathf.Max(0f, invulnerableUntil - Time.time);
+
         private void Awake()
         {
             ResetHealth();
@@ -88,27 +94,41 @@ namespace CQC.Game.Ship
             ApplyDamage(rawDamage, source, transform.position, Vector2.zero);
 
         /// <summary>As <see cref="ApplyDamage(float, ImpactSource)"/>, landing at <paramref name="point"/> and pushing along
-        /// <paramref name="direction"/> (away from the attacker).</summary>
-        public void ApplyDamage(float rawDamage, ImpactSource source, Vector2 point, Vector2 direction)
+        /// <paramref name="direction"/> (away from the attacker), caused by <paramref name="instigator"/> when known.</summary>
+        public void ApplyDamage(float rawDamage, ImpactSource source, Vector2 point, Vector2 direction, GameObject instigator = null)
         {
             if (profile == null)
                 return;
-            if (source == ImpactSource.Bullet)
-                rawDamage *= profile.bulletDamageMultiplier;
-            TakeDamage(rawDamage, source, critical: false, point, direction);
+            TakeDamage(ShipDamageModel.WeaponDamage(profile, rawDamage, source), source, critical: false, point, direction, instigator);
+        }
+
+        /// <summary>Health a weapon hit of <paramref name="rawDamage"/> would cost right now: 0 while dead or invulnerable.</summary>
+        public float PreviewDamage(float rawDamage, ImpactSource source)
+        {
+            if (profile == null || IsDead || IsInvulnerable || rawDamage <= 0f)
+                return 0f;
+            return Mathf.Min(Current, ShipDamageModel.Resist(profile, ShipDamageModel.WeaponDamage(profile, rawDamage, source)));
         }
 
         private void OnImpact(ImpactInfo impactInfo)
         {
-            // Bullets carry no damage stat yet; weapons call ApplyDamage directly once they do.
-            if (profile == null || impactInfo.Source == ImpactSource.Bullet)
+            if (profile == null)
                 return;
 
+            // Weapon hits carry their own damage; walls and rams deal damage by impact speed.
+            if (impactInfo.Source is ImpactSource.Bullet or ImpactSource.Explosion)
+            {
+                ApplyDamage(impactInfo.Damage, impactInfo.Source, impactInfo.Point, impactInfo.Normal, impactInfo.Instigator);
+                return;
+            }
+
             float raw = ShipDamageModel.ImpactDamage(profile, impactInfo.Speed, impactInfo.Source);
-            TakeDamage(raw, impactInfo.Source, ShipDamageModel.IsCritical(profile, raw), impactInfo.Point, impactInfo.Normal);
+            TakeDamage(raw, impactInfo.Source, ShipDamageModel.IsCritical(profile, raw), impactInfo.Point, impactInfo.Normal,
+                impactInfo.Instigator);
         }
 
-        private void TakeDamage(float rawDamage, ImpactSource source, bool critical, Vector2 point, Vector2 direction)
+        private void TakeDamage(float rawDamage, ImpactSource source, bool critical, Vector2 point, Vector2 direction,
+            GameObject instigator)
         {
             if (IsDead || rawDamage <= 0f || Time.time < invulnerableUntil)
                 return;
@@ -118,7 +138,7 @@ namespace CQC.Game.Ship
             lastDamageTime = Time.time;
             invulnerableUntil = Time.time + profile.hitInvulnerability;
             IsDead = Current <= 0f;
-            Damaged?.Invoke(new ShipDamage(damage, source, point, direction, critical, IsDead, Max));
+            Damaged?.Invoke(new ShipDamage(damage, source, point, direction, critical, IsDead, Max, instigator));
 
             if (!IsDead)
                 return;

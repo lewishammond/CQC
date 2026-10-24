@@ -5,7 +5,10 @@ namespace CQC.Game.Ship
     // What other systems (AI pilots, homing, cameras) may read about the ship's motion and handling.
     public partial class ShipMovement : ITrackable, IShipKinematics
     {
-        public bool IsTrackable => this != null && Body.isValid;
+        private ShipHealth m_Health;
+
+        // A destroyed ship is gone as far as anyone chasing it is concerned, even before it despawns.
+        public bool IsTrackable => this != null && Body.isValid && (m_Health == null || !m_Health.IsDead);
 
         public Vector2 Position => Body.isValid ? Body.position : (Vector2)transform.position;
 
