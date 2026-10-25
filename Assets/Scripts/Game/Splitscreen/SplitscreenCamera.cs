@@ -32,6 +32,11 @@ namespace CQC.Game.Splitscreen
         /// Presentation-only lens offset for intros and impacts: <paramref name="zoom"/> scales the framing
         /// (above 1 shows more) and <paramref name="dutch"/> rolls the view in degrees. (1, 0) restores the lens.
         /// </summary>
+        /// <summary>Jumps straight to the target instead of easing there, e.g. after the ship teleports.</summary>
+        public virtual void SnapToTarget()
+        {
+        }
+
         public virtual void SetPresentationLens(float zoom, float dutch)
         {
             var camera = GetWorldCamera();

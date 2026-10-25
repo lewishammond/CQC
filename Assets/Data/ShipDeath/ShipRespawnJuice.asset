@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46cd03bc8252a044c9f0a72e514d2309, type: 3}
+  m_Name: ShipRespawnJuice
+  m_EditorClassIdentifier: CQC.Game.Ship.LifecycleFx::CQC.Game.Ship.ShipRespawnJuice
+  telegraphColour: 22
+  glow: 1.5
+  telegraphRings: 2
+  telegraphRadius: 2.5
+  telegraphStroke: 0.08
+  telegraphStagger: 0.2
+  implosionSparks: 24
+  sparkSize: {x: 0.04, y: 0.09}
+  ghostScale: 2
+  ghostAlpha: 0.5
+  telegraphLightIntensity: 1
+  telegraphLightRadius: 4
+  warpColour: 23
+  warpTime: 0.35
+  warpRingRadius: 2
+  warpRingTime: 0.45
+  warpLightIntensity: 1.5
+  warpLightRadius: 4
+  warpLightTime: 0.5
+  warpImpulse: 0.1
+  warpClip: {fileID: 0}
+  blinkRate: 10
+  blinkAlpha: 0.25

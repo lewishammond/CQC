@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using CQC.Game.AI.Utility.Difficulty;
 using CQC.Game.AI.Utility.Runtime;
+using CQC.Game.Lifecycle;
 using CQC.Game.Physics;
 using CQC.Game.Ship;
 using Unity.U2D.Physics;
@@ -15,7 +16,7 @@ namespace CQC.Game.AI.Ship
     /// it through <c>brain.Agent.GetCachedComponent&lt;ShipThreatMemory&gt;()</c>, so it must sit on the same GameObject
     /// as the <see cref="UtilityAgent"/>.
     /// </summary>
-    public sealed class ShipThreatMemory : MonoBehaviour
+    public sealed class ShipThreatMemory : MonoBehaviour, IRespawnable
     {
         private struct Grudge
         {
@@ -69,6 +70,10 @@ namespace CQC.Game.AI.Ship
                 m_Health.Damaged -= OnDamaged;
             m_Grudges.Clear();
         }
+
+        void IRespawnable.OnDied() => m_Grudges.Clear();
+
+        void IRespawnable.OnRespawned() => m_Grudges.Clear();
 
         /// <summary>Damage <paramref name="attacker"/> dealt us recently, as a share of our max health, faded by age.</summary>
         public float RecentDamageFrom(Object attacker)

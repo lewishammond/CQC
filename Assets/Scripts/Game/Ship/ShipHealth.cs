@@ -1,4 +1,5 @@
 ﻿using System;
+using CQC.Game.Lifecycle;
 using CQC.Game.Physics;
 using UnityEngine;
 
@@ -8,7 +9,7 @@ namespace CQC.Game.Ship
     /// Ship health driven by a <see cref="ShipDamageProfile"/>: wall and ram hits deal speed-based damage, a hard enough
     /// crash explodes the ship outright, and health regenerates after a quiet spell.
     /// </summary>
-    public partial class ShipHealth : MonoBehaviour
+    public partial class ShipHealth : MonoBehaviour, IRespawnable
     {
         [SerializeField] private ShipDamageProfile profile;
         [SerializeField] private ImpactReceiver impactReceiver;
@@ -88,6 +89,18 @@ namespace CQC.Game.Ship
             invulnerableUntil = 0f;
             lastDamageTime = float.NegativeInfinity;
         }
+
+        /// <summary>Ignores all damage for <paramref name="seconds"/>, e.g. spawn protection. Never shortens a longer window.</summary>
+        public void GrantInvulnerability(float seconds)
+        {
+            invulnerableUntil = Mathf.Max(invulnerableUntil, Time.time + seconds);
+        }
+
+        void IRespawnable.OnDied()
+        {
+        }
+
+        void IRespawnable.OnRespawned() => ResetHealth();
 
         /// <summary>Deals <paramref name="rawDamage"/> before resistance and source multipliers, e.g. from a weapon.</summary>
         public void ApplyDamage(float rawDamage, ImpactSource source) =>

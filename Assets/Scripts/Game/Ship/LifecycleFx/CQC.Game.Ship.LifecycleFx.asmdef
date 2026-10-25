@@ -1,0 +1,28 @@
+{
+    "name": "CQC.Game.Ship.LifecycleFx",
+    "rootNamespace": "CQC.Game.Ship",
+    "references": [
+        "CQC.Game.Ship",
+        "CQC.Game.Palette",
+        "CQC.Game.ParticleSim",
+        "CQC.Game.Utils.ObjectPool",
+        "DOTween.Modules",
+        "ShapesRuntime",
+        "Unity.Addressables",
+        "Unity.Cinemachine",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Universal.2D.Runtime",
+        "CQC.Game.Lifecycle",
+        "CQC.Game.Destruction",
+        "Unity.Collections"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

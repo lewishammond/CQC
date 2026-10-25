@@ -310,6 +310,7 @@ GameObject:
   m_Component:
   - component: {fileID: 555548510}
   - component: {fileID: 555548511}
+  - component: {fileID: 555548512}
   m_Layer: 0
   m_Name: Destruction Settings
   m_TagString: Untagged
@@ -345,6 +346,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.Destruction::CQC.Game.Destruction.DestructionObjectGlobalSettings
   settings: {fileID: 11400000, guid: 6faa75f3f870b9143aff04c77c59fc9f, type: 2}
+--- !u!114 &555548512
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 555548509}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbe9c2a11176f97499ba95956edf2e19, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Ship.LifecycleFx::CQC.Game.Ship.ShipLifecycleFxGlobalSettings
+  settings: {fileID: 11400000, guid: 0d4787099e55c1d488502a35af92cbef, type: 2}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

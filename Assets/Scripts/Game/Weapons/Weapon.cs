@@ -40,6 +40,9 @@ namespace CQC.Game.Weapons
         /// <summary>Seconds until the shot spacing allows the next shot; 0 = it could fire now (charge permitting).</summary>
         public virtual float SecondsUntilReady => 0f;
 
+        /// <summary>Back to a fresh state (full charge, ready to fire), e.g. when the ship respawns.</summary>
+        public virtual void ResetState() { }
+
         public virtual void PrimaryFireStarted() { }
 
         public virtual void PrimaryFirePerformed() { }

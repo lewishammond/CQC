@@ -1,9 +1,10 @@
-﻿using CQC.Game.Weapons;
+﻿using CQC.Game.Lifecycle;
+using CQC.Game.Weapons;
 using UnityEngine;
 
 namespace CQC.Game.Ship
 {
-    public class ShipShooting : MonoBehaviour, IShipArmament
+    public class ShipShooting : MonoBehaviour, IShipArmament, IRespawnable
     {
         [SerializeField] private ShipInput input;
 
@@ -57,6 +58,19 @@ namespace CQC.Game.Ship
         private void OnDisable()
         {
             SetFiring(false);
+        }
+
+        void IRespawnable.OnDied() => SetFiring(false);
+
+        void IRespawnable.OnRespawned()
+        {
+            if (weapons == null)
+                return;
+            foreach (var weapon in weapons)
+            {
+                if (weapon != null)
+                    weapon.ResetState();
+            }
         }
 
         private void SetFiring(bool firing)

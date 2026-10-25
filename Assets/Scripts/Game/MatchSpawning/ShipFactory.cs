@@ -45,6 +45,8 @@ namespace CQC.Game.MatchSpawning
             ship.AddComponent<SpawnedShipDefinition>().Definition = definition;
             SceneManager.MoveGameObjectToScene(ship, scene);
             ship.SetActive(false);
+            // Every ship can die and respawn, with no per-prefab setup.
+            ShipLifecycleRig.Install(ship);
             return ship;
         }
 

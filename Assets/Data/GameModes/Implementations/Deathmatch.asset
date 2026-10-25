@@ -17,6 +17,12 @@ MonoBehaviour:
     - rid: 2003796436641907371
     - rid: 2003796436641907372
     - rid: 2003796732908929316
+    - rid: 2003796748943229103
+  respawnPoints:
+    threatFalloffDistance: 12
+    facingWeight: 1.5
+    killerWeight: 2
+    clearance: 2
   references:
     version: 2
     RefIds:
@@ -59,3 +65,28 @@ MonoBehaviour:
       data:
         killPoints: 1
         suicidePoints: 0
+    - rid: 2003796748943229103
+      type: {class: RespawnTimeRule, ns: CQC.Game.GameModes.Modes.Rules, asm: CQC.Game.GameModes.Modes.Rules}
+      data:
+        respawnSeconds: 3
+        minSeconds: 0
+        maxSeconds: 10
+        stepSeconds: 1
+        labelText:
+          m_TableReference:
+            m_TableCollectionName: UI
+          m_TableEntryReference:
+            m_KeyId: 0
+            m_Key: Rules.RespawnTime
+          m_FallbackState: 0
+          m_WaitForCompletion: 0
+          m_LocalVariables: []
+        instantText:
+          m_TableReference:
+            m_TableCollectionName: UI
+          m_TableEntryReference:
+            m_KeyId: 0
+            m_Key: Rules.Instant
+          m_FallbackState: 0
+          m_WaitForCompletion: 0
+          m_LocalVariables: []

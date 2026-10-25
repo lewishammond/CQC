@@ -28,6 +28,12 @@ namespace CQC.Game.Splitscreen
         [System.NonSerialized] private bool m_HasBaseCinemachineLens;
         [System.NonSerialized] private LensSettings m_BaseCinemachineLens;
 
+        public override void SnapToTarget()
+        {
+            if (cinemachineCamera != null)
+                cinemachineCamera.PreviousStateIsValid = false;
+        }
+
         public override void SetPresentationLens(float zoom, float dutch)
         {
             if (cinemachineCamera == null)

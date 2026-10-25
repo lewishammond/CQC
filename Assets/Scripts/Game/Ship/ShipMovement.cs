@@ -106,6 +106,21 @@ namespace CQC.Game.Ship
             ApplyPresence();
         }
 
+        /// <summary>Moves the ship to <paramref name="position"/> facing <paramref name="headingDegrees"/>, at rest.</summary>
+        public void Teleport(Vector2 position, float headingDegrees)
+        {
+            PhysicsBody body = Body;
+            if (body.isValid)
+            {
+                body.transform = new PhysicsTransform(position, PhysicsRotate.FromDegrees(headingDegrees));
+                body.linearVelocity = Vector2.zero;
+                body.angularVelocity = 0f;
+            }
+
+            transform.SetPositionAndRotation(position, Quaternion.Euler(0f, 0f, headingDegrees));
+            ResetFlightState();
+        }
+
         /// <summary>Clears stick wind-up and hit stagger (respawns, harness resets).</summary>
         public void ResetFlightState()
         {

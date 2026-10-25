@@ -323,6 +323,8 @@ namespace CQC.Game.Menu.GameModeSelect
             if (setting.IsUnlimited)
                 return unlimitedText.Resolve();
             float value = setting.Value;
+            if (setting.ZeroLabel != null && Mathf.Approximately(value, 0f))
+                return setting.ZeroLabel.Resolve();
             switch (setting.Kind) {
                 case RuleSettingKind.Integer:
                     return Mathf.RoundToInt(value).ToString(CultureInfo.CurrentCulture);

@@ -1,0 +1,24 @@
+{
+  "name": "CQC.Game.UI.Player.DeathScreen",
+  "rootNamespace": "CQC.Game.UI.Player",
+  "references": [
+    "Unity.TextMeshPro",
+    "DOTween.Modules",
+    "CQC.Game.Player",
+    "CQC.Game.GameModes",
+    "CQC.Game.GameModes.MatchContext",
+    "CQC.Game.UI.GameModeHud",
+    "CQC.Game.Palette",
+    "CQC.Game.Localization",
+    "Unity.Localization"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

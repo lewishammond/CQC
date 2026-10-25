@@ -1,0 +1,22 @@
+{
+    "name": "CQC.Game.Match.Respawn",
+    "rootNamespace": "CQC.Game.Match",
+    "references": [
+        "CQC.Game.GameModes",
+        "CQC.Game.GameModes.MatchContext",
+        "CQC.Game.MatchSpawning",
+        "CQC.Game.Ship",
+        "CQC.Game.ShipSpawner",
+        "CQC.Game.Player",
+        "CQC.Game.Utils.Singleton"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

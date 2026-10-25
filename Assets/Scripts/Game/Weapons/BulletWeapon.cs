@@ -92,6 +92,13 @@ namespace CQC.Game.Weapons
             bulletTimer.Start(ShotInterval);
         }
 
+        public override void ResetState()
+        {
+            m_IsFiring = false;
+            charge.Refill();
+            bulletTimer?.Start(0f);
+        }
+
         public override void PrimaryFireStarted()
         {
             m_IsFiring = true;

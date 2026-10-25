@@ -13,7 +13,8 @@
         "CQC.Game.Utils.MonoBehaviourUtils",
         "Unity.InputSystem",
         "Unity.Addressables",
-        "Unity.ResourceManager"
+        "Unity.ResourceManager",
+        "CQC.Game.Ship.LifecycleFx"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

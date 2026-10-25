@@ -11,6 +11,9 @@ namespace CQC.Game.GameModes
     public abstract class AbstractGameModeImplementation : ScriptableObject, IGameModeImplementation, IMustCreateRuntimeInstance
     {
         [SerializeField] private RuleStore ruleStore = new();
+
+        [SerializeField, Tooltip("How the default respawn weighs threats when picking where a dead ship comes back.")]
+        private SafestSpawnerSettings respawnPoints = new();
         
         protected const string EditorMenuLocation = "CQC/Game Mode/Implementations/";
         private bool m_IsRuntimeInstance;
@@ -35,6 +38,25 @@ namespace CQC.Game.GameModes
         /// bots spawned but idle.
         /// </summary>
         protected virtual IBotPilotInstaller CreateBotPilotInstaller() => null;
+
+        /// <summary>Respawn wait when the mode has no <see cref="IRespawnTimeRule"/>.</summary>
+        public const float DefaultRespawnSeconds = 3f;
+
+        private IMatchRespawnBehaviour m_RespawnBehaviour;
+
+        /// <summary>Whether, when and where this mode's dead ships come back.</summary>
+        public IMatchRespawnBehaviour RespawnBehaviour => m_RespawnBehaviour ??= CreateRespawnBehaviour();
+
+        /// <summary>
+        /// Override to respawn differently: limited lives (return <see cref="RespawnPlan.Never"/> once they run out,
+        /// see <see cref="NoRespawnBehaviour"/>), waves, team spawns. The default brings every ship back after the
+        /// <see cref="IRespawnTimeRule"/>'s wait (or <see cref="DefaultRespawnSeconds"/>) at the spawner where it is least
+        /// likely to be killed.
+        /// </summary>
+        protected virtual IMatchRespawnBehaviour CreateRespawnBehaviour()
+            => new SafestSpawnerRespawnBehaviour(
+                () => TryGetRule(out IRespawnTimeRule rule) ? rule.RespawnSeconds : DefaultRespawnSeconds,
+                respawnPoints);
 
         /// <summary>The bound match's rule context; null outside a match. Use it to read scoreboards.</summary>
         protected MatchRuleContext RuleContext => ruleStore.BoundContext;

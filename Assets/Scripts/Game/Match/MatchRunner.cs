@@ -20,12 +20,18 @@ namespace CQC.Game.Match
         [SerializeField, Tooltip("Plays the intro. Added at runtime if missing.")]
         private MatchIntroSequence introSequence;
 
+        [SerializeField, Tooltip("Spawn protection and respawn warning time. The mode decides whether, when and where.")]
+        private ShipRespawnSettings respawn = new();
+
         private readonly List<ShipActivation> m_Ships = new();
         private IGameModeImplementation m_GameMode;
         private IGameModeDescription m_Description;
         private IReadOnlyCollection<IPlayer> m_Players;
         private IReadOnlyList<GameObject> m_HudRoots;
         private ShipDeathReporter m_DeathReporter;
+        private ShipRespawnController m_RespawnController;
+        private MatchContext m_Match;
+        private IReadOnlyDictionary<IPlayer, Splitscreen.SplitscreenCamera> m_Cameras;
         private bool m_Ended;
 
         public event Action MatchStarted;
@@ -55,6 +61,7 @@ namespace CQC.Game.Match
             m_Description = info.Description;
             m_Players = info.Players;
             m_HudRoots = info.HudRoots;
+            m_Cameras = info.CamerasByPlayer;
             m_Ended = false;
             _ = RunAsync(info);
         }
@@ -155,8 +162,13 @@ namespace CQC.Game.Match
                 return;
 
             m_GameMode.StartMatch();
-            if (MatchContext.Instance != null)
-                m_DeathReporter = new ShipDeathReporter(MatchContext.Instance);
+            m_Match = MatchContext.Instance;
+            if (m_Match != null)
+            {
+                m_DeathReporter = new ShipDeathReporter(m_Match);
+                m_RespawnController = new ShipRespawnController(m_Match, m_GameMode.RespawnBehaviour, respawn);
+                m_Match.ShipRespawned += SnapCamera;
+            }
             foreach (var ship in m_Ships)
             {
                 if (ship != null)
@@ -181,8 +193,7 @@ namespace CQC.Game.Match
                 return;
 
             m_Ended = true;
-            m_DeathReporter?.Dispose();
-            m_DeathReporter = null;
+            StopDeathsAndRespawns();
             foreach (var ship in m_Ships)
             {
                 if (ship != null)
@@ -192,10 +203,32 @@ namespace CQC.Game.Match
             MatchEnded?.Invoke();
         }
 
-        protected override void OnSingletonDestroy()
+        // A respawned ship has teleported; its player's camera cuts to it rather than sweeping across the arena.
+        private void SnapCamera(int shipId)
+        {
+            if (m_Cameras == null)
+                return;
+            foreach (var pair in m_Cameras)
+            {
+                if (pair.Key != null && pair.Key.PlayerID == shipId && pair.Value != null)
+                    pair.Value.SnapToTarget();
+            }
+        }
+
+        private void StopDeathsAndRespawns()
         {
             m_DeathReporter?.Dispose();
             m_DeathReporter = null;
+            m_RespawnController?.Dispose();
+            m_RespawnController = null;
+            if (m_Match != null)
+                m_Match.ShipRespawned -= SnapCamera;
+            m_Match = null;
+        }
+
+        protected override void OnSingletonDestroy()
+        {
+            StopDeathsAndRespawns();
             // Prepared modes hold rule bindings even before GO; release them whatever stage we reached.
             if (m_GameMode != null && !m_Ended)
                 m_GameMode.EndGameMode();

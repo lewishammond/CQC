@@ -33,6 +33,22 @@ namespace CQC.Game.Destruction
             pathRanges.Clear();
         }
 
+        /// <summary>Copies the current paths into the given lists, e.g. to put them back later with <see cref="SetPaths(List{Vector2}, List{Vector2Int})"/>.</summary>
+        public void GetPaths(List<Vector2> pathVertices, List<Vector2Int> ranges)
+        {
+            pathVertices.Clear();
+            pathVertices.AddRange(vertices);
+            ranges.Clear();
+            ranges.AddRange(pathRanges);
+        }
+
+        public void SetPaths(List<Vector2> pathVertices, List<Vector2Int> ranges)
+        {
+            ClearPaths();
+            vertices.AddRange(pathVertices);
+            pathRanges.AddRange(ranges);
+        }
+
         public void AddPath(ReadOnlySpan<Vector2> path)
         {
             pathRanges.Add(new Vector2Int(vertices.Count, path.Length));

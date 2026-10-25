@@ -14,8 +14,18 @@ namespace CQC.Game.GameModes
 
         public event Action<PlayerKilledEvent> ShipKilled;
 
+        /// <summary>Raised after every death once the game mode has decided whether and when the ship comes back.</summary>
+        public event Action<ShipDeathResolvedEvent> ShipDeathResolved;
+
+        /// <summary>Raised with the ship's id when a dead ship is back in play.</summary>
+        public event Action<int> ShipRespawned;
+
         public void RaiseShipKilled(int victimId, int killerId) =>
             ShipKilled?.Invoke(new PlayerKilledEvent(victimId, killerId));
+
+        public void RaiseShipDeathResolved(ShipDeathResolvedEvent resolved) => ShipDeathResolved?.Invoke(resolved);
+
+        public void RaiseShipRespawned(int shipId) => ShipRespawned?.Invoke(shipId);
 
         /// <summary>
         /// Says who scores for ship <paramref name="shipId"/>: a player, a bot, a team member's entry. Rules look scorers

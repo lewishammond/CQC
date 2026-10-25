@@ -16,6 +16,12 @@ namespace CQC.Game.ShipSpawner
         [SerializeField] private LayerMask occupiedLayers = Physics.AllLayers;
         private readonly Collider[] m_SphereResults = new Collider[1];
 
+        /// <summary>Where a ship placed here starts.</summary>
+        public Vector2 Position => transform.position;
+
+        /// <summary>The heading, in degrees, a ship placed here faces: its nose along this spawner's right.</summary>
+        public float HeadingDegrees => Vector2.SignedAngle(Vector2.up, transform.right);
+
         protected void TeleportShipHere(GameObject ship)
         {
             Quaternion rotation = Quaternion.FromToRotation(

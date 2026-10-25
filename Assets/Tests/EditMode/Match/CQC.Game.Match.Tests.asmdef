@@ -5,7 +5,13 @@
     "CQC.Game.GameModes.Rules",
     "CQC.Game.GameModes.Modes.Rules",
     "CQC.Game.UI.MatchIntro",
-    "ShapesRuntime"
+    "ShapesRuntime",
+    "CQC.Game.MatchSpawning",
+    "CQC.Game.Ship",
+    "CQC.Game.ShipSpawner",
+    "CQC.Game.Player",
+    "Unity.Localization",
+    "Unity.U2D.Physics"
   ],
   "includePlatforms": [
     "Editor"

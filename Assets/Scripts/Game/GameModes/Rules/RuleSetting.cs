@@ -47,6 +47,9 @@ namespace CQC.Game.GameModes.Modes.Rules
         /// <summary>The settings in <see cref="LimitGroup"/>, this one included; linked by <see cref="RuleStore"/>.</summary>
         internal IReadOnlyList<RuleSetting> Group { get; set; }
 
+        /// <summary>Shown instead of the number when the value is 0 (e.g. "Instant"); null shows the number.</summary>
+        public LocalizedString ZeroLabel { get; private set; }
+
         public bool IsUnlimited => m_GetUnlimited != null && m_GetUnlimited();
 
         /// <summary>True when stepping to unlimited would leave another setting in the group limited.</summary>
@@ -78,6 +81,15 @@ namespace CQC.Game.GameModes.Modes.Rules
             m_GetUnlimited = getUnlimited ?? throw new ArgumentNullException(nameof(getUnlimited));
             m_SetUnlimited = setUnlimited ?? throw new ArgumentNullException(nameof(setUnlimited));
             LimitGroup = limitGroup;
+            return this;
+        }
+
+        /// <summary>Names the value 0, e.g. "Instant" for a wait of no time. Not for choices, which name every value.</summary>
+        public RuleSetting WithZeroLabel(LocalizedString zeroLabel)
+        {
+            if (Kind == RuleSettingKind.Choice)
+                throw new InvalidOperationException("Choice settings already name every value.");
+            ZeroLabel = zeroLabel;
             return this;
         }
 

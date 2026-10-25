@@ -1,3 +1,4 @@
+using CQC.Game.Lifecycle;
 using CQC.Game.Utils.Rendering;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
@@ -22,7 +23,7 @@ namespace CQC.Game.Ship
     /// </list>
     /// </para>
     /// </summary>
-    public class ShipSpeedLines : MonoBehaviour
+    public class ShipSpeedLines : MonoBehaviour, IRespawnable
     {
         [SerializeField] private VisualEffect visualEffect;
         [SerializeField] private CameraExclusiveRenderer exclusiveRenderer;
@@ -153,6 +154,13 @@ namespace CQC.Game.Ship
             if (OwnerCamera == null)
                 m_Prewarmed = false;
         }
+
+        void IRespawnable.OnDied()
+        {
+        }
+
+        // The ship teleported; prewarm again so old lines don't streak across the map.
+        void IRespawnable.OnRespawned() => m_Prewarmed = false;
 
         private void LateUpdate()
         {

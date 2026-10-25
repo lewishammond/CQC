@@ -116,6 +116,8 @@ namespace CQC.Game.Destruction
             if (targetArea == null)
                 targetArea = GetComponent<PhysicsArea>();
 
+            CacheIntactState();
+
             if (!DestructionObjectGlobalSettings.TryGetSettings(out settings))
             {
                 Debug.LogWarning(
