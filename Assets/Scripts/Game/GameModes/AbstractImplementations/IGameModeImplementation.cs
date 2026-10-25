@@ -15,6 +15,8 @@ namespace CQC.Game.GameModes
         /// <summary>This match's scores; null before the mode is prepared. Still readable after the match ends.</summary>
         public IScoreboard Scoreboard { get; }
         public bool IsMatchStarted { get; }
+        /// <summary>The first rule of type <typeparamref name="T"/> (a class or an interface such as <see cref="IMatchClock"/>).</summary>
+        public bool TryGetRule<T>(out T rule) where T : class, IMatchRule;
         public void StartMatch();
         public bool ShouldEndMatch();
         public void TickGameMode();

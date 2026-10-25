@@ -8,7 +8,7 @@ namespace CQC.Game.GameModes.Modes.Rules
 {
     /// <summary>Tracks match time against a limit players can change. The game mode decides what happens when it expires.</summary>
     [Serializable]
-    public sealed class TimeLimitRule : IModifiableRule, IMatchStartListener
+    public sealed class TimeLimitRule : IModifiableRule, IMatchStartListener, IMatchClock
     {
         public const string SettingId = "TimeLimit";
 

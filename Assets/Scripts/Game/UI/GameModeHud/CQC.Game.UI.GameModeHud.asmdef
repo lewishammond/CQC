@@ -1,0 +1,26 @@
+{
+    "name": "CQC.Game.UI.GameModeHud",
+    "rootNamespace": "CQC.Game.UI.GameModeHud",
+    "references": [
+        "Unity.ugui",
+        "CQC.Game.GameModes",
+        "CQC.Game.GameModes.Implementations",
+        "CQC.Game.GameModes.MatchContext",
+        "CQC.Game.GameModes.Rules",
+        "CQC.Game.Player",
+        "CQC.Game.Match",
+        "CQC.Game.Utils.Singleton",
+        "CQC.Game.Localization",
+        "Unity.Localization",
+        "CQC.Game.UI.MatchResults"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

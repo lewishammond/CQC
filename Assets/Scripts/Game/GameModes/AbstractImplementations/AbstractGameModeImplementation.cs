@@ -159,7 +159,8 @@ namespace CQC.Game.GameModes
         /// <summary>The first rule of type <typeparamref name="T"/>; throws if absent. Use for [RequireMatchRule] rules.</summary>
         protected T GetRule<T>() where T : class, IMatchRule => ruleStore.Get<T>();
 
-        protected bool TryGetRule<T>(out T rule) where T : class, IMatchRule => ruleStore.TryGet(out rule);
+        /// <summary>The first rule of type <typeparamref name="T"/>, e.g. for HUDs to observe; false if absent.</summary>
+        public bool TryGetRule<T>(out T rule) where T : class, IMatchRule => ruleStore.TryGet(out rule);
 
         // Re-adds required rules removed or swapped in the inspector.
         protected virtual void OnValidate()

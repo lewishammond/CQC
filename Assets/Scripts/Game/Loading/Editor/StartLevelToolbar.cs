@@ -59,6 +59,7 @@ namespace CQC.Game.Loading.Editor
                         "PlayerID must be between 1 and 8.");
 
                 PlayerID = playerID;
+                PlayerColor = PlayerColors.ForId(playerID);
             }
 
             public event Action PlayerInfoUpdated;

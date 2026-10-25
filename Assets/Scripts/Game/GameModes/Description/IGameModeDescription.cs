@@ -17,8 +17,7 @@ namespace CQC.Game.GameModes
         public enum UIFlags
         {
             MatchUI = 1 << 0,
-            TimerUI = 1 << 1,
-            PlayerPosUI = 1 << 2
+            TimerUI = 1 << 1
         }
 
         public ReleaseFlags InRelease { get; }
@@ -41,6 +40,10 @@ namespace CQC.Game.GameModes
         public MatchAwardDefinition TeamMvpAward { get; }
         /// <summary>The mode's menu icon.</summary>
         public UnityEngine.Sprite Icon { get; }
+        /// <summary>HUD prefabs spawned once for the whole match, each with its own Canvas.</summary>
+        public IReadOnlyList<UnityEngine.GameObject> MatchHudPrefabs { get; }
+        /// <summary>HUD prefabs spawned into every player's split-screen HUD, on top of the shared one.</summary>
+        public IReadOnlyList<UnityEngine.GameObject> PlayerHudPrefabs { get; }
 
         public HashSet<IMapVariant> GetSupportedMapVariants();
 

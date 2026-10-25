@@ -1,0 +1,22 @@
+{
+  "name": "CQC.Game.UI.Player.Score",
+  "rootNamespace": "CQC.Game.UI.Player",
+  "references": [
+    "Unity.TextMeshPro",
+    "DOTween.Modules",
+    "CQC.Game.Player",
+    "CQC.Game.GameModes",
+    "CQC.Game.GameModes.Rules",
+    "CQC.Game.UI.GameModeHud",
+    "CQC.Game.UI.MatchResults"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

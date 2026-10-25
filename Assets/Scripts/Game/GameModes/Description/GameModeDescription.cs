@@ -67,6 +67,13 @@ namespace CQC.Game.GameModes
             public string Value => valueText.Resolve();
         }
 
+        [field: Header("HUD")]
+        [SerializeField, Tooltip("Spawned once for the whole match, each with its own Canvas. Their GameModeHudElements observe the match.")]
+        private GameObject[] matchHudPrefabs = Array.Empty<GameObject>();
+        [SerializeField, Tooltip("Spawned into each player's split-screen HUD (inside its SafeArea), added to the shared HUD. Their GameModeHudElements observe the match as that player.")]
+        private GameObject[] playerHudPrefabs = Array.Empty<GameObject>();
+        public IReadOnlyList<GameObject> MatchHudPrefabs => matchHudPrefabs;
+        public IReadOnlyList<GameObject> PlayerHudPrefabs => playerHudPrefabs;
 
         [field: Header("Release Type")]
         [field: SerializeField]

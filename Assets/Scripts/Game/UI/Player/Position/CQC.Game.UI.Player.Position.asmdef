@@ -3,7 +3,12 @@
   "rootNamespace": "",
   "references": [
     "GUID:25fdfa47c9708f34a890fe13548d2399",
-    "GUID:a64f26a225adec645aa5a04f37609aad"
+    "GUID:a64f26a225adec645aa5a04f37609aad",
+    "Unity.TextMeshPro",
+    "CQC.Game.Player",
+    "CQC.Game.UI.GameModeHud",
+    "CQC.Game.GameModes.Rules",
+    "CQC.Game.UI.MatchResults"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

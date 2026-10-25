@@ -95,13 +95,17 @@ namespace CQC.Game.Loading
             }
 
             var hudRoots = new List<GameObject>();
+            var hudRootsByPlayer = new Dictionary<global::Game.Player.IPlayer, Transform>();
             var controllers = FindObjectsByType<SplitscreenController>(FindObjectsInactive.Include);
             foreach (var player in loadingParams.Players)
             {
                 foreach (var controller in controllers)
                 {
                     if (controller.GetUIForPlayer<SplitscreenPlayerUI>(player, out var hud) && hud != null)
+                    {
                         hudRoots.Add(hud.gameObject);
+                        hudRootsByPlayer[player] = hud.transform;
+                    }
                 }
             }
 
@@ -117,6 +121,9 @@ namespace CQC.Game.Loading
                 IntroJuice = matchIntroJuice,
                 LoadingScene = gameObject.scene,
             });
+
+            // Per-player HUDs sit under the HUD roots, so the intro hides them until GO like the rest of the HUD.
+            CQC.Game.UI.GameModeHud.GameModeHudSpawner.Spawn(runner, hudRootsByPlayer, levelScene);
         }
 
         private async Awaitable<bool> LoadGameSceneAsync()
