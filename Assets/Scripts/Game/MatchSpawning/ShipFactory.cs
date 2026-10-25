@@ -60,6 +60,14 @@ namespace CQC.Game.MatchSpawning
             shipInput.AssignUser(player.InputUser);
         }
 
+        // Bots are flown by their AI pilot only, never by the devices a ShipInput listens to before it has a pilot.
+        public static void DisconnectInput(GameObject ship)
+        {
+            var shipInput = ship.GetComponentInChildren<ShipInput>(true);
+            if (shipInput != null)
+                shipInput.Disconnect();
+        }
+
         // In the arena and simulated from here on, but inert until the match runner hands over control on GO.
         public static void ActivateLocked(GameObject ship)
         {

@@ -98,6 +98,7 @@ namespace CQC.Game.MatchSpawning
             int shipId = ShipOwner.AllocateNonPlayerId();
             ShipOwner.Assign(ship, shipId);
             MatchContext.Instance?.RegisterScoreable(shipId, new BotScoreable(bot.Name, BotColour(index)));
+            ShipFactory.DisconnectInput(ship);
 
             if (m_BotPilots != null)
                 m_BotPilots.Install(ship, bot);

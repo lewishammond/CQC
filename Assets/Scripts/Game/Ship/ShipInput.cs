@@ -16,6 +16,7 @@ namespace CQC.Game.Ship
 
         private InputActionAsset actions;
         private InputUser user;
+        private bool disconnected;
         private InputAction m_Move, m_Rotate, m_PrimaryFire, m_FlightAssistToggle;
 
         /// <summary>This ship's own copy of the actions. Until a pilot is assigned it listens to every device.</summary>
@@ -36,6 +37,9 @@ namespace CQC.Game.Ship
 
         public ShipControls Read()
         {
+            if (disconnected)
+                return ShipControls.None;
+
             if (m_Move == null)
             {
                 m_Move = Actions["Move"];
@@ -75,6 +79,18 @@ namespace CQC.Game.Ship
                 user.ActivateControlScheme(scheme.Value).AndPairRemainingDevices();
         }
 
+        /// <summary>
+        /// For ships no person flies (bots): the actions stop listening to any device and <see cref="Read"/> returns
+        /// no controls, so the ship isn't flown by whoever touches a controller.
+        /// </summary>
+        public void Disconnect()
+        {
+            ReleaseUser();
+            disconnected = true;
+            if (actions != null)
+                actions.Disable();
+        }
+
         private void ReleaseUser()
         {
             // Only let go of the user if it still drives this ship; something else may have taken it since.
@@ -86,6 +102,9 @@ namespace CQC.Game.Ship
 
         private void OnEnable()
         {
+            if (disconnected)
+                return;
+
             Actions.FindActionMap(actionMap, throwIfNotFound: true).Enable();
         }
 
