@@ -34,6 +34,9 @@ namespace CQC.Game.Ship.PlayModeTests
             // Let PlayerInput pair the gamepad and the physics body settle.
             yield return new WaitForFixedUpdate();
             yield return new WaitForFixedUpdate();
+            // Finish on a normal frame: resuming after a fixed step can leave the editor's input state current (it has
+            // no gamepad state in batchmode), and Set() would then fail with "does not have an associated state".
+            yield return null;
         }
 
         // PlayerInput must shut down before InputTestFixture resets the Input System, or it throws on disable.

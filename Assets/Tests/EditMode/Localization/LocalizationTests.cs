@@ -103,6 +103,8 @@ namespace CQC.Game.Localization.Tests
             // A string literal assigned to .text / passed to SetText whose fixed part (outside {holes}) has letters.
             var assignment = new Regex(@"\.(text\s*=|SetText\()\s*\$?""(?<literal>[^""]*)""");
             var holes = new Regex(@"\{[^}]*\}");
+            // Rich-text tags such as <b> or <color=#{c}> are markup, not player text.
+            var tags = new Regex(@"<[^>]*>");
             var offenders = new List<string>();
             foreach (var root in new[] { "Assets/Scripts/Game", "Assets/Scripts/Menu" })
             {
@@ -116,7 +118,7 @@ namespace CQC.Game.Localization.Tests
                     {
                         foreach (Match match in assignment.Matches(lines[i]))
                         {
-                            var fixedText = holes.Replace(match.Groups["literal"].Value, string.Empty);
+                            var fixedText = tags.Replace(holes.Replace(match.Groups["literal"].Value, string.Empty), string.Empty);
                             if (fixedText.Any(char.IsLetter))
                                 offenders.Add($"{normalized}:{i + 1}: {lines[i].Trim()}");
                         }

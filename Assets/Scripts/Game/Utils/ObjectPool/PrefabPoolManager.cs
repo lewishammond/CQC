@@ -71,7 +71,7 @@ namespace CQC.Game.Utils.ObjectPools
 
             if (m_IsLoading)
             {
-                while (!m_IsLoaded && !m_HasLoadFailed)
+                while (this != null && !m_IsLoaded && !m_HasLoadFailed)
                     await Awaitable.NextFrameAsync();
                 return;
             }
@@ -100,6 +100,13 @@ namespace CQC.Game.Utils.ObjectPools
                 var loadOperation = definition.Prefab.LoadAssetAsync<GameObject>();
                 while (!loadOperation.IsDone)
                     await Awaitable.NextFrameAsync();
+
+                // OnDestroy released the handle: the scene was unloaded mid-load, so there is nothing left to fill.
+                if (this == null || !loadOperation.IsValid())
+                {
+                    m_IsLoading = false;
+                    return;
+                }
 
                 if (loadOperation.Status != UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationStatus.Succeeded ||
                     loadOperation.Result == null)

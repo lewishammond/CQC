@@ -12,4 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c1076e79e10f9e4283c250e24603193, type: 3}
   m_Name: SplitScreenAudioAuditSettings
   m_EditorClassIdentifier: CQC.Game.Audio.Editor::CQC.Game.Audio.Editor.SplitScreenAudioAuditSettings
-  exceptions: []
+  exceptions:
+  - assetPath: Assets/Scenes/Devs/MatchResultsDebug.unity
+    hierarchyPath: Match Results
+    reason: Full-screen results screen UI stingers (PlayOneShot); non-spatial, heard
+      by everyone, so no split-screen panning applies.
