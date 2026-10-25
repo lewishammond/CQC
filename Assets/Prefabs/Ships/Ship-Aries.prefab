@@ -930,6 +930,7 @@ GameObject:
   - component: {fileID: 4646874411223901887}
   - component: {fileID: 7112796127306751160}
   - component: {fileID: 1930262324244037656}
+  - component: {fileID: 1237736901670244853}
   m_Layer: 0
   m_Name: ship-aries
   m_TagString: Untagged
@@ -1254,6 +1255,37 @@ MonoBehaviour:
   pathRanges:
   - {x: 0, y: 155}
   radius: 0.01
+--- !u!114 &1237736901670244853
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4711039200781080188}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ca12ccb8d91426dafe796a468a1f39e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Destruction::CQC.Game.Destruction.DestructionObject
+  targetArea: {fileID: 1930262324244037656}
+  customDebris: 1
+  debris:
+    Speed: {x: 1, y: 3.5}
+    Size: {x: 0.04, y: 0.08}
+    Lifetime: {x: 0.6, y: 1.4}
+    ConeAngle: 100
+    InheritVelocity: 1
+  spriteRenderer: {fileID: 7112796127306751160}
+  destructionMultiplier: 0.4
+  destructionMapTexture: {fileID: 2800000, guid: 4f7a869816bce8440b68cd270ae4d354, type: 3}
+  detectSevering: 0
+  keepConnected: 1
+  onSevered:
+    m_PersistentCalls:
+      m_Calls: []
+  useOwnContacts: 0
+  edgeFalloff: 0.186
+  indestructibleCore: 0.635
 --- !u!1 &4789327801268038825
 GameObject:
   m_ObjectHideFlags: 0
@@ -1552,7 +1584,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aacb91faf7e920d45a579291227067a7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.UI.DamageNumbers::CQC.Game.UI.DamageNumbers.DamageNumberDrawer
-  useCullingMasks: 0
   health: {fileID: 849836945692399286}
   juice: {fileID: 11400000, guid: 5bbbec7d89ea05940842a9f034fc1bac, type: 2}
 --- !u!1 &6374531497094824371
@@ -2490,6 +2521,7 @@ GameObject:
   - component: {fileID: 5327815069567628756}
   - component: {fileID: 849836945692399286}
   - component: {fileID: 5340367385856299322}
+  - component: {fileID: 3085424717565843514}
   m_Layer: 0
   m_Name: Ship-Aries
   m_TagString: Untagged
@@ -2694,6 +2726,23 @@ MonoBehaviour:
   onImpact:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &3085424717565843514
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810542678088090448}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ede6afb8b26b1342b2421c8319acc1a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Destruction::CQC.Game.Destruction.ImpactDestruction
+  receiver: {fileID: 5340367385856299322}
+  target: {fileID: 1237736901670244853}
+  includeExplosions: 1
+  includeCollisions: 1
+  minCollisionSpeed: 3
 --- !u!1 &9084950357874191170
 GameObject:
   m_ObjectHideFlags: 0

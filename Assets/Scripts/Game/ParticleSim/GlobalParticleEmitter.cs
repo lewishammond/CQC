@@ -67,6 +67,32 @@ namespace CQC.Game.ParticleSim
             }
         }
 
+        /// <summary>Emits particles whose motion, size, lifetime and colour the caller has fully worked out.</summary>
+        public void EmitParticles(
+            AssetReferenceGameObject emitterPrefab,
+            ReadOnlySpan<Spawner.ParticleEmission> particles,
+            bool useUnmodulatedStartColour = false)
+        {
+            if (particles.Length == 0 || !TryGetEmitter(emitterPrefab, out Spawner emitter))
+                return;
+
+            try
+            {
+                if (useUnmodulatedStartColour)
+                    emitter.UseUnmodulatedStartColour();
+                else
+                    emitter.UseAuthoredColourOverLifetime();
+
+                emitter.Emit(particles);
+            }
+            catch (Exception exception)
+            {
+                LogWarning(
+                    emitterPrefab,
+                    $"Particle emission was skipped: {exception.Message}");
+            }
+        }
+
         private void Awake()
         {
             if (s_instance != null && s_instance != this)

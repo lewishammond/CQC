@@ -33,6 +33,16 @@ namespace CQC.Game.Destruction
             }
         }
 
+        /// <summary>The scene's settings, or false when the scene has no configured global settings (e.g. a dev scene).</summary>
+        public static bool TryGetSettings(out DestructionObjectSettings settings)
+        {
+            if (s_instance == null)
+                s_instance = FindAnyObjectByType<DestructionObjectGlobalSettings>(FindObjectsInactive.Include);
+
+            settings = s_instance != null ? s_instance.settings : null;
+            return settings != null;
+        }
+
         public DestructionObjectSettings Settings => settings != null
             ? settings
             : throw new InvalidOperationException(

@@ -42,15 +42,55 @@ namespace CQC.Game.Destruction
 
         [SerializeField]
         [Tooltip(
+            "Never remove a pixel that would split the sprite into separate pieces. " +
+            "Damage can notch and thin the shape but never cut part of it off.")]
+        private bool keepConnected;
+
+        [SerializeField]
+        [Tooltip(
             "Optional callback invoked after pixel destruction disconnects the " +
             "remaining opaque sprite into additional separate regions.")]
         private UnityEvent onSevered = new();
-        
+
+        [SerializeField]
+        [Tooltip(
+            "When enabled, hits come from this object's own physics contacts. " +
+            "Disable when another component (e.g. ImpactDestruction) reports " +
+            "hits through ApplyImpact, so each hit is applied once.")]
+        private bool useOwnContacts = true;
+
+        [Header("Edge Depth Map Bake (Editor)")]
+        [SerializeField, Range(0f, 1f)]
+        [Tooltip(
+            "How far in from the edge destructibility fades out, as a fraction " +
+            "of the sprite's deepest point. Used when baking the destruction map.")]
+        private float edgeFalloff = 0.3f;
+
+        [SerializeField, Range(0f, 1f)]
+        [Tooltip(
+            "How much of the sprite's core can never be destroyed, as a fraction " +
+            "of its deepest point. Used when baking the destruction map.")]
+        private float indestructibleCore = 0.4f;
+
         private DestructionObjectSettings settings;
         private DestructionMap m_DestructionMap;
 
         public float DestructionMultiplier =>
             Mathf.Max(0f, destructionMultiplier);
+
+        /// <summary>Edge falloff the destruction map is baked with, as a fraction of the sprite's deepest point.</summary>
+        public float EdgeFalloff => edgeFalloff;
+
+        /// <summary>Indestructible core the destruction map is baked with, as a fraction of the sprite's deepest point.</summary>
+        public float IndestructibleCore => indestructibleCore;
+
+        public SpriteRenderer SpriteRenderer => spriteRenderer;
+
+        public bool KeepConnected
+        {
+            get => keepConnected;
+            set => keepConnected = value;
+        }
 
         public bool DetectSevering
         {
@@ -76,9 +116,18 @@ namespace CQC.Game.Destruction
             if (targetArea == null)
                 targetArea = GetComponent<PhysicsArea>();
 
-            RouteContactCallbacks(targetArea);
+            if (!DestructionObjectGlobalSettings.TryGetSettings(out settings))
+            {
+                Debug.LogWarning(
+                    $"{nameof(DestructionObject)} disabled: the scene has no {nameof(DestructionObjectGlobalSettings)} " +
+                    $"with a {nameof(DestructionObjectSettings)} asset (Game.unity provides one).",
+                    this);
+                enabled = false;
+                return;
+            }
 
-            settings = DestructionObjectGlobalSettings.Instance.Settings;
+            if (useOwnContacts)
+                RouteContactCallbacks(targetArea);
 
             m_DestructionMap = new DestructionMap(destructionMapTexture);
         }
@@ -108,6 +157,20 @@ namespace CQC.Game.Destruction
             Vector2 normalIntoThis = IsOwnArea(beginEvent.areaA) ? -normalAToB : normalAToB;
             using (s_ScheduleMarker.Auto())
                 ScheduleDestruction(point, normalIntoThis);
+        }
+
+        /// <summary>
+        /// Applies a hit reported by another system (e.g. a bullet hitting a ship), with
+        /// <paramref name="normalIntoThis"/> pointing from the impacting object into this one.
+        /// <paramref name="carrierVelocity"/> is this object's own velocity, which custom debris inherits.
+        /// </summary>
+        public void ApplyImpact(Vector2 worldPoint, Vector2 normalIntoThis, Vector2 carrierVelocity = default)
+        {
+            if (!isActiveAndEnabled || spriteRenderer == null || spriteRenderer.sprite == null)
+                return;
+
+            using (s_ScheduleMarker.Auto())
+                ScheduleDestruction(worldPoint, normalIntoThis, carrierVelocity);
         }
 
         public void OnContactEnd2D(PhysicsAreaCallbacks.ContactEndEvent endEvent)

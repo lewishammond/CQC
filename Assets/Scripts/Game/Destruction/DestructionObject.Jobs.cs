@@ -35,9 +35,10 @@ namespace CQC.Game.Destruction
             public NativeArray<TextureCollisionPoint> Output;
             public NativeArray<int> DestroyedPixelCount;
             public Vector2 ImpactNormal;
+            public Vector2 CarrierVelocity;
         }
 
-        private void ScheduleDestruction(Vector2 worldPoint, Vector2 impactNormal)
+        private void ScheduleDestruction(Vector2 worldPoint, Vector2 impactNormal, Vector2 carrierVelocity = default)
         {
             if (!workingPixels.IsCreated)
                 BeginDestructionBatch(spriteRenderer.sprite);
@@ -95,7 +96,8 @@ namespace CQC.Game.Destruction
                 DestroyedPixelCount = destroyedPixelCount,
                 ImpactNormal = impactNormal.sqrMagnitude > Mathf.Epsilon
                     ? impactNormal.normalized
-                    : Vector2.up
+                    : Vector2.up,
+                CarrierVelocity = carrierVelocity
             });
         }
 
@@ -225,6 +227,7 @@ namespace CQC.Game.Destruction
                 Pixels = pixels,
                 Heights = workingHeights,
                 DestroyedPixelCount = destroyedPixelCount,
+                KeepConnected = keepConnected,
                 random = Unity.Mathematics.Random.CreateFromIndex(Time.timeAsRational.Ticks.Numerator)
             };
 

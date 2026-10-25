@@ -37,6 +37,12 @@ namespace CQC.Game.Destruction
         [ReadOnly] public float CraterRadius;
         [ReadOnly] public Unity.Mathematics.Random random;
 
+        /// <summary>
+        /// Skips any pixel whose removal would split the opaque sprite into separate pieces (4-connected),
+        /// so damage can notch and thin the shape but never cut part of it off.
+        /// </summary>
+        [ReadOnly] public bool KeepConnected;
+
         public NativeArray<Color32> Pixels;
         // Height map aligned with Pixels (red channel); empty when the sprite is not height-lit.
         public NativeArray<Color32> Heights;
@@ -224,6 +230,9 @@ namespace CQC.Game.Destruction
                     if (color.a == 0)
                         continue;
 
+                    if (KeepConnected && WouldDisconnect(texturePixel))
+                        continue;
+
                     color.a = 0;
                     Pixels[pixelIndex] = color;
                     DestroyedPixelCount[0]++;
@@ -349,6 +358,36 @@ namespace CQC.Game.Destruction
             int sunk = math.max(0, height.r - (int)math.round(depth * 255f));
             height.r = height.g = height.b = (byte)sunk;
             Heights[pixelIndex] = height;
+        }
+
+        // Removing a pixel keeps the sprite 4-connected when its opaque edge neighbours (E, N, W, S) are already
+        // linked to each other around it, through opaque corner pixels. Applied one pixel at a time, this local test
+        // keeps the whole sprite in one piece.
+        private bool WouldDisconnect(int2 texturePixel)
+        {
+            // Ring order E, NE, N, NW, W, SW, S, SE: even entries share an edge with the pixel, odd ones a corner.
+            bool e = IsOpaque(texturePixel + new int2(1, 0));
+            bool ne = IsOpaque(texturePixel + new int2(1, 1));
+            bool n = IsOpaque(texturePixel + new int2(0, 1));
+            bool nw = IsOpaque(texturePixel + new int2(-1, 1));
+            bool w = IsOpaque(texturePixel + new int2(-1, 0));
+            bool sw = IsOpaque(texturePixel + new int2(-1, -1));
+            bool s = IsOpaque(texturePixel + new int2(0, -1));
+            bool se = IsOpaque(texturePixel + new int2(1, -1));
+
+            int edges = (e ? 1 : 0) + (n ? 1 : 0) + (w ? 1 : 0) + (s ? 1 : 0);
+            int links = (e && ne && n ? 1 : 0) + (n && nw && w ? 1 : 0) +
+                (w && sw && s ? 1 : 0) + (s && se && e ? 1 : 0);
+
+            // Four edges joined by four corners form a closed ring: one piece, not zero.
+            int pieces = edges == links ? math.min(edges, 1) : edges - links;
+            return pieces > 1;
+        }
+
+        private bool IsOpaque(int2 texturePixel)
+        {
+            return IsInsideRect(texturePixel) &&
+                Pixels[texturePixel.y * TextureWidth + texturePixel.x].a != 0;
         }
 
         private bool IsInsideRect(int2 texturePixel)

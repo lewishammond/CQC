@@ -1,0 +1,18 @@
+{
+  "name": "CQC.Game.Destruction.Editor",
+  "rootNamespace": "CQC.Game.Destruction.Editor",
+  "references": [
+    "CQC.Game.Destruction"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

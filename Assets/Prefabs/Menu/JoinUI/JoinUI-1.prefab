@@ -1417,7 +1417,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite name="xbox_xbox_rb">
+  m_text: '[Input:JoinUI/NextShip]'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: a7553a2fc206a3b4c9fa6ac35b94d4b2, type: 2}
   m_sharedMaterial: {fileID: 7522138957899604798, guid: a7553a2fc206a3b4c9fa6ac35b94d4b2, type: 2}
@@ -1682,7 +1682,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite name="xbox_xbox_lb">
+  m_text: '[Input:JoinUI/PrevShip]'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: a7553a2fc206a3b4c9fa6ac35b94d4b2, type: 2}
   m_sharedMaterial: {fileID: 7522138957899604798, guid: a7553a2fc206a3b4c9fa6ac35b94d4b2, type: 2}
@@ -4259,7 +4259,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <sprite name="xbox_xbox_dpad_up">
+  m_text: '[Input:JoinUI/ChangeName]'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: a7553a2fc206a3b4c9fa6ac35b94d4b2, type: 2}
   m_sharedMaterial: {fileID: 7522138957899604798, guid: a7553a2fc206a3b4c9fa6ac35b94d4b2, type: 2}
@@ -4430,7 +4430,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Change Letter <size=140%><sprite name=\"xbox_xbox_stick_l_vertical\"></size> / Navigate <size=140%><sprite name=\"xbox_xbox_stick_l_horizontal\"></size> \nConfirm <size=140%><sprite name=\"xbox_xbox_button_a\"></size> / Exit <size=140%><sprite name=\"xbox_xbox_button_b\"></size>"
+  m_text: "Change Letter [Input:NameUI/ChangeLetter] / Navigate [Input:NameUI/Navigate] \nConfirm [Input:NameUI/Confirm] / Exit [Input:NameUI/Exit]"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: a7553a2fc206a3b4c9fa6ac35b94d4b2, type: 2}
   m_sharedMaterial: {fileID: 7522138957899604798, guid: a7553a2fc206a3b4c9fa6ac35b94d4b2, type: 2}
@@ -4964,7 +4964,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3856876081080982353, guid: e44a6baaf90786f4c8741df8f5fead8b, type: 3}
       propertyPath: m_text
-      value: <sprite name="playstation_playstation_button_circle">
+      value: '[Input:JoinLeave/Leave]'
       objectReference: {fileID: 0}
     - target: {fileID: 3856876081080982353, guid: e44a6baaf90786f4c8741df8f5fead8b, type: 3}
       propertyPath: m_fontSize
@@ -6573,7 +6573,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3856876081080982353, guid: e44a6baaf90786f4c8741df8f5fead8b, type: 3}
       propertyPath: m_text
-      value: <sprite name="playstation_playstation_button_cross">
+      value: '[Input:JoinUI/Ready]'
       objectReference: {fileID: 0}
     - target: {fileID: 3856876081080982353, guid: e44a6baaf90786f4c8741df8f5fead8b, type: 3}
       propertyPath: m_fontSize
@@ -7019,7 +7019,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3856876081080982353, guid: e44a6baaf90786f4c8741df8f5fead8b, type: 3}
       propertyPath: m_text
-      value: <sprite name="playstation_playstation_button_circle">
+      value: '[Input:JoinLeave/Leave]'
       objectReference: {fileID: 0}
     - target: {fileID: 3856876081080982353, guid: e44a6baaf90786f4c8741df8f5fead8b, type: 3}
       propertyPath: m_fontSize
