@@ -1,0 +1,21 @@
+{
+    "name": "CQC.Game.Match.Cheats",
+    "rootNamespace": "CQC.Game.Match.Cheats",
+    "references": [
+        "CQC.Game.Match",
+        "CQC.Game.Utils.Singleton",
+        "GUID:a7f33816f7938cb429a9f02bfa27a87f"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "CQC_DEBUG_ALLOW_MATCH_CHEATS",
+        "EXT_DEBUG_ENABLE"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

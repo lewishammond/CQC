@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using CQC.Game.GameModes;
 using CQC.Game.GameModes.Modes.Rules;
 using CQC.Game.Maps;
+using CQC.Game.MatchResults;
 using CQC.Game.Playlists;
 using CQC.Game.ShipDefinition;
 using Game.Player;
@@ -26,6 +27,7 @@ namespace CQC.Game.Loading
         private readonly Dictionary<IPlayer, IShipDefinition> m_ShipsByPlayer = new();
         private readonly Playlist m_Playlist = new();
         private int m_PlaylistIndex;
+        private PlaylistStandings m_Standings;
         private readonly System.Random m_Random = new();
         private BotSettings m_Bots = new();
         private MatchSettings m_Match = new();
@@ -46,6 +48,26 @@ namespace CQC.Game.Loading
         public static int PlaylistIndex {
             get => s_Instance != null ? s_Instance.m_PlaylistIndex : 0;
             set => GetOrCreate().m_PlaylistIndex = Mathf.Max(0, value);
+        }
+
+        /// <summary>
+        /// The active playlist's points so far, or null before its first match has finished. Kept until the playlist
+        /// ends.
+        /// </summary>
+        public static PlaylistStandings Standings => s_Instance != null ? s_Instance.m_Standings : null;
+
+        /// <summary>
+        /// Adds a finished playlist match to <see cref="Standings"/>, starting them afresh on the playlist's first match.
+        /// </summary>
+        public static PlaylistStandings RecordPlaylistResult(IMatchResult result)
+        {
+            var info = GetOrCreate();
+            int count = info.m_Playlist.Count;
+            if (info.m_Standings == null || info.m_PlaylistIndex == 0 || info.m_Standings.MatchCount != count ||
+                info.m_Standings.IsComplete)
+                info.m_Standings = new PlaylistStandings(count);
+            info.m_Standings.Record(result);
+            return info.m_Standings;
         }
 
         /// <summary>Bots chosen on the Bot Setup screen. Kept between matches so the choices carry over.</summary>
@@ -173,6 +195,7 @@ namespace CQC.Game.Loading
 
             s_Instance.m_Playlist.Clear();
             s_Instance.m_PlaylistIndex = 0;
+            s_Instance.m_Standings = null;
         }
 
         /// <summary>Clears everything, including the playlist.</summary>
@@ -188,6 +211,7 @@ namespace CQC.Game.Loading
             info.m_ShipsByPlayer.Clear();
             info.m_Playlist.Clear();
             info.m_PlaylistIndex = 0;
+            info.m_Standings = null;
             info.m_Bots = new BotSettings();
             info.m_Match = new MatchSettings();
             info.m_RuleOverrides = new MatchRuleOverrides();

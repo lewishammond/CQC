@@ -100,8 +100,15 @@ MonoBehaviour:
   championShipSize: 280
   championNameSize: 150
   championStatSize: 60
-  championShipSpinFrom: 2.4
-  championShipSpin: 0.7
+  championShipFlyDistance: 1200
+  championShipArc: 520
+  championShipFly: 0.55
+  championShipFlyScale: 1.5
+  championShipOvershoot: 40
+  championShipSettle: 0.3
+  championTrailCount: 3
+  championTrailLag: 0.035
+  championTrailAlpha: 0.45
   championChipSize: {x: 108, y: 54}
   championChipGap: 12
   championGap: 40
@@ -134,6 +141,8 @@ MonoBehaviour:
   pipSize: 12
   pipGap: 6
   tagTextSize: 20
+  botIcon: {fileID: 21300000, guid: 596bbea92d9ddc84ca0d8228c41f96e0, type: 3}
+  botIconScale: 3
   rivalryWithin: 6
   rivalryTextSize: 30
   placeRollQuarters: 1

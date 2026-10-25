@@ -89,8 +89,10 @@ namespace CQC.Game.Match
             if (IPlayerDatabase.Get().TryGetPlayer(shipId, out IPlayer player))
                 m_Match.RegisterScoreable(shipId, player);
             else
-                m_Match.RegisterScoreable(shipId,
-                    new BotScoreable($"Bot {shipId - ShipOwner.FirstNonPlayerId + 1}", Superficial35Palette.Cyan));
+            {
+                int slot = shipId - ShipOwner.FirstNonPlayerId;
+                m_Match.RegisterScoreable(shipId, new BotScoreable($"Bot {slot + 1}", Superficial35Palette.Cyan, slot));
+            }
         }
 
         private sealed class ShipWatch

@@ -216,7 +216,7 @@ namespace CQC.Game.UI.MatchResults
                 var row = m_Overlay.Row(i);
                 row.Bind(ScoreText.Place(entry.Placement), entry.Name.ToUpperForLocale(), Members(entry), entry.Color,
                     entry.IsTeam ? null : entry.Pilots[0].Ship, unit, ScoreText.CountUp(result.Format, entry.Value, entry.IsOut, j.countUpFrames), 0f,
-                    MatchResult.BarFill(result, entry));
+                    MatchResult.BarFill(result, entry), !entry.IsTeam && entry.Pilots[0].IsBot);
                 row.SetHome(m_Overlay.SlotY(i));
             }
 
@@ -337,7 +337,7 @@ namespace CQC.Game.UI.MatchResults
                 row.Bind(firstMatch ? string.Empty : ScoreText.Place(standing.PreviousPlacement),
                     standing.Pilot.Name.ToUpperForLocale(), null, standing.Pilot.Color, standing.Pilot.Ship, unit,
                     ScoreText.CountPoints(standing.PreviousTotal, standing.Total, j.countUpFrames),
-                    standing.PreviousTotal / (float)best, standing.Total / (float)best);
+                    standing.PreviousTotal / (float)best, standing.Total / (float)best, standing.Pilot.IsBot);
                 row.SetHome(m_Overlay.SlotY(i));
                 row.SetPips(standing.MatchPlacements);
                 enter.Insert(i * j.partStagger, row.Enter());

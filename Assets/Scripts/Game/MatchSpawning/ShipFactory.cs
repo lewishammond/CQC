@@ -42,6 +42,7 @@ namespace CQC.Game.MatchSpawning
             }
 
             ReleaseAddressableInstanceOnDestroy.Attach(ship, handle);
+            ship.AddComponent<SpawnedShipDefinition>().Definition = definition;
             SceneManager.MoveGameObjectToScene(ship, scene);
             ship.SetActive(false);
             return ship;

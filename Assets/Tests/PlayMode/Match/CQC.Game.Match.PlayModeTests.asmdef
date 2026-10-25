@@ -1,0 +1,36 @@
+{
+  "name": "CQC.Game.Match.PlayModeTests",
+  "rootNamespace": "CQC.Game.Match.Tests",
+  "references": [
+    "CQC.Game.Match",
+    "CQC.Game.GameModes",
+    "CQC.Game.GameModes.MatchContext",
+    "CQC.Game.GameModes.Implementations",
+    "CQC.Game.Utils.Singleton",
+    "CQC.Game.GameModes.Rules",
+    "CQC.Game.MatchResults",
+        "CQC.Game.UI.GameModeHud",
+        "CQC.Game.MatchEnd",
+        "CQC.Game.UI.MatchResults",
+    "CQC.Game.Player",
+    "CQC.Game.ShipDefinition",
+    "CQC.Game.Splitscreen",
+    "CQC.Game.UI.MatchIntro",
+    "Unity.PlatformToolkit",
+    "Unity.InputSystem",
+    "UnityEngine.TestRunner"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

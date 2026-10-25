@@ -109,7 +109,8 @@ MonoBehaviour:
       m_FallbackState: 0
       m_WaitForCompletion: 0
       m_LocalVariables: []
-  matchHudPrefabs: []
+  matchHudPrefabs:
+  - {fileID: 8242229942199277420, guid: 889969ca81069e749946b07bcdf96fc8, type: 3}
   playerHudPrefabs:
   - {fileID: 3601661972870678, guid: d2e98b25ed5f95c478dcd9787af4aa0a, type: 3}
   - {fileID: 602629537433878206, guid: 94647fb99b4f7374aa501459faf348e1, type: 3}

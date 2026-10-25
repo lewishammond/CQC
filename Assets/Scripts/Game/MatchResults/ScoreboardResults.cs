@@ -17,10 +17,10 @@ namespace CQC.Game.MatchResults
         /// </summary>
         /// <param name="isOut">Optional: participants out of the match (e.g. no lives left).</param>
         /// <param name="tiebreak">Optional: breaks equal scores, higher first (e.g. seconds survived).</param>
-        /// <param name="ships">Optional: each player's loaded ship sprite, shown beside their callsign.</param>
+        /// <param name="ships">Optional: each pilot's loaded ship sprite (players and bots), shown beside their callsign.</param>
         public static MatchResult Create(IScoreboard scoreboard, MatchScoreFormat format,
             IReadOnlyList<IScoreable> participants, Func<IScoreable, bool> isOut = null,
-            Func<IScoreable, float> tiebreak = null, Func<IPlayer, Sprite> ships = null)
+            Func<IScoreable, float> tiebreak = null, Func<IScoreable, Sprite> ships = null)
         {
             if (scoreboard == null)
                 throw new ArgumentNullException(nameof(scoreboard));
@@ -48,9 +48,12 @@ namespace CQC.Game.MatchResults
                 }
                 else
                 {
-                    var pilot = participant is IPlayer player
-                        ? ResultPilot.From(player, ships?.Invoke(player))
-                        : new ResultPilot(-1 - i, participant.DisplayName, participant.DisplayColor);
+                    var pilot = participant switch
+                    {
+                        IPlayer player => ResultPilot.From(player, ships?.Invoke(player)),
+                        BotScoreable bot => ResultPilot.From(bot, ships?.Invoke(bot)),
+                        _ => new ResultPilot(-1000 - i, participant.DisplayName, participant.DisplayColor),
+                    };
                     entries.Add(new MatchResultEntry(pilot, value, outOfMatch, tie));
                 }
             }

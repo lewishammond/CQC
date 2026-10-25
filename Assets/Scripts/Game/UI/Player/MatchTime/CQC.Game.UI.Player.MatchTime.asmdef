@@ -1,0 +1,23 @@
+{
+  "name": "CQC.Game.UI.Player.MatchTime",
+  "rootNamespace": "CQC.Game.UI.Player",
+  "references": [
+    "Unity.TextMeshPro",
+    "Unity.ugui",
+    "DOTween.Modules",
+    "CQC.Game.Palette",
+    "CQC.Game.GameModes",
+    "CQC.Game.GameModes.Rules",
+    "CQC.Game.Match",
+    "CQC.Game.UI.GameModeHud"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

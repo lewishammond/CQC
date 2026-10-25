@@ -28,11 +28,8 @@ namespace CQC.Game.UI.GameModeHud
 
             foreach (var prefab in description.MatchHudPrefabs)
             {
-                if (prefab == null)
-                    continue;
-                var matchHud = Object.Instantiate(prefab);
-                SceneManager.MoveGameObjectToScene(matchHud, scene);
-                Bind(matchHud, new GameModeHudContext(runner, events, null));
+                if (prefab != null)
+                    SpawnMatchHud(prefab, runner, events, scene);
             }
 
             if (playerHudRoots == null)
@@ -48,6 +45,25 @@ namespace CQC.Game.UI.GameModeHud
                         SpawnPlayerHud(prefab, runner, events, player, root);
                 }
             }
+        }
+
+        /// <summary>
+        /// Spawns one match-wide HUD prefab into <paramref name="scene"/>, for HUDs every mode shares (such as the
+        /// results screen). Call after <see cref="MatchRunner.Begin"/>.
+        /// </summary>
+        public static void SpawnMatchHud(GameObject prefab, MatchRunner runner, Scene scene)
+        {
+            if (prefab == null || runner.Description == null || runner.GameMode?.Scoreboard == null)
+                return;
+            MatchContext.TryGetInstance(out var events);
+            SpawnMatchHud(prefab, runner, events, scene);
+        }
+
+        private static void SpawnMatchHud(GameObject prefab, MatchRunner runner, MatchContext events, Scene scene)
+        {
+            var matchHud = Object.Instantiate(prefab);
+            SceneManager.MoveGameObjectToScene(matchHud, scene);
+            Bind(matchHud, new GameModeHudContext(runner, events, null));
         }
 
         private static void SpawnPlayerHud(GameObject prefab, MatchRunner runner, MatchContext events, IPlayer player,

@@ -14,6 +14,8 @@ namespace CQC.Game.Loading
         [SerializeField] private SceneReference splitScreenScene;
         [SerializeField, Tooltip("Timings and look of the match intro. Empty uses the built-in defaults.")]
         private CQC.Game.UI.MatchIntro.MatchIntroJuice matchIntroJuice;
+        [SerializeField, Tooltip("Match-wide HUD every mode shares: the results screen played when the match ends.")]
+        private GameObject matchResultsPrefab;
 
         private async Awaitable LoadGameAsync(GameLoadingParams loadingParams)
         {
@@ -124,6 +126,7 @@ namespace CQC.Game.Loading
 
             // Per-player HUDs sit under the HUD roots, so the intro hides them until GO like the rest of the HUD.
             CQC.Game.UI.GameModeHud.GameModeHudSpawner.Spawn(runner, hudRootsByPlayer, levelScene);
+            CQC.Game.UI.GameModeHud.GameModeHudSpawner.SpawnMatchHud(matchResultsPrefab, runner, levelScene);
         }
 
         private async Awaitable<bool> LoadGameSceneAsync()

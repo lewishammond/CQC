@@ -23,6 +23,7 @@ namespace CQC.Game.UI.MatchResults
         private const float ShipGap = 18f;
         private const float OutsideGap = 20f;
         private const float PipLead = 18f;
+        private const float BotIconGap = 14f;
         private const int MaxPips = 12;
 
         private readonly MatchResultsJuice m_Juice;
@@ -56,6 +57,8 @@ namespace CQC.Game.UI.MatchResults
         private readonly CanvasGroup m_Tag;
         private readonly Image m_TagFrame;
         private readonly TextMeshProUGUI m_TagText;
+        private readonly Image m_BotIcon;
+        private float m_NameEnd;
         private int m_PipCount;
         private float m_PipsEnd;
         private float m_FrameAlpha;
@@ -172,6 +175,14 @@ namespace CQC.Game.UI.MatchResults
             m_TagText = UiBuild.Text("Text", tag, juice.headingFont, juice.tagTextSize, Superficial35Palette.Primary, 1f,
                 TextAlignmentOptions.CenterGeoAligned);
             UiBuild.Stretch(m_TagText.rectTransform);
+
+            // Marks an AI pilot: a little muted robot right after the callsign, there from the row's entrance.
+            m_BotIcon = UiBuild.Image("Bot Icon", m_Body, Superficial35Palette.TextMuted, 1f);
+            m_BotIcon.sprite = juice.botIcon;
+            m_BotIcon.rectTransform.pivot = new Vector2(0f, 0.5f);
+            if (juice.botIcon != null)
+                m_BotIcon.rectTransform.sizeDelta = juice.botIcon.rect.size * juice.botIconScale;
+            m_BotIcon.gameObject.SetActive(false);
             Root.gameObject.SetActive(false);
         }
 
@@ -237,8 +248,9 @@ namespace CQC.Game.UI.MatchResults
         /// <summary>Fills the row in its resting state, hidden, ready for <see cref="Enter"/>.</summary>
         /// <param name="members">Rich-text team callsigns, or null for a pilot's row.</param>
         /// <param name="ship">The pilot's ship, or null to leave the callsign where the ship would be.</param>
+        /// <param name="isBot">Tags the callsign as an AI pilot's.</param>
         public void Bind(string place, string name, string members, Color color, Sprite ship, string unit,
-            CountRoll value, float barFrom, float barTo)
+            CountRoll value, float barFrom, float barTo, bool isBot)
         {
             m_NameRoll = new TextRoll(name);
             m_ValueRoll = value;
@@ -257,6 +269,15 @@ namespace CQC.Game.UI.MatchResults
             m_Members.text = team ? members : string.Empty;
             m_Name.rectTransform.anchoredPosition = new Vector2(nameLeft, team ? m_Size.y * 0.18f : 0f);
             m_Members.rectTransform.anchoredPosition = new Vector2(nameLeft, -m_Size.y * 0.12f);
+            m_NameEnd = nameLeft + Mathf.Min(m_Name.GetPreferredValues(name).x, m_Name.rectTransform.sizeDelta.x);
+            bool showBot = isBot && m_BotIcon.sprite != null;
+            m_BotIcon.gameObject.SetActive(showBot);
+            if (showBot)
+            {
+                var icon = m_BotIcon.rectTransform;
+                icon.anchoredPosition = new Vector2(m_NameEnd + BotIconGap, m_Name.rectTransform.anchoredPosition.y);
+                m_NameEnd += BotIconGap + icon.sizeDelta.x;
+            }
             m_Unit.text = unit;
             m_Value.text = value.Evaluate(0f);
             SetBar(barFrom);
@@ -289,10 +310,8 @@ namespace CQC.Game.UI.MatchResults
         {
             var j = m_Juice;
             m_PipCount = j.showWinPips && placements != null ? Mathf.Min(placements.Count, MaxPips) : 0;
-            var nameRect = m_Name.rectTransform;
-            float nameWidth = Mathf.Min(m_Name.GetPreferredValues(m_NameRoll.Target).x, nameRect.sizeDelta.x);
-            float x = nameRect.anchoredPosition.x + nameWidth + PipLead;
-            float y = nameRect.anchoredPosition.y;
+            float x = m_NameEnd + PipLead;
+            float y = m_Name.rectTransform.anchoredPosition.y;
             for (int i = 0; i < m_Pips.Count; i++)
             {
                 var pip = m_Pips[i];

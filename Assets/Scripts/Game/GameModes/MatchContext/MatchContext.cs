@@ -26,5 +26,8 @@ namespace CQC.Game.GameModes
         public bool HasScoreable(int shipId) => m_Scoreables.ContainsKey(shipId);
 
         public bool TryGetScoreable(int shipId, out IScoreable scoreable) => m_Scoreables.TryGetValue(shipId, out scoreable);
+
+        /// <summary>Every registered scorer, players and bots alike. One scorer can be registered for several ships.</summary>
+        public IEnumerable<IScoreable> Scoreables => m_Scoreables.Values;
     }
 }

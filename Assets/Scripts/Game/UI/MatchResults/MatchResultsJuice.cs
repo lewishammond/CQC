@@ -265,6 +265,10 @@ namespace CQC.Game.UI.MatchResults
         [Header("Callouts")]
         [Tooltip("Size of the MATCH POINT / UNCATCHABLE tag on the leader's row.")]
         [Min(8f)] public float tagTextSize = 20f;
+        [Tooltip("Pixel-art icon after a bot's callsign, drawn in the muted text colour. Empty shows nothing.")]
+        public Sprite botIcon;
+        [Tooltip("Screen pixels per icon pixel; whole numbers keep the pixels crisp.")]
+        [Min(1f)] public float botIconScale = 3f;
         [Tooltip("Show the rivalry line under the standings when two neighbouring pilots are within this many points.")]
         [Min(0)] public int rivalryWithin = 6;
         [Min(8f)] public float rivalryTextSize = 30f;

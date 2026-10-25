@@ -1,0 +1,22 @@
+{
+    "name": "CQC.Game.Match.ShipDeaths",
+    "rootNamespace": "CQC.Game.Match",
+    "references": [
+        "CQC.Game.GameModes",
+        "CQC.Game.GameModes.MatchContext",
+        "CQC.Game.Ship",
+        "CQC.Game.Player",
+        "CQC.Game.ShipDefinition",
+        "CQC.Game.Palette",
+        "CQC.Game.Utils.Singleton"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -15,7 +15,7 @@ namespace CQC.Game.Match
     /// Owns a match once loading hands it over: plays the intro with ships visible but locked, starts the game mode
     /// on GO, unlocks controls, ticks the mode and ends it. Lives in the game scene so it outlives the loading scene.
     /// </summary>
-    public sealed class MatchRunner : MonoBehaviourSingleton<MatchRunner, SceneScoped>
+    public sealed partial class MatchRunner : MonoBehaviourSingleton<MatchRunner, SceneScoped>
     {
         [SerializeField, Tooltip("Plays the intro. Added at runtime if missing.")]
         private MatchIntroSequence introSequence;
@@ -24,6 +24,7 @@ namespace CQC.Game.Match
         private IGameModeImplementation m_GameMode;
         private IGameModeDescription m_Description;
         private IReadOnlyCollection<IPlayer> m_Players;
+        private IReadOnlyList<GameObject> m_HudRoots;
         private ShipDeathReporter m_DeathReporter;
         private bool m_Ended;
 
@@ -37,6 +38,8 @@ namespace CQC.Game.Match
         public IGameModeDescription Description => m_Description;
         /// <summary>Everyone in the match; null before <see cref="Begin"/>.</summary>
         public IReadOnlyCollection<IPlayer> Players => m_Players;
+        /// <summary>The players' HUD roots, hidden during the intro and the results; null before <see cref="Begin"/>.</summary>
+        public IReadOnlyList<GameObject> HudRoots => m_HudRoots;
         /// <summary>True once the match has ended; the scoreboard then holds the final scores.</summary>
         public bool HasEnded => m_Ended;
 
@@ -51,6 +54,7 @@ namespace CQC.Game.Match
             m_GameMode = info.GameMode ?? throw new ArgumentException("No game mode.", nameof(info));
             m_Description = info.Description;
             m_Players = info.Players;
+            m_HudRoots = info.HudRoots;
             m_Ended = false;
             _ = RunAsync(info);
         }

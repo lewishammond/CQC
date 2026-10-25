@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using CQC.Game.GameModes;
 using CQC.Game.Ship;
+using CQC.Game.ShipDefinition;
 using CQC.Game.ShipSpawner;
 using CQC.Game.UI.Palette;
 using CQC.Game.Utils;
@@ -70,7 +71,7 @@ namespace CQC.Game.MatchSpawning
                     var ship = await ShipFactory.CreateAsync(definition, request.LevelScene, $"bot {bot.Name}");
                     result.Ships.Add(ship);
                     result.BotShips.Add(ship);
-                    RegisterBot(ship, bot, i);
+                    RegisterBot(ship, definition, bot, i);
 
                     request.OnProgress?.Invoke(++done / (float)total, ship.name);
                     await Awaitable.NextFrameAsync();
@@ -93,11 +94,11 @@ namespace CQC.Game.MatchSpawning
             }
         }
 
-        private void RegisterBot(GameObject ship, BotRequest bot, int index)
+        private void RegisterBot(GameObject ship, IShipDefinition definition, BotRequest bot, int index)
         {
             int shipId = ShipOwner.AllocateNonPlayerId();
             ShipOwner.Assign(ship, shipId);
-            MatchContext.Instance?.RegisterScoreable(shipId, new BotScoreable(bot.Name, BotColour(index)));
+            MatchContext.Instance?.RegisterScoreable(shipId, new BotScoreable(bot.Name, BotColour(index), index, definition));
             ShipFactory.DisconnectInput(ship);
 
             if (m_BotPilots != null)

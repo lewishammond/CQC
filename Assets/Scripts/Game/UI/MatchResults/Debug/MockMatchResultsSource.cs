@@ -27,6 +27,9 @@ namespace CQC.Game.UI.MatchResults.Debug
         private GameModeDescription[] modes = Array.Empty<GameModeDescription>();
         [SerializeField, Range(1, 4)] private int playerCount = 4;
         [SerializeField] private string[] callsigns = { "ACE", "ZAP", "MAX", "POO" };
+        [SerializeField, Tooltip("Bots joining the pilots in free-for-all modes, marked as bots on the results.")]
+        [Range(0, 4)] private int botCount = 1;
+        [SerializeField] private string[] botCallsigns = { "NOVA", "BYTE", "COG", "VOLT" };
         [SerializeField, Tooltip("Matches in the mock playlist.")]
         [Min(1)] private int playlistLength = 4;
         [SerializeField, Tooltip("Show playlist standings after the match scores.")]
@@ -49,6 +52,9 @@ namespace CQC.Game.UI.MatchResults.Debug
 
         private readonly List<(GameModeDescription Mode, IMatchResult Result, IReadOnlyList<IMatchAward> Awards)> m_History = new();
         private readonly List<MockPlayer> m_Players = new();
+        private readonly List<BotScoreable> m_Bots = new();
+        private static readonly Color[] s_BotColors =
+            { Superficial35Palette.Lime, Superficial35Palette.Gold, Superficial35Palette.Petal, Superficial35Palette.Green };
         private int m_ModeIndex = -1;
         private int m_MatchSeed;
 
@@ -296,6 +302,8 @@ namespace CQC.Game.UI.MatchResults.Debug
             {
                 for (int i = 0; i < playerCount; i++)
                     participants.Add(m_Players[i]);
+                EnsureBots();
+                participants.AddRange(m_Bots);
             }
 
             var values = new float[participants.Count];
@@ -409,6 +417,19 @@ namespace CQC.Game.UI.MatchResults.Debug
                     best = i;
             }
             return best;
+        }
+
+        // The same bots every match, as a real roster keeps them, so their standings carry over.
+        private void EnsureBots()
+        {
+            if (m_Bots.Count == botCount)
+                return;
+            m_Bots.Clear();
+            for (int slot = 0; slot < botCount; slot++)
+            {
+                string callsign = botCallsigns != null && slot < botCallsigns.Length ? botCallsigns[slot] : string.Empty;
+                m_Bots.Add(new BotScoreable(callsign, s_BotColors[slot % s_BotColors.Length], slot));
+            }
         }
 
         private void EnsurePlayers()
