@@ -1,0 +1,20 @@
+{
+    "name": "CQC.Game.Props",
+    "rootNamespace": "CQC.Game.Props",
+    "references": [
+        "GUID:546aa8e398a6ec84e9f32fc41688bbc2",
+        "CQC.Game.Physics",
+        "CQC.Game.Destruction",
+        "CQC.Game.Fracture",
+        "CQC.Game.Palette"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

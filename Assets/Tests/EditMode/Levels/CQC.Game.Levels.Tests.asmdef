@@ -1,0 +1,33 @@
+{
+    "name": "CQC.Game.Levels.Tests",
+    "rootNamespace": "CQC.Game.Levels.Tests",
+    "references": [
+        "GUID:546aa8e398a6ec84e9f32fc41688bbc2",
+        "CQC.Game.Levels",
+        "CQC.Game.Levels.Editor",
+        "CQC.Game.Props",
+        "CQC.Game.Maps",
+        "CQC.Game.Arena",
+        "CQC.Game.ShipSpawner",
+        "CQC.Game.Physics",
+        "CQC.Game.Destruction",
+        "CQC.Game.Fracture",
+        "CQC.Game.Palette"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

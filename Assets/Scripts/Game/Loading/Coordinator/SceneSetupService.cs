@@ -9,12 +9,14 @@ namespace CQC.Game.Loading
     internal sealed class SceneSetupService : IDisposable
     {
         private int m_PlayerCount;
+        private int m_CombatantCount;
         private IGameModeDescription.UIFlags m_UIFlags;
         private bool m_IsInitialized;
 
-        public void Initialize(int playerCount, IGameModeDescription.UIFlags uiFlags)
+        public void Initialize(int playerCount, int combatantCount, IGameModeDescription.UIFlags uiFlags)
         {
             m_PlayerCount = playerCount;
+            m_CombatantCount = combatantCount;
             m_UIFlags = uiFlags;
             m_IsInitialized = true;
             SceneManager.sceneLoaded -= OnSceneLoaded;
@@ -46,6 +48,9 @@ namespace CQC.Game.Loading
 
             MonoBehaviourUtils.FindMonoBehavioursInSceneThatImplements<IRequiresPlayerCountSetup>(
                 playerCountSetup => playerCountSetup.SetupForPlayers(m_PlayerCount));
+
+            MonoBehaviourUtils.FindMonoBehavioursInSceneThatImplements<IRequiresCombatantCountSetup>(
+                combatantCountSetup => combatantCountSetup.SetupForCombatants(m_CombatantCount));
 
             MonoBehaviourUtils.FindMonoBehavioursInSceneThatImplements<IRequiresUIFlagsSetup>(
                 uiFlagsSetup => uiFlagsSetup.SetupForUIFlags(m_UIFlags));

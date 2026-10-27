@@ -108,8 +108,11 @@ MonoBehaviour:
       m_FallbackState: 0
       m_WaitForCompletion: 0
       m_LocalVariables: []
+  matchHudPrefabs: []
+  playerHudPrefabs: []
   <InRelease>k__BackingField: 0
   allowedMaps: []
+  requiredMarkerRoles: 00000000i
   references:
     version: 2
     RefIds: []

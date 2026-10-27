@@ -1,0 +1,21 @@
+{
+    "name": "CQC.Game.Levels",
+    "rootNamespace": "CQC.Game.Levels",
+    "references": [
+        "CQC.Game.Maps",
+        "CQC.Game.Arena",
+        "CQC.Game.ShipSpawner",
+        "CQC.Game.Loading.PlayerCount",
+        "CQC.Game.Props",
+        "CQC.Game.Palette"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

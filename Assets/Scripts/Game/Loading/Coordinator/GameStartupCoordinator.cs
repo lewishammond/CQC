@@ -62,7 +62,7 @@ namespace CQC.Game.Loading
 
                 ResolveImplementation(loadingParams);
                 ValidateLoadingParams(loadingParams);
-                InitializeSceneSetup(loadingParams.PlayerCount, loadingParams.GameModeDescription.UIMode);
+                InitializeSceneSetup(loadingParams.PlayerCount, loadingParams.TotalCombatants, loadingParams.GameModeDescription.UIMode);
                 await LoadGameAsync(loadingParams);
             }
             catch (Exception e)

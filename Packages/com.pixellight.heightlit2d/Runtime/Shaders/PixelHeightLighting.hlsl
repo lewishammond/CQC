@@ -65,6 +65,7 @@ float4 _HeightShadowLightBuffer[HEIGHT_SHADOW_MAX_CAMERAS * HEIGHT_SHADOW_MAX_LI
 float4 _HeightShadowCamera;                        // x: first buffer entry for this camera, y: light count
 float4 _HeightShadowParams;                        // z: penumbra (texels), w: strength
 float4 _HeightShadowAmbient;                       // rgb: global light colour * intensity, never shadowed
+float4 _KeyColour;                                 // per renderer (MaterialPropertyBlock): replaces pure magenta albedo when a > 0
 float4 _HeightShadowCavity;                        // x: strength, y: radius (texels), z: depth for full darkening (texels)
 
 float HeightTexelZ(UnityTexture2D heightMap, float2 uv, float strength)
@@ -193,6 +194,10 @@ void PixelHeightLighting_float(
     UnityTexture2D LightTexture0, UnityTexture2D LightTexture1, UnityTexture2D LightTexture2, UnityTexture2D LightTexture3,
     out float4 LitColor, out float3 Light, out float3 NormalTS)
 {
+    // Key colour: pure magenta art pixels (e.g. a gate's top) take the renderer's team colour, then get lit as usual.
+    if (_KeyColour.a > 0 && Albedo.r > 0.98 && Albedo.g < 0.02 && Albedo.b > 0.98)
+        Albedo.rgb = _KeyColour.rgb;
+
     float2 texelCount = TexelCount(HeightMap);
     float2 snappedUV = (floor(UV * texelCount) + 0.5) / texelCount;
     NormalTS = PixelHeightNormalTS(HeightMap, snappedUV, HeightStrength);

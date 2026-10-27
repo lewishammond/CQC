@@ -1,0 +1,128 @@
+---
+name: cqc-level-editor
+description: >
+  Read BEFORE building, editing, checking or explaining CQC levels or level props: placing asteroids, nav beacons,
+  gates, satellites, cargo, debris or stations; asteroid fields; spawners; arena size; King of the Hill zones and
+  other level markers; prop art (placeholders, real art, height maps, destruction maps, fracture, static/dynamic
+  physics); level validation; map-select previews; or playing a level with bots. Covers the Level Editor window,
+  the LevelEditorApi agents call through `unity command eval`, the art drop folder and the rules.
+---
+
+# CQC Level Editor
+
+A level is a Unity **scene** under `Assets/Scenes/Levels/`, found through a `MapVariant` (Assets/Data/Maps) and
+loaded additively via the Addressables **Levels** group. Everything in it hangs under one **`LevelRoot`**:
+
+```
+Level (LevelRoot)
+├─ Arena      ArenaBounds (+ ArenaBoundsEnforcer, Background)
+├─ Spawners   StartingSpawner per player id 1–8 (ship nose = spawner's +X)
+├─ Markers    LevelMarker (role: ObjectiveZone / Checkpoint / FlagBase, radius, index)
+└─ Props      LevelProp (+ AsteroidField parents)
+```
+
+Humans use **CQC ▸ Level Editor**: a **Level Setup** checklist at the top (level root, arena + radius slider,
+starting spawners n/needed, respawn points, markers each mode needs, map preview), the prop palette, the selected
+prop's art (looks, placeholder, height map, bake), a Scene-view brush (Place / Scatter / Erase / Spawner (click, drag
+to aim; Starting or Respawn Point) / Zone), the selected copies (look, flip, key colour), and checks. Starting
+spawners draw as player-coloured arrows (P1–P8); respawn points (plain `ShipSpawner`, any number,
+`LevelRoot.GetRespawnPoints`) as grey arrows. Respawns use both kinds.
+Agents use **`CQC.Game.Levels.Editor.LevelEditorApi`**: the window calls the same methods, so results match.
+
+**It is a level editor, not a prefab editor.** Components, colliders, physics, scripts and their values are edited on
+the prop prefabs with Unity's normal prefab tools; never rebuild those in the window or API.
+
+## Units and axes
+- 2D on the **XY plane**, PhysicsCore2D (never Rigidbody2D/Collider2D). World units; **1 ship = 1.28 units = 128 px** at 100 PPU (`PropUnits`).
+- Prop sizes are in **ships**. One player's full-screen view is about 36 × 20 units (`LevelRoot.PlayerViewHalfHeight` 10.2).
+
+## Props are prefabs
+A prop is **any prefab with a `LevelProp` on its root** (palette group = `LevelProp.Category`). Ours live in
+`Assets/Prefabs/Props/<Category>/`, but a prefab made anywhere works: drop it on the palette (or
+`MakeProp(prefab, category)`) to add the `LevelProp`. Placed copies are **prefab instances**: prefab edits reach them,
+and per-copy changes are normal overrides. A copy's own fields are only `flip` (mirrors the art; the collider is
+mirrored at runtime in `Awake`) and `keyColour`.
+
+- **Looks** = separate prefabs named `<Name>_<n>` in the same folder (`GetLooks`, `LookGroup`). Art added to an
+  existing prop becomes a **Prefab Variant** of its first look, so components/scripts on the base reach every look.
+  Placing picks a look at random; `[` `]` or `ChangeLook(copy, ±1)` swap a copy's look (keeps overrides).
+- **Switches** are just components: `PhysicsPose` (Static/Dynamic), `OutlineArea` collider, `DestructionObject`
+  (pixel destruction; its EdgeFalloff/IndestructibleCore drive the map), `BreakableObject` (fracture; + `ImpactReceiver`
+  when there's no pixel destruction = shatter on first hit). `PropBehaviour.Of(go)` reads them. New props start with
+  `PropCategoryDefaults.Behaviour(category)`.
+- **Baking** (`PropBaker`, editor only; `Bake(prefab, force)`, `BakeAllStale()`): generated height map (Roundness /
+  Bumps on `LevelProp`, `SetHeightMap`; a hand-made `<art>_Height.png` wins) attached as the sprite's `_HeightMap`,
+  destruction map, Physics Pose mass from opaque pixels × `MassPerPixel`, and the `OutlineArea` from the sprite's
+  physics shape **when the art changed**, unless **Custom Collider** is ticked on the `LevelProp`. Saving a prop prefab
+  with new art or settings re-bakes it automatically.
+- **Key colour**: pure magenta `#FF00FF` pixels are replaced by `KeyColour` (gates' team colour) in the
+  `PixelHeightLit2D` shader when `UsesKeyColour` is on.
+- **Scripted props** (pickups, pads, mines…): subclass **`CQC.Game.Props.PropScript`** in a **runtime** asmdef
+  (Unity can't add components from Editor-only assemblies) and add it to the prefab like any component. Hooks:
+  `OnTouchStart/OnTouching/OnTouchEnd(Transform other)` within `TouchRadius` (0 = prop half-width), `OnHit(ImpactInfo)`,
+  `OnCut()`; `TryUse()` gives a cooldown. Category `Pickup` starts with no body (fly-through) and a ring placeholder.
+
+### Adding art and placeholders (zero manual steps)
+- `CreatePlaceholderProp(name, category, spec?)` (window: **+ New Placeholder**) draws pixel art into
+  `Assets/Art/Props/_Placeholders/<name>.png` and makes a prop prefab with the category's components.
+- Save PNGs as `Assets/Art/Props/<Category>/<Name>[_<n>].png` (Category = PropCategory name, plural OK), or drop them
+  on the palette / a prop's tile. `PropArtPostprocessor` → `ImportArt`: art a prefab already shows is re-baked; art
+  named after a **placeholder** prop replaces its sprite in place and **deletes the placeholder file** (so it never
+  ships); art named after a real prop becomes a new look; anything else becomes a new prop prefab.
+  `ReplaceArt(prefab, sprite)` does the swap directly.
+- Don't name art `*_Height`, `*_HeightBaked` or `*_DestructionMap` (bake outputs/helpers). PNG only.
+- Validation lists how many placed props still use placeholder art (info only).
+
+## Calling the API from an agent
+`unity command eval` wraps code in a method body: **no `using` lines**, fully qualify types. Take the editor lock
+(`Temp/unity-editor.lock`) first. Calls that bake or place many props can outlive the pipeline's 5 s reply window
+("Main thread operation timed out"): the work still finishes — wait a few seconds and query again.
+
+```csharp
+UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Scenes/Levels/TestLevel.unity");
+CQC.Game.Levels.Editor.LevelEditorApi.EnsureLevelRoot();                 // adopt existing arena/spawners
+CQC.Game.Levels.Editor.LevelEditorApi.EnsureArena(45f);
+CQC.Game.Levels.Editor.LevelEditorApi.LayOutSpawnersOnRing(4, 0.6f);     // fair start, facing centre
+CQC.Game.Levels.Editor.LevelEditorApi.AddMarker(CQC.Game.Maps.LevelMarkerRole.ObjectiveZone, new UnityEngine.Vector2(0, 0), 6f);
+var rocks = CQC.Game.Levels.Editor.LevelEditorApi.GetProps(CQC.Game.Props.PropCategory.Asteroid);
+var field = CQC.Game.Levels.Editor.LevelEditorApi.AddField(new UnityEngine.Vector2(-20, 15), 12f, rocks);
+CQC.Game.Levels.Editor.LevelEditorApi.BakeField(field);                  // deterministic per field.Seed
+CQC.Game.Levels.Editor.LevelEditorApi.PlaceProp(CQC.Game.Levels.Editor.LevelEditorApi.FindProp("Gate"),
+    new UnityEngine.Vector2(10, 8), 0f, -1, false, CQC.Game.UI.Palette.Superficial35Palette.Red);
+UnityEditor.SceneManagement.EditorSceneManager.SaveOpenScenes();
+return CQC.Game.Levels.Editor.LevelEditorApi.Describe();                 // text summary + validation
+```
+
+Other calls: `GetProps(category?, search?)`, `FindProp(name)`, `GetLooks`, `PrefabOf(copy)`, `CreatePlaceholderProp`,
+`ImportArt(path)`, `ReplaceArt`, `MakeProp`, `Bake(prefab, force)`, `BakeAllStale()`, `SetHeightMap(prefab, round, bumps)`,
+`Scatter(prefabs, centre, radius, density, minShips, maxShips, seed)`, `EraseProps`, `PropAt`, `ChangeLook`, `SetFlip`,
+`SetKeyColour`, `AddSpawner(pos, facing?, id)`, `AddRespawnPoint(pos, facing?)`, `EnsureArena(radius)` (also resizes),
+`Validate()` / `ValidateMap(variant)`, `GeneratePreview()`, `PlayLevel(humans, bots, mode?)`.
+
+## Checks, preview, play
+- `Validate()` returns a `LevelValidationReport` (errors / warnings / info, `ToString()` for text): Level Root,
+  arena, ≥ `Map.MaxPlayers` spawners inside the arena and clear of props, marker roles every mode using the map
+  requires (`GameModeDescription.requiredMarkerRoles`, e.g. King of the Hill → ObjectiveZone), Addressables entry,
+  stale prefab bakes, copies that are not prefab instances; placeholders are info only. `LevelValidationTests` runs it for every map.
+- `GeneratePreview()` draws the map-select picture (480×270, Superficial35 only, dark nebula tinted by the map's
+  theme colour, 2 px arena ring, dithered zones, player-coloured spawner arrows, props enlarged ×2.2 with outlines) to `Assets/Art/Maps/<Variant>_Preview.png` and sets
+  it as the variant's preview. Plain code drawing: never AI art.
+- `PlayLevel(1, 3)` saves open scenes and plays through LoadingScene with bots (needs an implemented mode listing the map).
+  Screenshot in play mode with `ScreenCapture.CaptureScreenshot("Temp/x.png")`, read it, delete it.
+- `LevelRoot` scales the level to ships (players + bots) on load via `IRequiresCombatantCountSetup`:
+  `PlayerCountGate` children and optional arena growth.
+
+## Rules
+- Change levels through `LevelEditorApi` (Undo, dirtying, component switches stay consistent); don't hand-edit scene YAML.
+- Game-mode logic (e.g. King of the Hill scoring) is user code in `GameModes/Implementations/`; it finds zones with
+  `LevelRoot.Current.GetMarkers(LevelMarkerRole.ObjectiveZone, list)`.
+- Colours: Superficial35 only (magenta key colour is a shader sentinel, never shown).
+- Bakes happen in the editor, never at runtime. Placeholder art is deleted once real art replaces it.
+- Keep this skill up to date when the API, conventions or checks change.
+
+## Files
+Runtime `Assets/Scripts/Game/Levels` (LevelRoot, LevelMarker, PlayerCountGate) and `Assets/Scripts/Game/Props`
+(LevelProp, PropScript, PropCategory/PropBehaviour, AsteroidField). Editor `Assets/Scripts/Game/Levels/Editor`
+(LevelEditorApi + .Props, LevelEditorWindow + .uss, PropBrushTool, PropBaker, PlaceholderArt + PlaceholderSpec,
+PropArtPostprocessor, PropCategoryDefaults, LevelPreviewRenderer, inspectors). Prop prefabs `Assets/Prefabs/Props`,
+art `Assets/Art/Props`. Tests `Assets/Tests/EditMode/Levels`, `Assets/Tests/PlayMode/Levels`.

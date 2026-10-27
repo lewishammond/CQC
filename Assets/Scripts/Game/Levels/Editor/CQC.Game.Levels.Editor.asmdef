@@ -1,0 +1,36 @@
+{
+    "name": "CQC.Game.Levels.Editor",
+    "rootNamespace": "CQC.Game.Levels.Editor",
+    "references": [
+        "GUID:546aa8e398a6ec84e9f32fc41688bbc2",
+        "CQC.Game.Levels",
+        "CQC.Game.Props",
+        "CQC.Game.Maps",
+        "CQC.Game.Arena",
+        "CQC.Game.Background",
+        "CQC.Game.ShipSpawner",
+        "CQC.Game.GameModes",
+        "CQC.Game.Physics",
+        "CQC.Game.Destruction",
+        "CQC.Game.Destruction.Editor",
+        "CQC.Game.Fracture",
+        "CQC.Game.Palette",
+        "CQC.Game.Loading.Editor",
+        "PixelLight.HeightLit2D",
+        "PixelLight.HeightLit2D.Editor",
+        "Eflatun.SceneReference",
+        "Unity.Addressables",
+        "Unity.Addressables.Editor"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

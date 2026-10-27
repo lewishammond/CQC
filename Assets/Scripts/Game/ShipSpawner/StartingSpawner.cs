@@ -12,7 +12,7 @@ namespace CQC.Game.ShipSpawner
         public int StartingId { get; }
     }
     
-    public class StartingSpawner : ShipSpawner, IStartingSpawner
+    public partial class StartingSpawner : ShipSpawner, IStartingSpawner
     {
         [SerializeField, Range(1, 8)] private int startingSpawnerForPlayerId = 1;
         

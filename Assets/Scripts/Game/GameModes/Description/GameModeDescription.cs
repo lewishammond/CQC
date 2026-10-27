@@ -88,7 +88,12 @@ namespace CQC.Game.GameModes
 
         [Header("Maps")]
         [SerializeField] private MapSelection[] allowedMaps = Array.Empty<MapSelection>();
-        
+        [SerializeField, Tooltip("Level markers every map for this mode must have, e.g. Objective Zone for King of the Hill. The Level Editor and level tests check them.")]
+        private LevelMarkerRole[] requiredMarkerRoles = Array.Empty<LevelMarkerRole>();
+
+        /// <summary>Marker roles each level this mode plays on must provide.</summary>
+        public IReadOnlyList<LevelMarkerRole> RequiredMarkerRoles => requiredMarkerRoles;
+
         public HashSet<IMapVariant> GetSupportedMapVariants()
         {
             HashSet<IMapVariant> variants = new HashSet<IMapVariant>();

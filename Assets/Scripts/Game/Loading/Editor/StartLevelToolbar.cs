@@ -453,7 +453,64 @@ namespace CQC.Game.Loading.Editor
             AddMapItems(menu, configuration);
             AddPlayerCountItems(menu, configuration);
             AddShipItems(menu, configuration);
+
+            menu.AddSeparator(string.Empty);
+            string openScene = SceneManager.GetActiveScene().path;
+            if (CanPlayScene(openScene))
+                menu.AddItem(new GUIContent("▶ Play Open Level + Bots"), false,
+                    () => PlayScene(openScene, 1, DefaultBotCount, null));
+            else
+                menu.AddDisabledItem(new GUIContent("▶ Play Open Level + Bots (open scene is not a map)"));
             menu.DropDown(buttonRect);
+        }
+
+        private const string BotCountKey = "CQC.StartLevel.BotCount";
+        internal const int DefaultBotCount = 3;
+
+        /// <summary>True when some implemented game mode lists a map variant whose scene is <paramref name="scenePath"/>.</summary>
+        internal static bool CanPlayScene(string scenePath)
+        {
+            return !string.IsNullOrEmpty(scenePath) && FindModeForScene(scenePath, null) != null;
+        }
+
+        /// <summary>
+        /// Starts a match on the map variant whose scene is <paramref name="scenePath"/>, with <paramref name="humans"/>
+        /// keyboard/editor players and <paramref name="bots"/> AI bots. Uses <paramref name="mode"/> when it supports the
+        /// map, otherwise the first implemented mode that does. Returns false when nothing can play the scene.
+        /// </summary>
+        internal static bool PlayScene(string scenePath, int humans, int bots, GameModeDescription mode)
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+                return false;
+
+            GameModeOption option = FindModeForScene(scenePath, mode);
+            if (option == null)
+                return false;
+
+            int maxPlayers = option.Description.MaxPlayers;
+            humans = Mathf.Clamp(humans, 1, maxPlayers);
+            SessionState.SetString(SelectedGameModeKey, option.AssetPath);
+            SessionState.SetString(SelectedMapKey, scenePath);
+            SessionState.SetInt(SelectedPlayerCountKey, Mathf.Max(humans, option.Description.MinPlayers - bots));
+            SessionState.SetInt(BotCountKey, Mathf.Clamp(bots, 0, maxPlayers - humans));
+            PlaySelectedConfiguration();
+            return true;
+        }
+
+        private static GameModeOption FindModeForScene(string scenePath, GameModeDescription preferred)
+        {
+            GameModeOption fallback = null;
+            foreach (GameModeOption option in FindGameModes())
+            {
+                if (FindImplementation(option.Description) == null ||
+                    FindSupportedMaps(option.Description).All(map => map.Scene.Path != scenePath))
+                    continue;
+                if (preferred == null || option.Description == preferred)
+                    return option;
+                fallback ??= option;
+            }
+
+            return fallback;
         }
 
         private static void AddMapItems(GenericMenu menu, GameLoadingParams configuration)
@@ -659,6 +716,13 @@ namespace CQC.Game.Loading.Editor
         {
             GameStartupInfo.SetGameMode(configuration.GameModeDescription);
             GameStartupInfo.SetMap(configuration.Map);
+
+            // Only a Play Level request sets bots; the plain toolbar play keeps whatever Bot Setup chose.
+            int botCount = SessionState.GetInt(BotCountKey, -1);
+            SessionState.EraseInt(BotCountKey);
+            if (botCount >= 0)
+                GameStartupInfo.Bots.SetCount(botCount);
+
             foreach (var player in configuration.Players)
             {
                 if (configuration.GetShipForPlayer(player, out var ship))

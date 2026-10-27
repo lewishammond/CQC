@@ -1,0 +1,851 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using CQC.Game.Arena;
+using CQC.Game.GameModes;
+using CQC.Game.Loading.Editor;
+using CQC.Game.Maps;
+using CQC.Game.Props;
+using CQC.Game.ShipSpawner;
+using CQC.Game.UI.Palette;
+using Unity.Scripting.LifecycleManagement;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEditor.UIElements;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UIElements;
+
+namespace CQC.Game.Levels.Editor
+{
+    /// <summary>
+    /// The Level Editor: a prop palette with drop-in art, switches for how each prop breaks, moves and is lit,
+    /// Scene-view brushes, and live checks for the open level. Every button calls <see cref="LevelEditorApi"/>.
+    /// </summary>
+    [NoAutoStaticsCleanup]
+    public sealed class LevelEditorWindow : EditorWindow
+    {
+        /// <summary>The window's parts, so a change only rebuilds what shows it.</summary>
+        [Flags]
+        private enum Part
+        {
+            None = 0,
+            Header = 1,
+            Setup = 2,
+            Palette = 4,
+            PropType = 8,
+            Brush = 16,
+            Selection = 32,
+            Checks = 64,
+            Level = Header | Setup | PropType | Selection | Checks,
+            All = ~0,
+        }
+
+        private VisualElement m_Header, m_Setup, m_PaletteBody, m_PropType, m_Brush, m_Selection, m_Level;
+        private readonly VisualElement[] m_Sections = new VisualElement[7];
+        private IVisualElementScheduledItem m_PendingRefresh;
+        private Part m_Dirty;
+        private string m_Search = string.Empty;
+        private bool m_ShowNewPlaceholder;
+
+        private static LevelEditorState State => LevelEditorState.instance;
+
+        [MenuItem("CQC/Level Editor", priority = 20)]
+        public static void Open()
+        {
+            var window = GetWindow<LevelEditorWindow>();
+            window.titleContent = new GUIContent("Level Editor", EditorGUIUtility.IconContent("Grid.PaintTool").image);
+            window.minSize = new Vector2(320f, 400f);
+        }
+
+        private void OnEnable()
+        {
+            LevelEditorApi.Changed += QueueRefresh;
+            Selection.selectionChanged += OnSelectionChanged;
+            EditorApplication.hierarchyChanged += OnHierarchyChanged;
+            Undo.undoRedoPerformed += QueueRefresh;
+            EditorSceneManager.activeSceneChangedInEditMode += OnActiveSceneChanged;
+        }
+
+        private void OnDisable()
+        {
+            LevelEditorApi.Changed -= QueueRefresh;
+            Selection.selectionChanged -= OnSelectionChanged;
+            EditorApplication.hierarchyChanged -= OnHierarchyChanged;
+            Undo.undoRedoPerformed -= QueueRefresh;
+            EditorSceneManager.activeSceneChangedInEditMode -= OnActiveSceneChanged;
+        }
+
+        private void OnActiveSceneChanged(Scene from, Scene to) => QueueRefresh();
+        private void OnSelectionChanged() => QueueRefresh(Part.Selection);
+        private void OnHierarchyChanged() => QueueRefresh(Part.Level);
+
+        public void CreateGUI()
+        {
+            string folder = Path.GetDirectoryName(AssetDatabase.GetAssetPath(MonoScript.FromScriptableObject(this)));
+            var styles = AssetDatabase.LoadAssetAtPath<StyleSheet>($"{folder}/LevelEditorWindow.uss");
+            if (styles != null)
+                rootVisualElement.styleSheets.Add(styles);
+            rootVisualElement.AddToClassList("le-root");
+
+            m_Header = new VisualElement();
+            m_Header.AddToClassList("le-header");
+            rootVisualElement.Add(m_Header);
+
+            var scroll = new ScrollView(ScrollViewMode.Vertical);
+            scroll.AddToClassList("le-grow");
+            rootVisualElement.Add(scroll);
+            m_Setup = Section(scroll, "Level Setup", true);
+            VisualElement palette = Section(scroll, "Props", true);
+            m_PropType = Section(scroll, "Selected Prop", true);
+            m_Brush = Section(scroll, "Brush", true);
+            m_Selection = Section(scroll, "Selected In Scene", true);
+            m_Level = Section(scroll, "Level Checks", true);
+
+            // The search box lives outside the rebuilt part of the palette so typing never loses focus.
+            var search = new ToolbarSearchField { value = m_Search };
+            search.style.width = StyleKeyword.Auto;
+            search.RegisterValueChangedCallback(e =>
+            {
+                m_Search = e.newValue;
+                QueueRefresh(Part.Palette);
+            });
+            m_PaletteBody = new VisualElement();
+            palette.Add(search);
+            palette.Add(m_PaletteBody);
+
+            m_Sections[0] = m_Header;
+            m_Sections[1] = m_Setup;
+            m_Sections[2] = m_PaletteBody;
+            m_Sections[3] = m_PropType;
+            m_Sections[4] = m_Brush;
+            m_Sections[5] = m_Selection;
+            m_Sections[6] = m_Level;
+
+            // A part skipped because it was being typed in rebuilds once focus leaves it.
+            rootVisualElement.RegisterCallback<FocusOutEvent>(_ => QueueRefresh(Part.None));
+            m_Dirty = Part.All;
+            Refresh();
+        }
+
+        private static VisualElement Section(VisualElement parent, string title, bool open)
+        {
+            var foldout = new Foldout { text = title, value = open, viewDataKey = "le-" + title };
+            foldout.AddToClassList("le-section");
+            parent.Add(foldout);
+            return foldout;
+        }
+
+        private void QueueRefresh() => QueueRefresh(Part.All);
+
+        private void QueueRefresh(Part parts)
+        {
+            if (rootVisualElement == null || m_Header == null)
+                return;
+            m_Dirty |= parts;
+            m_PendingRefresh?.Pause();
+            m_PendingRefresh = rootVisualElement.schedule.Execute(Refresh).StartingIn(60);
+        }
+
+        private void Refresh()
+        {
+            if (m_Header == null)
+                return;
+
+            // Leave alone a part whose text field has the keyboard; it stays dirty until focus moves on.
+            Part parts = m_Dirty & ~PartBeingTypedIn();
+            m_Dirty &= ~parts;
+            if (parts == Part.None)
+                return;
+
+            LevelValidationReport report = (parts & (Part.Header | Part.Setup | Part.Checks)) != 0 ? LevelEditorApi.Validate() : null;
+            if ((parts & Part.Header) != 0)
+                BuildHeader(report);
+            if ((parts & Part.Setup) != 0)
+                BuildSetup();
+            if ((parts & Part.Palette) != 0)
+                BuildPalette();
+            if ((parts & Part.PropType) != 0)
+                BuildPropType();
+            if ((parts & Part.Brush) != 0)
+                BuildBrush();
+            if ((parts & Part.Selection) != 0)
+                BuildSelection();
+            if ((parts & Part.Checks) != 0)
+                BuildLevel(report);
+        }
+
+        private Part PartBeingTypedIn()
+        {
+            if (rootVisualElement.panel?.focusController?.focusedElement is not VisualElement focused)
+                return Part.None;
+            bool typing = false;
+            for (VisualElement e = focused; e != null && !typing; e = e.parent)
+                typing = e.ClassListContains("unity-base-text-field");
+            if (!typing)
+                return Part.None;
+            for (int i = 0; i < m_Sections.Length; i++)
+            {
+                if (m_Sections[i] != null && m_Sections[i].Contains(focused))
+                    return (Part)(1 << i);
+            }
+
+            return Part.None;
+        }
+
+        // ------------------------------------------------------------------ Header
+
+        private void BuildHeader(LevelValidationReport report)
+        {
+            m_Header.Clear();
+            m_Header.Add(Label(SceneManager.GetActiveScene().name, "le-title"));
+            int errors = report.Count(LevelIssueSeverity.Error), warnings = report.Count(LevelIssueSeverity.Warning);
+            m_Header.Add(Chip(errors > 0 ? $"{errors} errors" : warnings > 0 ? $"{warnings} warnings" : "Ready",
+                errors > 0 ? "le-chip--error" : warnings > 0 ? "le-chip--warning" : "le-chip--ok"));
+
+            var bots = new IntegerField("Bots") { value = State.bots, tooltip = "AI bots to add when you press Play." };
+            bots.style.width = 80f;
+            bots.style.marginLeft = 6f;
+            bots.labelElement.style.minWidth = 32f;
+            bots.RegisterValueChangedCallback(e => State.bots = Mathf.Clamp(e.newValue, 0, 7));
+            m_Header.Add(bots);
+
+            bool canPlay = LevelPlayLauncher.CanPlay(SceneManager.GetActiveScene().path);
+            var play = new Button(() => LevelEditorApi.PlayLevel(1, State.bots)) { text = "▶ Play Level" };
+            play.AddToClassList("le-play");
+            play.SetEnabled(canPlay && !EditorApplication.isPlayingOrWillChangePlaymode);
+            play.tooltip = canPlay ? "Save and play this level with bots." : "This scene isn't a map yet: add a Map Variant for it and list it in a game mode.";
+            m_Header.Add(play);
+        }
+
+        // ------------------------------------------------------------------ Palette
+
+        private void BuildPalette()
+        {
+            VisualElement palette = m_PaletteBody;
+            palette.Clear();
+            var tabs = new VisualElement();
+            tabs.AddToClassList("le-tabs");
+            tabs.Add(Tab("All", State.categoryFilter == null, () => State.categoryFilter = null));
+            foreach (PropCategory category in Enum.GetValues(typeof(PropCategory)))
+                tabs.Add(Tab(ObjectNames.NicifyVariableName(category.ToString()), State.categoryFilter == category, () => State.categoryFilter = category));
+            palette.Add(tabs);
+
+            // One tile per prop; its other looks are picked when placing.
+            var grid = new VisualElement();
+            grid.AddToClassList("le-grid");
+            List<LevelProp> props = LevelEditorApi.GetProps(State.categoryFilter, m_Search)
+                .GroupBy(LevelEditorApi.LookGroup).Select(g => g.First()).ToList();
+            foreach (LevelProp prop in props)
+                grid.Add(Tile(prop));
+            if (props.Count == 0)
+                grid.Add(Label("No props here yet. Drop PNGs or prefabs below, or make a placeholder.", "le-empty"));
+            palette.Add(grid);
+
+            var drop = Label($"Drop PNG art here (or onto a prop to add a look or replace its placeholder); saved to {PropBaker.ArtRoot}/{DropCategory()}/.\n" +
+                             "Drop a prefab here to make it a prop.", "le-drop-hint");
+            AcceptDrops(drop, null);
+            palette.Add(drop);
+
+            var buttons = Row();
+            buttons.Add(new Button(AddArtFromFile) { text = "Add Art…", tooltip = "Copy PNGs into the art folder for the current category." });
+            buttons.Add(new Button(() =>
+            {
+                m_ShowNewPlaceholder = !m_ShowNewPlaceholder;
+                QueueRefresh(Part.Palette);
+            }) { text = m_ShowNewPlaceholder ? "Cancel" : "+ New Placeholder" });
+            buttons.Add(new Button(() => EditorUtility.RevealInFinder(EnsureArtFolder(DropCategory()))) { text = "Open Art Folder" });
+            palette.Add(buttons);
+
+            if (m_ShowNewPlaceholder)
+                palette.Add(NewPlaceholderForm());
+        }
+
+        private VisualElement Tile(LevelProp prop)
+        {
+            List<LevelProp> looks = LevelEditorApi.GetLooks(prop);
+            string group = LevelEditorApi.LookGroup(prop);
+            var tile = new VisualElement { tooltip = $"{group}\n{prop.Behaviour}\nDouble-click to open the prefab." };
+            tile.AddToClassList("le-tile");
+            if (State.selectedProp != null && looks.Contains(State.selectedProp))
+                tile.AddToClassList("le-tile--selected");
+
+            var image = new Image { sprite = prop.Sprite, scaleMode = ScaleMode.ScaleToFit };
+            image.AddToClassList("le-tile-image");
+            tile.Add(image);
+            tile.Add(Label(group, "le-tile-name"));
+            tile.Add(Label(looks.Count > 1 ? $"{LevelEditorApi.SizeInShips(prop):0.##} ships · {looks.Count} looks" : $"{LevelEditorApi.SizeInShips(prop):0.##} ships", "le-tile-size"));
+            if (PropBaker.IsPlaceholder(prop))
+                tile.Add(Chip("placeholder", "le-chip--placeholder"));
+            if (looks.Any(PropBaker.IsStale))
+                tile.Add(Chip("needs bake", "le-chip--warning"));
+
+            tile.RegisterCallback<ClickEvent>(e =>
+            {
+                if (e.clickCount == 2)
+                {
+                    AssetDatabase.OpenAsset(prop.gameObject);
+                    return;
+                }
+
+                State.selectedProp = prop;
+                State.variant = 0;
+                State.RollPlacement();
+                PropBrushTool.Activate(BrushMode.Place);
+                QueueRefresh();
+            });
+            AcceptDrops(tile, prop);
+            return tile;
+        }
+
+        private VisualElement NewPlaceholderForm()
+        {
+            var form = new VisualElement();
+            form.AddToClassList("le-section");
+            PropCategory startCategory = State.categoryFilter ?? PropCategory.Asteroid;
+            PlaceholderSpec defaults = PropCategoryDefaults.Placeholder(startCategory);
+            var name = new TextField("Name") { value = "NewProp" };
+            var category = new EnumField("Category", startCategory);
+            var shape = new EnumField("Shape", defaults.shape);
+            var size = new FloatField("Width (ships)") { value = defaults.sizeInShips };
+            var aspect = new Slider("Height / width", 0.2f, 3f) { value = defaults.aspect, showInputField = true };
+            var colour = new EnumField("Colour", defaults.colour);
+            category.RegisterValueChangedCallback(e =>
+            {
+                PlaceholderSpec spec = PropCategoryDefaults.Placeholder((PropCategory)e.newValue);
+                shape.value = spec.shape;
+                size.value = spec.sizeInShips;
+                aspect.value = spec.aspect;
+                colour.value = spec.colour;
+            });
+            form.Add(name);
+            form.Add(category);
+            form.Add(shape);
+            form.Add(size);
+            form.Add(aspect);
+            form.Add(colour);
+            form.Add(new Button(() =>
+            {
+                var categoryValue = (PropCategory)category.value;
+                PlaceholderSpec spec = PropCategoryDefaults.Placeholder(categoryValue);
+                spec.shape = (PlaceholderShape)shape.value;
+                spec.sizeInShips = Mathf.Max(0.05f, size.value);
+                spec.aspect = aspect.value;
+                spec.colour = (PlaceholderColour)colour.value;
+                spec.seed = Mathf.Abs(name.value.GetHashCode());
+                State.selectedProp = LevelEditorApi.CreatePlaceholderProp(name.value.Trim(), categoryValue, spec);
+                m_ShowNewPlaceholder = false;
+                QueueRefresh();
+            }) { text = "Create Placeholder Prefab" });
+            form.Add(Label("Makes a prop prefab with generated art. Drop real art named after it later and the art is swapped in place; the placeholder file is deleted.", "le-note"));
+            return form;
+        }
+
+        // PNGs become prop art (named after <paramref name="into"/> when dropped on a tile); prefabs become props.
+        private void AcceptDrops(VisualElement target, LevelProp into)
+        {
+            target.RegisterCallback<DragUpdatedEvent>(_ =>
+            {
+                if (DraggedPngs().Count == 0 && (into != null || DraggedPrefabs().Count == 0))
+                    return;
+                DragAndDrop.visualMode = DragAndDropVisualMode.Copy;
+                target.AddToClassList("le-tile--drop");
+            });
+            target.RegisterCallback<DragLeaveEvent>(_ => target.RemoveFromClassList("le-tile--drop"));
+            target.RegisterCallback<DragPerformEvent>(_ =>
+            {
+                target.RemoveFromClassList("le-tile--drop");
+                List<string> files = DraggedPngs();
+                List<GameObject> prefabs = into == null ? DraggedPrefabs() : new List<GameObject>();
+                if (files.Count == 0 && prefabs.Count == 0)
+                    return;
+                DragAndDrop.AcceptDrag();
+                if (files.Count > 0)
+                    AddArt(files, into);
+                foreach (GameObject prefab in prefabs)
+                    State.selectedProp = LevelEditorApi.MakeProp(prefab, DropCategory());
+                QueueRefresh();
+            });
+        }
+
+        private static List<string> DraggedPngs() =>
+            DragAndDrop.paths.Where(p => p.EndsWith(".png", StringComparison.OrdinalIgnoreCase)).ToList();
+
+        private static List<GameObject> DraggedPrefabs() =>
+            DragAndDrop.objectReferences.OfType<GameObject>().Where(PrefabUtility.IsPartOfPrefabAsset).ToList();
+
+        private void AddArtFromFile()
+        {
+            string file = EditorUtility.OpenFilePanel("Add prop art", string.Empty, "png");
+            if (!string.IsNullOrEmpty(file))
+                AddArt(new List<string> { file }, null);
+        }
+
+        /// <summary>
+        /// Puts PNGs into the art folder: named after <paramref name="into"/>'s prop when given (replacing its
+        /// placeholder or adding looks), else under the current category keeping their names. The art importer then
+        /// makes or updates the prefabs.
+        /// </summary>
+        private void AddArt(List<string> files, LevelProp into)
+        {
+            PropCategory category = into != null ? into.Category : DropCategory();
+            string folder = EnsureArtFolder(category);
+            int next = into != null ? LevelEditorApi.GetLooks(into).Count + 1 : 1;
+            foreach (string file in files)
+            {
+                string fileName = into != null ? $"{LevelEditorApi.LookGroup(into)}_{next++:00}.png" : Path.GetFileName(file);
+                string destination = AssetDatabase.GenerateUniqueAssetPath($"{folder}/{fileName}");
+                bool insideProject = file.Replace('\\', '/').StartsWith("Assets/");
+                if (insideProject)
+                    AssetDatabase.MoveAsset(file, destination);
+                else
+                    File.Copy(file, destination);
+            }
+
+            AssetDatabase.Refresh();
+            QueueRefresh();
+        }
+
+        private static PropCategory DropCategory() =>
+            State.categoryFilter ?? (State.selectedProp != null ? State.selectedProp.Category : PropCategory.Other);
+
+        private static string EnsureArtFolder(PropCategory category)
+        {
+            string folder = $"{PropBaker.ArtRoot}/{category}";
+            Directory.CreateDirectory(folder);
+            return folder;
+        }
+
+        // ------------------------------------------------------------------ Selected prop
+
+        /// <summary>
+        /// The picked prop prefab: where it is used, its art (placeholder, looks, height map, bake). Everything else
+        /// about it is edited on the prefab itself.
+        /// </summary>
+        private void BuildPropType()
+        {
+            m_PropType.Clear();
+            LevelProp prop = State.selectedProp;
+            if (prop == null)
+            {
+                m_PropType.Add(Label("Pick a prop above to place it and see its art.", "le-empty"));
+                return;
+            }
+
+            List<LevelProp> looks = LevelEditorApi.GetLooks(prop);
+            var title = Row();
+            title.Add(Label($"{LevelEditorApi.LookGroup(prop)}  ·  {ObjectNames.NicifyVariableName(prop.Category.ToString())}  ·  {prop.Behaviour}", "le-grow"));
+            title.Add(new Button(() => AssetDatabase.OpenAsset(prop.gameObject)) { text = "Open Prefab", tooltip = "Edit components, collider, physics and scripts in Prefab Mode." });
+            title.Add(new Button(() =>
+            {
+                Selection.activeObject = prop.gameObject;
+                EditorGUIUtility.PingObject(prop.gameObject);
+            }) { text = "Select" });
+            m_PropType.Add(title);
+
+            List<LevelProp> copies = CopiesInLevel(looks);
+            var usage = Row();
+            usage.Add(Label(copies.Count == 0 ? "Not placed in this level yet." : $"Placed {copies.Count}× in this level.", "le-note le-grow"));
+            if (copies.Count > 0)
+                usage.Add(new Button(() => Selection.objects = copies.Select(p => (UnityEngine.Object)p.gameObject).ToArray()) { text = "Select All" });
+            m_PropType.Add(usage);
+
+            m_PropType.Add(Label(looks.Count > 1 ? $"{looks.Count} looks: " + string.Join(", ", looks.Select(l => l.name)) : "1 look. Drop more PNGs on its tile to add looks.", "le-note"));
+            if (PropBaker.IsPlaceholder(prop))
+                m_PropType.Add(Label($"Placeholder art. Drop real art on its tile (or save {PropBaker.ArtRoot}/{prop.Category}/{LevelEditorApi.LookGroup(prop)}.png) to replace it.", "le-note"));
+
+            // Height map for the HeightLit2D lights, generated from the art (or a hand-made <art>_Height.png).
+            m_PropType.Add(Label("Height map", "le-subtitle"));
+            var roundness = new Slider("Roundness", 0f, 1f) { value = prop.HeightRoundness, showInputField = true, tooltip = "0 = flat with a bevelled edge, 1 = a full dome." };
+            var bumps = new Slider("Surface bumps", 0f, 1f) { value = prop.HeightBumps, showInputField = true, tooltip = "How much the art's light and dark pixels raise and dent the surface." };
+            Action applyHeight = () => LevelEditorApi.SetHeightMap(prop, roundness.value, bumps.value);
+            Debounce(roundness, applyHeight);
+            Debounce(bumps, applyHeight);
+            m_PropType.Add(roundness);
+            m_PropType.Add(bumps);
+
+            var bake = Row();
+            bool stale = looks.Any(PropBaker.IsStale);
+            bake.Add(Label(stale ? "Out of date" : "Baked", stale ? "le-chip le-chip--warning" : "le-chip le-chip--ok"));
+            bake.Add(new VisualElement { style = { flexGrow = 1 } });
+            bake.Add(new Button(() => looks.ForEach(l => LevelEditorApi.Bake(l, true)))
+            {
+                text = "Bake",
+                tooltip = "Rebuild the height and destruction maps, mass, and the collider (unless Custom Collider is ticked) for every look.",
+            });
+            m_PropType.Add(bake);
+            m_PropType.Add(Label("Components, collider, physics and scripts live on the prefab: Open Prefab. Tick Custom Collider on its Level Prop to keep a hand-edited collider when re-baking.", "le-note"));
+        }
+
+        private static List<LevelProp> CopiesInLevel(List<LevelProp> looks)
+        {
+            var copies = new List<LevelProp>();
+            LevelRoot root = LevelEditorApi.CurrentLevel;
+            if (root != null)
+            {
+                root.GetProps(copies);
+                copies.RemoveAll(p => !looks.Contains(LevelEditorApi.PrefabOf(p)));
+            }
+
+            return copies;
+        }
+
+        // ------------------------------------------------------------------ Brush
+
+        private void BuildBrush()
+        {
+            m_Brush.Clear();
+            var modes = Row();
+            foreach (BrushMode mode in Enum.GetValues(typeof(BrushMode)))
+            {
+                bool on = PropBrushTool.IsActive && State.mode == mode;
+                var button = new Button(() =>
+                {
+                    PropBrushTool.Activate(mode);
+                    QueueRefresh();
+                }) { text = mode == BrushMode.Marker ? "Zone" : mode.ToString() };
+                button.AddToClassList("le-mode");
+                if (on)
+                    button.AddToClassList("le-mode--on");
+                modes.Add(button);
+            }
+
+            m_Brush.Add(modes);
+
+            if (State.mode == BrushMode.Place)
+            {
+                var row = Row();
+                row.Add(BoundToggle("Random rotation", State.randomRotation, v => State.randomRotation = v));
+                row.Add(BoundToggle("Random flip", State.randomFlip, v => State.randomFlip = v));
+                m_Brush.Add(row);
+                if (State.selectedProp != null && State.selectedProp.UsesKeyColour)
+                    m_Brush.Add(KeyColourRow(State.keyColour, c => State.keyColour = c));
+                m_Brush.Add(Label("Click to place · R rotate · F flip · [ ] change look (or the look of the prop under the cursor) · Esc to stop.", "le-note"));
+            }
+            else if (State.mode == BrushMode.Spawner)
+            {
+                var kinds = Row();
+                kinds.Add(KindButton("Starting (P1–P8)", !State.placeRespawnPoints, false));
+                kinds.Add(KindButton("Respawn Point", State.placeRespawnPoints, true));
+                m_Brush.Add(kinds);
+                m_Brush.Add(Label("Starting spawners: one per player, where the match begins. Respawn points: any number, extra places ships come back after dying (starting spawners are used too). " +
+                                  "Click to place, drag before releasing to aim (otherwise it faces the arena centre). The dotted box is one player's screen.", "le-note"));
+                m_Brush.Add(new Button(() => LevelEditorApi.LayOutSpawnersOnRing(4)) { text = "Replace with 4 on a Ring", tooltip = "Evenly spaced spawners facing the centre." });
+            }
+            else if (State.mode == BrushMode.Marker)
+            {
+                var role = new EnumField("Marker", State.markerRole);
+                role.RegisterValueChangedCallback(e => State.markerRole = (LevelMarkerRole)e.newValue);
+                var size = new Slider("Radius", 1f, 40f) { value = State.markerRadius, showInputField = true };
+                size.RegisterValueChangedCallback(e => State.markerRadius = e.newValue);
+                m_Brush.Add(role);
+                m_Brush.Add(size);
+                m_Brush.Add(Label("Click to place · Shift+scroll resizes. King of the Hill needs an Objective Zone.", "le-note"));
+            }
+            else
+            {
+                var radius = new Slider("Brush radius", 1f, 40f) { value = State.brushRadius, showInputField = true };
+                radius.RegisterValueChangedCallback(e => State.brushRadius = e.newValue);
+                m_Brush.Add(radius);
+            }
+
+            if (State.mode == BrushMode.Scatter)
+            {
+                var density = new Slider("Density", 0.05f, 0.8f) { value = State.density, showInputField = true };
+                density.RegisterValueChangedCallback(e => State.density = e.newValue);
+                var sizes = new MinMaxSlider("Sizes (ships)", State.minShips, State.maxShips, 0.1f, 5f);
+                sizes.RegisterValueChangedCallback(e =>
+                {
+                    State.minShips = e.newValue.x;
+                    State.maxShips = e.newValue.y;
+                });
+                m_Brush.Add(density);
+                m_Brush.Add(sizes);
+                m_Brush.Add(BoundToggle("Mix the whole category", State.scatterWholeCategory, v => State.scatterWholeCategory = v));
+                m_Brush.Add(new Button(AddFieldAtView) { text = "+ Asteroid Field Here", tooltip = "A re-bakeable field using the selected category at the Scene view's centre." });
+            }
+        }
+
+        private Button KindButton(string text, bool on, bool respawnPoints)
+        {
+            var button = new Button(() =>
+            {
+                State.placeRespawnPoints = respawnPoints;
+                ActivateBrush(BrushMode.Spawner);
+            }) { text = text };
+            button.AddToClassList("le-mode");
+            if (on)
+                button.AddToClassList("le-mode--on");
+            return button;
+        }
+
+        private void AddFieldAtView()
+        {
+            if (State.selectedProp == null)
+                return;
+            AsteroidField field = LevelEditorApi.AddField(SceneViewCentre(), State.brushRadius * 2f, PropBrushTool.ScatterPool(State));
+            field.MinSizeInShips = State.minShips;
+            field.MaxSizeInShips = State.maxShips;
+            field.Density = State.density;
+            LevelEditorApi.BakeField(field);
+            Selection.activeGameObject = field.gameObject;
+        }
+
+        // ------------------------------------------------------------------ Selection
+
+        /// <summary>The level-editing bits of placed props (look, flip, key colour); the rest is the Inspector's job.</summary>
+        private void BuildSelection()
+        {
+            m_Selection.Clear();
+            LevelProp[] props = Selection.gameObjects.Select(g => g.GetComponent<LevelProp>()).Where(p => p != null && !PrefabUtility.IsPartOfPrefabAsset(p)).ToArray();
+            if (props.Length == 0)
+            {
+                m_Selection.Add(Label("Select placed props to change their look, flip or key colour.", "le-empty"));
+                return;
+            }
+
+            LevelProp first = props[0];
+            LevelProp prefab = LevelEditorApi.PrefabOf(first);
+            m_Selection.Add(Label(props.Length == 1 ? $"{first.name}{(prefab != null ? $" (prefab {prefab.name})" : string.Empty)}" : $"{props.Length} props", "le-grow"));
+
+            var look = Row();
+            look.Add(new Button(() => Array.ForEach(props, p => LevelEditorApi.ChangeLook(p, -1))) { text = "◀ Look" });
+            if (prefab != null)
+            {
+                List<LevelProp> looks = LevelEditorApi.GetLooks(prefab);
+                look.Add(Label($"{looks.IndexOf(prefab) + 1} / {looks.Count}", "le-note"));
+            }
+
+            look.Add(new Button(() => Array.ForEach(props, p => LevelEditorApi.ChangeLook(p, 1))) { text = "Look ▶" });
+            var flip = new Toggle("Flip") { value = first.Flip };
+            flip.AddToClassList("le-switch");
+            flip.RegisterValueChangedCallback(e => Array.ForEach(props, p => LevelEditorApi.SetFlip(p, e.newValue)));
+            look.Add(flip);
+            m_Selection.Add(look);
+
+            if (first.UsesKeyColour)
+                m_Selection.Add(KeyColourRow(first.KeyColour, c => Array.ForEach(props, p => LevelEditorApi.SetKeyColour(p, c))));
+            m_Selection.Add(Label("Anything else: change it in the Inspector. It becomes an override on this copy (Overrides ▸ Apply to send it to the prefab).", "le-note"));
+        }
+
+        // ------------------------------------------------------------------ Setup
+
+        /// <summary>
+        /// The steps a playable level needs, in order, each ticked off or with the one button that does it:
+        /// level root, arena, a spawner per player, the markers its game modes need, and the map-select preview.
+        /// </summary>
+        private void BuildSetup()
+        {
+            m_Setup.Clear();
+            LevelRoot root = LevelEditorApi.CurrentLevel;
+            if (root == null)
+            {
+                m_Setup.Add(Step(false, "This scene isn't a level yet.",
+                    ("Make Level", () => Selection.activeGameObject = LevelEditorApi.EnsureLevelRoot().gameObject)));
+                return;
+            }
+
+            MapVariant variant = LevelEditorApi.FindMapVariant(SceneManager.GetActiveScene().path);
+
+            ArenaBounds arena = root.Arena;
+            if (arena != null)
+            {
+                m_Setup.Add(Step(true, $"Arena: {PropUnits.UnitsToShips(arena.Radius * 2f):0} ships across"));
+                var radius = new Slider("Arena radius", 10f, 150f)
+                {
+                    value = arena.Radius, showInputField = true,
+                    tooltip = "Size of the playable circle in world units (1 ship = 1.28). One player's screen is about 36 × 20.",
+                };
+                radius.AddToClassList("le-step-field");
+                Debounce(radius, () => LevelEditorApi.EnsureArena(radius.value));
+                m_Setup.Add(radius);
+            }
+            else
+            {
+                m_Setup.Add(Step(false, "No arena: ships have no playable area.", ("Add Arena", () => LevelEditorApi.EnsureArena(40f))));
+            }
+
+            var spawners = new List<StartingSpawner>();
+            root.GetSpawners(spawners);
+            int needed = variant != null && variant.Map != null ? variant.Map.MaxPlayers : 2;
+            m_Setup.Add(Step(spawners.Count >= needed, $"Starting spawners {spawners.Count} / {needed}",
+                ("Place", () =>
+                {
+                    State.placeRespawnPoints = false;
+                    ActivateBrush(BrushMode.Spawner);
+                }),
+                ($"{needed} on a Ring", () => LevelEditorApi.LayOutSpawnersOnRing(needed))));
+
+            var respawnPoints = new List<ShipSpawner.ShipSpawner>();
+            root.GetRespawnPoints(respawnPoints);
+            m_Setup.Add(Step(true, respawnPoints.Count == 0 ? "Respawn points: none (optional)" : $"Respawn points: {respawnPoints.Count}",
+                ("Place", () =>
+                {
+                    State.placeRespawnPoints = true;
+                    ActivateBrush(BrushMode.Spawner);
+                })));
+
+            if (variant == null)
+            {
+                m_Setup.Add(Step(false, "No Map Variant points at this scene, so menus can't pick it and modes can't ask for markers."));
+                return;
+            }
+
+            foreach (GameModeDescription mode in LevelEditorApi.ModesUsing(variant))
+            {
+                foreach (LevelMarkerRole role in mode.RequiredMarkerRoles)
+                {
+                    string roleName = ObjectNames.NicifyVariableName(role.ToString());
+                    m_Setup.Add(Step(root.FindMarker(role) != null, $"{roleName} for {mode.name}", (root.FindMarker(role) != null ? "Add Another" : "Place", () =>
+                    {
+                        State.markerRole = role;
+                        ActivateBrush(BrushMode.Marker);
+                    })));
+                }
+            }
+
+            var preview = Row();
+            var image = new Image { sprite = variant.Preview, scaleMode = ScaleMode.ScaleToFit };
+            image.style.width = 160f;
+            image.style.height = 90f;
+            image.style.marginRight = 6f;
+            preview.Add(image);
+            preview.Add(new Button(() => LevelEditorApi.GeneratePreview())
+            {
+                text = "Generate Map Preview",
+                tooltip = "Draw the map-select picture from this layout and set it on the map variant. Redo it after big layout changes.",
+            });
+            m_Setup.Add(preview);
+        }
+
+        private void ActivateBrush(BrushMode mode)
+        {
+            PropBrushTool.Activate(mode);
+            SceneView.lastActiveSceneView?.Focus();
+            QueueRefresh(Part.Brush);
+        }
+
+        private static VisualElement Step(bool done, string text, params (string label, Action action)[] actions)
+        {
+            var row = Row();
+            row.AddToClassList("le-step");
+            row.Add(Label(done ? "✓" : "•", done ? "le-step-icon le-step-icon--done" : "le-step-icon"));
+            row.Add(Label(text, done ? "le-grow le-step-text--done" : "le-grow"));
+            foreach ((string label, Action action) in actions)
+                row.Add(new Button(action) { text = label });
+            return row;
+        }
+
+        // ------------------------------------------------------------------ Level
+
+        private void BuildLevel(LevelValidationReport report)
+        {
+            m_Level.Clear();
+            var maintenance = Row();
+            maintenance.Add(new Button(() => LevelEditorApi.BakeAllStale()) { text = "Bake Stale", tooltip = "Re-bake every prop prefab whose art or settings changed." });
+            m_Level.Add(maintenance);
+
+            if (report.Issues.Count == 0)
+                m_Level.Add(Label("No problems found.", "le-empty"));
+            foreach (LevelIssue issue in report.Issues.OrderByDescending(i => i.Severity))
+                m_Level.Add(IssueRow(issue));
+        }
+
+        private static VisualElement IssueRow(LevelIssue issue)
+        {
+            var row = new VisualElement();
+            row.AddToClassList("le-issue");
+            string icon = issue.Severity switch
+            {
+                LevelIssueSeverity.Error => "console.erroricon.sml",
+                LevelIssueSeverity.Warning => "console.warnicon.sml",
+                _ => "console.infoicon.sml",
+            };
+            var image = new Image { image = EditorGUIUtility.IconContent(icon).image };
+            image.AddToClassList("le-issue-icon");
+            row.Add(image);
+            row.Add(Label(issue.Message, "le-issue-text"));
+            if (issue.Context != null)
+                row.Add(new Button(() =>
+                {
+                    Selection.activeObject = issue.Context;
+                    EditorGUIUtility.PingObject(issue.Context);
+                }) { text = "Select" });
+            return row;
+        }
+
+        // ------------------------------------------------------------------ Helpers
+
+        private VisualElement Tab(string text, bool on, Action select)
+        {
+            var button = new Button(() =>
+            {
+                select();
+                QueueRefresh();
+            }) { text = text };
+            button.AddToClassList("le-tab");
+            if (on)
+                button.AddToClassList("le-tab--on");
+            return button;
+        }
+
+        private static VisualElement KeyColourRow(Color current, Action<Color> pick)
+        {
+            var row = Row();
+            row.Add(Label("Key colour", "le-note"));
+            foreach (Color colour in LevelEditorApi.KeyColours)
+            {
+                var swatch = new Button(() => pick(colour)) { style = { backgroundColor = colour } };
+                swatch.AddToClassList("le-swatch");
+                if (colour == current)
+                    swatch.AddToClassList("le-swatch--on");
+                row.Add(swatch);
+            }
+
+            return row;
+        }
+
+        private static Toggle BoundToggle(string text, bool value, Action<bool> set)
+        {
+            var toggle = new Toggle(text) { value = value };
+            toggle.AddToClassList("le-switch");
+            toggle.RegisterValueChangedCallback(e => set(e.newValue));
+            return toggle;
+        }
+
+        /// <summary>Runs <paramref name="apply"/> once the slider has rested, so a drag bakes once, not every frame.</summary>
+        private static void Debounce(Slider slider, Action apply)
+        {
+            IVisualElementScheduledItem pending = null;
+            slider.RegisterValueChangedCallback(_ =>
+            {
+                pending?.Pause();
+                pending = slider.schedule.Execute(apply).StartingIn(350);
+            });
+        }
+
+        private static Vector2 SceneViewCentre()
+        {
+            SceneView view = SceneView.lastActiveSceneView;
+            return view != null ? (Vector2)view.pivot : Vector2.zero;
+        }
+
+        private static VisualElement Row()
+        {
+            var row = new VisualElement();
+            row.AddToClassList("le-row");
+            return row;
+        }
+
+        private static Label Label(string text, string classes)
+        {
+            var label = new Label(text);
+            foreach (string name in classes.Split(' '))
+                label.AddToClassList(name);
+            return label;
+        }
+
+        private static Label Chip(string text, string modifier) => Label(text, $"le-chip {modifier}");
+    }
+}

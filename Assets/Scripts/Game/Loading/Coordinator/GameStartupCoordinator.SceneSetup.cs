@@ -6,9 +6,9 @@ namespace CQC.Game.Loading
     {
         private readonly SceneSetupService m_SceneSetup = new();
 
-        private void InitializeSceneSetup(int playerCount, IGameModeDescription.UIFlags uiFlags)
+        private void InitializeSceneSetup(int playerCount, int combatantCount, IGameModeDescription.UIFlags uiFlags)
         {
-            m_SceneSetup.Initialize(playerCount, uiFlags);
+            m_SceneSetup.Initialize(playerCount, combatantCount, uiFlags);
         }
 
         private void OnDestroy()

@@ -50,11 +50,17 @@ namespace CQC.Game.Destruction.Editor
         /// <summary>Settings a baked map was made with, stored on its importer to tell when it is stale.</summary>
         public static string SettingsKey(DestructionObject destructionObject)
         {
+            return SettingsKey(destructionObject.EdgeFalloff, destructionObject.IndestructibleCore);
+        }
+
+        /// <summary>Settings key for a map baked with <paramref name="edgeFalloff"/> and <paramref name="indestructibleCore"/>.</summary>
+        public static string SettingsKey(float edgeFalloff, float indestructibleCore)
+        {
             return string.Format(
                 CultureInfo.InvariantCulture,
                 "edgeDepth:{0:R};{1:R}",
-                destructionObject.EdgeFalloff,
-                destructionObject.IndestructibleCore);
+                edgeFalloff,
+                indestructibleCore);
         }
 
         /// <summary>The map is missing or was baked with different settings.</summary>
@@ -80,6 +86,18 @@ namespace CQC.Game.Destruction.Editor
                 return null;
             }
 
+            return Bake(sprite, destructionObject.EdgeFalloff, destructionObject.IndestructibleCore, destructionObject);
+        }
+
+        /// <summary>
+        /// Bakes a map for <paramref name="sprite"/> with the given settings, writes it as
+        /// <c>&lt;art&gt;_DestructionMap.png</c> next to the sprite's texture and returns it. Null when the sprite can't be read.
+        /// </summary>
+        public static Texture2D Bake(Sprite sprite, float edgeFalloff, float indestructibleCore, Object context = null)
+        {
+            if (sprite == null)
+                return null;
+
             Texture2D source = sprite.texture;
             int textureWidth = source.width;
             int textureHeight = source.height;
@@ -88,7 +106,7 @@ namespace CQC.Game.Destruction.Editor
             {
                 if (!TexturePixelReader.CopyTo(source, pixels))
                 {
-                    Debug.LogWarning($"Destruction map bake skipped: could not read '{source.name}'.", destructionObject);
+                    Debug.LogWarning($"Destruction map bake skipped: could not read '{source.name}'.", context);
                     return null;
                 }
 
@@ -106,10 +124,7 @@ namespace CQC.Game.Destruction.Editor
                 }
 
                 float[] signedDepth = SpriteDistanceField.Compute(solid, rectWidth, rectHeight);
-                byte[] destructibility = BuildDestructibility(
-                    signedDepth,
-                    destructionObject.EdgeFalloff,
-                    destructionObject.IndestructibleCore);
+                byte[] destructibility = BuildDestructibility(signedDepth, edgeFalloff, indestructibleCore);
 
                 var mapPixels = new Color32[textureWidth * textureHeight];
                 for (int i = 0; i < mapPixels.Length; i++)
@@ -124,7 +139,7 @@ namespace CQC.Game.Destruction.Editor
                     }
                 }
 
-                return WriteMap(destructionObject, sprite, textureWidth, textureHeight, mapPixels);
+                return WriteMap(SettingsKey(edgeFalloff, indestructibleCore), sprite, textureWidth, textureHeight, mapPixels);
             }
             finally
             {
@@ -133,7 +148,7 @@ namespace CQC.Game.Destruction.Editor
         }
 
         private static Texture2D WriteMap(
-            DestructionObject destructionObject,
+            string settingsKey,
             Sprite sprite,
             int width,
             int height,
@@ -172,7 +187,7 @@ namespace CQC.Game.Destruction.Editor
             importer.alphaSource = TextureImporterAlphaSource.FromInput;
             importer.textureCompression = TextureImporterCompression.Uncompressed;
             importer.maxTextureSize = Mathf.Max(2048, Mathf.NextPowerOfTwo(Mathf.Max(width, height)));
-            importer.userData = SettingsKey(destructionObject);
+            importer.userData = settingsKey;
             importer.SaveAndReimport();
 
             return AssetDatabase.LoadAssetAtPath<Texture2D>(mapPath);

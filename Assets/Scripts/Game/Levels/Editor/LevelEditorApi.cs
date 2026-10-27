@@ -1,0 +1,493 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using CQC.Game.Arena;
+using CQC.Game.Destruction;
+using CQC.Game.Fracture;
+using CQC.Game.GameModes;
+using CQC.Game.Loading.Editor;
+using CQC.Game.Maps;
+using CQC.Game.Physics;
+using CQC.Game.Props;
+using CQC.Game.ShipSpawner;
+using CQC.Game.UI.Palette;
+using Unity.Scripting.LifecycleManagement;
+using Unity.U2D.Physics;
+using UnityEditor;
+using UnityEditor.AddressableAssets;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using Object = UnityEngine.Object;
+using Random = System.Random;
+
+namespace CQC.Game.Levels.Editor
+{
+    /// <summary>
+    /// Everything the Level Editor can do, as plain static calls. The window, its Scene-view tools, the level tests
+    /// and agents (through <c>unity command eval</c>) all use this, so there is one way to change a level.
+    /// Calls work on the active scene and record Undo. Positions are world units on the XY plane; sizes for props
+    /// are in ships (<see cref="PropUnits.ShipSize"/> units).
+    /// </summary>
+    [NoAutoStaticsCleanup]
+    public static partial class LevelEditorApi
+    {
+        public const string LevelsAddressablesGroup = "Levels";
+        public const string BackgroundPrefabPath = "Assets/Prefabs/Background.prefab";
+        public const string ArenaJuicePath = "Assets/Data/Arena/ArenaBoundsJuice.asset";
+
+        private const string ArenaGroup = "Arena";
+        private const string SpawnerGroup = "Spawners";
+        private const string MarkerGroup = "Markers";
+        private const string PropGroup = "Props";
+        private const float PropGap = 0.15f;
+
+        private static readonly Regex s_ArtName = new(@"^(?<name>.+?)(?:_(?<index>\d+))?$");
+
+        /// <summary>Raised after any call that changes props or the level, so open windows refresh.</summary>
+        public static event Action Changed;
+
+        // ---------------------------------------------------------------- Level structure
+
+        /// <summary>
+        /// The level root of the active scene, created if missing. Existing arena, spawners, markers, props and fields
+        /// at the top of the scene are moved under it into Arena / Spawners / Markers / Props groups.
+        /// </summary>
+        public static LevelRoot EnsureLevelRoot()
+        {
+            Scene scene = SceneManager.GetActiveScene();
+            LevelRoot root = FindLevelRoot(scene);
+            if (root != null)
+                return root;
+
+            var rootObject = new GameObject("Level");
+            SceneManager.MoveGameObjectToScene(rootObject, scene);
+            Undo.RegisterCreatedObjectUndo(rootObject, "Create Level Root");
+            root = Undo.AddComponent<LevelRoot>(rootObject);
+
+            foreach (GameObject top in scene.GetRootGameObjects())
+            {
+                if (top == rootObject)
+                    continue;
+                if (top.GetComponentInChildren<ArenaBounds>(true) != null)
+                    Undo.SetTransformParent(top.transform, Group(root, ArenaGroup), "Adopt Arena");
+                else if (top.GetComponent<ShipSpawner.ShipSpawner>() != null)
+                    Undo.SetTransformParent(top.transform, Group(root, SpawnerGroup), "Adopt Spawner");
+                else if (top.GetComponent<LevelMarker>() != null)
+                    Undo.SetTransformParent(top.transform, Group(root, MarkerGroup), "Adopt Marker");
+                else if (top.GetComponent<LevelProp>() != null || top.GetComponent<AsteroidField>() != null)
+                    Undo.SetTransformParent(top.transform, Group(root, PropGroup), "Adopt Prop");
+            }
+
+            MarkDirty(rootObject);
+            RaiseChanged();
+            return root;
+        }
+
+        public static LevelRoot FindLevelRoot(Scene scene)
+        {
+            if (!scene.IsValid() || !scene.isLoaded)
+                return null;
+            foreach (GameObject top in scene.GetRootGameObjects())
+            {
+                var root = top.GetComponentInChildren<LevelRoot>(true);
+                if (root != null)
+                    return root;
+            }
+
+            return null;
+        }
+
+        /// <summary>The active scene's level root, or null.</summary>
+        public static LevelRoot CurrentLevel => FindLevelRoot(SceneManager.GetActiveScene());
+
+        /// <summary>Sets the arena radius, creating the arena (with its background) if the level has none.</summary>
+        public static ArenaBounds EnsureArena(float radius)
+        {
+            LevelRoot root = EnsureLevelRoot();
+            ArenaBounds arena = root.Arena;
+            if (arena == null)
+            {
+                var arenaObject = new GameObject("Arena Bounds");
+                Undo.RegisterCreatedObjectUndo(arenaObject, "Create Arena");
+                Undo.SetTransformParent(arenaObject.transform, Group(root, ArenaGroup), "Create Arena");
+                arenaObject.transform.localPosition = Vector3.zero;
+                arena = Undo.AddComponent<ArenaBounds>(arenaObject);
+                Undo.AddComponent<ArenaBoundsEnforcer>(arenaObject);
+
+                var serialized = new SerializedObject(arena);
+                serialized.FindProperty("juice").objectReferenceValue = AssetDatabase.LoadAssetAtPath<ArenaBoundsJuice>(ArenaJuicePath);
+                var backgroundPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(BackgroundPrefabPath);
+                if (backgroundPrefab != null)
+                {
+                    var background = (GameObject)PrefabUtility.InstantiatePrefab(backgroundPrefab, arenaObject.transform);
+                    Undo.RegisterCreatedObjectUndo(background, "Create Arena");
+                    serialized.FindProperty("background").objectReferenceValue =
+                        background.GetComponentInChildren<CQC.Game.Background.SpaceBackground>(true);
+                }
+
+                serialized.ApplyModifiedProperties();
+                root.Arena = arena;
+            }
+
+            Undo.RecordObject(arena, "Set Arena Radius");
+            arena.Radius = radius;
+            MarkDirty(arena);
+            RaiseChanged();
+            return arena;
+        }
+
+        /// <summary>
+        /// Adds a starting spawner for <paramref name="playerId"/> (the next free id when 0), facing
+        /// <paramref name="facing"/> or, by default, the arena centre.
+        /// </summary>
+        /// <summary>
+        /// Adds a respawn point: a plain spawner ships respawn at (not tied to a player, any number allowed), facing
+        /// <paramref name="facing"/> or the arena centre.
+        /// </summary>
+        public static ShipSpawner.ShipSpawner AddRespawnPoint(Vector2 position, Vector2? facing = null)
+        {
+            LevelRoot root = EnsureLevelRoot();
+            var existing = new List<ShipSpawner.ShipSpawner>();
+            root.GetRespawnPoints(existing);
+
+            var spawnerObject = new GameObject($"Respawn Point {existing.Count + 1}");
+            Undo.RegisterCreatedObjectUndo(spawnerObject, "Add Respawn Point");
+            Undo.SetTransformParent(spawnerObject.transform, Group(root, SpawnerGroup), "Add Respawn Point");
+            spawnerObject.transform.SetPositionAndRotation(position, FacingRotation(root, position, facing));
+            var spawner = Undo.AddComponent<ShipSpawner.ShipSpawner>(spawnerObject);
+            MarkDirty(spawnerObject);
+            RaiseChanged();
+            return spawner;
+        }
+
+        private static Quaternion FacingRotation(LevelRoot root, Vector2 position, Vector2? facing)
+        {
+            Vector2 centre = root.Arena != null ? root.Arena.Center : Vector2.zero;
+            Vector2 direction = facing ?? (centre - position);
+            if (direction.sqrMagnitude < 1e-6f)
+                direction = Vector2.up;
+            return Quaternion.Euler(0f, 0f, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
+        }
+
+        public static StartingSpawner AddSpawner(Vector2 position, Vector2? facing = null, int playerId = 0)
+        {
+            LevelRoot root = EnsureLevelRoot();
+            var spawners = new List<StartingSpawner>();
+            root.GetSpawners(spawners);
+            if (playerId <= 0)
+            {
+                playerId = 1;
+                while (spawners.Any(s => s.StartingId == playerId) && playerId < 8)
+                    playerId++;
+            }
+
+            var spawnerObject = new GameObject($"Spawner P{playerId}");
+            Undo.RegisterCreatedObjectUndo(spawnerObject, "Add Spawner");
+            Undo.SetTransformParent(spawnerObject.transform, Group(root, SpawnerGroup), "Add Spawner");
+            spawnerObject.transform.SetPositionAndRotation(position, FacingRotation(root, position, facing));
+
+            var spawner = Undo.AddComponent<StartingSpawner>(spawnerObject);
+            var serialized = new SerializedObject(spawner);
+            serialized.FindProperty("startingSpawnerForPlayerId").intValue = Mathf.Clamp(playerId, 1, 8);
+            serialized.ApplyModifiedProperties();
+            MarkDirty(spawnerObject);
+            RaiseChanged();
+            return spawner;
+        }
+
+        /// <summary>
+        /// Places <paramref name="count"/> spawners evenly on a ring at <paramref name="ringFraction"/> of the arena
+        /// radius, all facing the centre, replacing the existing ones. Handy for a fair first layout.
+        /// </summary>
+        public static List<StartingSpawner> LayOutSpawnersOnRing(int count, float ringFraction = 0.6f, float startAngle = 90f)
+        {
+            LevelRoot root = EnsureLevelRoot();
+            var existing = new List<StartingSpawner>();
+            root.GetSpawners(existing);
+            foreach (StartingSpawner spawner in existing)
+                Undo.DestroyObjectImmediate(spawner.gameObject);
+
+            Vector2 centre = root.Arena != null ? root.Arena.Center : Vector2.zero;
+            float radius = (root.Arena != null ? root.Arena.Radius : 30f) * Mathf.Clamp01(ringFraction);
+            var placed = new List<StartingSpawner>();
+            for (int i = 0; i < count; i++)
+            {
+                float angle = (startAngle + 360f * i / count) * Mathf.Deg2Rad;
+                placed.Add(AddSpawner(centre + new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius, null, i + 1));
+            }
+
+            return placed;
+        }
+
+        /// <summary>Adds a game-mode marker, e.g. the King of the Hill zone (<see cref="LevelMarkerRole.ObjectiveZone"/>).</summary>
+        public static LevelMarker AddMarker(LevelMarkerRole role, Vector2 position, float radius = 6f, int index = 0)
+        {
+            LevelRoot root = EnsureLevelRoot();
+            var markerObject = new GameObject(ObjectNames.NicifyVariableName(role.ToString()) + (index > 0 ? $" {index}" : string.Empty));
+            Undo.RegisterCreatedObjectUndo(markerObject, "Add Marker");
+            Undo.SetTransformParent(markerObject.transform, Group(root, MarkerGroup), "Add Marker");
+            markerObject.transform.position = position;
+            var marker = Undo.AddComponent<LevelMarker>(markerObject);
+            marker.Role = role;
+            marker.Radius = radius;
+            marker.Index = index;
+            MarkDirty(markerObject);
+            RaiseChanged();
+            return marker;
+        }
+
+        // ---------------------------------------------------------------- Validation, play, summary
+
+        /// <summary>Checks the active scene's level. See <see cref="Validate(LevelRoot, MapVariant)"/>.</summary>
+        public static LevelValidationReport Validate()
+        {
+            Scene scene = SceneManager.GetActiveScene();
+            return Validate(FindLevelRoot(scene), FindMapVariant(scene.path), scene.name);
+        }
+
+        /// <summary>
+        /// Checks a level: it has a root and an arena, enough spawners (inside the arena and clear of props), the
+        /// markers its game modes need, baked and up-to-date props, and (for a map) an Addressables entry.
+        /// </summary>
+        public static LevelValidationReport Validate(LevelRoot root, MapVariant variant, string levelName = null)
+        {
+            var report = new LevelValidationReport(levelName ?? (root != null ? root.gameObject.scene.name : "?"));
+            if (root == null)
+            {
+                report.Add(LevelIssueSeverity.Error, "No Level Root. Press 'Make Level' to create one and gather the level's objects.");
+                return report;
+            }
+
+            ArenaBounds arena = root.Arena;
+            if (arena == null)
+                report.Add(LevelIssueSeverity.Error, "No arena. Add one so ships have a playable area.", root);
+
+            var spawners = new List<StartingSpawner>();
+            root.GetSpawners(spawners);
+            int needed = variant != null && variant.Map != null ? variant.Map.MaxPlayers : 2;
+            if (spawners.Count < needed)
+                report.Add(LevelIssueSeverity.Error, $"{spawners.Count} spawners, needs {needed} (the map's most players).", root);
+            foreach (IGrouping<int, StartingSpawner> duplicate in spawners.GroupBy(s => s.StartingId).Where(g => g.Count() > 1))
+                report.Add(LevelIssueSeverity.Warning, $"{duplicate.Count()} spawners share player {duplicate.Key}.", duplicate.First());
+
+            var props = new List<LevelProp>();
+            root.GetProps(props);
+            var respawnPoints = new List<ShipSpawner.ShipSpawner>();
+            root.GetRespawnPoints(respawnPoints);
+            foreach (ShipSpawner.ShipSpawner spawner in spawners.Concat(respawnPoints))
+            {
+                if (arena != null && !arena.Contains(spawner.Position))
+                    report.Add(LevelIssueSeverity.Error, $"{spawner.name} is outside the arena.", spawner);
+                LevelProp blocking = props.FirstOrDefault(p => p.Behaviour.IsSolid &&
+                    ((Vector2)p.transform.position - spawner.Position).magnitude < FootprintRadius(p) + spawner.OccupiedRadius);
+                if (blocking != null)
+                    report.Add(LevelIssueSeverity.Warning, $"{spawner.name} overlaps {blocking.name}; ships would spawn inside it.", spawner);
+            }
+
+            if (variant != null)
+            {
+                foreach (GameModeDescription mode in ModesUsing(variant))
+                {
+                    foreach (LevelMarkerRole role in mode.RequiredMarkerRoles)
+                    {
+                        if (root.FindMarker(role) == null)
+                            report.Add(LevelIssueSeverity.Error,
+                                $"{mode.name} needs a {ObjectNames.NicifyVariableName(role.ToString())} marker.", root);
+                    }
+                }
+
+                if (!IsInLevelsGroup(variant.Scene?.Path))
+                    report.Add(LevelIssueSeverity.Error, $"The scene is not in the Addressables '{LevelsAddressablesGroup}' group, so builds can't load it.", root);
+            }
+            else
+            {
+                report.Add(LevelIssueSeverity.Info, "No Map Variant points at this scene yet, so it can't be picked in menus.", root);
+            }
+
+            int placeholders = 0;
+            var stalePrefabs = new HashSet<LevelProp>(); // one check per prefab, not per placed copy
+            var checkedPrefabs = new HashSet<LevelProp>();
+            foreach (LevelProp prop in props)
+            {
+                LevelProp prefab = PrefabOf(prop);
+                if (prefab == null)
+                    report.Add(LevelIssueSeverity.Warning, $"{prop.name} isn't an instance of a prop prefab, so prefab edits won't reach it.", prop);
+                else if (checkedPrefabs.Add(prefab) && PropBaker.IsStale(prefab))
+                    stalePrefabs.Add(prefab);
+                if (PropBaker.IsPlaceholder(prop))
+                    placeholders++;
+                if (arena != null && !arena.Contains(prop.transform.position))
+                    report.Add(LevelIssueSeverity.Warning, $"{prop.name} is outside the arena.", prop);
+            }
+
+            foreach (LevelProp prefab in stalePrefabs)
+                report.Add(LevelIssueSeverity.Error, $"{prefab.name}'s maps are out of date with its art. Press 'Bake Stale'.", prefab);
+            if (placeholders > 0)
+                report.Add(LevelIssueSeverity.Info, $"{placeholders} props still use placeholder art.", root);
+
+            return report;
+        }
+
+        /// <summary>Opens <paramref name="variant"/>'s scene if needed, validates it and closes it again.</summary>
+        public static LevelValidationReport ValidateMap(MapVariant variant)
+        {
+            string path = variant.Scene?.Path;
+            if (string.IsNullOrEmpty(path))
+            {
+                var missing = new LevelValidationReport(variant.name);
+                missing.Add(LevelIssueSeverity.Error, "The map variant has no scene.", variant);
+                return missing;
+            }
+
+            Scene scene = SceneManager.GetSceneByPath(path);
+            bool opened = !scene.isLoaded;
+            if (opened)
+                scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
+            try
+            {
+                return Validate(FindLevelRoot(scene), variant, $"{variant.name} ({scene.name})");
+            }
+            finally
+            {
+                if (opened)
+                    EditorSceneManager.CloseScene(scene, true);
+            }
+        }
+
+        /// <summary>
+        /// Saves open scenes, then plays the active level with <paramref name="humans"/> players and
+        /// <paramref name="bots"/> bots, in <paramref name="mode"/> if it supports the map. False if the scene isn't a map.
+        /// </summary>
+        public static bool PlayLevel(int humans = 1, int bots = LevelPlayLauncher.DefaultBotCount, GameModeDescription mode = null)
+        {
+            string path = SceneManager.GetActiveScene().path;
+            if (!LevelPlayLauncher.CanPlay(path))
+                return false;
+            EditorSceneManager.SaveOpenScenes();
+            return LevelPlayLauncher.Play(path, humans, bots, mode);
+        }
+
+        /// <summary>
+        /// Draws the active level's map-select preview (480×270, palette colours, from the real layout) and sets it on
+        /// its map variant. Returns the asset path, or null when the scene has no level root or map variant.
+        /// </summary>
+        public static string GeneratePreview()
+        {
+            Scene scene = SceneManager.GetActiveScene();
+            LevelRoot root = FindLevelRoot(scene);
+            MapVariant variant = FindMapVariant(scene.path);
+            if (root == null || variant == null)
+                return null;
+
+            Sprite sprite = LevelPreviewRenderer.RenderToAsset(root, variant);
+            RaiseChanged();
+            return AssetDatabase.GetAssetPath(sprite);
+        }
+
+        /// <summary>A plain-text overview of the active level for agents and logs: arena, spawners, markers, props and issues.</summary>
+        public static string Describe()
+        {
+            LevelRoot root = CurrentLevel;
+            var text = new StringBuilder();
+            Scene scene = SceneManager.GetActiveScene();
+            text.AppendLine($"Scene: {scene.path}");
+            if (root == null)
+                return text.AppendLine("No Level Root.").ToString();
+
+            ArenaBounds arena = root.Arena;
+            text.AppendLine(arena != null ? $"Arena: centre {arena.Center}, radius {arena.Radius:0.#}" : "Arena: none");
+            var spawners = new List<StartingSpawner>();
+            root.GetSpawners(spawners);
+            text.AppendLine($"Spawners ({spawners.Count}): " + string.Join(", ", spawners.Select(s => $"P{s.StartingId} {s.Position}")));
+            var markers = new List<LevelMarker>();
+            root.GetMarkers(markers);
+            text.AppendLine($"Markers ({markers.Count}): " + string.Join(", ", markers.Select(m => $"{m.Role}#{m.Index} {m.Position} r{m.Radius:0.#}")));
+            var props = new List<LevelProp>();
+            root.GetProps(props);
+            text.AppendLine($"Props ({props.Count}): " + string.Join(", ",
+                props.GroupBy(p => PrefabOf(p) != null ? PrefabOf(p).name : p.name).Select(g => $"{g.Key} x{g.Count()}")));
+            text.Append(Validate());
+            return text.ToString();
+        }
+
+        // ---------------------------------------------------------------- Lookups
+
+        public static List<MapVariant> GetMapVariants() =>
+            AssetDatabase.FindAssets($"t:{nameof(MapVariant)}")
+                .Select(guid => AssetDatabase.LoadAssetAtPath<MapVariant>(AssetDatabase.GUIDToAssetPath(guid)))
+                .Where(v => v != null).ToList();
+
+        /// <summary>The map variant whose scene is <paramref name="scenePath"/>, or null.</summary>
+        public static MapVariant FindMapVariant(string scenePath) =>
+            string.IsNullOrEmpty(scenePath) ? null : GetMapVariants().FirstOrDefault(v => v.Scene?.Path == scenePath);
+
+        /// <summary>Game modes that list <paramref name="variant"/> as a playable map.</summary>
+        public static List<GameModeDescription> ModesUsing(MapVariant variant) =>
+            AssetDatabase.FindAssets($"t:{nameof(GameModeDescription)}")
+                .Select(guid => AssetDatabase.LoadAssetAtPath<GameModeDescription>(AssetDatabase.GUIDToAssetPath(guid)))
+                .Where(m => m != null && m.GetSupportedMapVariants().Contains(variant)).ToList();
+
+        public static bool IsInLevelsGroup(string scenePath)
+        {
+            if (string.IsNullOrEmpty(scenePath) || AddressableAssetSettingsDefaultObject.Settings == null)
+                return false;
+            var entry = AddressableAssetSettingsDefaultObject.Settings.FindAssetEntry(AssetDatabase.AssetPathToGUID(scenePath));
+            return entry != null && entry.parentGroup != null && entry.parentGroup.Name == LevelsAddressablesGroup;
+        }
+
+        /// <summary>Half the width of a placed prop's art, in world units.</summary>
+        public static float FootprintRadius(LevelProp prop)
+        {
+            Sprite sprite = prop.Sprite;
+            float scale = Mathf.Abs(prop.transform.lossyScale.x);
+            return sprite != null ? Mathf.Max(sprite.bounds.extents.x, sprite.bounds.extents.y) * scale : 0.5f;
+        }
+
+        public static PropCategory ParseCategory(string folder)
+        {
+            string trimmed = folder.Replace(" ", string.Empty);
+            if (Enum.TryParse(trimmed, true, out PropCategory category))
+                return category;
+            if (trimmed.EndsWith("s", StringComparison.OrdinalIgnoreCase) &&
+                Enum.TryParse(trimmed.Substring(0, trimmed.Length - 1), true, out category))
+                return category;
+            return PropCategory.Other;
+        }
+
+        /// <summary>Splits <c>RockLarge_03</c> into <c>RockLarge</c> and 3 (index 0 when there is no number).</summary>
+        public static void ParseArtName(string fileName, out string name, out int index)
+        {
+            Match match = s_ArtName.Match(fileName);
+            name = match.Groups["name"].Value;
+            index = match.Groups["index"].Success ? int.Parse(match.Groups["index"].Value) : 0;
+        }
+
+        // ---------------------------------------------------------------- Helpers
+
+        private static Transform Group(LevelRoot root, string name)
+        {
+            Transform group = root.transform.Find(name);
+            if (group != null)
+                return group;
+
+            var groupObject = new GameObject(name);
+            Undo.RegisterCreatedObjectUndo(groupObject, "Create Group");
+            Undo.SetTransformParent(groupObject.transform, root.transform, "Create Group");
+            groupObject.transform.localPosition = Vector3.zero;
+            return groupObject.transform;
+        }
+
+        private static void MarkDirty(Object target)
+        {
+            GameObject gameObject = target as GameObject ?? (target as Component)?.gameObject;
+            if (gameObject != null && gameObject.scene.IsValid() && !Application.isPlaying)
+                EditorSceneManager.MarkSceneDirty(gameObject.scene);
+        }
+
+        private static void RaiseChanged() => Changed?.Invoke();
+    }
+}

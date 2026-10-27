@@ -6,14 +6,20 @@ using UnityEngine;
 
 namespace CQC.Game.Loading.Tests
 {
-    public sealed class SceneSetupReceiver : MonoBehaviour, IRequiresPlayerCountSetup, IRequiresUIFlagsSetup
+    public sealed class SceneSetupReceiver : MonoBehaviour, IRequiresPlayerCountSetup, IRequiresCombatantCountSetup, IRequiresUIFlagsSetup
     {
         public int PlayerCount { get; private set; }
+        public int CombatantCount { get; private set; }
         public IGameModeDescription.UIFlags UIFlags { get; private set; }
 
         public void SetupForPlayers(int count)
         {
             PlayerCount = count;
+        }
+
+        public void SetupForCombatants(int count)
+        {
+            CombatantCount = count;
         }
 
         public void SetupForUIFlags(IGameModeDescription.UIFlags flags)
@@ -43,9 +49,10 @@ namespace CQC.Game.Loading.Tests
                 var uiFlags = IGameModeDescription.UIFlags.MatchUI | IGameModeDescription.UIFlags.TimerUI;
 
                 Assert.That(InitializeSceneSetupMethod, Is.Not.Null);
-                InitializeSceneSetupMethod.Invoke(coordinator, new object[] { 4, uiFlags });
+                InitializeSceneSetupMethod.Invoke(coordinator, new object[] { 4, 6, uiFlags });
 
                 Assert.That(receiver.PlayerCount, Is.EqualTo(4));
+                Assert.That(receiver.CombatantCount, Is.EqualTo(6), "Players plus bots.");
                 Assert.That(receiver.UIFlags, Is.EqualTo(uiFlags));
             }
             finally

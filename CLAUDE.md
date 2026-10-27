@@ -17,6 +17,7 @@ CQC is a **top-down space game** built in Unity `6000.7.0b1` (URP, Input System,
 - UI, menus, HUD, TMP: **`cqc-ui-style` (read first for any player-facing UI)**, `unity-ui`, `unity-ui-patterns`, `unity:optimize-text-mesh-pro`
 - Rendering, shaders, VFX: `unity-graphics`, `unity-lighting-vfx`
 - Cameras/split-screen: `unity-cinemachine`
+- Levels, level props, asteroid fields, markers, map previews: **`cqc-level-editor`** (use `LevelEditorApi`)
 - Architecture, data, state: `unity-game-architecture`, `unity-data-driven`, `unity-state-machines`, `unity-game-loop`
 - Editor tooling: `unity-editor-tools`
 - Tests: `unity-testing`
