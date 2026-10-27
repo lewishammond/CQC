@@ -1,0 +1,21 @@
+{
+    "name": "CQC.Game.UI.Player.Shield",
+    "rootNamespace": "",
+    "references": [
+        "GUID:25cdce9f8c1a93447b84c837cd4fe03e",
+        "GUID:06e71cb1da4303e44a4920c25e08e52f",
+        "CQC.Game.Ship",
+        "CQC.Game.Palette",
+        "DOTween.Modules",
+        "CQC.Game.UI.Player.Hud"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

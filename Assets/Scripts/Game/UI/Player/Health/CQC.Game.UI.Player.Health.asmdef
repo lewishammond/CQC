@@ -1,18 +1,20 @@
 {
-  "name": "CQC.Game.UI.Player.Health",
-  "rootNamespace": "",
-  "references": [
-    "GUID:7a5641cf6c594cd78fa854686907676a",
-    "GUID:25cdce9f8c1a93447b84c837cd4fe03e",
-    "CQC.Game.Ship"
-  ],
-  "includePlatforms": [],
-  "excludePlatforms": [],
-  "allowUnsafeCode": false,
-  "overrideReferences": false,
-  "precompiledReferences": [],
-  "autoReferenced": true,
-  "defineConstraints": [],
-  "versionDefines": [],
-  "noEngineReferences": false
+    "name": "CQC.Game.UI.Player.Health",
+    "rootNamespace": "",
+    "references": [
+        "GUID:7a5641cf6c594cd78fa854686907676a",
+        "GUID:25cdce9f8c1a93447b84c837cd4fe03e",
+        "CQC.Game.Ship",
+        "CQC.Game.UI.Player.Hud",
+        "DOTween.Modules"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
 }

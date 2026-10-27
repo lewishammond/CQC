@@ -113,6 +113,18 @@ hand-made pixel-glyph font as "too arcade". The agreed middle ground (`DamageNum
 - Every hit throws square sparks and a white cross flash; Accent and kill hits add ring shockwaves and a light pulse.
 - Still no camera shake and no drifting text.
 
+### Player status HUD (user choice)
+The agreed health/shield/weapon HUD is a **pip rail** (`PipRow`, `PlayerHudJuice`, in `Assets/Scripts/Game/UI/Player/Hud/`). It
+was picked from a contact sheet over a bar plate, ship-side arcs and a hybrid.
+- Top-left of each view: a shield row (Blue, Ocean while rebooting) over the hull row (Red), with a slim weapon-charge row
+  (Yellow) under them, all on a faint Ink plate. Lit pips are pushed slightly into HDR so they bloom like the rest of
+  the match.
+- **Straight rectangular pips with gaps.** Slanted staircase ticks were rejected as hard to read.
+- **No player-colour edge strip on the plate.** It was rejected; ownership is already clear from the split view.
+- Lost pips flash white, pop and throw square sparks, and the row settles ≤1.1x. Critical hull steps Red / Wine. A
+  restored shield and a full weapon sweep a white flash along the row. Rows tick in on spawn and respawn once the HUD is
+  visible.
+
 ## 7. Building it
 - **Tunables:** every timing, size and strength lives on a per-feature juice ScriptableObject in `Assets/Data/<Feature>/`
   (model: `MatchIntroJuice`). Nothing is hard-coded.

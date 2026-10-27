@@ -1,93 +1,82 @@
 ﻿using System;
 using CQC.Game.Ship;
-using CQC.Game.UI.Palette;
+using CQC.Game.UI.Player.Hud;
+using DG.Tweening;
 using Game.Player;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace CQC.Game.UI.Player.Health
 {
+    /// <summary>
+    /// Shows the player's hull as the middle row of the HUD pip rail. Lost pips pop with sparks, regenerated pips flash in,
+    /// and below the critical threshold the pips step between Red and Wine, faster as the hull runs out.
+    /// </summary>
     public class HealthUI : MonoBehaviour
     {
-        [SerializeField, ColorUsage(true, true)] public Color disabledColour = Superficial35Palette.Gray;
-        [SerializeField, ColorUsage(true, true)] public Color enabledColour = Superficial35Palette.Red;
+        // Row position in the rail, for the entrance stagger: shield, hull, charge.
+        private const int k_RowIndex = 1;
 
-        [SerializeField] private Image[] healthImages;
-        
-        [SerializeField, Range(0f, 1f)] private float criticalHealthThreshold = 0.25f;
-        [SerializeField, Min(0f)] private float criticalFlashMinFrequency = 1f;
-        [SerializeField, Min(0f)] private float criticalFlashMaxFrequency = 6f;
-        [SerializeField, Range(0f, 1f)] private float criticalFlashLowEnabledBlend = 0.15f;
-        [SerializeField, Range(0f, 1f)] private float criticalFlashHighRedBlend = 0.15f;
+        [SerializeField] private PlayerHudJuice juice;
 
-        private int m_TotalImages;
+        private PipRow m_Row;
+        private ShipHealth m_Health;
 
-        private float m_CurrentHealth01;
-        
-
-        private void Update()
+        private void LateUpdate()
         {
-            if (m_CurrentHealth01 <= criticalHealthThreshold)
-            {
-                UpdateToHealth01(m_CurrentHealth01);
-            }
+            if (m_Health == null)
+                return;
+
+            m_Row.Show(m_Health.Normalized, LitColour(m_Health.Normalized));
+        }
+
+        private void OnDestroy()
+        {
+            DOTween.Kill(this);
+            Unsubscribe();
         }
 
         public void AssignToPlayer(IPlayer player)
         {
             if (player == null)
                 throw new InvalidOperationException("Failed to assign player");
-            
-            if(!player.SpawnedShip.TryGetComponent(out ShipHealth health))
+
+            Unsubscribe();
+            if (!player.SpawnedShip.TryGetComponent(out m_Health))
                 throw new InvalidOperationException("Failed to assign player health");
-            
-            health.HealthChanged += OnHealthChanged;
-            UpdateToHealth01(health.Current01);
+
+            m_Row ??= new PipRow((RectTransform)transform, juice, juice.hull, this);
+            m_Health.HealthChanged += OnHealthChanged;
+            PlayEntrance();
         }
 
-        private void OnHealthChanged(HealthChanged obj)
+        private void Unsubscribe()
         {
-
-            UpdateToHealth01(obj.CurrentHealth01);
-            Debug.Log(obj.CurrentHealth01);
+            if (m_Health != null)
+                m_Health.HealthChanged -= OnHealthChanged;
         }
 
-        private void UpdateToHealth01(float health)
+        private void OnHealthChanged(HealthChanged change)
         {
-            m_CurrentHealth01 = health;
-            if (healthImages == null)
-            {
-                return;
-            }
-
-            m_TotalImages = healthImages.Length;
-            health = Mathf.Clamp01(health);
-            int imagesEnabled = Mathf.CeilToInt(m_TotalImages * health);
-            Color activeColour = GetActiveColour(health);
-
-            for (int i = 0; i < m_TotalImages; i++)
-            {
-                if (healthImages[i] != null)
-                {
-                    healthImages[i].color = i < imagesEnabled ? activeColour : disabledColour;
-                }
-            }
+            // Respawn resets health from empty to full in one step: tick the row back in rather than flashing every pip.
+            if (change.PrevHealth <= 0f && change.CurrentHealth > 0f)
+                PlayEntrance();
         }
 
-        private Color GetActiveColour(float health)
+        private void PlayEntrance()
         {
-            if (!Application.isPlaying || health > criticalHealthThreshold)
-            {
-                return enabledColour;
-            }
+            m_Row.Show(m_Health.Normalized, LitColour(m_Health.Normalized), juicy: false);
+            m_Row.PlayEntrance(k_RowIndex * juice.entranceRowStagger);
+        }
 
-            float criticality = Mathf.InverseLerp(criticalHealthThreshold, 0f, health);
-            float frequency = Mathf.Lerp(criticalFlashMinFrequency, criticalFlashMaxFrequency, criticality);
-            float pulse = Mathf.PingPong(Time.unscaledTime * frequency, 1f);
+        private Color LitColour(float health)
+        {
+            if (health > juice.criticalThreshold || health <= 0f)
+                return juice.hull.lit;
 
-            Color lowColour = Color.Lerp(disabledColour, enabledColour, criticalFlashLowEnabledBlend);
-            Color highColour = Color.Lerp(enabledColour, Color.red, criticalFlashHighRedBlend);
-            return Color.Lerp(lowColour, highColour, pulse);
+            float criticality = Mathf.InverseLerp(juice.criticalThreshold, 0f, health);
+            float rate = Mathf.Lerp(juice.criticalMinRate, juice.criticalMaxRate, criticality);
+            bool pulseOn = Mathf.FloorToInt(Time.unscaledTime * rate * 2f) % 2 == 1;
+            return pulseOn ? juice.criticalPulseColor : juice.hull.lit;
         }
     }
 }
