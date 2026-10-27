@@ -1952,6 +1952,8 @@ MonoBehaviour:
   arenaRadiusAtEight: 70
   playerViewHalfHeight: 10.2
   showViewOverlay: 1
+  previewCentre: {x: -6, y: 8}
+  previewWidth: 72
 --- !u!4 &843089991
 Transform:
   m_ObjectHideFlags: 0
