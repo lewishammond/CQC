@@ -20,6 +20,10 @@ namespace CQC.Game.Match
 
         [Min(0f), Tooltip("Seconds before the respawn that the arrival point lights up. Shortened when the wait is shorter.")]
         public float telegraphLead = 0.6f;
+
+        [Min(0f), Tooltip("Seconds after a death to watch the explosion and damage numbers before the respawn sequence " +
+                          "(death screen and countdown) starts. Not used for instant respawns. The ship has no controls.")]
+        public float observeSeconds = 1.25f;
     }
 
     /// <summary>
@@ -84,18 +88,29 @@ namespace CQC.Game.Match
 
             RespawnPlan plan = m_Behaviour.Plan(BuildRequest(lifecycle, victimId, victim, killerId));
             float delay = plan.WillRespawn ? plan.DelaySeconds : 0f;
-            m_Match.RaiseShipDeathResolved(
-                new ShipDeathResolvedEvent(victimId, killerId, plan.WillRespawn, delay, Time.time + delay));
-
-            if (plan.WillRespawn)
-                _ = RespawnAsync(lifecycle, victimId, victim, killerId, delay, m_Cancel.Token);
+            bool instant = plan.WillRespawn && delay <= 0f;
+            float observe = instant ? 0f : m_Settings.observeSeconds;
+            _ = RespawnAsync(lifecycle, victimId, victim, killerId, plan.WillRespawn, observe, delay, m_Cancel.Token);
         }
 
         private async Awaitable RespawnAsync(ShipLifecycle lifecycle, int victimId, IPlayer victim, int killerId,
-            float delay, CancellationToken token)
+            bool willRespawn, float observe, float delay, CancellationToken token)
         {
             try
             {
+                // Let the player watch their ship go before the death screen and countdown start.
+                if (observe > 0f)
+                {
+                    await Awaitable.WaitForSecondsAsync(observe, token);
+                    if (lifecycle == null || lifecycle.IsAlive)
+                        return;
+                }
+
+                m_Match.RaiseShipDeathResolved(
+                    new ShipDeathResolvedEvent(victimId, killerId, willRespawn, delay, Time.time + delay));
+                if (!willRespawn)
+                    return;
+
                 float lead = Mathf.Min(m_Settings.telegraphLead, delay);
                 if (delay - lead > 0f)
                     await Awaitable.WaitForSecondsAsync(delay - lead, token);

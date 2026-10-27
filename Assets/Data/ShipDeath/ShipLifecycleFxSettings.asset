@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: CQC.Game.Ship.LifecycleFx::CQC.Game.Ship.ShipLifecycleFxSettings
   deathJuice: {fileID: 11400000, guid: acb1594ed679d6f47ae980944d5a0526, type: 2}
   respawnJuice: {fileID: 11400000, guid: dd8a7a1cc7164c843b353d9198c95bc1, type: 2}
+  shieldJuice: {fileID: 11400000, guid: e90850f36d51e2d4681947b097aa703c, type: 2}
   explosionPrefab:
     m_AssetGUID: 72db8168da543ee468a74c44f2eda95d
     m_SubObjectName: 

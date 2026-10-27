@@ -1,7 +1,15 @@
 {
   "name": "CQC.Game.Arena",
   "rootNamespace": "CQC.Game.Arena",
-  "references": [],
+  "references": [
+    "CQC.Game.Background",
+    "CQC.Game.Ship",
+    "CQC.Game.Physics",
+    "CQC.Game.GameModes.MatchContext",
+    "CQC.Game.Utils.Singleton",
+    "CQC.Game.Palette",
+    "Unity.TextMeshPro"
+  ],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,

@@ -50,6 +50,7 @@ namespace CQC.Game.Ship.Tuning
         private const float k_CritRatioLow = 2.5f;
         private const float k_CritRatioHigh = 0.25f;
         private const float k_MaxRegen = 25f;
+        private const float k_MaxShield = 60f;
 
         public static readonly IReadOnlyList<Macro> All = new[]
         {
@@ -84,7 +85,17 @@ namespace CQC.Game.Ship.Tuning
             new Macro("Grace", "None", "Long",
                 "Seconds of invulnerability after taking a hit.",
                 p => p.hitInvulnerability,
-                (p, t) => p.hitInvulnerability = t)
+                (p, t) => p.hitInvulnerability = t),
+            new Macro("Shields", "None", "Strong",
+                "Shield charge that soaks bullets and explosions before the hull, plus how quickly it refills and reboots after breaking.",
+                p => p.shieldCapacity / k_MaxShield,
+                (p, t) =>
+                {
+                    p.shieldCapacity = Mathf.Round(t * k_MaxShield);
+                    p.shieldRechargeDelay = Mathf.Lerp(4f, 1.5f, t);
+                    p.shieldRechargePerSecond = Mathf.Lerp(5f, 20f, t);
+                    p.shieldRebootTime = Mathf.Lerp(9f, 4f, t);
+                })
         };
     }
 }

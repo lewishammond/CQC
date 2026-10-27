@@ -863,6 +863,22 @@ MonoBehaviour:
     m_Key: Rules.Instant
     m_Metadata:
       m_Items: []
+  - m_Id: 5238528569954304
+    m_Key: DeathScreen.PilotOffline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5238528628674560
+    m_Key: DeathScreen.RespawnIn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5791974545084416
+    m_Key: ArenaBounds.Leaving
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5791975438471168
+    m_Key: ArenaBounds.SelfDestructIn
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

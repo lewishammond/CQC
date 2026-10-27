@@ -28,6 +28,14 @@ namespace CQC.Game.Ship
             _ => rawDamage
         };
 
+        /// <summary>Whether shields soak hits from <paramref name="source"/>: weapons do, walls and rams go straight to the hull.</summary>
+        public static bool HitsShield(ImpactSource source) => source is ImpactSource.Bullet or ImpactSource.Explosion;
+
+        /// <summary>Seconds a dented shield takes to refill from empty-but-online, after its delay; infinity without recharge.</summary>
+        public static float ShieldRefillTime(ShipDamageProfile profile) =>
+            profile.shieldRechargePerSecond > 0f ? profile.shieldRechargeDelay + profile.shieldCapacity / profile.shieldRechargePerSecond
+                : float.PositiveInfinity;
+
         /// <summary>Damage actually taken after resistance.</summary>
         public static float Resist(ShipDamageProfile profile, float rawDamage) => rawDamage * (1f - profile.damageResistance);
 

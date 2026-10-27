@@ -650,6 +650,22 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1952038198227932727, guid: cbd2dc7b6d8006f488dcb16a51fe8d3e, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 1952038198227932727, guid: cbd2dc7b6d8006f488dcb16a51fe8d3e, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 1952038198227932727, guid: cbd2dc7b6d8006f488dcb16a51fe8d3e, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 1952038198227932727, guid: cbd2dc7b6d8006f488dcb16a51fe8d3e, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.94330996
+      objectReference: {fileID: 0}
     - target: {fileID: 6080617400070637277, guid: cbd2dc7b6d8006f488dcb16a51fe8d3e, type: 3}
       propertyPath: weight
       value: 1
@@ -659,6 +675,78 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: cbd2dc7b6d8006f488dcb16a51fe8d3e, type: 3}
+--- !u!114 &1645056996 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1258031270744412455, guid: cbd2dc7b6d8006f488dcb16a51fe8d3e, type: 3}
+  m_PrefabInstance: {fileID: 1645056995}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c15e3c64a76d1f4bb370723c3a10b6a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Background::CQC.Game.Background.SpaceBackground
+--- !u!1 &1937698995
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1937698998}
+  - component: {fileID: 1937698997}
+  - component: {fileID: 1937698996}
+  m_Layer: 0
+  m_Name: Arena Bounds
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1937698996
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1937698995}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7dace0967dd6f834babeaafefe392cb4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Arena::CQC.Game.Arena.ArenaBoundsEnforcer
+--- !u!114 &1937698997
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1937698995}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83bca990a597b144ead5b76b47420c8d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Arena::CQC.Game.Arena.ArenaBounds
+  radius: 50
+  selfDestructSeconds: 5
+  background: {fileID: 1645056996}
+  juice: {fileID: 11400000, guid: 0c9e2ac5cf450a548b01d159ffd215ad, type: 2}
+--- !u!4 &1937698998
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1937698995}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1959399394
 GameObject:
   m_ObjectHideFlags: 0
@@ -931,3 +1019,4 @@ SceneRoots:
   - {fileID: 590846703}
   - {fileID: 1496917943}
   - {fileID: 2069748649}
+  - {fileID: 1937698998}

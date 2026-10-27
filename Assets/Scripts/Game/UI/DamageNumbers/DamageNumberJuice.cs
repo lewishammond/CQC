@@ -10,7 +10,8 @@ namespace CQC.Game.UI.DamageNumbers
     /// white flash and a springy overshoot, hops up to its slot above the ship, holds and blinks out. Digits are the
     /// pixel font in chunky form (hard black outline, a dark drop under it) in one palette swatch per hit size, with Red
     /// kept for the kill, and the motion steps on a pixel grid. Every hit throws square sparks and a white cross flash; bigger hits add ring shockwaves and a light
-    /// pulse, and the hit that kills slams in. Quick follow-up hits count up on the number already showing.
+    /// pulse, and the hit that kills slams in. Quick follow-up hits count up on the number already showing. Damage the shield
+    /// soaked shows in its own colour and counts up separately from hull damage.
     /// </summary>
     [CreateAssetMenu(fileName = "DamageNumberJuice", menuName = "CQC/UI/Juice/Damage Numbers", order = -896)]
     public sealed class DamageNumberJuice : ScriptableObject
@@ -58,6 +59,8 @@ namespace CQC.Game.UI.DamageNumbers
         };
         [Tooltip("Critical one-shot crashes and the hit that kills.")]
         public Tier lethal = new(1f, Superficial35Palette.Red, Superficial35Palette.Ink);
+        [Tooltip("Damage the shield soaked instead of the hull. Always a Normal hit: no rings or light, the shield shows its own ripple.")]
+        public Tier shield = new(0f, Superficial35Palette.Cyan, Superficial35Palette.Ink);
         [Tooltip("Lethal numbers strobe to the flash colour this many times a second.")]
         [Min(0f)] public float lethalStrobe = 8f;
 

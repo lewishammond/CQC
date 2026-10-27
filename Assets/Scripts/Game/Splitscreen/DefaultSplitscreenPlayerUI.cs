@@ -1,4 +1,6 @@
+using CQC.Game.UI.ArenaBounds;
 using CQC.Game.UI.Player.Health;
+using CQC.Game.UI.Player.Shield;
 using CQC.Game.UI.Player.WeaponCharge;
 using Game.Player;
 using UnityEngine;
@@ -9,12 +11,18 @@ namespace CQC.Game.Splitscreen
     {
         [SerializeField] private HealthUI healthUI;
         [SerializeField] private WeaponChargeUI weaponChargeUI;
+        [SerializeField] private ShieldUI shieldUI;
+        [SerializeField] private OutOfBoundsWarning outOfBoundsWarning;
 
         protected override void OnPlayerSet(IPlayer player)
         {
             base.OnPlayerSet(player);
             healthUI.AssignToPlayer(player);
             weaponChargeUI.AssignToPlayer(player);
+            if (shieldUI != null)
+                shieldUI.AssignToPlayer(player);
+            if (outOfBoundsWarning != null)
+                outOfBoundsWarning.AssignToPlayer(player);
         }
     }
 }

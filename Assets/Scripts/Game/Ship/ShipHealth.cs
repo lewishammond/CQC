@@ -7,7 +7,8 @@ namespace CQC.Game.Ship
 {
     /// <summary>
     /// Ship health driven by a <see cref="ShipDamageProfile"/>: wall and ram hits deal speed-based damage, a hard enough
-    /// crash explodes the ship outright, and health regenerates after a quiet spell.
+    /// crash explodes the ship outright, and health regenerates after a quiet spell. Bullets and explosions hit the
+    /// <see cref="Shield"/> first and only the overflow reaches the hull.
     /// </summary>
     public partial class ShipHealth : MonoBehaviour, IRespawnable
     {
@@ -16,6 +17,7 @@ namespace CQC.Game.Ship
 
         private float invulnerableUntil;
         private float lastDamageTime;
+        private ShipShield m_Shield;
 
         public event Action<HealthChanged> HealthChanged;
         
@@ -24,6 +26,19 @@ namespace CQC.Game.Ship
 
         /// <summary>Raised once when health runs out; <c>true</c> when a single critical hit caused it.</summary>
         public event Action<bool> Exploded;
+
+        /// <summary>Raised for every hit the shield soaked, before any overflow reaches the hull: <see cref="ShipDamage.Amount"/>
+        /// is the charge lost and <see cref="ShipDamage.Shielded"/> is set.</summary>
+        public event Action<ShipDamage> ShieldDamaged;
+
+        /// <summary>Raised when a hit empties the shield and it goes offline to recharge.</summary>
+        public event Action ShieldBroken;
+
+        /// <summary>Raised when a broken shield has fully recharged and is back online.</summary>
+        public event Action ShieldRestored;
+
+        /// <summary>Shield charge and state. Read it each frame for bars; the events above mark the moments.</summary>
+        public ShipShield Shield => m_Shield ??= new ShipShield(profile);
 
         public ShipDamageProfile Profile => profile;
         private float m_Current;
@@ -73,7 +88,13 @@ namespace CQC.Game.Ship
 
         private void Update()
         {
-            if (IsDead || profile == null || profile.regenPerSecond <= 0f || Current >= Max)
+            if (IsDead || profile == null)
+                return;
+
+            if (Shield.Tick(Time.deltaTime, Time.time))
+                ShieldRestored?.Invoke();
+
+            if (profile.regenPerSecond <= 0f || Current >= Max)
                 return;
             if (Time.time - lastDamageTime < profile.regenDelay)
                 return;
@@ -85,6 +106,7 @@ namespace CQC.Game.Ship
         public void ResetHealth()
         {
             Current = Max;
+            Shield.Reset();
             IsDead = false;
             invulnerableUntil = 0f;
             lastDamageTime = float.NegativeInfinity;
@@ -115,12 +137,25 @@ namespace CQC.Game.Ship
             TakeDamage(ShipDamageModel.WeaponDamage(profile, rawDamage, source), source, critical: false, point, direction, instigator);
         }
 
-        /// <summary>Health a weapon hit of <paramref name="rawDamage"/> would cost right now: 0 while dead or invulnerable.</summary>
+        /// <summary>Health plus shield charge a weapon hit of <paramref name="rawDamage"/> would cost right now: 0 while dead or
+        /// invulnerable.</summary>
         public float PreviewDamage(float rawDamage, ImpactSource source)
         {
             if (profile == null || IsDead || IsInvulnerable || rawDamage <= 0f)
                 return 0f;
-            return Mathf.Min(Current, ShipDamageModel.Resist(profile, ShipDamageModel.WeaponDamage(profile, rawDamage, source)));
+            float damage = ShipDamageModel.WeaponDamage(profile, rawDamage, source);
+            float absorbed = Shield.IsOnline ? Mathf.Min(damage, Shield.Charge) : 0f;
+            return absorbed + Mathf.Min(Current, ShipDamageModel.Resist(profile, damage - absorbed));
+        }
+
+        /// <summary>Destroys the ship outright, ignoring invulnerability, shield and resistance. Used by rules such as the
+        /// arena's out-of-bounds self-destruct; a null <paramref name="instigator"/> counts as a death with no killer.</summary>
+        public void Kill(ImpactSource source, GameObject instigator = null)
+        {
+            if (profile == null || IsDead)
+                return;
+            invulnerableUntil = 0f;
+            TakeDamage(Max, source, critical: true, transform.position, Vector2.zero, instigator);
         }
 
         private void OnImpact(ImpactInfo impactInfo)
@@ -146,10 +181,26 @@ namespace CQC.Game.Ship
             if (IsDead || rawDamage <= 0f || Time.time < invulnerableUntil)
                 return;
 
-            float damage = critical ? Current : ShipDamageModel.Resist(profile, rawDamage);
-            Current = Mathf.Max(0f, Current - damage);
             lastDamageTime = Time.time;
             invulnerableUntil = Time.time + profile.hitInvulnerability;
+            if (!critical && ShipDamageModel.HitsShield(source))
+            {
+                float absorbed = Shield.Absorb(rawDamage, Time.time, out bool broke);
+                if (absorbed > 0f)
+                {
+                    ShieldDamaged?.Invoke(new ShipDamage(absorbed, source, point, direction, false, false, Max, instigator,
+                        shielded: true));
+                }
+                if (broke)
+                    ShieldBroken?.Invoke();
+
+                rawDamage -= absorbed;
+                if (rawDamage <= 0f)
+                    return;
+            }
+
+            float damage = critical ? Current : ShipDamageModel.Resist(profile, rawDamage);
+            Current = Mathf.Max(0f, Current - damage);
             IsDead = Current <= 0f;
             Damaged?.Invoke(new ShipDamage(damage, source, point, direction, critical, IsDead, Max, instigator));
 

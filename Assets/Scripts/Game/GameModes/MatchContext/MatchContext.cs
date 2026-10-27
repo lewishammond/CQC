@@ -20,12 +20,18 @@ namespace CQC.Game.GameModes
         /// <summary>Raised with the ship's id when a dead ship is back in play.</summary>
         public event Action<int> ShipRespawned;
 
+        /// <summary>Raised when a ship leaves the arena bounds and starts its self-destruct countdown, and again when that
+        /// countdown stops (it flew back in, died or left play).</summary>
+        public event Action<ShipOutOfBoundsEvent> ShipOutOfBoundsChanged;
+
         public void RaiseShipKilled(int victimId, int killerId) =>
             ShipKilled?.Invoke(new PlayerKilledEvent(victimId, killerId));
 
         public void RaiseShipDeathResolved(ShipDeathResolvedEvent resolved) => ShipDeathResolved?.Invoke(resolved);
 
         public void RaiseShipRespawned(int shipId) => ShipRespawned?.Invoke(shipId);
+
+        public void RaiseShipOutOfBounds(ShipOutOfBoundsEvent change) => ShipOutOfBoundsChanged?.Invoke(change);
 
         /// <summary>
         /// Says who scores for ship <paramref name="shipId"/>: a player, a bot, a team member's entry. Rules look scorers

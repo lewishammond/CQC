@@ -7,8 +7,9 @@ namespace CQC.Game.Ship
     public readonly struct ShipDamage
     {
         public ShipDamage(float amount, ImpactSource source, Vector2 point, Vector2 direction, bool critical, bool fatal,
-            float maxHealth, GameObject instigator = null)
+            float maxHealth, GameObject instigator = null, bool shielded = false)
         {
+            Shielded = shielded;
             Instigator = instigator;
             Amount = amount;
             Source = source;
@@ -19,7 +20,7 @@ namespace CQC.Game.Ship
             MaxHealth = maxHealth;
         }
 
-        /// <summary>Health actually lost, after resistance.</summary>
+        /// <summary>Health actually lost, after resistance; shield charge lost when <see cref="Shielded"/>.</summary>
         public float Amount { get; }
         public ImpactSource Source { get; }
 
@@ -36,6 +37,9 @@ namespace CQC.Game.Ship
         public bool Fatal { get; }
 
         public float MaxHealth { get; }
+
+        /// <summary>The shield soaked this hit, so <see cref="Amount"/> is charge, not health.</summary>
+        public bool Shielded { get; }
 
         /// <summary>Who dealt the hit, e.g. the ship that fired the bullet; null for walls or when unknown.</summary>
         public GameObject Instigator { get; }

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace CQC.Game.Ship
 {
     /// <summary>
-    /// Gives any ship death and respawn without per-prefab setup: adds whatever lifecycle and effect components it lacks,
+    /// Gives any ship death, respawn and shield effects without per-prefab setup: adds whatever lifecycle and effect components it lacks,
     /// and finds the parts they need (hull sprite, camera shake source). Components already on a prefab, and anything
     /// assigned on them, are kept, so one ship can still override the shared look.
     /// </summary>
@@ -19,6 +19,8 @@ namespace CQC.Game.Ship
                 ship.AddComponent<ShipDeathFx>();
             if (!ship.TryGetComponent(out ShipRespawnFx _))
                 ship.AddComponent<ShipRespawnFx>();
+            if (!ship.TryGetComponent(out ShipShieldFx _))
+                ship.AddComponent<ShipShieldFx>();
         }
 
         /// <summary>

@@ -83,9 +83,12 @@ namespace CQC.Game.Ship.Editor
                 EditorGUI.DrawRect(bar, Superficial35Palette.Ink);
                 Color fill = ship.IsDead ? Superficial35Palette.Charcoal : ship.Normalized > 0.3f ? Superficial35Palette.Green : Superficial35Palette.Red;
                 EditorGUI.DrawRect(new Rect(bar.x, bar.y, bar.width * ship.Normalized, bar.height), fill);
-                GUI.Label(bar, ship.IsDead ? "destroyed" : $"{ship.Current:0} / {ship.Max:0}", m_ChipLabel);
+                GUI.Label(bar, ship.IsDead ? "destroyed" : $"{ship.Current:0} / {ship.Max:0}   shield {ShieldLabel(ship.Shield)}", m_ChipLabel);
             }
         }
+
+        private static string ShieldLabel(ShipShield shield) =>
+            shield.Max <= 0f ? "none" : shield.IsOnline ? $"{shield.Charge:0} / {shield.Max:0}" : $"rebooting {shield.Charge01:P0}";
 
         private void DrawToolbar()
         {
@@ -266,7 +269,13 @@ namespace CQC.Game.Ship.Editor
             new("Refill from half", "Seconds from a hit at half health until health is full again.", "s",
                 (p, _) => ShipDamageModel.TimeToFullRegen(p, p.startingHealth * 0.5f)),
             new("Invulnerable", "Seconds of grace after taking damage.", "s",
-                (p, _) => p.hitInvulnerability)
+                (p, _) => p.hitInvulnerability),
+            new("Shield", "Bullet and explosion damage soaked before the hull takes any.", "",
+                (p, _) => p.shieldCapacity),
+            new("Shield refill", "Seconds from the last hit until an empty-but-online shield is full again.", "s",
+                (p, _) => p.shieldCapacity > 0f ? ShipDamageModel.ShieldRefillTime(p) : 0f),
+            new("Shield reboot", "Seconds a broken shield stays down before it comes back online at full charge.", "s",
+                (p, _) => p.shieldCapacity > 0f ? p.shieldRebootTime : 0f)
         };
 
         private static float TopSpeedCrashTaken(ShipDamageProfile profile, float topSpeed)

@@ -4,7 +4,7 @@ using UnityEngine.AddressableAssets;
 namespace CQC.Game.Ship
 {
     /// <summary>
-    /// What every ship's death and respawn effects use unless a ship overrides it, so a new ship needs no setup.
+    /// What every ship's death, respawn and shield effects use unless a ship overrides it, so a new ship needs no setup.
     /// Assigned once on the <see cref="ShipLifecycleFxGlobalSettings"/> in Game.unity.
     /// </summary>
     [CreateAssetMenu(fileName = "ShipLifecycleFxSettings", menuName = "CQC/Ship/Juice/Ship Lifecycle FX Settings")]
@@ -12,6 +12,7 @@ namespace CQC.Game.Ship
     {
         public ShipDeathJuice deathJuice;
         public ShipRespawnJuice respawnJuice;
+        public ShipShieldJuice shieldJuice;
 
         [Tooltip("Pooled blast for the death chain and burst, e.g. BulletExplosion.")]
         public AssetReferenceGameObject explosionPrefab;

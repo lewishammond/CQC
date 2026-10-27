@@ -92,6 +92,16 @@ Shader "CQC/PixelSpaceBackground"
         _RockSize ("Asteroid Radius Min/Max (art px)", Vector) = (3, 9, 0, 0)
         _RockSpinFps ("Asteroid Spin Steps/sec", Float) = 1
         _RockParallax ("Asteroid Parallax", Range(0, 1)) = 0.65
+
+        // Arena edge: set per level by ArenaBounds through SpaceBackground.SetArena. Radius 0 = no edge.
+        [HideInInspector] _ArenaCenter ("Arena Centre", Vector) = (0, 0, 0, 0)
+        [HideInInspector] _ArenaRadius ("Arena Radius", Float) = 0
+        [HideInInspector] _ArenaEdge ("Arena Edge", Color) = (0.31, 0.655, 0.722, 1)
+        [HideInInspector] _ArenaEdgeNear ("Arena Edge Near Ship", Color) = (0.514, 0.859, 0.808, 1)
+        [HideInInspector] _ArenaOutsideTint ("Arena Outside Tint", Color) = (0.035, 0.035, 0.059, 1)
+        [HideInInspector] _ArenaShape ("Arena Edge Width px / Stripe px / Base Alpha / Proximity Range", Vector) = (16, 16, 0.9, 18)
+        [HideInInspector] _ArenaOutside ("Arena Outside Dim / Fade / Near Glow / Pulse", Vector) = (0.55, 0, 2.5, 0.6)
+        [HideInInspector] _ArenaShipCount ("Arena Ship Count", Float) = 0
     }
 
     SubShader
@@ -137,7 +147,15 @@ Shader "CQC/PixelSpaceBackground"
                 float _RockDensity;
                 float4 _RockSize;
                 float _RockSpinFps, _RockParallax;
+                float4 _ArenaCenter;
+                float _ArenaRadius;
+                half4 _ArenaEdge, _ArenaEdgeNear, _ArenaOutsideTint;
+                float4 _ArenaShape, _ArenaOutside;
+                float _ArenaShipCount;
             CBUFFER_END
+
+            // Ship positions (xy) the arena edge brightens near; set from script, so kept out of the material.
+            float4 _ArenaShips[8];
 
             struct Attributes { float4 positionOS : POSITION; };
             struct Varyings { float4 positionCS : SV_POSITION; float3 positionWS : TEXCOORD0; };
@@ -304,6 +322,65 @@ Shader "CQC/PixelSpaceBackground"
             {
                 float s, c; sincos(radians(deg), s, c);
                 return float2(c * v.x - s * v.y, s * v.x + c * v.y);
+            }
+
+            // ---------- arena edge ----------
+
+            // Where the camera ray through this sky pixel crosses the gameplay plane (the arena centre's Z), in xy,
+            // and how much nearer that plane is (z). The sky sits behind gameplay, so with a perspective camera its own
+            // XY would draw the ring shrunk and far away; scaling the art pixel by z keeps the ring's pixels the size
+            // of the sky's on screen.
+            float3 GameplayPlane(float3 positionWS)
+            {
+                if (unity_OrthoParams.w > 0.5)
+                    return float3(positionWS.xy, 1.0);
+
+                float3 ray = positionWS - _WorldSpaceCameraPos;
+                if (abs(ray.z) < 1e-5)
+                    return float3(positionWS.xy, 1.0);
+
+                float t = (_ArenaCenter.z - _WorldSpaceCameraPos.z) / ray.z;
+                return float3(_WorldSpaceCameraPos.xy + ray.xy * t, t);
+            }
+
+            // Locked to the gameplay plane (no parallax) so the ring sits exactly where ships self-destruct.
+            // The ring is hazard tape laid just outside the radius: its inner edge is the kill line, diagonal
+            // stripes alternate the edge colour with the outside tint between solid edge-colour borders, and it
+            // pulses. The tinted sky starts right at the tape's outer border. Near ships the tape fills in and blooms.
+            void ArenaEdge(float2 world, float pixelSize, inout half3 col)
+            {
+                float2 p = floor(world / pixelSize);
+                float2 fromCentre = (p + 0.5) * pixelSize - _ArenaCenter.xy;
+                float pastPx = (length(fromCentre) - _ArenaRadius) / pixelSize;
+                float widthPx = _ArenaShape.x;
+                float b = Bayer(p);
+
+                if (pastPx < 0.0) return;
+                if (pastPx >= widthPx) {
+                    float fade = _ArenaOutside.y > 0.0 ? saturate((pastPx - widthPx) * pixelSize / _ArenaOutside.y) : 1.0;
+                    if (b < _ArenaOutside.x * fade) col = _ArenaOutsideTint.rgb;
+                    return;
+                }
+
+                // Whole number of stripes around the ring so there's no seam where atan2 wraps.
+                float stripes = max(1.0, round(6.2831853 * _ArenaRadius / (pixelSize * max(_ArenaShape.y, 2.0))));
+                float along = atan2(fromCentre.y, fromCentre.x) * (1.0 / 6.2831853) * stripes;
+                bool border = pastPx < 1.0 || pastPx >= widthPx - 1.0;
+                bool stripe = border || frac(along + pastPx / max(_ArenaShape.y, 2.0)) < 0.5;
+                if (!stripe) { col = _ArenaOutsideTint.rgb; return; }
+
+                float near = 0.0;
+                int count = (int)_ArenaShipCount;
+                for (int i = 0; i < 8; i++) {
+                    if (i >= count) break;
+                    float d = distance(_ArenaShips[i].xy, world);
+                    near = max(near, saturate(1.0 - d / max(_ArenaShape.w, 0.01)));
+                }
+                float alpha = saturate(_ArenaShape.z + near * (1.0 - _ArenaShape.z));
+                if (b >= alpha) { col = _ArenaOutsideTint.rgb; return; }
+                col = near > 0.5 + (b - 0.5) * 0.3 ? _ArenaEdgeNear.rgb : _ArenaEdge.rgb;
+                float pulse = 0.5 + 0.5 * sin(_Time.y * 6.2831853 * 1.25);
+                col *= lerp(1.0, _ArenaOutside.z, near) * (1.0 + _ArenaOutside.w * pulse);   // HDR: blooms near ships, and pulses
             }
 
             // ---------- mid layer ----------
@@ -477,6 +554,12 @@ Shader "CQC/PixelSpaceBackground"
                 DustLayer(world, invFs, _DustParallax.y, _DustScale.y, _DustAmount.y, 180.0, _Dust1.rgb, _DustEdge1.rgb, col);
                 DustLayer(world, invFs, _DustParallax.z, _DustScale.z, _DustAmount.z, 280.0, _Dust2.rgb, _DustEdge2.rgb, col);
                 if (_RockEnabled > 0.5) Asteroid(world, col);
+
+                // ---- 6. arena edge (gameplay plane, over everything) ----
+                if (_ArenaRadius > 0.0) {
+                    float3 gameplay = GameplayPlane(input.positionWS);
+                    ArenaEdge(gameplay.xy, _PixelSize * gameplay.z, col);
+                }
 
                 // Uniform darkening so the sky can sit further back behind gameplay.
                 return half4(col * (1.0 - saturate(_Dimming)), 1.0);

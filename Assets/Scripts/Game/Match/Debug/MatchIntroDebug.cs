@@ -69,14 +69,7 @@ namespace CQC.Game.Match.Debug
                     UnityEditor.SessionState.EraseInt(PlayerCountOverride);
                 }
 
-                // Same order as the loading coordinator: shared scenes and their pools first, then the level.
-                await LoadSceneAsync(gameScene, destroyCancellationToken);
-                await LoadSceneAsync(splitScreenScene, destroyCancellationToken);
-                await LoadBeforePlayAsync();
-                await LoadSceneAsync(levelScene, destroyCancellationToken);
-                SceneManager.SetActiveScene(SceneManager.GetSceneByPath(levelScene.Path));
-                await Awaitable.NextFrameAsync(destroyCancellationToken);
-                await LoadBeforePlayAsync();
+                await DevScenes.LoadGameAsync(gameScene, splitScreenScene, levelScene, destroyCancellationToken);
                 SetUpPlayers();
                 m_Ready = true;
                 Replay();
@@ -151,7 +144,7 @@ namespace CQC.Game.Match.Debug
 
         private void ResetShips()
         {
-            var spawners = FindStartingSpawners();
+            var spawners = DevScenes.FindStartingSpawners();
             for (int i = 0; i < m_Ships.Count; i++)
             {
                 m_Activations[i].ActivateControls(false);
@@ -167,32 +160,13 @@ namespace CQC.Game.Match.Debug
             }
         }
 
-        private async Awaitable LoadSceneAsync(SceneReference scene, CancellationToken cancellationToken)
-        {
-            if (scene == null || scene.UnsafeReason != SceneReferenceUnsafeReason.None)
-                throw new InvalidOperationException($"{name}: assign the game, split-screen and level scenes.");
-
-            var operation = EditorSceneManager.LoadSceneAsyncInPlayMode(scene.Path,
-                new LoadSceneParameters(LoadSceneMode.Additive));
-            while (!operation.isDone)
-                await Awaitable.NextFrameAsync(cancellationToken);
-        }
-
-        private static async Awaitable LoadBeforePlayAsync()
-        {
-            foreach (var behaviour in FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Exclude))
-            {
-                if (behaviour is IMustLoadBeforePlay loader && !loader.IsLoaded)
-                    await loader.LoadBeforePlayAsync();
-            }
-        }
 
         private void SetUpPlayers()
         {
             if (shipPrefab == null)
                 throw new InvalidOperationException($"{name}: assign a ship prefab.");
 
-            var spawners = FindStartingSpawners();
+            var spawners = DevScenes.FindStartingSpawners();
             for (int id = 1; id <= playerCount; id++)
             {
                 var player = new DebugPlayer(id)
@@ -265,41 +239,6 @@ namespace CQC.Game.Match.Debug
             }
         }
 
-        private static List<IStartingSpawner> FindStartingSpawners()
-        {
-            var spawners = new List<IStartingSpawner>();
-            foreach (var behaviour in FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Exclude))
-            {
-                if (behaviour is IStartingSpawner spawner)
-                    spawners.Add(spawner);
-            }
-            return spawners;
-        }
-
-        // Real players compare by input user, so inputless stand-ins need identity equality to get their own views.
-        private sealed class DebugPlayer : IPlayer
-        {
-            public DebugPlayer(int playerID)
-            {
-                PlayerID = playerID;
-                PlayerColor = PlayerColors.ForId(playerID);
-            }
-
-            public event Action PlayerInfoUpdated;
-            public int PlayerID { get; private set; }
-            public InputUser InputUser => default;
-            public IAccount Account => null;
-            public string PilotName { get; set; }
-            public Color PlayerColor { get; set; }
-            public GameObject SpawnedShip { get; set; }
-            public CQC.Game.ShipDefinition.IShipDefinition SelectedShip { get; set; }
-
-            void IPlayer.SetPlayerID(int playerID)
-            {
-                PlayerID = playerID;
-                PlayerInfoUpdated?.Invoke();
-            }
-        }
 
         private void OnDestroy()
         {

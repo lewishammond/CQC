@@ -26,7 +26,8 @@ MonoBehaviour:
     probeVolumeBlendStatesCS: {fileID: 0}
   m_RendererFeatures:
   - {fileID: 3308017183953617746}
-  m_RendererFeatureMap: 528371281a70e82dl
+  - {fileID: 7966364708607189670}
+  m_RendererFeatureMap: 528371281a70e82da662bdaf7e368e6el
   m_LayerMask:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -69,3 +70,17 @@ MonoBehaviour:
   m_Name: ShapesRenderFeature
   m_EditorClassIdentifier: ShapesRuntime::Shapes.ShapesRenderFeature
   m_Active: 1
+--- !u!114 &7966364708607189670
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 80db4bef51543e74083a4097fb914de0, type: 3}
+  m_Name: VhsWarp
+  m_EditorClassIdentifier: CQC.Game.PostFx::CQC.Game.PostFx.VhsWarpRendererFeature
+  m_Active: 1
+  shader: {fileID: 4800000, guid: 38286bbd58faa224380b4da55ddbdf7a, type: 3}

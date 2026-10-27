@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7460029f8ed33c41bf2770263fa27af, type: 3}
+  m_Name: ArenaBoundsJuice
+  m_EditorClassIdentifier: CQC.Game.Arena::CQC.Game.Arena.ArenaBoundsJuice
+  edge:
+    edge: 6
+    edgeNearShip: 6
+    outsideTint: 5
+    outsideDim: 0.55
+    outsideFade: 0
+    edgeWidthPixels: 28
+    stripePixels: 32
+    edgeBaseAlpha: 0.9
+    proximityRange: 18
+    nearShipGlow: 2.5
+    pulse: 0.6
+  headingFont: {fileID: 11400000, guid: 7856aaed4002b2f4993ba90e9ce48a25, type: 2}
+  bodyFont: {fileID: 11400000, guid: 577147c590ff7954f925fe38b6a2d429, type: 2}
+  plateSprite: {fileID: 21300000, guid: 1a1abe930e63ea64db75bbc278c47cdb, type: 3}
+  titlePlate: 6
+  titleText: 34
+  lineText: 24
+  digit: 34
+  digitFinal: 6
+  titleSize: 72
+  lineSize: 36
+  digitSize: 56
+  titlePadding: {x: 32, y: 10}
+  viewHeight: 0.72
+  lineGap: 16
+  partIn: 0.28
+  partOut: 0.16
+  partStagger: 0.04
+  partSlide: 18
+  digitSettleScale: 1.12
+  finalSettleScale: 1.35
+  settleSeconds: 0.22
+  finalSeconds: 2

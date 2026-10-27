@@ -1,3 +1,4 @@
+using System;
 using CQC.Game.UI.Palette;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
@@ -7,7 +8,8 @@ namespace CQC.Game.Background
     /// <summary>
     /// Pushes a <see cref="SpaceBackgroundTheme"/> into the pixel space background material on this
     /// renderer. Each map scene assigns its own theme on its Background instance. Applied once on
-    /// enable (and on edit in the Editor); there is no per-frame work.
+    /// enable (and on edit in the Editor). The only per-frame work is the arena edge's ship positions,
+    /// pushed by whoever owns the arena bounds.
     /// </summary>
     [ExecuteAlways, RequireComponent(typeof(Renderer))]
     public class SpaceBackground : MonoBehaviour
@@ -82,6 +84,18 @@ namespace CQC.Game.Background
         [NoAutoStaticsCleanup] private static readonly int s_RockSize = Shader.PropertyToID("_RockSize");
         [NoAutoStaticsCleanup] private static readonly int s_RockSpinFps = Shader.PropertyToID("_RockSpinFps");
         [NoAutoStaticsCleanup] private static readonly int s_RockParallax = Shader.PropertyToID("_RockParallax");
+        [NoAutoStaticsCleanup] private static readonly int s_ArenaCenter = Shader.PropertyToID("_ArenaCenter");
+        [NoAutoStaticsCleanup] private static readonly int s_ArenaRadius = Shader.PropertyToID("_ArenaRadius");
+        [NoAutoStaticsCleanup] private static readonly int s_ArenaEdge = Shader.PropertyToID("_ArenaEdge");
+        [NoAutoStaticsCleanup] private static readonly int s_ArenaEdgeNear = Shader.PropertyToID("_ArenaEdgeNear");
+        [NoAutoStaticsCleanup] private static readonly int s_ArenaOutsideTint = Shader.PropertyToID("_ArenaOutsideTint");
+        [NoAutoStaticsCleanup] private static readonly int s_ArenaShape = Shader.PropertyToID("_ArenaShape");
+        [NoAutoStaticsCleanup] private static readonly int s_ArenaOutside = Shader.PropertyToID("_ArenaOutside");
+        [NoAutoStaticsCleanup] private static readonly int s_ArenaShips = Shader.PropertyToID("_ArenaShips");
+        [NoAutoStaticsCleanup] private static readonly int s_ArenaShipCount = Shader.PropertyToID("_ArenaShipCount");
+
+        /// <summary>Most ships the arena edge can brighten for at once; extra ships are ignored.</summary>
+        public const int MaxArenaShips = 8;
 
         [SerializeField, Tooltip("This map's sky. Leave empty to use the material's own values.")]
         private SpaceBackgroundTheme theme;
@@ -89,6 +103,13 @@ namespace CQC.Game.Background
         private Renderer m_Renderer;
         private MaterialPropertyBlock m_Block;
         private SpaceBackgroundTheme m_Subscribed;
+
+        private bool m_HasArena;
+        private Vector2 m_ArenaCenter;
+        private float m_ArenaRadius;
+        private ArenaEdgeLook m_ArenaLook;
+        private readonly Vector4[] m_ArenaShips = new Vector4[MaxArenaShips];
+        private int m_ArenaShipCount;
 
         public SpaceBackgroundTheme Theme {
             get => theme;
@@ -132,13 +153,14 @@ namespace CQC.Game.Background
             Subscribe(theme);
             if (m_Renderer == null) m_Renderer = GetComponent<Renderer>();
             if (m_Renderer == null) return;
+            m_Block ??= new MaterialPropertyBlock();
+            m_Block.Clear();
             if (theme == null) {
-                m_Renderer.SetPropertyBlock(null);
+                WriteArena();
+                m_Renderer.SetPropertyBlock(m_HasArena ? m_Block : null);
                 return;
             }
 
-            m_Block ??= new MaterialPropertyBlock();
-            m_Block.Clear();
             var t = theme;
             m_Block.SetFloat(s_PixelSize, t.pixelSize);
             m_Block.SetFloat(s_Seed, t.seed);
@@ -222,7 +244,58 @@ namespace CQC.Game.Background
             m_Block.SetFloat(s_RockSpinFps, m.asteroidSpinFps);
             m_Block.SetFloat(s_RockParallax, m.asteroidParallax);
 
+            WriteArena();
             m_Renderer.SetPropertyBlock(m_Block);
+        }
+
+        /// <summary>
+        /// Paints the arena's edge into the sky: a dashed ring of <paramref name="radius"/> around
+        /// <paramref name="center"/>, with the sky outside dithered darker. A radius of 0 or less removes it.
+        /// </summary>
+        public void SetArena(Vector2 center, float radius, in ArenaEdgeLook look)
+        {
+            m_HasArena = radius > 0f;
+            m_ArenaCenter = center;
+            m_ArenaRadius = radius;
+            m_ArenaLook = look;
+            Apply();
+        }
+
+        /// <summary>
+        /// Presentation-only: where the ships are, so the arena edge brightens near them. Call once a frame; at most
+        /// <see cref="MaxArenaShips"/> are used.
+        /// </summary>
+        public void SetArenaShips(ReadOnlySpan<Vector2> positions)
+        {
+            if (!m_HasArena || m_Block == null || m_Renderer == null)
+                return;
+
+            m_ArenaShipCount = Mathf.Min(positions.Length, MaxArenaShips);
+            for (int i = 0; i < m_ArenaShipCount; i++)
+                m_ArenaShips[i] = new Vector4(positions[i].x, positions[i].y, 0f, 0f);
+            m_Renderer.GetPropertyBlock(m_Block);
+            m_Block.SetVectorArray(s_ArenaShips, m_ArenaShips);
+            m_Block.SetFloat(s_ArenaShipCount, m_ArenaShipCount);
+            m_Renderer.SetPropertyBlock(m_Block);
+        }
+
+        private void WriteArena()
+        {
+            m_Block.SetFloat(s_ArenaRadius, m_HasArena ? m_ArenaRadius : 0f);
+            if (!m_HasArena)
+                return;
+
+            var look = m_ArenaLook;
+            m_Block.SetVector(s_ArenaCenter, m_ArenaCenter);
+            SetSwatch(s_ArenaEdge, look.edge);
+            SetSwatch(s_ArenaEdgeNear, look.edgeNearShip);
+            SetSwatch(s_ArenaOutsideTint, look.outsideTint);
+            m_Block.SetVector(s_ArenaShape,
+                new Vector4(look.edgeWidthPixels, look.stripePixels, look.edgeBaseAlpha, look.proximityRange));
+            m_Block.SetVector(s_ArenaOutside,
+                new Vector4(look.outsideDim, look.outsideFade, Mathf.Max(1f, look.nearShipGlow), look.pulse));
+            m_Block.SetVectorArray(s_ArenaShips, m_ArenaShips);
+            m_Block.SetFloat(s_ArenaShipCount, m_ArenaShipCount);
         }
 
         private void SetSwatch(int id, Superficial35Swatch swatch)

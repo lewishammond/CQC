@@ -13,7 +13,8 @@ namespace CQC.Game.UI.DamageNumbers
     /// up to a slot above the ship (upright, following it), holds and blinks out, stepping on a pixel grid. Digits are
     /// chunky pixel-font text with a hard outline and a dark drop, in one palette swatch per hit size (Red for the kill). Every hit throws square sparks and a white
     /// cross flash; Accent hits add a ring shockwave and a light pulse, and the hit that kills slams in with two rings.
-    /// Quick follow-ups count up on the number already showing; later hits stack a new number under the older ones.
+    /// Quick follow-ups count up on the number already showing; later hits stack a new number under the older ones. Hits the
+    /// shield soaked get their own numbers in the shield colour, so a hit that breaks through shows one of each.
     /// Everything is built in code from <see cref="DamageNumberJuice"/> as pooled components, so a hit allocates nothing.
     /// </summary>
     public sealed class DamageNumberDrawer : MonoBehaviour
@@ -50,6 +51,7 @@ namespace CQC.Game.UI.DamageNumbers
             public float Height;
             public float Severity;
             public bool Lethal;
+            public bool Shielded;
             public bool Slamming;
             public int Face = -1;
             public Vector2 From;
@@ -108,14 +110,19 @@ namespace CQC.Game.UI.DamageNumbers
 
         private void OnEnable()
         {
-            if (health != null)
-                health.Damaged += OnDamaged;
+            if (health == null)
+                return;
+            health.Damaged += OnDamaged;
+            health.ShieldDamaged += OnDamaged;
         }
 
         private void OnDisable()
         {
             if (health != null)
+            {
                 health.Damaged -= OnDamaged;
+                health.ShieldDamaged -= OnDamaged;
+            }
             DOTween.Kill(TweenId);
             foreach (var number in m_Numbers)
                 Release(number);
@@ -153,11 +160,12 @@ namespace CQC.Game.UI.DamageNumbers
             bool lethal = hit.Critical || hit.Fatal;
             Vector2 away = hit.Direction.sqrMagnitude > 1e-4f ? hit.Direction.normalized : Vector2.up;
 
-            Number number = FindCombo(now);
+            Number number = FindCombo(now, hit.Shielded);
             bool combo = number != null;
             if (!combo)
             {
                 number = Claim();
+                number.Shielded = hit.Shielded;
                 number.From = hit.Point;
                 number.Hop = 0f;
                 number.Scale = 0f;
@@ -207,8 +215,8 @@ namespace CQC.Game.UI.DamageNumbers
             var j = juice;
             float fraction = maxHealth > 0f ? number.Total / maxHealth : 0f;
             number.Severity = number.Lethal ? 1f : Mathf.Clamp01(fraction / j.fullSizeAt);
-            number.Tier = number.Lethal ? Tier.Climax : fraction >= j.accentFrom ? Tier.Accent : Tier.Normal;
-            number.Colors = number.Lethal ? j.lethal : TierFor(fraction);
+            number.Tier = number.Lethal ? Tier.Climax : fraction >= j.accentFrom && !number.Shielded ? Tier.Accent : Tier.Normal;
+            number.Colors = number.Lethal ? j.lethal : number.Shielded ? j.shield : TierFor(fraction);
             number.Height = Mathf.Lerp(j.minHeight, j.maxHeight, Mathf.Sqrt(number.Severity)) * (number.Lethal ? j.lethalScale : 1f);
             number.Text.fontSize = number.Height * FontPerUnit;
             number.Material.SetColor(ShaderUtilities.ID_UnderlayColor, number.Colors.extrude);
@@ -230,15 +238,19 @@ namespace CQC.Game.UI.DamageNumbers
             return tier;
         }
 
-        private Number FindCombo(float now)
+        // The newest live number of the same kind (shield or hull) still inside the combo window.
+        private Number FindCombo(float now, bool shielded)
         {
+            Number found = null;
             foreach (var number in m_Numbers)
             {
-                if (number != null && number.Alive && number.Stack == 0 && now - number.LastHit <= juice.comboWindow)
-                    return number;
+                if (number == null || !number.Alive || number.Shielded != shielded || now - number.LastHit > juice.comboWindow)
+                    continue;
+                if (found == null || number.Stack < found.Stack)
+                    found = number;
             }
 
-            return null;
+            return found;
         }
 
         // A fresh number at the bottom of the stack; older ones move up a slot, and the oldest makes way if all are busy.
@@ -277,6 +289,7 @@ namespace CQC.Game.UI.DamageNumbers
             free.Shown = 0f;
             free.ShownValue = -1;
             free.Lethal = false;
+            free.Shielded = false;
             free.Slamming = false;
             free.Root.SetActive(true);
             free.Text.enabled = true;
@@ -597,12 +610,15 @@ namespace CQC.Game.UI.DamageNumbers
         [ContextMenu("Preview/Lethal Hit")]
         private void PreviewLethal() => Preview(0.8f, true);
 
-        private void Preview(float fraction, bool lethal)
+        [ContextMenu("Preview/Shield Hit")]
+        private void PreviewShield() => Preview(0.08f, false, shielded: true);
+
+        private void Preview(float fraction, bool lethal, bool shielded = false)
         {
             float max = health != null && health.Max > 0f ? health.Max : 100f;
             Vector2 away = Random.insideUnitCircle.normalized;
-            Show(new ShipDamage(max * fraction, ImpactSource.Wall, (Vector2)transform.position - away * 0.5f, away, lethal,
-                lethal, max));
+            Show(new ShipDamage(max * fraction, shielded ? ImpactSource.Bullet : ImpactSource.Wall,
+                (Vector2)transform.position - away * 0.5f, away, lethal, lethal, max, shielded: shielded));
         }
     }
 }

@@ -38,6 +38,12 @@ namespace CQC.Game.UI.GameModeHud
         private float m_RespawnTime;
         private int m_LastSecond;
 
+        /// <summary>The player this HUD belongs to; null outside a per-player HUD.</summary>
+        protected IPlayer Viewer => Context != null ? Context.Viewer : null;
+
+        /// <summary>The viewing player's colour, for anything on the screen they own.</summary>
+        protected Color PlayerColour => Viewer != null ? Viewer.PlayerColor : Color.white;
+
         /// <summary>True between show and hide.</summary>
         protected bool IsShowing => m_Showing;
 

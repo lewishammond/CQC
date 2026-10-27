@@ -818,6 +818,23 @@ MonoBehaviour:
     m_Localized: Instant
     m_Metadata:
       m_Items: []
+  - m_Id: 5238528569954304
+    m_Localized: Pilot offline
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5238528628674560
+    m_Localized: Respawn in {0}
+    m_Metadata:
+      m_Items:
+      - rid: 2003796429262815377
+  - m_Id: 5791974545084416
+    m_Localized: Leaving arena
+    m_Metadata:
+      m_Items: []
+  - m_Id: 5791975438471168
+    m_Localized: Self-destruct in
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -829,3 +846,4 @@ MonoBehaviour:
         - id: 212782206978
         - id: 2539143188099072
         - id: 2547342230335489
+        - id: 5238528628674560

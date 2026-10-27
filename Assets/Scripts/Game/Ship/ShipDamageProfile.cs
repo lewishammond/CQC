@@ -43,6 +43,17 @@ namespace CQC.Game.Ship
         [Tooltip("Health restored per second once regeneration starts. 0 = no regeneration.")]
         [SerializeField, Min(0f)] internal float regenPerSecond;
 
+        [Header("Shields")]
+        [Tooltip("Charge that soaks bullet and explosion damage before the hull does; a hit bigger than what's left spills over onto the hull. Walls and rams ignore shields. 0 = no shields.")]
+        [SerializeField, Min(0f)] internal float shieldCapacity = 25f;
+        [Tooltip("Seconds without a hit before a dented (not broken) shield starts refilling.")]
+        [SerializeField, Min(0f)] internal float shieldRechargeDelay = 2.5f;
+        [Tooltip("Charge restored per second while a dented shield refills.")]
+        [SerializeField, Min(0f)] internal float shieldRechargePerSecond = 10f;
+        [Tooltip("Seconds a broken shield stays down, recharging in the background, before it comes back online at full charge. Hits don't delay it.")]
+        [SerializeField, Min(0.1f)] internal float shieldRebootTime = 6f;
+
         public float StartingHealth => startingHealth;
+        public float ShieldCapacity => shieldCapacity;
     }
 }

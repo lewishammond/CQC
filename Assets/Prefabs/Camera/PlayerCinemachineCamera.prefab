@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 8409573122517855470}
   - component: {fileID: 1524648654546378729}
   - component: {fileID: 3041334726666811509}
+  - component: {fileID: 2333709131830628205}
   m_Layer: 0
   m_Name: PlayerCinemachineCamera
   m_TagString: Untagged
@@ -94,19 +95,19 @@ MonoBehaviour:
   Composition:
     ScreenPosition: {x: 0, y: 0}
     DeadZone:
-      Enabled: 1
+      Enabled: 0
       Size: {x: 0.08, y: 0.08}
     HardLimits:
       Enabled: 1
-      Size: {x: 0.7, y: 0.7}
+      Size: {x: 0.3, y: 0.3}
       Offset: {x: 0, y: 0}
   CenterOnActivate: 1
   TargetOffset: {x: 0, y: 0, z: 0}
-  Damping: {x: 0.25, y: 0.25, z: 0}
+  Damping: {x: 0.05, y: 0.05, z: 0}
   Lookahead:
     Enabled: 1
-    Time: 0.4
-    Smoothing: 0.75
+    Time: 0.15
+    Smoothing: 0.6
     IgnoreY: 0
 --- !u!114 &3041334726666811509
 MonoBehaviour:
@@ -132,3 +133,16 @@ MonoBehaviour:
     FrequencyGain: 1
     Duration: 1
     m_NoiseOffsets: {x: 0, y: 0, z: 0}
+--- !u!114 &2333709131830628205
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3840183065503462791}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a31c51adabeefe44bf40f2dbb10d04b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.CameraFraming::CQC.Game.CameraFraming.ShipCameraFraming
+  settings: {fileID: 11400000, guid: 8c8318753b7ea31498032e6e5b9c6542, type: 2}

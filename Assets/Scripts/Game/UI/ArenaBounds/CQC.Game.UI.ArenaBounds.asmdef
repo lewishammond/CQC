@@ -1,0 +1,25 @@
+{
+  "name": "CQC.Game.UI.ArenaBounds",
+  "rootNamespace": "CQC.Game.UI.ArenaBounds",
+  "references": [
+    "Unity.ugui",
+    "Unity.TextMeshPro",
+    "DOTween.Modules",
+    "CQC.Game.Arena",
+    "CQC.Game.GameModes.MatchContext",
+    "CQC.Game.Utils.Singleton",
+    "CQC.Game.Player",
+    "CQC.Game.Palette",
+    "CQC.Game.Localization",
+    "Unity.Localization"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

@@ -19,7 +19,15 @@
         "Unity.PlatformToolkit",
         "Eflatun.SceneReference",
         "Unity.InputSystem",
-        "Unity.Localization"
+        "Unity.Localization",
+        "CQC.Game.GameModes.Implementations",
+        "CQC.Game.GameModes.MatchContext",
+        "CQC.Game.GameModes.Modes.Rules",
+        "CQC.Game.MatchSpawning",
+        "CQC.Game.UI.GameModeHud",
+        "CQC.Game.Ship.LifecycleFx",
+        "CQC.Game.Physics",
+        "CQC.Game.Utils.Singleton"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

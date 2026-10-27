@@ -18,7 +18,9 @@ namespace CQC.Game.Physics
         /// <summary>Another body that has its own <see cref="ImpactReceiver"/>, e.g. a ship ramming this one.</summary>
         Ship,
         /// <summary>Splash damage from a nearby impact, e.g. an explosive shot.</summary>
-        Explosion
+        Explosion,
+        /// <summary>The arena's self-destruct after a ship stayed outside its bounds too long.</summary>
+        OutOfBounds
     }
 
     /// <summary>One impact on an <see cref="ImpactReceiver"/>.</summary>
