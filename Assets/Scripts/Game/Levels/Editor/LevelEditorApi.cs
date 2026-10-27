@@ -385,7 +385,23 @@ namespace CQC.Game.Levels.Editor
 
             Sprite sprite = LevelPreviewRenderer.RenderToAsset(root, variant);
             RaiseChanged();
-            return AssetDatabase.GetAssetPath(sprite);
+            return sprite != null ? AssetDatabase.GetAssetPath(sprite) : null;
+        }
+
+        /// <summary>
+        /// Sets the area the map preview shows: <paramref name="centre"/> and <paramref name="width"/> in world units,
+        /// height 16:9 of the width. A width of 0 goes back to framing the arena. Undoable.
+        /// </summary>
+        public static void SetPreviewArea(Vector2 centre, float width)
+        {
+            LevelRoot root = CurrentLevel;
+            if (root == null)
+                return;
+
+            var serialized = new SerializedObject(root);
+            serialized.FindProperty("previewCentre").vector2Value = centre;
+            serialized.FindProperty("previewWidth").floatValue = Mathf.Max(0f, width);
+            serialized.ApplyModifiedProperties();
         }
 
         /// <summary>A plain-text overview of the active level for agents and logs: arena, spawners, markers, props and issues.</summary>

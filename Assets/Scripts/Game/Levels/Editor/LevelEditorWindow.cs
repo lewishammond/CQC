@@ -44,7 +44,8 @@ namespace CQC.Game.Levels.Editor
 
         private VisualElement m_Header, m_Setup, m_PaletteBody, m_PropType, m_Brush, m_Selection, m_Level;
         private readonly VisualElement[] m_Sections = new VisualElement[7];
-        private IVisualElementScheduledItem m_PendingRefresh;
+        private IVisualElementScheduledItem m_PendingRefresh, m_PendingLivePreview;
+        private Texture2D m_LivePreview;
         private Part m_Dirty;
         private string m_Search = string.Empty;
         private bool m_ShowNewPlaceholder;
@@ -66,10 +67,17 @@ namespace CQC.Game.Levels.Editor
             EditorApplication.hierarchyChanged += OnHierarchyChanged;
             Undo.undoRedoPerformed += QueueRefresh;
             EditorSceneManager.activeSceneChangedInEditMode += OnActiveSceneChanged;
+            ObjectChangeEvents.changesPublished += OnChangesPublished;
+            SceneView.duringSceneGui += OnSceneGUI;
         }
 
         private void OnDisable()
         {
+            ObjectChangeEvents.changesPublished -= OnChangesPublished;
+            SceneView.duringSceneGui -= OnSceneGUI;
+            if (m_LivePreview != null)
+                DestroyImmediate(m_LivePreview);
+            m_LivePreview = null;
             LevelEditorApi.Changed -= QueueRefresh;
             Selection.selectionChanged -= OnSelectionChanged;
             EditorApplication.hierarchyChanged -= OnHierarchyChanged;
@@ -80,6 +88,13 @@ namespace CQC.Game.Levels.Editor
         private void OnActiveSceneChanged(Scene from, Scene to) => QueueRefresh();
         private void OnSelectionChanged() => QueueRefresh(Part.Selection);
         private void OnHierarchyChanged() => QueueRefresh(Part.Level);
+
+        // Any edit in the level (moves, new props, the capture area itself) re-renders the live preview.
+        private void OnChangesPublished(ref ObjectChangeEventStream stream)
+        {
+            QueueLivePreview();
+            QueueRefresh(Part.Setup);
+        }
 
         public void CreateGUI()
         {
@@ -652,13 +667,13 @@ namespace CQC.Game.Levels.Editor
             if (arena != null)
             {
                 m_Setup.Add(Step(true, $"Arena: {PropUnits.UnitsToShips(arena.Radius * 2f):0} ships across"));
-                var radius = new Slider("Arena radius", 10f, 150f)
+                var radius = new FloatField("Arena radius")
                 {
-                    value = arena.Radius, showInputField = true,
+                    value = arena.Radius, isDelayed = true,
                     tooltip = "Size of the playable circle in world units (1 ship = 1.28). One player's screen is about 36 × 20.",
                 };
                 radius.AddToClassList("le-step-field");
-                Debounce(radius, () => LevelEditorApi.EnsureArena(radius.value));
+                radius.RegisterValueChangedCallback(e => LevelEditorApi.EnsureArena(Mathf.Max(1f, e.newValue)));
                 m_Setup.Add(radius);
             }
             else
@@ -705,18 +720,126 @@ namespace CQC.Game.Levels.Editor
                 }
             }
 
-            var preview = Row();
-            var image = new Image { sprite = variant.Preview, scaleMode = ScaleMode.ScaleToFit };
+            BuildPreviewArea(root, variant);
+        }
+
+        // The map-select picture: the capture area (fields + a Scene-view frame), a live render of it and Save.
+        private void BuildPreviewArea(LevelRoot root, MapVariant variant)
+        {
+            bool saved = variant.Preview != null;
+            m_Setup.Add(Step(saved, saved ? "Map preview" : "Map preview not saved yet"));
+
+            var show = new Toggle("Show capture area")
+            {
+                value = State.showPreviewArea,
+                tooltip = "Draw the area the picture shows in the Scene view. Drag its centre to move it, its corner to resize it.",
+            };
+            show.AddToClassList("le-step-field");
+            show.RegisterValueChangedCallback(e =>
+            {
+                State.showPreviewArea = e.newValue;
+                SceneView.RepaintAll();
+            });
+            m_Setup.Add(show);
+
+            Rect area = root.PreviewArea;
+            var centre = new Vector2Field("Centre") { value = area.center, tooltip = "Middle of the captured area, in world units." };
+            var width = new FloatField("Width")
+            {
+                value = area.width, isDelayed = true,
+                tooltip = "Width of the captured area in world units; the height is 9/16 of it. One player's screen is about 36 wide.",
+            };
+            centre.AddToClassList("le-step-field");
+            width.AddToClassList("le-step-field");
+            centre.RegisterValueChangedCallback(e => LevelEditorApi.SetPreviewArea(e.newValue, root.PreviewArea.width));
+            width.RegisterValueChangedCallback(e => LevelEditorApi.SetPreviewArea(root.PreviewArea.center, Mathf.Max(1f, e.newValue)));
+            m_Setup.Add(centre);
+            m_Setup.Add(width);
+
+            var row = Row();
+            if (m_LivePreview == null)
+                RenderLivePreview();
+            var image = new Image { image = m_LivePreview, scaleMode = ScaleMode.ScaleToFit, tooltip = "Live: updates as the level changes." };
             image.style.width = 160f;
             image.style.height = 90f;
             image.style.marginRight = 6f;
-            preview.Add(image);
-            preview.Add(new Button(() => LevelEditorApi.GeneratePreview())
+            row.Add(image);
+            var buttons = new VisualElement();
+            buttons.Add(new Button(() => LevelEditorApi.GeneratePreview())
             {
-                text = "Generate Map Preview",
-                tooltip = "Draw the map-select picture from this layout and set it on the map variant. Redo it after big layout changes.",
+                text = "Save Map Preview",
+                tooltip = "Save this picture as the map-select preview and set it on the map variant.",
             });
-            m_Setup.Add(preview);
+            buttons.Add(new Button(() => LevelEditorApi.SetPreviewArea(Vector2.zero, 0f))
+            {
+                text = "Frame Arena",
+                tooltip = "Reset the capture area to show the whole arena.",
+            });
+            row.Add(buttons);
+            m_Setup.Add(row);
+        }
+
+        private void QueueLivePreview()
+        {
+            if (rootVisualElement == null)
+                return;
+            m_PendingLivePreview?.Pause();
+            m_PendingLivePreview = rootVisualElement.schedule.Execute(RenderLivePreview).StartingIn(250);
+        }
+
+        // Re-renders the capture area into the window's preview texture; the Image shows it without a rebuild.
+        private void RenderLivePreview()
+        {
+            LevelRoot root = LevelEditorApi.CurrentLevel;
+            Color32[] pixels = root != null ? LevelPreviewRenderer.Render(root) : null;
+            if (pixels == null)
+                return;
+
+            if (m_LivePreview == null)
+            {
+                m_LivePreview = new Texture2D(LevelPreviewRenderer.Width, LevelPreviewRenderer.Height, TextureFormat.RGBA32, false)
+                {
+                    hideFlags = HideFlags.HideAndDontSave, filterMode = FilterMode.Point,
+                };
+            }
+
+            m_LivePreview.SetPixels32(pixels);
+            m_LivePreview.Apply(false);
+            Repaint();
+        }
+
+        // The capture area in the Scene view: a frame, a centre handle to move it and a corner handle to resize it.
+        private void OnSceneGUI(SceneView view)
+        {
+            LevelRoot root = LevelEditorApi.CurrentLevel;
+            if (!State.showPreviewArea || root == null)
+                return;
+
+            Rect area = root.PreviewArea;
+            Color colour = Superficial35Palette.Gold;
+            Handles.DrawSolidRectangleWithOutline(area, new Color(colour.r, colour.g, colour.b, 0.04f), colour);
+            Handles.Label(new Vector3(area.xMin, area.yMax), " Map preview");
+
+            Handles.color = colour;
+            Vector3 centre = area.center;
+            Vector3 corner = new(area.xMax, area.yMin);
+            EditorGUI.BeginChangeCheck();
+            Vector3 movedCentre = Handles.FreeMoveHandle(centre, HandleUtility.GetHandleSize(centre) * 0.12f, Vector3.zero, Handles.RectangleHandleCap);
+            Vector3 movedCorner = Handles.FreeMoveHandle(corner, HandleUtility.GetHandleSize(corner) * 0.08f, Vector3.zero, Handles.DotHandleCap);
+            if (!EditorGUI.EndChangeCheck())
+                return;
+
+            if (movedCentre != centre)
+            {
+                LevelEditorApi.SetPreviewArea(movedCentre, area.width);
+            }
+            else
+            {
+                // Resize about the centre, keeping 16:9: whichever of width or height the corner pulls further wins.
+                Vector2 offset = movedCorner - centre;
+                float newWidth = Mathf.Max(Mathf.Abs(offset.x) * 2f, Mathf.Abs(offset.y) * 2f * area.width / area.height);
+                LevelEditorApi.SetPreviewArea(area.center, Mathf.Max(1f, newWidth));
+            }
         }
 
         private void ActivateBrush(BrushMode mode)

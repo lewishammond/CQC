@@ -48,6 +48,10 @@ namespace CQC.Game.Levels.Editor
         public CQC.Game.Maps.LevelMarkerRole markerRole = CQC.Game.Maps.LevelMarkerRole.ObjectiveZone;
         public float markerRadius = 6f;
 
+        [Header("Map Preview")]
+        [Tooltip("Show the map preview's capture area in the Scene view, with handles to move and resize it.")]
+        public bool showPreviewArea;
+
         [Header("Play")]
         public int bots = 3;
 

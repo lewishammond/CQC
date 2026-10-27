@@ -21,7 +21,7 @@ Level (LevelRoot)
 └─ Props      LevelProp (+ AsteroidField parents)
 ```
 
-Humans use **CQC ▸ Level Editor**: a **Level Setup** checklist at the top (level root, arena + radius slider,
+Humans use **CQC ▸ Level Editor**: a **Level Setup** checklist at the top (level root, arena + radius field (uncapped),
 starting spawners n/needed, respawn points, markers each mode needs, map preview), the prop palette, the selected
 prop's art (looks, placeholder, height map, bake), a Scene-view brush (Place / Scatter / Erase / Spawner (click, drag
 to aim; Starting or Respawn Point) / Zone), the selected copies (look, flip, key colour), and checks. Starting
@@ -104,9 +104,11 @@ Other calls: `GetProps(category?, search?)`, `FindProp(name)`, `GetLooks`, `Pref
   arena, ≥ `Map.MaxPlayers` spawners inside the arena and clear of props, marker roles every mode using the map
   requires (`GameModeDescription.requiredMarkerRoles`, e.g. King of the Hill → ObjectiveZone), Addressables entry,
   stale prefab bakes, copies that are not prefab instances; placeholders are info only. `LevelValidationTests` runs it for every map.
-- `GeneratePreview()` draws the map-select picture (480×270, Superficial35 only, dark nebula tinted by the map's
-  theme colour, 2 px arena ring, dithered zones, player-coloured spawner arrows, props enlarged ×2.2 with outlines) to `Assets/Art/Maps/<Variant>_Preview.png` and sets
-  it as the variant's preview. Plain code drawing: never AI art.
+- `GeneratePreview()` saves the map-select picture: a plain camera shot of the level's capture area
+  (`LevelRoot.PreviewArea`, 16:9; set with `SetPreviewArea(centre, width)`, width 0 = frame the arena), without the
+  arena edge or any overlay, averaged to 480×270 and snapped to Superficial35. Saved to
+  `Assets/Art/Maps/<Variant>_Preview.png` and set as the variant's preview. In the window, "Show capture area" draws
+  the area in the Scene view (drag centre to move, corner to resize) and a live thumbnail updates as the level changes.
 - `PlayLevel(1, 3)` saves open scenes and plays through LoadingScene with bots (needs an implemented mode listing the map).
   Screenshot in play mode with `ScreenCapture.CaptureScreenshot("Temp/x.png")`, read it, delete it.
 - `LevelRoot` scales the level to ships (players + bots) on load via `IRequiresCombatantCountSetup`:

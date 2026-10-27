@@ -19,6 +19,26 @@ namespace CQC.Game.Levels
             return new Rect(centre - size * 0.5f, size);
         }
 
+        /// <summary>
+        /// The world area the map-select picture shows, always 16:9. Until one is set it frames the whole arena.
+        /// </summary>
+        public Rect PreviewArea
+        {
+            get
+            {
+                Vector2 centre = previewCentre;
+                float width = previewWidth;
+                if (width <= 0f)
+                {
+                    centre = Arena != null ? Arena.Center : (Vector2)transform.position;
+                    width = (Arena != null ? Arena.Radius : 40f) * 2.2f * k_ViewAspect;
+                }
+
+                var size = new Vector2(width, width / k_ViewAspect);
+                return new Rect(centre - size * 0.5f, size);
+            }
+        }
+
         private void OnDrawGizmosSelected()
         {
             if (!showViewOverlay)

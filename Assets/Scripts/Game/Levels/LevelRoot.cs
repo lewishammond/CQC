@@ -44,6 +44,12 @@ namespace CQC.Game.Levels
         [SerializeField, Tooltip("Show one player's view around each spawner and the selection in the Scene view.")]
         private bool showViewOverlay = true;
 
+        [Header("Map Preview")]
+        [SerializeField, Tooltip("Centre of the area the map-select picture shows, in world units.")]
+        private Vector2 previewCentre;
+        [SerializeField, Min(0f), Tooltip("Width of that area in world units; its height follows the picture's 16:9 shape. 0 frames the arena.")]
+        private float previewWidth;
+
         /// <summary>The level roots in loaded scenes; normally just one.</summary>
         public static IReadOnlyList<LevelRoot> Active => s_Active;
 
