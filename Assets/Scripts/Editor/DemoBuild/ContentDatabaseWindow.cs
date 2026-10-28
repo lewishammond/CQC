@@ -774,6 +774,65 @@ namespace CQC.Editor.DemoBuild
 
             if (selected is Map map)
                 AddMapDetail(map);
+
+            if (selected is ShipDefinition { ShipGameObject: { } characteristicsPrefab })
+                AddShipCharacteristics(characteristicsPrefab.editorAsset as GameObject);
+        }
+
+        /// <summary>
+        /// Every profile asset the ship prefab references, drawn with its own inspector so new profiles and
+        /// fields show up without any UI changes here.
+        /// </summary>
+        private void AddShipCharacteristics(GameObject prefab)
+        {
+            var entries = ShipCharacteristicsFinder.Find(prefab);
+            if (entries.Count == 0)
+                return;
+
+            detail.Add(SectionHeader("Characteristics"));
+            foreach (var entry in entries)
+            {
+                var asset = entry.Asset;
+                var foldout = new Foldout { text = $"{entry.Source}  ({asset.name})", value = false };
+                foldout.AddToClassList("cdb-variant");
+
+                var sharedBy = SharedShipCount(asset);
+                if (sharedBy > 1)
+                    foldout.Add(new HelpBox($"Shared by {sharedBy} ships. Edits affect all of them.", HelpBoxMessageType.Info));
+
+                var serialized = new SerializedObject(asset);
+                var inspector = new InspectorElement(serialized);
+                inspector.AddToClassList("cdb-inspector");
+                HideScriptField(inspector);
+                inspector.TrackSerializedObjectValue(serialized, _ => AssetDatabase.SaveAssetIfDirty(asset));
+                foldout.Add(inspector);
+
+                var actions = new VisualElement();
+                actions.AddToClassList("cdb-actions");
+                actions.Add(new Button(() => EditorGUIUtility.PingObject(asset)) { text = "Ping" });
+                actions.Add(new Button(() => Selection.activeObject = asset) { text = "Select" });
+                foldout.Add(actions);
+
+                detail.Add(foldout);
+            }
+        }
+
+        private int SharedShipCount(ScriptableObject asset)
+        {
+            if (shipDatabase == null)
+                return 0;
+
+            var count = 0;
+            foreach (var ship in shipDatabase.AllShips)
+            {
+                if (ship == null || ship.ShipGameObject?.editorAsset is not GameObject prefab)
+                    continue;
+
+                if (ShipCharacteristicsFinder.Find(prefab).Any(entry => entry.Asset == asset))
+                    count++;
+            }
+
+            return count;
         }
 
         /// <summary>The registry entry that links the mode to the implementation that runs it.</summary>

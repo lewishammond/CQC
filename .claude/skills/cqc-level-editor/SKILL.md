@@ -104,6 +104,9 @@ Other calls: `GetProps(category?, search?)`, `FindProp(name)`, `GetLooks`, `Pref
   arena, ≥ `Map.MaxPlayers` spawners inside the arena and clear of props, marker roles every mode using the map
   requires (`GameModeDescription.requiredMarkerRoles`, e.g. King of the Hill → ObjectiveZone), Addressables entry,
   stale prefab bakes, copies that are not prefab instances; placeholders are info only. `LevelValidationTests` runs it for every map.
+- New levels: File ▸ New Scene ▸ **CQC Level** (`Assets/Settings/LevelSceneTemplate.scenetemplate`, from
+  `Assets/Scenes/Levels/Templates/LevelTemplate.unity`): Level Root, arena r50, background, light, camera, 4 spawners.
+  Then add a Map Variant and the Addressables "Levels" entry.
 - `GeneratePreview()` saves the map-select picture: a plain camera shot of the level's capture area
   (`LevelRoot.PreviewArea`, 16:9; set with `SetPreviewArea(centre, width)`, width 0 = frame the arena), without the
   arena edge or any overlay, averaged to 480×270 and snapped to Superficial35. Saved to
