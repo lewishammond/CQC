@@ -286,10 +286,10 @@ namespace CQC.Game.Levels.Editor
             Sprite sprite = prefab.Sprite;
             if (sprite == null)
                 return;
-            int shapes = sprite.GetPhysicsShapeCount();
+            int shapes = sprite.GetPhysicsOutlineCount();
             for (int i = 0; i < shapes; i++)
             {
-                sprite.GetPhysicsShape(i, s_Shape);
+                sprite.GetPhysicsOutline(i, s_Shape);
                 DrawPath(s_Shape, position, turn, flip);
             }
         }

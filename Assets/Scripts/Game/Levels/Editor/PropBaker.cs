@@ -370,7 +370,7 @@ namespace CQC.Game.Levels.Editor
             importer.ReadTextureSettings(settings);
             settings.spriteAlignment = (int)SpriteAlignment.Center;
             settings.spriteMeshType = SpriteMeshType.FullRect;
-            settings.spriteGenerateFallbackPhysicsShape = true;
+            settings.spriteGenerateFallbackPhysicsOutline = true;
             importer.SetTextureSettings(settings);
         }
 

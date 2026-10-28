@@ -161,10 +161,10 @@ namespace CQC.Game.Props
         public static void ApplyOutline(OutlineArea area, Sprite sprite)
         {
             area.ClearPaths();
-            int shapes = sprite.GetPhysicsShapeCount();
+            int shapes = sprite.GetPhysicsOutlineCount();
             for (int i = 0; i < shapes; i++)
             {
-                sprite.GetPhysicsShape(i, s_ShapePoints);
+                sprite.GetPhysicsOutline(i, s_ShapePoints);
                 if (s_ShapePoints.Count >= 3)
                     area.AddPath(s_ShapePoints.ToArray());
             }
