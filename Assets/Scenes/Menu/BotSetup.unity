@@ -268,7 +268,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4290291535
   m_fontColor: {r: 0.30980393, g: 0.654902, b: 0.72156864, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -281,7 +281,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -1237,6 +1237,7 @@ GameObject:
   - component: {fileID: 653148084}
   - component: {fileID: 653148083}
   - component: {fileID: 653148082}
+  - component: {fileID: 653148085}
   m_Layer: 5
   m_Name: BackHint
   m_TagString: Untagged
@@ -1279,7 +1280,6 @@ MonoBehaviour:
   text: {fileID: 653148083}
   eventSystem: {fileID: 1568830139}
   catalog: {fileID: 11400000, guid: ca4c02d05bc87084e91079a0068f05f0, type: 2}
-  template: <size=125%>[Input:UI/Cancel]</size> Back
   templateText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -1394,6 +1394,23 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 653148080}
   m_CullTransparentMesh: 1
+--- !u!114 &653148085
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 653148080}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6beadc55f22a1a4d93ec4845cf918e5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.UI.InputGlyphs::CQC.Game.UI.InputGlyphs.PromptClick
+  target: 1
+  onClick:
+    m_PersistentCalls:
+      m_Calls: []
+  hoverColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &723128899
 GameObject:
   m_ObjectHideFlags: 0
@@ -1576,6 +1593,7 @@ GameObject:
   - component: {fileID: 819324169}
   - component: {fileID: 819324168}
   - component: {fileID: 819324167}
+  - component: {fileID: 819324170}
   m_Layer: 5
   m_Name: RosterHint
   m_TagString: Untagged
@@ -1618,7 +1636,6 @@ MonoBehaviour:
   text: {fileID: 819324168}
   eventSystem: {fileID: 1568830139}
   catalog: {fileID: 11400000, guid: ca4c02d05bc87084e91079a0068f05f0, type: 2}
-  template: <size=125%>[Input:UI/NextTab]</size> Edit
   templateText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -1733,6 +1750,35 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 819324165}
   m_CullTransparentMesh: 1
+--- !u!114 &819324170
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 819324165}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6beadc55f22a1a4d93ec4845cf918e5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.UI.InputGlyphs::CQC.Game.UI.InputGlyphs.PromptClick
+  target: 2
+  onClick:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1027744330}
+        m_TargetAssemblyTypeName: CQC.Game.Menu.BotSetup.BotSetupController, CQC.Game.Menu.BotSetup
+        m_MethodName: ToggleRoster
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  hoverColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &826761274
 GameObject:
   m_ObjectHideFlags: 0
@@ -1809,6 +1855,7 @@ GameObject:
   - component: {fileID: 827985710}
   - component: {fileID: 827985709}
   - component: {fileID: 827985711}
+  - component: {fileID: 827985712}
   m_Layer: 5
   m_Name: SelectHint
   m_TagString: Untagged
@@ -1952,7 +1999,6 @@ MonoBehaviour:
   text: {fileID: 827985709}
   eventSystem: {fileID: 1568830139}
   catalog: {fileID: 11400000, guid: ca4c02d05bc87084e91079a0068f05f0, type: 2}
-  template: <size=125%>[Input:UI/Submit]</size> Select
   templateText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -1966,6 +2012,23 @@ MonoBehaviour:
   references:
     version: 2
     RefIds: []
+--- !u!114 &827985712
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 827985707}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6beadc55f22a1a4d93ec4845cf918e5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.UI.InputGlyphs::CQC.Game.UI.InputGlyphs.PromptClick
+  target: 0
+  onClick:
+    m_PersistentCalls:
+      m_Calls: []
+  hoverColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &863842854
 GameObject:
   m_ObjectHideFlags: 0
@@ -2097,7 +2160,6 @@ MonoBehaviour:
   text: {fileID: 867938996}
   eventSystem: {fileID: 1568830139}
   catalog: {fileID: 11400000, guid: ca4c02d05bc87084e91079a0068f05f0, type: 2}
-  template: <size=125%>[Input:UI/Previous]</size><size=125%>[Input:UI/Next]</size> Change
   templateText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2279,7 +2341,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 0
   m_fontColor: {r: 0, g: 0, b: 0, a: 0}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -2292,7 +2354,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -2422,7 +2484,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: CQC.Game.Menu.BotSetup::CQC.Game.Menu.BotSetup.BotSetupController
   rowPrefab: {fileID: 3155921881954201811, guid: 81a0b05b3f9beb9478b285dbffa0293d, type: 3}
   rowParent: {fileID: 1746145768}
-  flightAssistLabel: Flight Assist
   flightAssistLabelText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2432,7 +2493,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  assistOnText: On
   assistOnTextText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2442,7 +2502,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  assistOffText: Off
   assistOffTextText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2452,7 +2511,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  shipHealthLabel: Ship Health
   shipHealthLabelText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2462,7 +2520,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  shipHealthFormat: '{0}%'
   shipHealthFormatText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2472,7 +2529,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  collisionDamageLabel: Collision Damage
   collisionDamageLabelText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2482,7 +2538,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  friendlyFireLabel: Friendly Fire
   friendlyFireLabelText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2492,7 +2547,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  botsLabel: Bots
   botsLabelText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2502,7 +2556,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  requiredSuffix: '  (REQUIRED)'
   requiredSuffixText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2512,7 +2565,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  leaderboardLabel: Bots on Leaderboard
   leaderboardLabelText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2522,7 +2574,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  onText: Yes
   onTextText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2532,7 +2583,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  offText: No
   offTextText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2542,7 +2592,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  startText: Start
   startTextText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2563,7 +2612,6 @@ MonoBehaviour:
   slotTemplate: {fileID: 1558818811}
   slotParent: {fileID: 212430031}
   slotCount: {fileID: 2020720444}
-  slotCountFormat: '{0} / {1}'
   slotCountFormatText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2573,7 +2621,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  pilotTagFormat: P{0}
   pilotTagFormatText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2583,7 +2630,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  unnamedPilotFormat: Pilot {0}
   unnamedPilotFormatText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2593,7 +2639,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  noShipText: '-'
   noShipTextText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2603,7 +2648,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  botTagFormat: BOT {0}
   botTagFormatText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2613,10 +2657,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  difficultyNames:
-  - Easy
-  - Normal
-  - Hard
   difficultyNamesText:
   - m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2642,7 +2682,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  botDetailFormat: "AI  \xB7  {0}"
   botDetailFormatText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2652,7 +2691,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  requiredDetail: "  \xB7  Required"
   requiredDetailText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2662,7 +2700,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  openTag: OPEN
   openTagText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2672,7 +2709,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  openTitle: Open Slot
   openTitleText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2682,7 +2718,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  openDetail: Add a bot to fill
   openDetailText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2702,7 +2737,6 @@ MonoBehaviour:
   requiredColor: {r: 1, g: 0.7372549, b: 0.34117648, a: 1}
   blockedColor: {r: 0.7411765, g: 0.28235295, b: 0.26666668, a: 1}
   summary: {fileID: 590275232}
-  summaryText: Set the rules and fill open slots with AI pilots.
   summaryTextText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2712,7 +2746,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  requiredFormat: 'Needs {0} more to start: add bots.'
   requiredFormatText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2723,7 +2756,6 @@ MonoBehaviour:
     m_WaitForCompletion: 0
     m_LocalVariables: []
   players: {fileID: 2121015864}
-  playersFormat: '{0} players'
   playersFormatText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2734,7 +2766,6 @@ MonoBehaviour:
     m_WaitForCompletion: 0
     m_LocalVariables: []
   blockedMessage: {fileID: 1229122167}
-  tooFewFormat: 'Can''t start: the playlist needs {0} pilots. Add {1} more bots.'
   tooFewFormatText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2744,7 +2775,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  tooManyFormat: 'Can''t start: the playlist allows at most {0} pilots.'
   tooManyFormatText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2754,7 +2784,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  noPilotsText: 'Can''t start: no pilots have joined.'
   noPilotsTextText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2772,7 +2801,6 @@ MonoBehaviour:
   changeHint: {fileID: 867938995}
   backHint: {fileID: 653148082}
   rosterHint: {fileID: 819324167}
-  startHintText: <size=125%>[Input:UI/Submit]</size> Start Match
   startHintTextText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2782,7 +2810,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  continueHintText: <size=125%>[Input:UI/Submit]</size> Continue
   continueHintTextText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2792,7 +2819,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  toggleHintText: <size=125%>[Input:UI/Submit]</size> Toggle
   toggleHintTextText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2802,7 +2828,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  doneHintText: <size=125%>[Input:UI/Submit]</size> Done
   doneHintTextText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2812,7 +2837,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  countHintText: <size=125%>[Input:UI/Previous]</size><size=125%>[Input:UI/Next]</size> Add / Remove Bots
   countHintTextText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2822,7 +2846,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  difficultyHintText: <size=125%>[Input:UI/Previous]</size><size=125%>[Input:UI/Next]</size> Bot Difficulty
   difficultyHintTextText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2832,7 +2855,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  changeHintText: <size=125%>[Input:UI/Previous]</size><size=125%>[Input:UI/Next]</size> Change
   changeHintTextText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2842,7 +2864,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  leaderboardHintText: <size=125%>[Input:UI/Previous]</size><size=125%>[Input:UI/Next]</size> Toggle
   leaderboardHintTextText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2852,7 +2873,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  backHintText: <size=125%>[Input:UI/Cancel]</size> Back
   backHintTextText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2862,7 +2882,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  backToMenuHintText: <size=125%>[Input:UI/Cancel]</size> Back to Menu
   backToMenuHintTextText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2872,7 +2891,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  rosterEditHintText: <size=125%>[Input:UI/NextTab]</size> Edit
   rosterEditHintTextText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2882,7 +2900,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  rosterDoneHintText: <size=125%>[Input:UI/NextTab]</size> Done
   rosterDoneHintTextText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -3363,10 +3380,10 @@ RectTransform:
   - {fileID: 1595219501}
   m_Father: {fileID: 212430031}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 100, y: 100}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1558818811
 MonoBehaviour:
@@ -3614,7 +3631,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 0
   m_fontColor: {r: 0, g: 0, b: 0, a: 0}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -3627,7 +3644,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
@@ -3845,7 +3862,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 0
   m_fontColor: {r: 0, g: 0, b: 0, a: 0}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -3858,12 +3875,12 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 56
+  m_fontSize: 52
   m_fontSizeBase: 56
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -4156,7 +4173,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4290291535
   m_fontColor: {r: 0.30980393, g: 0.654902, b: 0.72156864, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -4169,7 +4186,7 @@ MonoBehaviour:
   m_spriteAsset: {fileID: 0}
   m_tintAllSprites: 0
   m_StyleSheet: {fileID: 0}
-  m_TextStyleHashCode: 0
+  m_TextStyleHashCode: -1183493901
   m_overrideHtmlColors: 0
   m_faceColor:
     serializedVersion: 2

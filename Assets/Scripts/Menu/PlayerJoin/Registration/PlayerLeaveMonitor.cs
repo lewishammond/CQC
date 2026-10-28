@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using CQC.Game.Menu.Transitions;
 using Game.Player;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -10,6 +12,8 @@ namespace CQC.Game.Menu.PlayerJoin
     {
         [SerializeField] private InputActionReference leaveAction;
         [SerializeField] private PlayerReadyManager readyManager;
+        [SerializeField, Tooltip("Playlist; where Leave from any device goes while nobody has joined. Optional.")]
+        private SceneTransitionTrigger backWhenEmpty;
         [Header("Controller Disconnect")]
         [Tooltip("Seconds to keep a player's slot and JoinUI after their device is lost.")]
         [SerializeField, Min(0f)] private float disconnectGraceSeconds = 10f;
@@ -21,6 +25,9 @@ namespace CQC.Game.Menu.PlayerJoin
         private InputAction m_LeaveAction;
         private bool m_EnabledLeaveAction;
         private bool m_IsListening;
+
+        /// <summary>Leave was pressed while nobody has joined: the screen should go back.</summary>
+        public event Action BackRequested;
 
         private void OnEnable()
         {
@@ -168,6 +175,14 @@ namespace CQC.Game.Menu.PlayerJoin
 
                 RemovePlayer(player);
                 return;
+            }
+
+            // Nobody owns the device. With no players at all, Leave backs out of the screen, like Cancel elsewhere.
+            if (m_PlayerDatabase.PlayerCount == 0)
+            {
+                BackRequested?.Invoke();
+                if (backWhenEmpty != null)
+                    backWhenEmpty.TryTrigger();
             }
         }
 

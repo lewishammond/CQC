@@ -143,8 +143,16 @@ namespace CQC.Game.Menu.PlaylistMenu
             }
 
             var es = EventSystem.current;
-            if (es != null && es.currentSelectedGameObject == null && GamepadNavigated())
-                SelectFirstKey();
+            if (es != null && es.currentSelectedGameObject == null) {
+                // Typing cleared focus, so no key is there to take Cancel (B); back out here like Escape does.
+                var gamepad = Gamepad.current;
+                if (gamepad != null && gamepad.buttonEast.wasPressedThisFrame) {
+                    Finish(TextInputResult.Cancelled);
+                    return;
+                }
+                if (GamepadNavigated())
+                    SelectFirstKey();
+            }
 
             RefreshField();
         }

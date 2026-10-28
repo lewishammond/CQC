@@ -1,6 +1,7 @@
 using System;
 using CQC.Game.UI.Palette;
 using TMPro;
+using CQC.Game.Menu.GameModeSelect;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -88,6 +89,12 @@ namespace CQC.Game.Menu.BotSetup
             base.Awake();
             // Colours are driven per state here; Selectable's own tint would multiply on top.
             transition = Transition.None;
+            // The detail line carries the difficulty arrows; clicking either side of it steps, like Left/Right.
+            if (detail != null && Application.isPlaying)
+                detail.gameObject.AddComponent<ValueClickStepper>().Stepped += direction => {
+                    if (IsActive() && IsInteractable())
+                        Stepped?.Invoke(this, direction);
+                };
         }
 
         protected override void DoStateTransition(SelectionState state, bool instant)

@@ -125,6 +125,20 @@ was picked from a contact sheet over a bar plate, ship-side arcs and a hybrid.
   restored shield and a full weapon sweep a white flash along the row. Rows tick in on spawn and respawn once the HUD is
   visible.
 
+### Menu input and hint bars (user request: consistency pass)
+- **Back everywhere:** every screen that can go back handles Cancel (B / Esc) and shows `[Input:UI/Cancel] Back`.
+  Show the hint only while Back actually goes somewhere (e.g. Game Mode Select only with a playlist; Join only while
+  nobody has joined). Playlist's Back returns to Map Select and undoes the last add.
+- **One device's glyphs:** shared-screen hints use `EventSystemGlyphText` or `GenericInputGlyphText` with Follow Last
+  Used Device, both driven by `LastUsedInputDevice`. Never list "Enter / A". The exception is an invitation any device
+  can answer before it's in use, like Join's "Press [input] to join".
+- **Hints match the input:** value changes and map browsing step on left/right navigation (stick, D-pad, arrows, A/D),
+  hinted as `[Input:UI/Navigate:left,right]`. Don't hint `UI/Previous`/`UI/Next` for them.
+- **Mouse parity:** every actionable hint gets a `PromptClick`, and "◀ value ▶" labels get a `ValueClickStepper`.
+  Per-player screens (Join, name entry) stay device-owned.
+- **Focus never dies:** each menu screen restores a selection when it's null (after a background click), so a pad or
+  keyboard always works.
+
 ## 7. Building it
 - **Tunables:** every timing, size and strength lives on a per-feature juice ScriptableObject in `Assets/Data/<Feature>/`
   (model: `MatchIntroJuice`). Nothing is hard-coded.

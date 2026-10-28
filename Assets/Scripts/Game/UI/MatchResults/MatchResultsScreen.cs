@@ -34,8 +34,6 @@ namespace CQC.Game.UI.MatchResults
         private InputGlyphCatalog glyphCatalog;
         [SerializeField, Tooltip("The prompt in the bottom bar. [input] becomes the button's glyphs.")]
         private LocalizedString skipPromptText = new();
-        [SerializeField, Tooltip("Which controls the prompt shows glyphs for.")]
-        private InputGlyphSet skipGlyphSets = InputGlyphSet.KeyboardMouse | InputGlyphSet.Xbox;
 
         [Header("Audio")]
         [SerializeField] private AudioSource audioSource;
@@ -171,7 +169,7 @@ namespace CQC.Game.UI.MatchResults
             {
                 var prompt = m_Overlay.BuildSkipPrompt();
                 prompt.gameObject.AddComponent<GenericInputGlyphText>()
-                    .Configure(prompt, glyphCatalog, skipPromptText, skipAction, skipGlyphSets);
+                    .Configure(prompt, glyphCatalog, skipPromptText, skipAction, InputGlyphSet.None, followLastUsed: true);
             }
 
             var action = skipAction != null ? skipAction.action : null;

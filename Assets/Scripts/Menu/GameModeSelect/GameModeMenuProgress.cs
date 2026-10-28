@@ -15,9 +15,13 @@ namespace CQC.Game.Menu.GameModeSelect
         [SerializeField, Tooltip("Where to go once a mode is chosen.")] private SceneTransitionTrigger next;
         [SerializeField, Tooltip("Where Cancel goes while the playlist has entries. Optional.")]
         private SceneTransitionTrigger backToPlaylist;
+        [SerializeField, Tooltip("Back hint; shown only while Cancel goes somewhere. Optional.")]
+        private GameObject backHint;
 
         private void OnEnable()
         {
+            if (backHint != null)
+                backHint.SetActive(backToPlaylist != null && GameStartupInfo.HasPlaylist);
             if (populator != null) {
                 populator.GameModeSubmitted += OnGameModeSubmitted;
                 populator.Cancelled += OnCancelled;

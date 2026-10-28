@@ -135,7 +135,10 @@ namespace CQC.Game.Menu.GameModeSelect
             }
         }
 
-        private void OnEditRules(InputAction.CallbackContext _)
+        private void OnEditRules(InputAction.CallbackContext _) => ToggleRules();
+
+        /// <summary>Opens the dialog for the highlighted mode, or closes it without saving; UI/EditRules or its hint.</summary>
+        public void ToggleRules()
         {
             if (Busy)
                 return;
@@ -145,7 +148,10 @@ namespace CQC.Game.Menu.GameModeSelect
                 Open(FocusedModeButton());
         }
 
-        private void OnReset(InputAction.CallbackContext _)
+        private void OnReset(InputAction.CallbackContext _) => ResetRules();
+
+        /// <summary>Puts the open dialog's settings back to the defaults; UI/ResetRules or its hint.</summary>
+        public void ResetRules()
         {
             if (!Busy && IsOpen)
                 ResetToDefaults();
@@ -284,10 +290,14 @@ namespace CQC.Game.Menu.GameModeSelect
             };
             // Left/Right come through UI navigation (stick, D-pad, arrows, A/D). The D-pad and arrows also drive
             // UI/Previous and UI/Next, so only navigation steps values: listening to both would step twice.
-            row.gameObject.AddComponent<RuleRowStepper>().Stepped += direction => {
+            System.Action<int> step = direction => {
                 if (!Busy)
                     Step(index, direction);
             };
+            row.gameObject.AddComponent<RuleRowStepper>().Stepped += step;
+            // The mouse steps by clicking either side of the value's arrows.
+            if (m_Values.TryGetValue(row, out var valueText))
+                valueText.gameObject.AddComponent<ValueClickStepper>().Stepped += step;
             return row;
         }
 

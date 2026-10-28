@@ -61,8 +61,6 @@ namespace CQC.Game.Menu.MapSelect
         [SerializeField, Tooltip("Where Cancel goes.")] private SceneTransitionTrigger back;
 
         [Header("Input")]
-        [SerializeField, Tooltip("UI/Previous: steps to the previous map.")] private InputActionReference previousMap;
-        [SerializeField, Tooltip("UI/Next: steps to the next map.")] private InputActionReference nextMap;
         [SerializeField, Tooltip("UI/PreviousTab: cycles to the previous variant.")] private InputActionReference previousVariant;
         [SerializeField, Tooltip("UI/NextTab: cycles to the next variant.")] private InputActionReference nextVariant;
 
@@ -148,8 +146,6 @@ namespace CQC.Game.Menu.MapSelect
                 strip.Clicked += Jump;
             if (details != null)
                 details.VariantClicked += SelectVariant;
-            Bind(previousMap, OnPreviousMap);
-            Bind(nextMap, OnNextMap);
             Bind(previousVariant, OnPreviousVariant);
             Bind(nextVariant, OnNextVariant);
         }
@@ -165,8 +161,6 @@ namespace CQC.Game.Menu.MapSelect
                 strip.Clicked -= Jump;
             if (details != null)
                 details.VariantClicked -= SelectVariant;
-            Unbind(previousMap, OnPreviousMap);
-            Unbind(nextMap, OnNextMap);
             Unbind(previousVariant, OnPreviousVariant);
             Unbind(nextVariant, OnNextVariant);
         }
@@ -201,18 +195,8 @@ namespace CQC.Game.Menu.MapSelect
             Refresh(direction, true);
         }
 
-        private void OnPreviousMap(InputAction.CallbackContext _) => StepCarousel(-1);
-        private void OnNextMap(InputAction.CallbackContext _) => StepCarousel(1);
         private void OnPreviousVariant(InputAction.CallbackContext _) => CycleVariant(-1);
         private void OnNextVariant(InputAction.CallbackContext _) => CycleVariant(1);
-
-        // Through the carousel so stepping only happens while it is the focused, interactable target.
-        private void StepCarousel(int direction)
-        {
-            if (carousel != null && EventSystem.current != null
-                && EventSystem.current.currentSelectedGameObject == carousel.gameObject)
-                carousel.Step(direction);
-        }
 
         private void CycleVariant(int direction)
         {

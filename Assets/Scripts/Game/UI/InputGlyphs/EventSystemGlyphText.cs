@@ -10,7 +10,7 @@ namespace CQC.Game.UI.InputGlyphs
 {
     /// <summary>
     /// <see cref="PlayerInputGlyphText"/> for a single-player <see cref="EventSystem"/>: resolves tokens against the
-    /// <see cref="InputSystemUIInputModule"/>'s actions, using the glyph set of the device that last drove those actions.
+    /// <see cref="InputSystemUIInputModule"/>'s actions, using the glyph set of the last-used device (<see cref="LastUsedInputDevice"/>).
     /// </summary>
     [ExecuteAlways, DisallowMultipleComponent]
     public sealed class EventSystemGlyphText : MonoBehaviour
@@ -24,7 +24,6 @@ namespace CQC.Game.UI.InputGlyphs
         [SerializeField, SingleGlyphSet] private InputGlyphSet previewControllerType;
 
         private InputActionAsset actions;
-        private InputGlyphSet currentSet = InputGlyphSet.None;
 
         /// <summary>The text with its [Input:Map/Action] tokens; setting it re-renders the glyphs.</summary>
         /// <remarks>Setting it overrides the table entry; callers pass text they resolved from a table themselves.</remarks>
@@ -46,8 +45,7 @@ namespace CQC.Game.UI.InputGlyphs
         {
             ControlGlyphs.ControlsChanged += Refresh;
             LocaleEvents.Changed += Refresh;
-            InputSystem.onActionChange += OnActionChange;
-            currentSet = GetMostRecentGlyphSet();
+            LastUsedInputDevice.Changed += Refresh;
             Refresh();
         }
 
@@ -55,7 +53,7 @@ namespace CQC.Game.UI.InputGlyphs
         {
             ControlGlyphs.ControlsChanged -= Refresh;
             LocaleEvents.Changed -= Refresh;
-            InputSystem.onActionChange -= OnActionChange;
+            LastUsedInputDevice.Changed -= Refresh;
         }
 
         private void OnValidate() => Refresh();
@@ -94,42 +92,7 @@ namespace CQC.Game.UI.InputGlyphs
             if (!Application.isPlaying && previewControllerType != InputGlyphSet.None)
                 return previewControllerType;
 
-            return currentSet != InputGlyphSet.None ? currentSet : InputGlyphSet.KeyboardMouse;
-        }
-
-        private void OnActionChange(object obj, InputActionChange change)
-        {
-            if (change != InputActionChange.ActionPerformed || obj is not InputAction action
-                || actions == null || action.actionMap?.asset != actions)
-            {
-                return;
-            }
-
-            InputDevice device = action.activeControl?.device;
-            if (device == null)
-                return;
-
-            InputGlyphSet set = PlayerInputGlyphResolver.GetGlyphSet(device);
-            if (set == currentSet)
-                return;
-
-            currentSet = set;
-            Refresh();
-        }
-
-        private static InputGlyphSet GetMostRecentGlyphSet()
-        {
-            InputDevice latest = null;
-            foreach (InputDevice device in InputSystem.devices)
-            {
-                if (device is not (Keyboard or Mouse or Gamepad))
-                    continue;
-
-                if (latest == null || device.lastUpdateTime > latest.lastUpdateTime)
-                    latest = device;
-            }
-
-            return latest == null ? InputGlyphSet.None : PlayerInputGlyphResolver.GetGlyphSet(latest);
+            return Application.isPlaying ? LastUsedInputDevice.Current : InputGlyphSet.KeyboardMouse;
         }
     }
 }

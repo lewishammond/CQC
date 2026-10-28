@@ -20,6 +20,8 @@ namespace CQC.Game.UI.InputGlyphs
         [SerializeField] private string separator = " / ";
         [Tooltip("List every binding of each controller type (\"[A] or [B]\"). When off, only the first binding per type is shown.")]
         [SerializeField] private bool showAllBindingsPerType = true;
+        [Tooltip("Show only the last-used device's glyphs instead of the Glyph Sets list. For prompts any device can answer.")]
+        [SerializeField] private bool followLastUsedDevice;
 
         private readonly List<string> paths = new();
 
@@ -27,6 +29,7 @@ namespace CQC.Game.UI.InputGlyphs
         {
             ControlGlyphs.ControlsChanged += Refresh;
             LocaleEvents.Changed += Refresh;
+            LastUsedInputDevice.Changed += Refresh;
             Refresh();
         }
 
@@ -34,17 +37,19 @@ namespace CQC.Game.UI.InputGlyphs
         {
             ControlGlyphs.ControlsChanged -= Refresh;
             LocaleEvents.Changed -= Refresh;
+            LastUsedInputDevice.Changed -= Refresh;
         }
 
         /// <summary>Sets everything up from code, for UI built at runtime, and refreshes.</summary>
         public void Configure(TMP_Text targetText, InputGlyphCatalog glyphCatalog, LocalizedString template,
-            InputActionReference inputAction, InputGlyphSet sets)
+            InputActionReference inputAction, InputGlyphSet sets, bool followLastUsed = false)
         {
             text = targetText;
             catalog = glyphCatalog;
             templateText = template ?? new LocalizedString();
             action = inputAction;
             glyphSets = sets;
+            followLastUsedDevice = followLastUsed;
             Refresh();
         }
 
@@ -66,6 +71,10 @@ namespace CQC.Game.UI.InputGlyphs
             }
 
             InputGlyphSet sets = ControlGlyphs.TryGetOverride(out InputGlyphSet forced) ? forced : glyphSets;
+            if (followLastUsedDevice && Application.isPlaying)
+            {
+                sets = LastUsedInputDevice.Current;
+            }
             StringBuilder tags = new();
             TMP_SpriteAsset spriteAsset = null;
             foreach (InputGlyphSet glyphSet in InputGlyphSets.Enumerate(sets))

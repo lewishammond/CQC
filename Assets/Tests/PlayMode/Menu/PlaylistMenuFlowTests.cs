@@ -19,6 +19,7 @@ namespace CQC.Game.Menu.PlaylistMenu.Tests
     {
         private const string PlaylistScene = "PlaylistMenu";
         private const string GameModeSelectScene = "GameModeSelect";
+        private const string MapSelectScene = "MapSelect";
         private const string ModePath = "Assets/Data/GameModes/Deathmatch.asset";
 
         private Gamepad m_Gamepad;
@@ -47,14 +48,14 @@ namespace CQC.Game.Menu.PlaylistMenu.Tests
         }
 
         [UnityTest]
-        public IEnumerator Cancel_LeavesPlaylistUnchanged()
+        public IEnumerator Cancel_UndoesLastAdd_AndReturnsToMapSelect()
         {
             yield return OpenPlaylistMenu();
             yield return Tap(m_Gamepad.buttonEast);
 
-            Assert.That(GameStartupInfo.Playlist.Count, Is.EqualTo(3));
-            Assert.That(SceneTransitioner.IsTransitioning, Is.False);
-            Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo(PlaylistScene));
+            Assert.That(GameStartupInfo.Playlist.Count, Is.EqualTo(2));
+            Assert.That(GameStartupInfo.GameMode, Is.Not.Null);
+            yield return WaitForScene(MapSelectScene);
         }
 
         [UnityTest]

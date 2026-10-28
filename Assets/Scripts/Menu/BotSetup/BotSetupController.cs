@@ -264,11 +264,16 @@ namespace CQC.Game.Menu.BotSetup
             };
             // Left/Right come through UI navigation (stick, D-pad, arrows, A/D). The D-pad and arrows also drive
             // UI/Previous and UI/Next, so only navigation steps values: listening to both would step twice.
-            if (step != null)
-                row.gameObject.AddComponent<BotSetupStepper>().Stepped += direction => {
+            if (step != null) {
+                System.Action<int> stepUnlessBusy = direction => {
                     if (!Busy)
                         step(direction);
                 };
+                row.gameObject.AddComponent<BotSetupStepper>().Stepped += stepUnlessBusy;
+                // The mouse steps by clicking either side of the value's arrows.
+                if (m_Values.TryGetValue(row, out var valueText))
+                    valueText.gameObject.AddComponent<ValueClickStepper>().Stepped += stepUnlessBusy;
+            }
             return row;
         }
 
@@ -328,8 +333,10 @@ namespace CQC.Game.Menu.BotSetup
             Refresh();
         }
 
-        // RB toggles between the menu rows and the roster's bot slots.
-        private void OnEditRoster(InputAction.CallbackContext _)
+        private void OnEditRoster(InputAction.CallbackContext _) => ToggleRoster();
+
+        /// <summary>Moves between the menu rows and the roster's bot slots; RB or the roster hint.</summary>
+        public void ToggleRoster()
         {
             if (Busy)
                 return;

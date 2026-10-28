@@ -280,19 +280,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 189805809665
-    m_Localized: <size=125%>[Input:UI/Previous]</size><size=125%>[Input:UI/Next]</size> Add / Remove Bots
+    m_Localized: <size=125%>[Input:UI/Navigate:left,right]</size> Add / Remove Bots
     m_Metadata:
       m_Items: []
   - m_Id: 189805809666
-    m_Localized: <size=125%>[Input:UI/Previous]</size><size=125%>[Input:UI/Next]</size> Bot Difficulty
+    m_Localized: <size=125%>[Input:UI/Navigate:left,right]</size> Bot Difficulty
     m_Metadata:
       m_Items: []
   - m_Id: 189805809667
-    m_Localized: <size=125%>[Input:UI/Previous]</size><size=125%>[Input:UI/Next]</size> Change
+    m_Localized: <size=125%>[Input:UI/Navigate:left,right]</size> Change
     m_Metadata:
       m_Items: []
   - m_Id: 189805809668
-    m_Localized: <size=125%>[Input:UI/Previous]</size><size=125%>[Input:UI/Next]</size> Toggle
+    m_Localized: <size=125%>[Input:UI/Navigate:left,right]</size> Toggle
     m_Metadata:
       m_Items: []
   - m_Id: 189805809669

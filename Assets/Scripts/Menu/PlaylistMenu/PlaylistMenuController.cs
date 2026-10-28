@@ -67,6 +67,8 @@ namespace CQC.Game.Menu.PlaylistMenu
         [SerializeField, Tooltip("Player join; where Submit goes.")] private SceneTransitionTrigger start;
         [SerializeField, Tooltip("Game Mode Select; where Add More, and removing the last entry, go.")]
         private SceneTransitionTrigger gameModeSelect;
+        [SerializeField, Tooltip("Map Select; where Cancel goes, taking back the entry added last.")]
+        private SceneTransitionTrigger back;
 
         [Header("Input")]
         [SerializeField, Tooltip("UI/AddMore")] private InputActionReference addMoreAction;
@@ -143,6 +145,7 @@ namespace CQC.Game.Menu.PlaylistMenu
                 var row = Instantiate(rowPrefab, rowParent);
                 row.Focused += OnRowFocused;
                 row.Submitted += OnRowSubmitted;
+                row.Cancelled += OnRowCancelled;
                 m_Rows.Add(row);
             }
             for (int i = 0; i < m_Rows.Count; i++) {
@@ -258,7 +261,34 @@ namespace CQC.Game.Menu.PlaylistMenu
                 StartPlaylist();
         }
 
-        private void StartPlaylist()
+        private void OnRowCancelled(GameModeSelectButton _) => Back();
+
+        /// <summary>Back to Map Select, undoing the last add so the player can pick that match again.</summary>
+        public void Back()
+        {
+            if (Busy || back == null || m_Playlist.IsEmpty)
+                return;
+            UndoLastAdd(m_Playlist);
+            back.TryTrigger();
+        }
+
+        /// <summary>
+        /// Removes the last entry and makes its mode and map the current choice, so Map Select opens where it was
+        /// picked. Returns the removed entry, or null when the playlist is empty.
+        /// </summary>
+        public static PlaylistEntry UndoLastAdd(Playlist playlist)
+        {
+            if (playlist == null || playlist.IsEmpty)
+                return null;
+            var entry = playlist[playlist.Count - 1];
+            playlist.RemoveLast();
+            GameStartupInfo.SetGameMode(entry.Mode);
+            GameStartupInfo.SetMap(entry.Variant);
+            return entry;
+        }
+
+        /// <summary>Starts the playlist; Submit on a row, or the Start hint.</summary>
+        public void StartPlaylist()
         {
             if (Busy || m_Playlist.IsEmpty || start == null)
                 return;
@@ -266,7 +296,10 @@ namespace CQC.Game.Menu.PlaylistMenu
             start.TryTrigger();
         }
 
-        private void OnAddMore(InputAction.CallbackContext _)
+        private void OnAddMore(InputAction.CallbackContext _) => AddMore();
+
+        /// <summary>Back to Game Mode Select to add another match.</summary>
+        public void AddMore()
         {
             if (Busy || gameModeSelect == null)
                 return;
@@ -274,7 +307,10 @@ namespace CQC.Game.Menu.PlaylistMenu
             gameModeSelect.TryTrigger();
         }
 
-        private void OnRemove(InputAction.CallbackContext _)
+        private void OnRemove(InputAction.CallbackContext _) => RemoveSelected();
+
+        /// <summary>Removes the highlighted entry.</summary>
+        public void RemoveSelected()
         {
             if (Busy)
                 return;
@@ -299,7 +335,10 @@ namespace CQC.Game.Menu.PlaylistMenu
             m_Playlist.RemoveAt(index);
         }
 
-        private void OnSave(InputAction.CallbackContext context)
+        private void OnSave(InputAction.CallbackContext context) => Save();
+
+        /// <summary>Names (when unsaved) and saves the playlist.</summary>
+        public void Save()
         {
             if (Busy || m_Playlist.IsEmpty)
                 return;

@@ -365,7 +365,6 @@ MonoBehaviour:
   text: {fileID: 70921886}
   eventSystem: {fileID: 1568830139}
   catalog: {fileID: 11400000, guid: ca4c02d05bc87084e91079a0068f05f0, type: 2}
-  template: '[Input:UI/PreviousTab]'
   templateText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -1053,7 +1052,6 @@ MonoBehaviour:
   text: {fileID: 165675448}
   eventSystem: {fileID: 1568830139}
   catalog: {fileID: 11400000, guid: ca4c02d05bc87084e91079a0068f05f0, type: 2}
-  template: '[Input:UI/NextTab]'
   templateText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2752,7 +2750,6 @@ MonoBehaviour:
   text: {fileID: 827985709}
   eventSystem: {fileID: 1568830139}
   catalog: {fileID: 11400000, guid: ca4c02d05bc87084e91079a0068f05f0, type: 2}
-  template: <size=125%>[Input:UI/Navigate:left,right]</size> Browse
   templateText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -2913,6 +2910,7 @@ GameObject:
   - component: {fileID: 867938997}
   - component: {fileID: 867938996}
   - component: {fileID: 867938995}
+  - component: {fileID: 867938998}
   m_Layer: 5
   m_Name: SelectHint
   m_TagString: Untagged
@@ -2955,7 +2953,6 @@ MonoBehaviour:
   text: {fileID: 867938996}
   eventSystem: {fileID: 1568830139}
   catalog: {fileID: 11400000, guid: ca4c02d05bc87084e91079a0068f05f0, type: 2}
-  template: <size=125%>[Input:UI/Submit]</size> Select
   templateText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -3070,6 +3067,23 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 867938993}
   m_CullTransparentMesh: 1
+--- !u!114 &867938998
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 867938993}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6beadc55f22a1a4d93ec4845cf918e5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.UI.InputGlyphs::CQC.Game.UI.InputGlyphs.PromptClick
+  target: 0
+  onClick:
+    m_PersistentCalls:
+      m_Calls: []
+  hoverColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &872712769
 GameObject:
   m_ObjectHideFlags: 0
@@ -3573,7 +3587,6 @@ MonoBehaviour:
   carousel: {fileID: 863842858}
   backdrop: {fileID: 394287845}
   strip: {fileID: 76407255}
-  counterFormat: '{0} / {1}'
   counterFormatText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -3585,7 +3598,6 @@ MonoBehaviour:
     m_LocalVariables: []
   details: {fileID: 1991599787}
   modeName: {fileID: 318682087}
-  modeNameFormat: "{0}  \u203A  Select Map"
   modeNameFormatText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -3599,7 +3611,6 @@ MonoBehaviour:
   randomThemeColor: {r: 0.30980393, g: 0.654902, b: 0.72156864, a: 1}
   emptyState: {fileID: 1328309254}
   offerRandom: 1
-  randomThumbnailName: Random
   randomThumbnailNameText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -3612,7 +3623,6 @@ MonoBehaviour:
   randomPreview: {fileID: 0}
   lockedOverlay: {fileID: 202926488}
   lockedMessage: {fileID: 1974989869}
-  lockedText: Only in Full Game
   lockedTextText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -3622,7 +3632,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  demoOnlyText: Only in Demo
   demoOnlyTextText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -3632,7 +3641,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  unreleasedText: Coming Soon
   unreleasedTextText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -3645,8 +3653,6 @@ MonoBehaviour:
   selectPrompt: {fileID: 867938993}
   next: {fileID: 2066311399}
   back: {fileID: 1157510590}
-  previousMap: {fileID: -5793057860226282507, guid: 9493d8923cd790d49b16cd8c9e043744, type: 3}
-  nextMap: {fileID: -4811318650674343748, guid: 9493d8923cd790d49b16cd8c9e043744, type: 3}
   previousVariant: {fileID: -728301276797384747, guid: 9493d8923cd790d49b16cd8c9e043744, type: 3}
   nextVariant: {fileID: -1273359597876174322, guid: 9493d8923cd790d49b16cd8c9e043744, type: 3}
   previewMode: {fileID: 11400000, guid: ea86915ef498c4549bdf4d4c33f327a5, type: 2}
@@ -4765,6 +4771,7 @@ GameObject:
   - component: {fileID: 1909584426}
   - component: {fileID: 1909584425}
   - component: {fileID: 1909584424}
+  - component: {fileID: 1909584427}
   m_Layer: 5
   m_Name: BackHint
   m_TagString: Untagged
@@ -4807,7 +4814,6 @@ MonoBehaviour:
   text: {fileID: 1909584425}
   eventSystem: {fileID: 1568830139}
   catalog: {fileID: 11400000, guid: ca4c02d05bc87084e91079a0068f05f0, type: 2}
-  template: <size=125%>[Input:UI/Cancel]</size> Back
   templateText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -4922,6 +4928,23 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1909584422}
   m_CullTransparentMesh: 1
+--- !u!114 &1909584427
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1909584422}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a6beadc55f22a1a4d93ec4845cf918e5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.UI.InputGlyphs::CQC.Game.UI.InputGlyphs.PromptClick
+  target: 1
+  onClick:
+    m_PersistentCalls:
+      m_Calls: []
+  hoverColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &1912210736
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5302,7 +5325,6 @@ MonoBehaviour:
   description: {fileID: 590275232}
   chipRow: {fileID: 826761274}
   chipTemplate: {fileID: 130452688}
-  playersFormat: "{0}\u2013{1} Players"
   playersFormatText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -5312,7 +5334,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  exactPlayersFormat: '{0} Players'
   exactPlayersFormatText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -5322,10 +5343,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  sizeNames:
-  - Small
-  - Medium
-  - Large
   sizeNamesText:
   - m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -5354,7 +5371,6 @@ MonoBehaviour:
   variantRow: {fileID: 94887059}
   tabParent: {fileID: 94887060}
   tabTemplate: {fileID: 270979370}
-  randomTitle: Random
   randomTitleText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1
@@ -5364,7 +5380,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  randomDescription: Any of the {0} maps, picked when the match starts.
   randomDescriptionText:
     m_TableReference:
       m_TableCollectionName: GUID:5bc5a82956f359a42afd9a4ed1c901b1

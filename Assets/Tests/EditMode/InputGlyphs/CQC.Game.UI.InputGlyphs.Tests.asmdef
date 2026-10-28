@@ -3,7 +3,8 @@
   "references": [
     "CQC.Game.UI.InputGlyphs",
     "Unity.TextMeshPro",
-    "Unity.InputSystem"
+    "Unity.InputSystem",
+    "Unity.InputSystem.TestFramework"
   ],
   "includePlatforms": [
     "Editor"

@@ -36,7 +36,7 @@ namespace CQC.Game.Menu.MapSelect
 
         private Coroutine m_SubmitFlash;
 
-        /// <summary>Steps to the previous (-1) or next (+1) map. Driven by the UI/Previous and UI/Next actions.</summary>
+        /// <summary>Steps to the previous (-1) or next (+1) map. Driven by left/right navigation and the mouse wheel.</summary>
         public void Step(int direction)
         {
             if (direction != 0 && IsActive() && IsInteractable())
@@ -45,8 +45,9 @@ namespace CQC.Game.Menu.MapSelect
 
         public override void OnMove(AxisEventData eventData)
         {
-            // Maps are browsed with UI/Previous and UI/Next; horizontal navigation just keeps focus here.
+            // Left/right browses maps (stick, D-pad, arrows, A/D), the same as stepping values on the other menus.
             if (eventData.moveDir is MoveDirection.Left or MoveDirection.Right) {
+                Step(eventData.moveDir == MoveDirection.Right ? 1 : -1);
                 eventData.Use();
                 return;
             }

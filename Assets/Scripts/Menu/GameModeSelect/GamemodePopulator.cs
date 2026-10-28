@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Threading;
 using CQC.Game.GameModes;
 using CQC.Game.Loading;
+using CQC.Game.Menu.Transitions;
 using CQC.Game.Playlists;
 using UnityEngine;
 using UnityEngine.Events;
@@ -16,6 +17,7 @@ namespace CQC.Game.Menu.GameModeSelect
         [SerializeField] private GameObject buttonPrefab;
         [SerializeField] private Transform Transform;
         [SerializeField, Tooltip("Shows the highlighted mode. Optional.")] private GameModeDetailsPanel details;
+        [SerializeField, Tooltip("Owns focus while open, so the list doesn't take it back. Optional.")] private GameModeRulesDialog rulesDialog;
         [SerializeField, Tooltip("Raised when an unlocked mode is submitted (gamepad South, Enter or click).")]
         private UnityEvent<GameModeDescription> onGameModeSubmitted = new();
 
@@ -28,6 +30,7 @@ namespace CQC.Game.Menu.GameModeSelect
         private readonly List<GameModeDescription> m_SortedModes = new();
         private readonly List<GameModeSelectButton> m_Buttons = new();
         private CancellationTokenSource m_Cts;
+        private GameModeSelectButton m_Focused;
 
         private void OnEnable()
         {
@@ -48,6 +51,24 @@ namespace CQC.Game.Menu.GameModeSelect
                     Destroy(button.gameObject);
             }
             m_Buttons.Clear();
+            m_Focused = null;
+        }
+
+        // Keeps gamepad/keyboard working after a click on empty space clears the selection, and picks up input that
+        // arrives before the list first selects.
+        private void Update()
+        {
+            var es = EventSystem.current;
+            if (m_Buttons.Count == 0 || SceneTransitioner.IsTransitioning || (rulesDialog != null && rulesDialog.IsOpen)
+                || es == null || !es.isActiveAndEnabled || es.currentSelectedGameObject != null)
+            {
+                return;
+            }
+
+            if (m_Focused != null && m_Focused.gameObject.activeInHierarchy)
+                es.SetSelectedGameObject(m_Focused.gameObject);
+            else
+                SelectFirstAvailable();
         }
 
         // One batched InstantiateAsync spreads the cost over frames; Result is in spawn order, so it matches the sorted modes.
@@ -89,6 +110,7 @@ namespace CQC.Game.Menu.GameModeSelect
 
         private void OnButtonFocused(GameModeSelectButton button)
         {
+            m_Focused = button;
             if (details != null)
                 details.Show(button.GameMode);
         }

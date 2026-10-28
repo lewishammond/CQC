@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using CQC.Game.GameModes;
 using CQC.Game.Maps;
+using CQC.Game.Menu.PlaylistMenu;
 using Game.Player;
 using NUnit.Framework;
 using UnityEditor;
@@ -67,6 +68,41 @@ namespace CQC.Game.Loading.Tests
             Assert.That(loadingParams.Map, Is.SameAs(m_Variant));
             Assert.That(loadingParams.Playlist, Is.SameAs(GameStartupInfo.Playlist));
             Assert.That(loadingParams.PlaylistIndex, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void PlaylistBack_UndoesTheLastAddAndRestoresItsChoice()
+        {
+            GameStartupInfo.Playlist.Add(m_ModeA, m_Map, m_Variant);
+            GameStartupInfo.Playlist.Add(m_ModeB, m_Map, m_Variant);
+
+            var removed = PlaylistMenuController.UndoLastAdd(GameStartupInfo.Playlist);
+
+            Assert.That(removed.Mode, Is.SameAs(m_ModeB));
+            Assert.That(GameStartupInfo.Playlist.Count, Is.EqualTo(1));
+            Assert.That(GameStartupInfo.Playlist[0].Mode, Is.SameAs(m_ModeA));
+            Assert.That(GameStartupInfo.GameMode, Is.SameAs(m_ModeB));
+            Assert.That(GameStartupInfo.Map, Is.SameAs(m_Variant));
+        }
+
+        [Test]
+        public void PlaylistBack_OnARandomEntry_ClearsTheMap()
+        {
+            GameStartupInfo.SetMap(m_Variant);
+            GameStartupInfo.Playlist.Add(m_ModeA, null, null);
+
+            PlaylistMenuController.UndoLastAdd(GameStartupInfo.Playlist);
+
+            Assert.That(GameStartupInfo.Playlist.IsEmpty, Is.True);
+            Assert.That(GameStartupInfo.GameMode, Is.SameAs(m_ModeA));
+            Assert.That(GameStartupInfo.Map, Is.Null);
+        }
+
+        [Test]
+        public void PlaylistBack_OnAnEmptyPlaylist_DoesNothing()
+        {
+            Assert.That(PlaylistMenuController.UndoLastAdd(GameStartupInfo.Playlist), Is.Null);
+            Assert.That(GameStartupInfo.GameMode, Is.Null);
         }
 
         [Test]

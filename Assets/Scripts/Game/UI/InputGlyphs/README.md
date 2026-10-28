@@ -36,7 +36,7 @@ Use these when the UI belongs to a particular player:
 
 - `MultiplayerEventSystemGlyphText`: same as `PlayerInputGlyphText`, but assign that player's **Multiplayer Event System** instead. The `PlayerInput` is found from its **Player Root** and re-resolved on refresh, so it works when the root is assigned after a player joins.
 
-- `EventSystemGlyphText`: for single-player UI driven by a regular `EventSystem` + `InputSystemUIInputModule` (no `PlayerInput`). Assign **Text**, **Catalog**, and a template; **Event System** is optional (defaults to `EventSystem.current`). Tokens resolve against the input module's actions asset, and glyphs follow whichever device last performed one of those actions (keyboard/mouse or gamepad type).
+- `EventSystemGlyphText`: for single-player UI driven by a regular `EventSystem` + `InputSystemUIInputModule` (no `PlayerInput`). Assign **Text**, **Catalog**, and a template; **Event System** is optional (defaults to `EventSystem.current`). Tokens resolve against the input module's actions asset, and glyphs follow `LastUsedInputDevice`: the device that last performed any input action, in any asset (pointer movement alone doesn't count).
 
 - `PlayerInputGlyphImage`: assign an **Image**, **Player Input**, **Catalog**, and an **Input Action Reference**. It displays only the icon for that player's current bound control.
 
@@ -44,7 +44,8 @@ Use these when the UI belongs to a particular player:
 
 Use these when no player has joined yet, or when advertising compatible controls:
 
-- `GenericInputGlyphText`: assign a TMP text, catalog, action reference, and the **Glyph Sets** flags to advertise, such as Keyboard & Mouse, Xbox, and PlayStation. It replaces `[input]` in its template with the matching tag sequence.
+- `GenericInputGlyphText`: assign a TMP text, catalog, action reference, and the **Glyph Sets** flags to advertise, such as Keyboard & Mouse, Xbox, and PlayStation. It replaces `[input]` in its template with the matching tag sequence. Tick **Follow Last Used Device** (or pass `followLastUsed` to `Configure`) to show only the last-used device's glyph instead, for prompts any device can answer, such as the results screen's Skip.
+- `PromptClick`: put it on a hint's TMP text to make the prompt clickable. **Submit Focused** / **Cancel Focused** send that event to the focused control; **Event** calls its UnityEvent. Focus is restored first, since the click clears it.
 
 - `GenericGlyphImage`: assigns one non-player-specific glyph to an `Image`, based on its configured glyph set and action reference.
 

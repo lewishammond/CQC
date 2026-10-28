@@ -35,6 +35,7 @@ namespace CQC.Game.Menu.PlayerJoin.Tests
             m_Actions = ScriptableObject.CreateInstance<InputActionAsset>();
             InputActionMap joinLeaveMap = m_Actions.AddActionMap("JoinLeave");
             InputAction joinAction = joinLeaveMap.AddAction("Join", InputActionType.Button, "<Keyboard>/h");
+            joinAction.AddBinding("<Gamepad>/buttonSouth");
             InputAction leaveAction = joinLeaveMap.AddAction("Leave", InputActionType.Button, "<Keyboard>/j");
             m_JoinActionReference = InputActionReference.Create(joinAction);
             m_LeaveActionReference = InputActionReference.Create(leaveAction);
@@ -106,6 +107,54 @@ namespace CQC.Game.Menu.PlayerJoin.Tests
 
             Assert.That(m_Database.PlayerCount, Is.Zero);
             Assert.That(player.InputUser.valid, Is.False);
+        }
+
+        [Test]
+        public void JoinAction_RegistersAGamepadAsTheFirstPlayer()
+        {
+            Gamepad gamepad = InputSystem.AddDevice<Gamepad>();
+            m_Devices.Add(gamepad);
+            AddKeyboard();
+            CreateJoinMonitorAndRegistrar();
+
+            Press(gamepad.buttonSouth);
+            Release(gamepad.buttonSouth);
+
+            Assert.That(m_Database.PlayerCount, Is.EqualTo(1));
+            Assert.That(m_Database.Players[0].InputUser.pairedDevices, Has.Member(gamepad));
+        }
+
+        [Test]
+        public void LeaveAction_WithNobodyJoined_RequestsBack()
+        {
+            Keyboard keyboard = AddKeyboard();
+            PlayerLeaveMonitor monitor = CreateLeaveMonitor();
+            int requests = 0;
+            monitor.BackRequested += () => requests++;
+
+            Press(keyboard, Key.J);
+            Release(keyboard);
+
+            Assert.That(requests, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void LeaveAction_WhileSomeoneHasJoined_DoesNotRequestBack()
+        {
+            Keyboard playerKeyboard = AddKeyboard();
+            Keyboard otherKeyboard = AddKeyboard();
+            RegisterPlayer(playerKeyboard);
+            PlayerLeaveMonitor monitor = CreateLeaveMonitor();
+            int requests = 0;
+            monitor.BackRequested += () => requests++;
+
+            Press(otherKeyboard, Key.J);
+            Release(otherKeyboard);
+            Press(playerKeyboard, Key.J);
+            Release(playerKeyboard);
+
+            Assert.That(requests, Is.Zero);
+            Assert.That(m_Database.PlayerCount, Is.Zero);
         }
 
         [Test]
