@@ -1,5 +1,6 @@
 using System;
 using Unity.Jobs;
+using Unity.Profiling;
 using Unity.Scripting.LifecycleManagement;
 using Unity.U2D.Physics;
 using UnityEngine;
@@ -21,6 +22,11 @@ namespace CQC.Game.Physics
 
         public static PhysicsWorld World => PhysicsWorld.defaultWorld;
 
+        [NoAutoStaticsCleanup] private static readonly ProfilerMarker s_BeforeSimulateMarker = new("PhysicsStepper2D.BeforeSimulate");
+        [NoAutoStaticsCleanup] private static readonly ProfilerMarker s_InterpolationMarker = new("PhysicsStepper2D.CaptureInterpolation");
+        [NoAutoStaticsCleanup] private static readonly ProfilerMarker s_TransformChangesMarker = new("PhysicsStepper2D.CheckTransformChanges");
+        [NoAutoStaticsCleanup] private static readonly ProfilerMarker s_AfterSimulateMarker = new("PhysicsStepper2D.AfterSimulate");
+
         public static void Step(float deltaTime)
         {
             BeginStep();
@@ -31,20 +37,27 @@ namespace CQC.Game.Physics
         {
             // Fixed-update code must see the real body poses, not this frame's interpolated drawing.
             RestoreTruePoses();
+            ScheduleFindInterpolated(World);
             ScheduleReads?.Invoke();
+            JobHandle.ScheduleBatchedJobs();
         }
 
         internal static void EndStep(float deltaTime)
         {
-            BeforeSimulate?.Invoke();
+            using (s_BeforeSimulateMarker.Auto())
+                BeforeSimulate?.Invoke();
 
             PhysicsWorld world = World;
-            CaptureInterpolationStart(world);
-            PhysicsWorld.CheckTransformChanges();
+            using (s_InterpolationMarker.Auto())
+                CaptureInterpolationStart();
+            using (s_TransformChangesMarker.Auto())
+                PhysicsWorld.CheckTransformChanges();
             world.Simulate(deltaTime);
-            CaptureInterpolationEnd();
+            using (s_InterpolationMarker.Auto())
+                CaptureInterpolationEnd();
 
-            AfterSimulate?.Invoke();
+            using (s_AfterSimulateMarker.Auto())
+                AfterSimulate?.Invoke();
 
             // Contact callbacks and AfterSimulate schedule jobs that the next fixed update in the same frame completes.
             JobHandle.ScheduleBatchedJobs();

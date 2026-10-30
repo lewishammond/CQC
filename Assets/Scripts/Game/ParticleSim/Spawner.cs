@@ -339,9 +339,6 @@ namespace CQC.Game.ParticleSim
 
         public void Play()
         {
-            if (m_ParticleCount == 0)
-                SetRenderStartColour(startColour);
-
             m_IsPlaying = true;
             m_EmittedInitialBurst = false;
             m_PlaybackTime = 0f;
@@ -376,9 +373,6 @@ namespace CQC.Game.ParticleSim
                 throw new InvalidOperationException("No particle prefab is assigned.");
 
             var count = Mathf.Max(0, spawnParams.Count);
-            if (m_ParticleCount == 0)
-                SetRenderStartColour(particleStartColour);
-
             var spawnSize = spawnParams.MinMaxSize == Vector2.zero ? Vector2.one : spawnParams.MinMaxSize;
             Emit(count, spawnParams.CenterPos, spawnParams.Shape, Mathf.Max(0f, spawnParams.Radius),
                 spawnParams.BoxSize, spawnParams.FromEdge, spawnParams.Direction, spawnParams.DirectionAngle,
@@ -397,9 +391,6 @@ namespace CQC.Game.ParticleSim
         {
             if (particlePrefab == null)
                 throw new InvalidOperationException("No particle prefab is assigned.");
-
-            if (m_ParticleCount == 0)
-                SetRenderStartColour(particleStartColour);
 
             Emit(Mathf.Max(0, count), transform.position, spawnShape, spawnRadius, spawnBoxSize, spawnFromEdge,
                 directionShape, directionAngle, coneAngle, default, speed, lifetime, size, rotation, angularVelocity,
@@ -422,9 +413,6 @@ namespace CQC.Game.ParticleSim
                 totalCount += Mathf.Max(0, bursts[i].Count);
             if (totalCount == 0)
                 return;
-
-            if (m_ParticleCount == 0)
-                SetRenderStartColour(bursts[0].StartColour);
 
             CompleteSimulation();
             EnsureParticleCapacity(m_ParticleCount + totalCount);
@@ -450,9 +438,6 @@ namespace CQC.Game.ParticleSim
                 return;
             if (particlePrefab == null)
                 throw new InvalidOperationException("No particle prefab is assigned.");
-
-            if (m_ParticleCount == 0)
-                SetRenderStartColour(particles[0].StartColour);
 
             CompleteSimulation();
             EnsureParticleCapacity(m_ParticleCount + particles.Length);
@@ -494,12 +479,6 @@ namespace CQC.Game.ParticleSim
 
                 m_ParticleCount++;
             }
-        }
-
-        private void SetRenderStartColour(Color particleStartColour)
-        {
-            EnsureRuntimeMaterial();
-            m_RuntimeParticleMaterial.SetColor("_ParticleStartColour", particleStartColour);
         }
 
         /// <summary>
@@ -802,6 +781,9 @@ namespace CQC.Game.ParticleSim
                 ? new Material(particleMaterial)
                 : new Material(shader);
             m_RuntimeParticleMaterial.name = $"{(particleMaterial != null ? particleMaterial.name : shader.name)} ({name} Runtime)";
+            // Start colour is per particle (spriteColor). A material-wide tint would recolour every
+            // burst sharing this spawner with whichever burst happened to come first.
+            m_RuntimeParticleMaterial.SetColor("_ParticleStartColour", Color.white);
             m_RuntimeParticleMaterial.hideFlags = HideFlags.HideAndDontSave;
             m_RuntimeParticleMaterial.enableInstancing = true;
             m_ColourOverLifetimeTexture = new Texture2D(k_CurveSamples, 1, TextureFormat.RGBAHalf, false, true)
@@ -1084,7 +1066,7 @@ namespace CQC.Game.ParticleSim
                 {
                     for (var i = 0; i < hits.Length; i++)
                     {
-                        if (hits[i].shape.body == IgnoredBody)
+                        if (!hits[i].shape.isValid || hits[i].shape.body == IgnoredBody)
                             continue;
                         hit = hits[i];
                         break;

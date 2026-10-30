@@ -37,8 +37,8 @@ namespace CQC.Game.PostFx
 
         public static VhsWarpSettings Default => new()
         {
-            Warp = 0.45f,
-            Curve = 1f,
+            Warp = 0.15f,
+            Curve = 0.5f,
             WarpPulse = 0f,
             WarpPulseSpeed = 0.5f,
             ColourBleed = 0.3f,

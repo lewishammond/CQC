@@ -73,6 +73,23 @@ mirrored at runtime in `Awake`) and `keyColour`.
 - Don't name art `*_Height`, `*_HeightBaked` or `*_DestructionMap` (bake outputs/helpers). PNG only.
 - Validation lists how many placed props still use placeholder art (info only).
 
+### Lighting
+- Every level holds one instance of `Assets/Prefabs/Levels/LevelLighting.prefab`: a dim Global Light 2D (ambient),
+  a far-off **Key Light** (Point, normal maps on) that gives props one shared light direction, and
+  `HeightShadowLights2D` (self-shadow + cavity). Tune lighting on that prefab so every level follows; `Game.unity`'s
+  own global light is disabled because the level supplies it.
+- `PixelHeightLit2D` treats Global lights as directionless ambient; only Point/Spot lights shade the height map.
+- Never paint lighting into prop art (copies are rotated at random, so painted highlights point every which way).
+  Placeholders are drawn unshaded.
+
+### Asteroids
+- Rock prefabs carry `AsteroidSpin` (slow, wobbling spin; per-copy seed from position, driven by the Burst
+  `AsteroidSpinSystem` before each physics step; dynamic rocks ease back to their spin after hits, static ones turn
+  kinematic).
+- Toughness lives on `DestructionObject`: `destructionMultiplier` (hole size for every hit), `minImpactSpeed` (slower
+  non-projectile hits leave no mark) and `fullImpactSpeed` (rams dig a full hole only at this speed). Projectiles
+  always dig. `PropCategoryDefaults.ApplyAsteroid` sets the asteroid defaults (0.6 / 6 / 18).
+
 ## Calling the API from an agent
 `unity command eval` wraps code in a method body: **no `using` lines**, fully qualify types. Take the editor lock
 (`Temp/unity-editor.lock`) first. Calls that bake or place many props can outlive the pipeline's 5 s reply window
@@ -105,7 +122,8 @@ Other calls: `GetProps(category?, search?)`, `FindProp(name)`, `GetLooks`, `Pref
   requires (`GameModeDescription.requiredMarkerRoles`, e.g. King of the Hill → ObjectiveZone), Addressables entry,
   stale prefab bakes, copies that are not prefab instances; placeholders are info only. `LevelValidationTests` runs it for every map.
 - New levels: File ▸ New Scene ▸ **CQC Level** (`Assets/Settings/LevelSceneTemplate.scenetemplate`, from
-  `Assets/Scenes/Levels/Templates/LevelTemplate.unity`): Level Root, arena r50, background, light, camera, 4 spawners.
+  `Assets/Scenes/Levels/Templates/LevelTemplate.unity`): Level Root, arena r50, background, `LevelLighting` prefab
+  instance, camera, 4 spawners.
   Then add a Map Variant and the Addressables "Levels" entry.
 - `GeneratePreview()` saves the map-select picture: a plain camera shot of the level's capture area
   (`LevelRoot.PreviewArea`, 16:9; set with `SetPreviewArea(centre, width)`, width 0 = frame the arena), without the

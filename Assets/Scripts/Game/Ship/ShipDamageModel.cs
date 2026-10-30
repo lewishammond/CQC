@@ -29,7 +29,10 @@ namespace CQC.Game.Ship
         };
 
         /// <summary>Whether shields soak hits from <paramref name="source"/>: weapons do, walls and rams go straight to the hull.</summary>
-        public static bool HitsShield(ImpactSource source) => source is ImpactSource.Bullet or ImpactSource.Explosion;
+        public static bool HitsShield(ImpactSource source) => IsWeapon(source);
+
+        /// <summary>Bullets and explosions, which carry their own damage and ignore the crash grace window.</summary>
+        public static bool IsWeapon(ImpactSource source) => source is ImpactSource.Bullet or ImpactSource.Explosion;
 
         /// <summary>Seconds a dented shield takes to refill from empty-but-online, after its delay; infinity without recharge.</summary>
         public static float ShieldRefillTime(ShipDamageProfile profile) =>

@@ -38,6 +38,20 @@ namespace CQC.Game.Destruction
         [ReadOnly] public Unity.Mathematics.Random random;
 
         /// <summary>
+        /// How far the hole's rim wobbles in and out, as a fraction of its radius. 0 keeps a clean circle.
+        /// </summary>
+        [ReadOnly] public float EdgeRoughness;
+
+        /// <summary>
+        /// Stretches the hole along <see cref="ElongationAxis"/> and flattens it across, keeping its area,
+        /// so a scrape reads as a gouge rather than a punched circle. 1 or less keeps it round.
+        /// </summary>
+        [ReadOnly] public float Elongation;
+
+        /// <summary>World-space unit direction the hole stretches along (the struck surface's tangent).</summary>
+        [ReadOnly] public float2 ElongationAxis;
+
+        /// <summary>
         /// Skips any pixel whose removal would split the opaque sprite into separate pieces (4-connected),
         /// so damage can notch and thin the shape but never cut part of it off.
         /// </summary>
@@ -67,10 +81,13 @@ namespace CQC.Game.Destruction
 
             float randRadiusSq = (Radius * Radius) * random.NextFloat(0.75f, 2f);
             float2 localPixelSize = SpriteBoundsSize / TextureRectSize;
+            float roughness = math.max(0f, EdgeRoughness);
+            HoleShape shape = HoleShape.Create(ref random, roughness, Elongation, ElongationAxis);
 
-            // Transform the world-space circle to a conservative local AABB.
+            // Transform the world-space hole's reach to a conservative local AABB.
             // Block inclusion is tested back in world space, so non-uniform scale,
             // rotation, and scaled parents do not distort the destruction radius.
+            float reach = math.sqrt(randRadiusSq) * shape.MaxStretch * (1f + roughness);
             float2 localCenter =
                 math.transform(
                     WorldToLocal,
@@ -78,11 +95,11 @@ namespace CQC.Game.Destruction
             float2 localX =
                 math.mul(
                     WorldToLocal,
-                    new float4(Radius, 0f, 0f, 0f)).xy;
+                    new float4(reach, 0f, 0f, 0f)).xy;
             float2 localY =
                 math.mul(
                     WorldToLocal,
-                    new float4(0f, Radius, 0f, 0f)).xy;
+                    new float4(0f, reach, 0f, 0f)).xy;
             float2 localRadius = math.abs(localX) + math.abs(localY);
 
             float2 normalizedMin =
@@ -155,7 +172,7 @@ namespace CQC.Game.Destruction
                             new float3(blockCenterLocal, 0f)).xy;
 
                     float distanceSq =
-                        math.lengthsq(blockCenterWorld - hit.WorldPosition);
+                        shape.ShapedDistanceSq(blockCenterWorld - hit.WorldPosition);
                     if (distanceSq > randRadiusSq)
                         continue;
 
@@ -180,6 +197,55 @@ namespace CQC.Game.Destruction
                     localPixelSize,
                     new float2(worldUnitsPerPixelX, worldUnitsPerPixelY));
                 craterPixels.Dispose();
+            }
+        }
+
+        // A hole's outline: a circle optionally stretched along one axis, with a rim that wobbles in and out by a
+        // few random harmonics of the angle around the centre. Every ray from the centre crosses the rim once, so the
+        // hole never leaves islands of material inside it.
+        private struct HoleShape
+        {
+            private float4 frequencies;
+            private float4 phases;
+            private float4 amplitudes;
+            private float roughness;
+            private float2 axis;
+            private float alongScale;
+            private float acrossScale;
+
+            public float MaxStretch => 1f / alongScale;
+
+            public static HoleShape Create(ref Random random, float roughness, float elongation, float2 axis)
+            {
+                float stretch = math.sqrt(math.max(1f, elongation));
+                // Broad lumps dominate; the higher harmonics add the jagged detail.
+                float4 amplitudes = new float4(0.45f, 0.28f, 0.17f, 0.1f) * random.NextFloat4(0.5f, 1.5f);
+                return new HoleShape
+                {
+                    // Whole-number frequencies so the rim joins up all the way round.
+                    frequencies = math.floor(random.NextFloat4(new float4(2f, 5f, 9f, 14f), new float4(5f, 9f, 14f, 21f))),
+                    phases = random.NextFloat4(0f, 2f * math.PI),
+                    amplitudes = amplitudes / math.csum(amplitudes),
+                    roughness = roughness,
+                    axis = math.lengthsq(axis) > math.EPSILON ? math.normalize(axis) : new float2(1f, 0f),
+                    alongScale = 1f / stretch,
+                    acrossScale = stretch
+                };
+            }
+
+            // Squared distance as if the hole were a plain circle: offsets past a bulge in the rim read as nearer.
+            public float ShapedDistanceSq(float2 worldOffset)
+            {
+                float2 shaped = new float2(
+                    math.dot(worldOffset, axis) * alongScale,
+                    math.dot(worldOffset, new float2(-axis.y, axis.x)) * acrossScale);
+                if (roughness <= 0f)
+                    return math.lengthsq(shaped);
+
+                float angle = math.atan2(shaped.y, shaped.x);
+                float wobble = math.dot(amplitudes, math.sin(frequencies * angle + phases));
+                float rim = math.max(0.15f, 1f + roughness * wobble);
+                return math.lengthsq(shaped) / (rim * rim);
             }
         }
 

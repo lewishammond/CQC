@@ -5,6 +5,7 @@ using System.Linq;
 using CQC.Game.GameModes;
 using CQC.Game.Maps;
 using extDebug.Menu;
+using Game.Player;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
@@ -170,6 +171,14 @@ namespace CQC.Game.Loading
             }
 
             var mode = m_GameModes[m_SelectedMode];
+
+            // Nobody went through PlayerJoin, so seat the chosen number of input-less players; the coordinator gives them ships.
+            var playerDatabase = IPlayerDatabase.Get();
+            if (playerDatabase.IsLocked)
+                playerDatabase.Unlock();
+            playerDatabase.ResetPlayers();
+            for (var playerId = 1; playerId <= m_SelectedPlayerCount; playerId++)
+                playerDatabase.AddPlayer(new Player(playerId, default));
 
             GameStartupInfo.SetGameMode(mode);
             GameStartupInfo.SetMap(m_MapVariants[m_SelectedMap]);

@@ -48,6 +48,12 @@ namespace CQC.Game.Destruction
 
         [SerializeField] private DebrisMotion debris = DebrisMotion.Default;
 
+        [SerializeField, Min(0f)]
+        [Tooltip(
+            "Brightness of debris relative to the hit pixel's colour. Above 1 pushes it into HDR so it blooms; " +
+            "raise it for dull, dark sprites (e.g. rock) whose debris is otherwise hard to see.")]
+        private float debrisBrightness = 1f;
+
         private readonly System.Collections.Generic.List<Spawner.PointBurst> m_CollisionParticleBursts = new(8);
         private Spawner.ParticleEmission[] m_DebrisEmissions = Array.Empty<Spawner.ParticleEmission>();
 
@@ -67,21 +73,28 @@ namespace CQC.Game.Destruction
                     runningCollisionJobs[i].DestroyedPixelCount[0] == 0)
                     continue;
 
-                Color color = (Color)hit.Color * spriteRenderer.color;
+                Color color = DebrisColour(hit.Color);
                 // Collision2D reports the contact normal with the opposite winding for this
                 // receiver, so reverse it to aim the burst back out from the impact.
                 var heading = Mathf.Atan2(-runningCollisionJobs[i].ImpactNormal.y,
                     -runningCollisionJobs[i].ImpactNormal.x) * Mathf.Rad2Deg;
-                m_CollisionParticleBursts.Add(new Spawner.PointBurst
+                var position = new Vector3(
+                    hit.WorldPosition.x,
+                    hit.WorldPosition.y,
+                    spriteRenderer.transform.position.z);
+                int count = settings.CollisionParticleBurstCount;
+                if (runningCollisionJobs[i].Rammed)
                 {
-                    Count = settings.CollisionParticleBurstCount,
-                    Position = new Vector3(
-                        hit.WorldPosition.x,
-                        hit.WorldPosition.y,
-                        spriteRenderer.transform.position.z),
-                    StartColour = color,
-                    WorldDirectionAngle = heading
-                });
+                    // A ramming hull still covers the contact, so a burst aimed back out would
+                    // bounce straight off it. Scrape the debris out along the surface instead.
+                    int half = Mathf.Max(1, count / 2);
+                    AddBurst(half, position, color, heading + 70f);
+                    AddBurst(half, position, color, heading - 70f);
+                }
+                else
+                {
+                    AddBurst(count, position, color, heading);
+                }
             }
 
             if (m_CollisionParticleBursts.Count > 0)
@@ -89,6 +102,17 @@ namespace CQC.Game.Destruction
                     settings.CollisionParticleSpawnerPrefab,
                     m_CollisionParticleBursts,
                     useUnmodulatedStartColour: true);
+        }
+
+        private void AddBurst(int count, Vector3 position, Color colour, float heading)
+        {
+            m_CollisionParticleBursts.Add(new Spawner.PointBurst
+            {
+                Count = count,
+                Position = position,
+                StartColour = colour,
+                WorldDirectionAngle = heading
+            });
         }
 
         private void EmitCustomDebris()
@@ -107,7 +131,7 @@ namespace CQC.Game.Destruction
                 if (!hit.IsInsideSprite || job.DestroyedPixelCount[0] == 0)
                     continue;
 
-                Color color = (Color)hit.Color * spriteRenderer.color;
+                Color color = DebrisColour(hit.Color);
                 float heading = Mathf.Atan2(-job.ImpactNormal.y, -job.ImpactNormal.x) * Mathf.Rad2Deg;
                 Vector2 inherited = job.CarrierVelocity * debris.InheritVelocity;
                 for (int p = 0; p < perHit; p++)
@@ -131,6 +155,14 @@ namespace CQC.Game.Destruction
                     settings.CollisionParticleSpawnerPrefab,
                     new ReadOnlySpan<Spawner.ParticleEmission>(m_DebrisEmissions, 0, count),
                     useUnmodulatedStartColour: true);
+        }
+
+        // The hit pixel's colour, tinted by the renderer and brightened; alpha is left as is.
+        private Color DebrisColour(Color32 pixel)
+        {
+            Color colour = (Color)pixel * spriteRenderer.color;
+            float brightness = Mathf.Max(0f, debrisBrightness);
+            return new Color(colour.r * brightness, colour.g * brightness, colour.b * brightness, colour.a);
         }
 
         private static float RandomInRange(Vector2 range)

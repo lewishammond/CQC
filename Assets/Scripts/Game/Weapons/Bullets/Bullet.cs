@@ -107,7 +107,7 @@ namespace CQC.Game.Weapons
 
         public void OnContactBegin2D(PhysicsAreaCallbacks.ContactBeginEvent beginEvent)
         {
-            if (isReturnedToPool)
+            if (isReturnedToPool || !beginEvent.beginEvent.shapeA.isValid || !beginEvent.beginEvent.shapeB.isValid)
                 return;
 
             PhysicsArea other = beginEvent.areaA == area ? beginEvent.areaB : beginEvent.areaA;

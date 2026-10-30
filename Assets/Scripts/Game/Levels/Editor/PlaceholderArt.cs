@@ -66,7 +66,6 @@ namespace CQC.Game.Levels.Editor
                         continue;
                     }
 
-                    float u = (x + 0.5f) / width * 2f - 1f;
                     float v = (y + 0.5f) / height * 2f - 1f;
                     if (spec.keyColourTop && v > 0.5f)
                     {
@@ -74,11 +73,9 @@ namespace CQC.Game.Levels.Editor
                         continue;
                     }
 
-                    // Light from the top left, plus a little per-pixel grit so erosion and lighting read clearly.
-                    float light = 0.55f + 0.35f * (-u * 0.6f + v * 0.8f);
-                    float grit = (Hash(x, y, spec.seed) - 0.5f) * 0.3f;
-                    int step = Mathf.Clamp(Mathf.FloorToInt((light + grit) * ramp.Length), 0, ramp.Length - 1);
-                    pixels[i] = ramp[step];
+                    // Unshaded: the lit shader and the level's key light do the shading, so it stays right however a
+                    // copy is rotated. Flat fill: per-pixel grit reads as dark specks once lit.
+                    pixels[i] = ramp[Mathf.Clamp(Mathf.FloorToInt(0.65f * ramp.Length), 0, ramp.Length - 1)];
                 }
             }
 
@@ -127,15 +124,5 @@ namespace CQC.Game.Levels.Editor
 
         private static bool Get(bool[] inside, int x, int y, int width, int height) =>
             x >= 0 && y >= 0 && x < width && y < height && inside[y * width + x];
-
-        private static float Hash(int x, int y, int seed)
-        {
-            unchecked
-            {
-                uint h = (uint)(x * 374761393 + y * 668265263 + seed * 1442695041);
-                h = (h ^ (h >> 13)) * 1274126177u;
-                return (h ^ (h >> 16)) / (float)uint.MaxValue;
-            }
-        }
     }
 }

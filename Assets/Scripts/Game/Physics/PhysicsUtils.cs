@@ -34,6 +34,9 @@ namespace CQC.Game.Physics
 
             for (var i = 0; i < hits.Length; i++)
             {
+                if (!hits[i].shape.isValid)
+                    continue;
+
                 var body = hits[i].shape.body;
                 if (body == ignoreA || body == ignoreB)
                     continue;

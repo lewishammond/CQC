@@ -3,7 +3,8 @@
   "rootNamespace": "CQC.Game.Utils.VFX",
   "references": [
     "GUID:1eca9dbc8db0405ab0dbbf6b8b30a4e2",
-    "GUID:da3246aeb2814f72bd8ccb313e8c3ade"
+    "GUID:da3246aeb2814f72bd8ccb313e8c3ade",
+    "Unity.RenderPipelines.Universal.2D.Runtime"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],

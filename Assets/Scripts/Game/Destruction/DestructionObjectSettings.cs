@@ -18,6 +18,18 @@ namespace CQC.Game.Destruction
         [Tooltip("Approximate world-space size of each square destruction pixel.")]
         private float destructionPixelSize = 0.08f;
 
+        [SerializeField, Range(0f, 1f)]
+        [Tooltip("How ragged a shot's hole is: how far its rim wobbles in and out, as a fraction of its radius. 0 = perfect circle.")]
+        private float edgeRoughness = 0.35f;
+
+        [SerializeField, Range(0f, 1f)]
+        [Tooltip("How ragged a hole from a collision (ramming, scraping) is. 0 = perfect circle.")]
+        private float collisionEdgeRoughness = 0.55f;
+
+        [SerializeField, Range(1f, 4f)]
+        [Tooltip("How much a collision hole stretches along the struck surface into a gouge. 1 = round.")]
+        private float collisionElongation = 1.8f;
+
         [Header("Collision Sampling")]
         [SerializeField, Min(0.001f)]
         [Tooltip("World-space radius used to find the nearest opaque impact pixel.")]
@@ -65,6 +77,9 @@ namespace CQC.Game.Destruction
 
         public float DestructionRadius => Mathf.Max(0.01f, destructionRadius);
         public float DestructionPixelSize => Mathf.Max(0.001f, destructionPixelSize);
+        public float EdgeRoughness => Mathf.Clamp01(edgeRoughness);
+        public float CollisionEdgeRoughness => Mathf.Clamp01(collisionEdgeRoughness);
+        public float CollisionElongation => Mathf.Max(1f, collisionElongation);
         public float CollisionSearchRadius => Mathf.Max(0.001f, collisionSearchRadius);
         public byte AlphaThreshold => (byte)Mathf.Clamp(alphaThreshold, 1, 255);
         public Color32 BrowningColor => browningColor;

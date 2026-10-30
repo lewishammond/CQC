@@ -268,7 +268,7 @@ namespace CQC.Game.Ship.Editor
                 (p, top) => ShipDamageModel.Resist(p, ShipDamageModel.ImpactDamage(p, top, ImpactSource.Ship))),
             new("Refill from half", "Seconds from a hit at half health until health is full again.", "s",
                 (p, _) => ShipDamageModel.TimeToFullRegen(p, p.startingHealth * 0.5f)),
-            new("Invulnerable", "Seconds of grace after taking damage.", "s",
+            new("Crash grace", "Seconds after a crash when further wall and ram damage is ignored. Bullets always land.", "s",
                 (p, _) => p.hitInvulnerability),
             new("Shield", "Bullet and explosion damage soaked before the hull takes any.", "",
                 (p, _) => p.shieldCapacity),
@@ -405,7 +405,7 @@ namespace CQC.Game.Ship.Editor
             float full = k_HitTime + ShipDamageModel.TimeToFullRegen(Profile, Profile.startingHealth * 0.5f);
             var bands = new List<GraphBand>(3)
             {
-                new("invulnerable", k_HitTime, k_HitTime + Profile.hitInvulnerability, Superficial35Palette.Green),
+                new("crash grace", k_HitTime, k_HitTime + Profile.hitInvulnerability, Superficial35Palette.Green),
                 new("waiting", k_HitTime + Profile.hitInvulnerability, regenStart, Superficial35Palette.Charcoal),
                 new("regenerating", regenStart, Mathf.Min(full, span), Superficial35Palette.Cyan)
             };

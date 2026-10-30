@@ -26,16 +26,30 @@ float2 TexelCount(UnityTexture2D source)
     return float2(width, height);
 }
 
+float PixelHeightAt(UnityTexture2D heightMap, float2 uv, float2 texelSize, float x, float y)
+{
+    return SAMPLE_TEXTURE2D(heightMap.tex, heightMap.samplerstate, uv + float2(x, y) * texelSize).r;
+}
+
+// Slope from a wide, weighted kernel (two texels out, three rows/columns, 1-2-1). The height map is 8-bit, so at the
+// high strengths large sprites need a single-texel difference flips between quantization steps and the lighting
+// speckles; averaging over the kernel keeps the slope smooth. Scaled to match a two-texel central difference.
 float3 PixelHeightNormalTS(UnityTexture2D heightMap, float2 uv, float strength)
 {
     float2 texelSize = 1 / TexelCount(heightMap);
-    float2 dx = float2(texelSize.x, 0);
-    float2 dy = float2(0, texelSize.y);
-    float left = SAMPLE_TEXTURE2D(heightMap.tex, heightMap.samplerstate, uv - dx).r;
-    float right = SAMPLE_TEXTURE2D(heightMap.tex, heightMap.samplerstate, uv + dx).r;
-    float down = SAMPLE_TEXTURE2D(heightMap.tex, heightMap.samplerstate, uv - dy).r;
-    float up = SAMPLE_TEXTURE2D(heightMap.tex, heightMap.samplerstate, uv + dy).r;
-    return normalize(float3((left - right) * strength, (down - up) * strength, 1));
+    float slopeX = 0;
+    float slopeY = 0;
+    [unroll]
+    for (int i = -1; i <= 1; i++)
+    {
+        float weight = i == 0 ? 2 : 1;
+        slopeX += weight * (PixelHeightAt(heightMap, uv, texelSize, -2, i) - PixelHeightAt(heightMap, uv, texelSize, 2, i));
+        slopeY += weight * (PixelHeightAt(heightMap, uv, texelSize, i, -2) - PixelHeightAt(heightMap, uv, texelSize, i, 2));
+    }
+    // Weights sum to 4 and the span is four texels, half of which matches the original two-texel difference.
+    slopeX *= 0.125;
+    slopeY *= 0.125;
+    return normalize(float3(slopeX * strength, slopeY * strength, 1));
 }
 
 // Moves the screen position to the centre of the art texel, so one art pixel reads one light value.

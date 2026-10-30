@@ -1,5 +1,8 @@
 ﻿using System.Collections.Generic;
+using Unity.Burst;
 using Unity.Collections;
+using Unity.Jobs;
+using Unity.Scripting.LifecycleManagement;
 using Unity.U2D.Physics;
 using UnityEngine;
 
@@ -39,18 +42,64 @@ namespace CQC.Game.Physics
         private static readonly List<InterpolatedPose> s_Interpolated = new();
         private static bool s_DrawnInterpolated;
 
+        // Interpolated bodies, picked out of every body in the world by a job running alongside the fixed updates.
+        [NoAutoStaticsCleanup] private static NativeArray<PhysicsBody> s_WorldBodies;
+        [NoAutoStaticsCleanup] private static NativeList<PhysicsBody> s_FoundInterpolated;
+        [NoAutoStaticsCleanup] private static JobHandle s_FindInterpolatedHandle;
+        private static bool s_FindingInterpolated;
+
+        // At the start of the fixed update: look for interpolated bodies on a worker. A level has well over a
+        // thousand bodies and few interpolate, so they are picked out in Burst rather than asked one by one from
+        // managed code. A body switched to interpolation later in the same fixed update is picked up next step.
+        private static void ScheduleFindInterpolated(PhysicsWorld world)
+        {
+            CompleteFindInterpolated();
+            s_WorldBodies = world.GetBodies(Allocator.TempJob);
+            if (!s_WorldBodies.IsCreated)
+                return;
+
+            if (!s_FoundInterpolated.IsCreated)
+                s_FoundInterpolated = new NativeList<PhysicsBody>(16, Allocator.Persistent);
+
+            s_FindInterpolatedHandle = new FindInterpolatedJob
+            {
+                Bodies = s_WorldBodies,
+                Interpolated = s_FoundInterpolated
+            }.Schedule();
+            s_FindingInterpolated = true;
+        }
+
+        private static void CompleteFindInterpolated()
+        {
+            if (!s_FindingInterpolated)
+                return;
+
+            s_FindingInterpolated = false;
+            s_FindInterpolatedHandle.Complete();
+            s_WorldBodies.Dispose();
+        }
+
+        [OnExitingPlayMode]
+        private static void DisposeInterpolationSearch()
+        {
+            CompleteFindInterpolated();
+            if (s_FoundInterpolated.IsCreated)
+                s_FoundInterpolated.Dispose();
+        }
+
         // Before the simulation: put back the true poses, and remember them as each body's previous pose.
-        private static void CaptureInterpolationStart(PhysicsWorld world)
+        private static void CaptureInterpolationStart()
         {
             RestoreTruePoses();
             s_Interpolated.Clear();
+            CompleteFindInterpolated();
+            if (!s_FoundInterpolated.IsCreated)
+                return;
 
-            using NativeArray<PhysicsBody> bodies = world.GetBodies(Allocator.Temp);
-            foreach (PhysicsBody body in bodies)
+            foreach (PhysicsBody body in s_FoundInterpolated)
             {
-                // Static bodies never move on their own, so there is nothing to interpolate.
-                if (!body.isValid || body.type == PhysicsBody.BodyType.Static ||
-                    body.transformWriteMode != PhysicsBody.TransformWriteMode.Interpolate)
+                // Destroyed or switched away from interpolation since the search ran.
+                if (!body.isValid || body.transformWriteMode != PhysicsBody.TransformWriteMode.Interpolate)
                     continue;
 
                 Transform transform = body.transformObject;
@@ -64,6 +113,25 @@ namespace CQC.Game.Physics
                     PreviousPosition = body.position,
                     PreviousDegrees = body.rotation.degrees,
                 });
+            }
+        }
+
+        [BurstCompile]
+        private struct FindInterpolatedJob : IJob
+        {
+            [ReadOnly] public NativeArray<PhysicsBody> Bodies;
+            public NativeList<PhysicsBody> Interpolated;
+
+            public void Execute()
+            {
+                Interpolated.Clear();
+                foreach (PhysicsBody body in Bodies)
+                {
+                    // Static bodies never move on their own, so there is nothing to interpolate.
+                    if (body.isValid && body.type != PhysicsBody.BodyType.Static &&
+                        body.transformWriteMode == PhysicsBody.TransformWriteMode.Interpolate)
+                        Interpolated.Add(body);
+                }
             }
         }
 

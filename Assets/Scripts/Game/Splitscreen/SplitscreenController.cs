@@ -28,6 +28,7 @@ namespace CQC.Game.Splitscreen
         private SplitscreenCamera emptySlotCamera;
         private Vector2 miniMapRtSize;
         private bool m_HasAwoken;
+        private bool m_UpdateCamsPending;
         private IPlayer[] m_Players;
 
         public int PlayerCount => playerCount;
@@ -42,6 +43,14 @@ namespace CQC.Game.Splitscreen
 
             UpdateCams();
             RegisterSplitScreenDebugMenu();
+        }
+
+        private void Start()
+        {
+            // Setup requested during this scene's own load (e.g. players still joined from the
+            // previous match) was deferred because the scene was not loaded yet. It is now.
+            if (m_UpdateCamsPending)
+                UpdateCams();
         }
 
         public void SetupForPlayers(int count)
@@ -145,10 +154,15 @@ namespace CQC.Game.Splitscreen
         {
             // A controller from a scene that is being unloaded can remain discoverable until
             // Unity completes destruction at the end of the frame. It no longer owns a valid
-            // destination scene, so it must not create runtime cameras.
+            // destination scene, so it must not create runtime cameras. The same check is false
+            // during Awake/OnEnable of a scene that is still loading, so Start retries then.
             if (!gameObject.scene.IsValid() || !gameObject.scene.isLoaded)
+            {
+                m_UpdateCamsPending = true;
                 return;
+            }
 
+            m_UpdateCamsPending = false;
             cameraManager.CreateCameras(playerCount);
             cams = new SplitscreenCamera[playerCount];
 

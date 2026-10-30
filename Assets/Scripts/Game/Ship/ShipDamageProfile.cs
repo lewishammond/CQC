@@ -34,7 +34,7 @@ namespace CQC.Game.Ship
         [SerializeField, Min(0f)] internal float explosionDamageMultiplier = 1f;
 
         [Header("Grace")]
-        [Tooltip("Seconds the ship ignores damage after taking a hit, so one crash can't count several times.")]
+        [Tooltip("Seconds the ship ignores further wall and ram damage after a crash, so one crash can't count several times. Bullets and explosions always land.")]
         [SerializeField, Min(0f)] internal float hitInvulnerability = 0.2f;
 
         [Header("Regeneration")]

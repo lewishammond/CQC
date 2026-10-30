@@ -16,6 +16,7 @@ namespace CQC.Game.Ship
         [SerializeField] private ImpactReceiver impactReceiver;
 
         private float invulnerableUntil;
+        private float crashGraceUntil;
         private float lastDamageTime;
         private ShipShield m_Shield;
 
@@ -60,10 +61,10 @@ namespace CQC.Game.Ship
         public float Normalized => Max > 0f ? Current / Max : 0f;
         public bool IsDead { get; private set; }
 
-        /// <summary>Inside the grace window after a hit, when further damage is ignored.</summary>
+        /// <summary>Ignoring all damage, e.g. spawn protection from <see cref="GrantInvulnerability"/>.</summary>
         public bool IsInvulnerable => Time.time < invulnerableUntil;
 
-        /// <summary>Seconds left in the grace window after a hit; 0 when the ship can be hurt.</summary>
+        /// <summary>Seconds of <see cref="IsInvulnerable"/> left; 0 when the ship can be hurt.</summary>
         public float InvulnerableFor => Mathf.Max(0f, invulnerableUntil - Time.time);
 
         private void Awake()
@@ -109,6 +110,7 @@ namespace CQC.Game.Ship
             Shield.Reset();
             IsDead = false;
             invulnerableUntil = 0f;
+            crashGraceUntil = 0f;
             lastDamageTime = float.NegativeInfinity;
         }
 
@@ -155,6 +157,7 @@ namespace CQC.Game.Ship
             if (profile == null || IsDead)
                 return;
             invulnerableUntil = 0f;
+            crashGraceUntil = 0f;
             TakeDamage(Max, source, critical: true, transform.position, Vector2.zero, instigator);
         }
 
@@ -164,7 +167,7 @@ namespace CQC.Game.Ship
                 return;
 
             // Weapon hits carry their own damage; walls and rams deal damage by impact speed.
-            if (impactInfo.Source is ImpactSource.Bullet or ImpactSource.Explosion)
+            if (ShipDamageModel.IsWeapon(impactInfo.Source))
             {
                 ApplyDamage(impactInfo.Damage, impactInfo.Source, impactInfo.Point, impactInfo.Normal, impactInfo.Instigator);
                 return;
@@ -181,8 +184,15 @@ namespace CQC.Game.Ship
             if (IsDead || rawDamage <= 0f || Time.time < invulnerableUntil)
                 return;
 
+            // The crash grace window stops one crash counting several times; weapon hits always land.
+            if (!ShipDamageModel.IsWeapon(source))
+            {
+                if (Time.time < crashGraceUntil)
+                    return;
+                crashGraceUntil = Time.time + profile.hitInvulnerability;
+            }
+
             lastDamageTime = Time.time;
-            invulnerableUntil = Time.time + profile.hitInvulnerability;
             if (!critical && ShipDamageModel.HitsShield(source))
             {
                 float absorbed = Shield.Absorb(rawDamage, Time.time, out bool broke);

@@ -1,4 +1,8 @@
 using CQC.Game.Props;
+using CQC.Game.Destruction;
+using Unity.U2D.Physics;
+using UnityEditor;
+using UnityEngine;
 
 namespace CQC.Game.Levels.Editor
 {
@@ -99,15 +103,39 @@ namespace CQC.Game.Levels.Editor
         {
             float roundness = category switch
             {
-                PropCategory.Asteroid => 0.55f,
+                PropCategory.Asteroid => 0.7f,
                 PropCategory.NavBeacon => 0.35f,
                 PropCategory.Satellite => 0.25f,
                 PropCategory.Cargo => 0.2f,
                 PropCategory.Station => 0.4f,
                 _ => 0.3f,
             };
-            prop.EditorSetHeight(roundness, category == PropCategory.Asteroid ? 0.6f : 0.5f);
+            prop.EditorSetHeight(roundness, category == PropCategory.Asteroid ? 0.15f : 0.5f);
             prop.EditorSetUsesKeyColour(category == PropCategory.Gate);
+        }
+
+        /// <summary>Category extras that need the prop's components in place first.</summary>
+        public static void ApplyComponents(GameObject root, PropCategory category)
+        {
+            if (category == PropCategory.Asteroid)
+                ApplyAsteroid(root);
+        }
+
+        /// <summary>Asteroids spin slowly and shrug off light bumps; bullets and hard rams still dig.</summary>
+        public static void ApplyAsteroid(GameObject root)
+        {
+            if (root.GetComponent<PhysicsPose>() != null && root.GetComponent<AsteroidSpin>() == null)
+                root.AddComponent<AsteroidSpin>();
+
+            var destruction = root.GetComponent<DestructionObject>();
+            if (destruction == null)
+                return;
+
+            var so = new SerializedObject(destruction);
+            so.FindProperty("destructionMultiplier").floatValue = 0.6f;
+            so.FindProperty("minImpactSpeed").floatValue = 6f;
+            so.FindProperty("fullImpactSpeed").floatValue = 18f;
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
     }
 }

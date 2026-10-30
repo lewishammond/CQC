@@ -13,6 +13,7 @@ namespace CQC.Game.Loading
 {
     public sealed partial class GameStartupCoordinator
     {
+        partial void DebugAssignMissingShips(IPlayerDatabase playerDatabase);
         partial void DebugLoadingStarted();
         partial void DebugLoadingScene(string sceneName);
         partial void DebugLoadingSceneLoaded(string sceneName);
@@ -46,6 +47,20 @@ namespace CQC.Game.Loading
     public sealed partial class GameStartupCoordinator
     {
         private readonly object m_LoadingNotificationContext = new();
+
+        [SerializeField, Tooltip("Debug level menu only: ships handed to players that start without one, in player order.")]
+        private ShipRoster debugShips;
+
+        partial void DebugAssignMissingShips(IPlayerDatabase playerDatabase)
+        {
+            if (!GameStartupInfo.HasPendingGame || debugShips == null || debugShips.Count == 0)
+                return;
+
+            foreach (var player in playerDatabase.Players)
+            {
+                player.SelectedShip ??= debugShips[(player.PlayerID - 1) % debugShips.Count];
+            }
+        }
 
         partial void DebugLoadingStarted()
         {

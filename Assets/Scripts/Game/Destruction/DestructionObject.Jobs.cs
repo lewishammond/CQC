@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using CQC.Game.ExecutionOrder;
+using CQC.Game.Physics;
 using Unity.Collections;
 using Unity.Jobs;
 using Unity.Mathematics;
@@ -36,12 +37,18 @@ namespace CQC.Game.Destruction
             public NativeArray<int> DestroyedPixelCount;
             public Vector2 ImpactNormal;
             public Vector2 CarrierVelocity;
+            // A body that stays at the contact (a ramming ship) rather than a spent projectile.
+            public bool Rammed;
         }
 
-        private void ScheduleDestruction(Vector2 worldPoint, Vector2 impactNormal, Vector2 carrierVelocity = default)
+        private void ScheduleDestruction(Vector2 worldPoint, Vector2 impactNormal, Vector2 carrierVelocity = default, float holeScale = 1f, bool rammed = false)
         {
             if (!workingPixels.IsCreated)
                 BeginDestructionBatch(spriteRenderer.sprite);
+
+            // The hit is mapped into the sprite through the Transform, which an off-screen spinning rock leaves stale.
+            if (m_Pose != null)
+                PhysicsTransformSync.SyncIfNotWritten(m_Pose.body);
 
             JobHandle dependency = colliderPathScheduled
                 ? CompleteOutputDependency()
@@ -65,6 +72,9 @@ namespace CQC.Game.Destruction
                     workingPixels,
                     m_DestructionMap,
                     collisionFindHandle,
+                    holeScale,
+                    impactNormal,
+                    rammed,
                     out NativeArray<int> destroyedPixelCount,
                     out JobHandle holeJobHandle))
             {
@@ -82,6 +92,8 @@ namespace CQC.Game.Destruction
             colliderPathHandle = CreateColliderPathJob(
                 workingPixels,
                 holeJobHandle);
+            if (!colliderPathScheduled)
+                DestructionObjectTicker.Add(this);
             colliderPathScheduled = true;
             if (detectSevering && opaqueRegionCount.IsCreated)
             {
@@ -97,7 +109,8 @@ namespace CQC.Game.Destruction
                 ImpactNormal = impactNormal.sqrMagnitude > Mathf.Epsilon
                     ? impactNormal.normalized
                     : Vector2.up,
-                CarrierVelocity = carrierVelocity
+                CarrierVelocity = carrierVelocity,
+                Rammed = rammed
             });
         }
 
@@ -183,6 +196,9 @@ namespace CQC.Game.Destruction
             NativeArray<Color32> pixels,
             DestructionMap destructionMap,
             JobHandle dependency,
+            float holeScale,
+            Vector2 impactNormal,
+            bool rammed,
             out NativeArray<int> destroyedPixelCount,
             out JobHandle jobHandle)
         {
@@ -198,7 +214,7 @@ namespace CQC.Game.Destruction
             var holeJob = new TextureHoleFromCollisionJob
             {
                 CollisionResult = output,
-                Radius = settings.DestructionRadius * DestructionMultiplier,
+                Radius = settings.DestructionRadius * DestructionMultiplier * holeScale,
                 WorldPixelSize =
                     settings.DestructionPixelSize * DestructionMultiplier,
                 WorldToLocal = spriteTransform.worldToLocalMatrix,
@@ -228,7 +244,11 @@ namespace CQC.Game.Destruction
                 Heights = workingHeights,
                 DestroyedPixelCount = destroyedPixelCount,
                 KeepConnected = keepConnected,
-                random = Unity.Mathematics.Random.CreateFromIndex(Time.timeAsRational.Ticks.Numerator)
+                random = Unity.Mathematics.Random.CreateFromIndex(Time.timeAsRational.Ticks.Numerator),
+                EdgeRoughness = rammed ? settings.CollisionEdgeRoughness : settings.EdgeRoughness,
+                // A collision gouges along the surface it struck.
+                Elongation = rammed ? settings.CollisionElongation : 1f,
+                ElongationAxis = new float2(-impactNormal.y, impactNormal.x)
             };
 
             jobHandle = holeJob.Schedule(dependency);

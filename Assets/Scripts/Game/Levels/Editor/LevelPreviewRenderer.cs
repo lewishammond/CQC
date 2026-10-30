@@ -48,7 +48,7 @@ namespace CQC.Game.Levels.Editor
                 camera.farClipPlane = 1000f;
                 camera.targetTexture = renderTexture;
 
-                // The arena's edge is painted into the background; leave it out of the picture.
+                // The arena's edge is drawn by the background; leave it out of the picture.
                 if (arena != null && arena.Background != null)
                     arena.Background.SetArena(arena.Center, 0f, default);
                 camera.Render();

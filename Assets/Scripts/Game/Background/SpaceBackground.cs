@@ -9,7 +9,8 @@ namespace CQC.Game.Background
     /// Pushes a <see cref="SpaceBackgroundTheme"/> into the pixel space background material on this
     /// renderer. Each map scene assigns its own theme on its Background instance. Applied once on
     /// enable (and on edit in the Editor). The only per-frame work is the arena edge's ship positions,
-    /// pushed by whoever owns the arena bounds.
+    /// pushed by whoever owns the arena bounds. The arena edge itself is drawn by a separate overlay renderer
+    /// (sorted above ships and props) that gets the same property block.
     /// </summary>
     [ExecuteAlways, RequireComponent(typeof(Renderer))]
     public class SpaceBackground : MonoBehaviour
@@ -99,6 +100,8 @@ namespace CQC.Game.Background
 
         [SerializeField, Tooltip("This map's sky. Leave empty to use the material's own values.")]
         private SpaceBackgroundTheme theme;
+        [SerializeField, Tooltip("Draws the arena edge over gameplay: the background plane's mesh with the ArenaEdgeOverlay material, sorted above ships and props.")]
+        private Renderer arenaEdge;
 
         private Renderer m_Renderer;
         private MaterialPropertyBlock m_Block;
@@ -144,7 +147,7 @@ namespace CQC.Game.Background
             m_Block ??= new MaterialPropertyBlock();
             m_Renderer.GetPropertyBlock(m_Block);
             m_Block.SetFloat(s_Dimming, Mathf.Clamp01(baseDimming + extra));
-            m_Renderer.SetPropertyBlock(m_Block);
+            PushBlock(m_Block);
         }
 
         /// <summary>Writes the theme into this renderer's property block.</summary>
@@ -157,7 +160,7 @@ namespace CQC.Game.Background
             m_Block.Clear();
             if (theme == null) {
                 WriteArena();
-                m_Renderer.SetPropertyBlock(m_HasArena ? m_Block : null);
+                PushBlock(m_HasArena ? m_Block : null);
                 return;
             }
 
@@ -245,12 +248,12 @@ namespace CQC.Game.Background
             m_Block.SetFloat(s_RockParallax, m.asteroidParallax);
 
             WriteArena();
-            m_Renderer.SetPropertyBlock(m_Block);
+            PushBlock(m_Block);
         }
 
         /// <summary>
-        /// Paints the arena's edge into the sky: a dashed ring of <paramref name="radius"/> around
-        /// <paramref name="center"/>, with the sky outside dithered darker. A radius of 0 or less removes it.
+        /// Draws the arena's edge over gameplay: a dashed ring of <paramref name="radius"/> around
+        /// <paramref name="center"/>, with everything outside dithered darker. A radius of 0 or less removes it.
         /// </summary>
         public void SetArena(Vector2 center, float radius, in ArenaEdgeLook look)
         {
@@ -276,7 +279,7 @@ namespace CQC.Game.Background
             m_Renderer.GetPropertyBlock(m_Block);
             m_Block.SetVectorArray(s_ArenaShips, m_ArenaShips);
             m_Block.SetFloat(s_ArenaShipCount, m_ArenaShipCount);
-            m_Renderer.SetPropertyBlock(m_Block);
+            PushBlock(m_Block);
         }
 
         private void WriteArena()
@@ -296,6 +299,13 @@ namespace CQC.Game.Background
                 new Vector4(look.outsideDim, look.outsideFade, Mathf.Max(1f, look.nearShipGlow), look.pulse));
             m_Block.SetVectorArray(s_ArenaShips, m_ArenaShips);
             m_Block.SetFloat(s_ArenaShipCount, m_ArenaShipCount);
+        }
+
+        // The overlay shares the sky's block so its art-pixel grid, dimming and arena values always match.
+        private void PushBlock(MaterialPropertyBlock block)
+        {
+            m_Renderer.SetPropertyBlock(block);
+            if (arenaEdge != null) arenaEdge.SetPropertyBlock(block);
         }
 
         private void SetSwatch(int id, Superficial35Swatch swatch)

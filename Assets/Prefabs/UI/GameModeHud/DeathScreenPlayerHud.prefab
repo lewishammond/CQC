@@ -307,8 +307,8 @@ MonoBehaviour:
   fadeOutSeconds: 0.6
   fadeOutEase: 9
   look:
-    Warp: 0.45
-    Curve: 1
+    Warp: 0.15
+    Curve: 0.5
     WarpPulse: 0
     WarpPulseSpeed: 0.5
     ColourBleed: 0.3

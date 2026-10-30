@@ -59,6 +59,19 @@ namespace CQC.Game.Destruction
             "hits through ApplyImpact, so each hit is applied once.")]
         private bool useOwnContacts = true;
 
+        [Header("Toughness")]
+        [SerializeField, Min(0f)]
+        [Tooltip(
+            "Non-projectile hits slower than this (relative speed, units/s) leave no mark. " +
+            "0 = every touch digs a hole. Projectiles always dig.")]
+        private float minImpactSpeed;
+
+        [SerializeField, Min(0f)]
+        [Tooltip(
+            "Relative speed at which a non-projectile hit digs a full-size hole; slower hits " +
+            "dig smaller ones. 0 = always full size.")]
+        private float fullImpactSpeed;
+
         [Header("Edge Depth Map Bake (Editor)")]
         [SerializeField, Range(0f, 1f)]
         [Tooltip(
@@ -74,6 +87,7 @@ namespace CQC.Game.Destruction
 
         private DestructionObjectSettings settings;
         private DestructionMap m_DestructionMap;
+        private PhysicsPose m_Pose;
 
         public float DestructionMultiplier =>
             Mathf.Max(0f, destructionMultiplier);
@@ -116,6 +130,8 @@ namespace CQC.Game.Destruction
             if (targetArea == null)
                 targetArea = GetComponent<PhysicsArea>();
 
+            TryGetComponent(out m_Pose);
+
             CacheIntactState();
 
             if (!DestructionObjectGlobalSettings.TryGetSettings(out settings))
@@ -132,15 +148,23 @@ namespace CQC.Game.Destruction
                 RouteContactCallbacks(targetArea);
 
             m_DestructionMap = new DestructionMap(destructionMapTexture);
+
+            // Read the art now, while loading, so the first hit doesn't wait on the GPU. Copies of a prop share it.
+            if (spriteRenderer.sprite != null)
+                TexturePixelReader.Prewarm(spriteRenderer.sprite.texture);
+            if (HeightMapSource.TryGetHeightTexture(spriteRenderer, out Texture2D heightTexture))
+                TexturePixelReader.Prewarm(heightTexture, true);
         }
 
         private void OnDisable()
         {
+            DestructionObjectTicker.Remove(this);
             CompleteAndDisposeDestructionJobs();
         }
 
         private void OnDestroy()
         {
+            DestructionObjectTicker.Remove(this);
             CompleteAndDisposeDestructionJobs();
             m_DestructionMap?.Dispose();
             m_DestructionMap = null;
@@ -156,9 +180,36 @@ namespace CQC.Game.Destruction
                 return;
             }
 
-            Vector2 normalIntoThis = IsOwnArea(beginEvent.areaA) ? -normalAToB : normalAToB;
+            if (!beginEvent.beginEvent.shapeA.isValid || !beginEvent.beginEvent.shapeB.isValid)
+                return;
+
+            bool ownIsA = IsOwnArea(beginEvent.areaA);
+            PhysicsBody own = ownIsA ? beginEvent.beginEvent.shapeA.body : beginEvent.beginEvent.shapeB.body;
+            PhysicsBody other = ownIsA ? beginEvent.beginEvent.shapeB.body : beginEvent.beginEvent.shapeA.body;
+            Transform otherTransform = other.isValid ? other.transformObject : null;
+            bool projectile = otherTransform != null && otherTransform.GetComponentInParent<IProjectile>() != null;
+            float holeScale = projectile ? 1f : ImpactHoleScale(own, other);
+            if (holeScale <= 0f)
+                return;
+
+            Vector2 normalIntoThis = ownIsA ? -normalAToB : normalAToB;
             using (s_ScheduleMarker.Auto())
-                ScheduleDestruction(point, normalIntoThis);
+                ScheduleDestruction(point, normalIntoThis, default, holeScale, rammed: !projectile);
+        }
+
+        // 0 = too slow to mark; otherwise the hole radius scale for this hit.
+        private float ImpactHoleScale(PhysicsBody own, PhysicsBody other)
+        {
+            if (minImpactSpeed <= 0f && fullImpactSpeed <= 0f)
+                return 1f;
+
+            Vector2 ownVelocity = own.isValid ? own.linearVelocity : Vector2.zero;
+            Vector2 otherVelocity = other.isValid ? other.linearVelocity : Vector2.zero;
+            float speed = (otherVelocity - ownVelocity).magnitude;
+            if (speed < minImpactSpeed)
+                return 0f;
+
+            return fullImpactSpeed > 0f ? Mathf.Clamp(speed / fullImpactSpeed, 0.25f, 1f) : 1f;
         }
 
         /// <summary>
@@ -179,8 +230,26 @@ namespace CQC.Game.Destruction
         {
         }
 
-        private void FixedUpdate()
+        private const int MaxDestructionWaitSteps = 3;
+        private int destructionWaitSteps;
+
+        /// <summary>
+        /// Whether the jobs in flight can be applied without the main thread waiting on them. Jobs scheduled by a
+        /// hit late in one physics step are often still running at the start of the next, especially when several
+        /// steps run in one frame, so they get up to <see cref="MaxDestructionWaitSteps"/> more steps.
+        /// </summary>
+        internal bool IsDestructionReady()
         {
+            if (!colliderPathScheduled || CompleteOutputDependency().IsCompleted)
+                return true;
+
+            return ++destructionWaitSteps > MaxDestructionWaitSteps;
+        }
+
+        // Ticked by DestructionObjectTicker only while destruction jobs are in flight, so idle objects cost nothing.
+        internal void ApplyScheduledDestruction()
+        {
+            destructionWaitSteps = 0;
             using (s_CompleteJobsMarker.Auto())
             {
                 if (!CompleteScheduledDestruction())

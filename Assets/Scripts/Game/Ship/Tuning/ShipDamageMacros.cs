@@ -83,7 +83,7 @@ namespace CQC.Game.Ship.Tuning
                     p.regenDelay = Mathf.Lerp(8f, 1.5f, t);
                 }),
             new Macro("Grace", "None", "Long",
-                "Seconds of invulnerability after taking a hit.",
+                "Seconds a crash protects against further crash damage. Bullets always land.",
                 p => p.hitInvulnerability,
                 (p, t) => p.hitInvulnerability = t),
             new Macro("Shields", "None", "Strong",

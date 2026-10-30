@@ -235,6 +235,7 @@ namespace CQC.Game.Levels.Editor
                 prop.EditorSetCategory(category);
                 PropCategoryDefaults.Apply(prop, category);
                 AddComponents(root, PropCategoryDefaults.Behaviour(category), PropCategoryDefaults.IndestructibleCore(category));
+                PropCategoryDefaults.ApplyComponents(root, category);
                 PrefabUtility.SaveAsPrefabAsset(root, path);
             }
             finally

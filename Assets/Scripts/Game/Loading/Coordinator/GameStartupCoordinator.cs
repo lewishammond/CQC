@@ -41,6 +41,7 @@ namespace CQC.Game.Loading
         {
             if (IsLoading)
                 return false;
+            DebugAssignMissingShips(IPlayerDatabase.Get());
             if (!GameStartupInfo.TryCreateLoadingParams(IPlayerDatabase.Get(), out var loadingParams))
                 return false;
 

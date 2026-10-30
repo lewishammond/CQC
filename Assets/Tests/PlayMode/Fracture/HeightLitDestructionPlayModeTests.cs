@@ -359,7 +359,7 @@ namespace CQC.Game.Fracture.Tests
 
         private static void ScheduleAndCompleteHole(DestructionObject destruction, Vector2 worldPoint)
         {
-            Invoke(destruction, "ScheduleDestruction", worldPoint, Vector2.right);
+            Invoke(destruction, "ScheduleDestruction", worldPoint, Vector2.right, Vector2.zero, 1f, false);
             Assert.That((bool)Invoke(destruction, "CompleteScheduledDestruction"), Is.True, "No destruction was scheduled.");
         }
 

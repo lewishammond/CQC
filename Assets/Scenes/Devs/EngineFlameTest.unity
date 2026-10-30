@@ -346,7 +346,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.ParticleSim::CQC.Game.ParticleSim.Spawner
   particlePrefab: {fileID: 3394183711439919984, guid: 96de38671d7754f40abfefd4f352e043, type: 3}
-  particleMaterial: {fileID: 0}
+  particleMaterial: {fileID: 2100000, guid: f9edddc4248a26441bdd1d7907f04d3a, type: 2}
   sortingLayerID: 0
   sortingOrder: 0
   playOnEnable: 0
@@ -600,7 +600,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.ParticleSim::CQC.Game.ParticleSim.Spawner
   particlePrefab: {fileID: 3394183711439919984, guid: 96de38671d7754f40abfefd4f352e043, type: 3}
-  particleMaterial: {fileID: 0}
+  particleMaterial: {fileID: 2100000, guid: f9edddc4248a26441bdd1d7907f04d3a, type: 2}
   sortingLayerID: 0
   sortingOrder: 0
   playOnEnable: 0
@@ -947,7 +947,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.ParticleSim::CQC.Game.ParticleSim.Spawner
   particlePrefab: {fileID: 3394183711439919984, guid: 96de38671d7754f40abfefd4f352e043, type: 3}
-  particleMaterial: {fileID: 0}
+  particleMaterial: {fileID: 2100000, guid: f9edddc4248a26441bdd1d7907f04d3a, type: 2}
   sortingLayerID: 0
   sortingOrder: 0
   playOnEnable: 0
@@ -1613,7 +1613,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.ParticleSim::CQC.Game.ParticleSim.Spawner
   particlePrefab: {fileID: 3394183711439919984, guid: 96de38671d7754f40abfefd4f352e043, type: 3}
-  particleMaterial: {fileID: 0}
+  particleMaterial: {fileID: 2100000, guid: f9edddc4248a26441bdd1d7907f04d3a, type: 2}
   sortingLayerID: 0
   sortingOrder: 0
   playOnEnable: 0

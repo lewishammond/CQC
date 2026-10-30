@@ -5,9 +5,9 @@ using UnityEngine;
 namespace CQC.Game.Background
 {
     /// <summary>
-    /// How the arena's edge is painted into the space background: a pixel-snapped band of hazard tape laid just outside
-    /// the radius (its inner edge is the kill line) that pulses and blooms near ships, with the sky beyond it dithered
-    /// towards a dark tint. Palette swatches only; presentation only.
+    /// How the arena's edge is drawn over gameplay (ships, props): a pixel-snapped band of hazard tape laid just outside
+    /// the radius (its inner edge is the kill line) that pulses and blooms near ships, with everything beyond it
+    /// dithered towards a dark tint. Palette swatches only; presentation only.
     /// </summary>
     [Serializable]
     public struct ArenaEdgeLook

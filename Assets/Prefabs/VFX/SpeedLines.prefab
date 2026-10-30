@@ -205,6 +205,12 @@ MonoBehaviour:
   maxLineLength: 1.4285715
   prewarmTime: 3
   opacity: 0.272
+  parallaxMin: 0.25
+  parallaxMax: 2.5
+  farThickness: 0.12
+  nearThickness: 0.45
+  farOpacity: 0.3
+  nearOpacity: 1
 --- !u!114 &7126111891308823319
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -212,7 +218,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6000947562469651210}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: ed2adb214e850db4b9b12745a09000a7, type: 3}
   m_Name: 

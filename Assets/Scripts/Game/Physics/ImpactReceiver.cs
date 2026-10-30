@@ -144,6 +144,9 @@ namespace CQC.Game.Physics
             reportedThisStep.Clear();
             foreach (PhysicsEvents.ContactBeginEvent begin in PhysicsStepper2D.World.contactBeginEvents)
             {
+                if (!begin.shapeA.isValid || !begin.shapeB.isValid)
+                    continue;
+
                 PhysicsBody bodyA = begin.shapeA.body;
                 PhysicsBody bodyB = begin.shapeB.body;
                 bool isA = bodyA == body;

@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 3434756490433296273}
   - component: {fileID: 892265405417080371}
   - component: {fileID: 6716918850550508755}
+  - component: {fileID: 6599667786994514425}
   m_Layer: 0
   m_Name: RockSmall
   m_TagString: Untagged
@@ -62,7 +63,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 4ef33a3df9f8f1341a12cfc5beecc00f, type: 2}
+  - {fileID: 2100000, guid: 40feb7c4f801d944d8d627cfb74f1223, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -111,10 +112,10 @@ MonoBehaviour:
   category: 0
   customCollider: 0
   massPerPixel: 0.05
-  heightRoundness: 0.55
-  heightBumps: 0.6
+  heightRoundness: 0.7
+  heightBumps: 0.15
   bakedSprite: {fileID: 21300000, guid: 5270d8e0317942248a78308a9fba8030, type: 3}
-  bakeKey: prefab1|5270d8e0317942248a78308a9fba8030|a0f1ea92ec2a8f9357f26a02f45558de|-|edgeDepth:0.3;0.2|h:0.55;0.6;m:0.05;c:False
+  bakeKey: prefab1|5270d8e0317942248a78308a9fba8030|e6f591ecd61e645cdff2ed7869f005ff|-|edgeDepth:0.3;0.2|h:0.7;0.15;m:0.05;c:False
   usesKeyColour: 0
   keyColour: {r: 0.21176471, g: 0.47058824, b: 0.70980394, a: 1}
   flip: 0
@@ -293,7 +294,7 @@ MonoBehaviour:
     ConeAngle: 100
     InheritVelocity: 1
   spriteRenderer: {fileID: 1430077418706621371}
-  destructionMultiplier: 1
+  destructionMultiplier: 0.6
   destructionMapTexture: {fileID: 2800000, guid: 547018205d53714409f84a41ec13b133, type: 3}
   detectSevering: 0
   keepConnected: 0
@@ -301,5 +302,23 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   useOwnContacts: 1
+  minImpactSpeed: 2
+  fullImpactSpeed: 8
   edgeFalloff: 0.3
   indestructibleCore: 0.2
+--- !u!114 &6599667786994514425
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6295032216398404279}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 493ab02c841e9bc48a4fb96677142072, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Props::CQC.Game.Props.AsteroidSpin
+  minSpin: 2
+  maxSpin: 8
+  wobble: 0.35
+  wobblePeriod: 10

@@ -272,7 +272,7 @@ namespace CQC.Game.Fracture.Tests
                 "ScheduleDestruction",
                 BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.That(schedule, Is.Not.Null);
-            schedule.Invoke(destruction, new object[] { Vector2.zero, Vector2.up });
+            schedule.Invoke(destruction, new object[] { Vector2.zero, Vector2.up, Vector2.zero, 1f, false });
 
             for (int frame = 0; frame < 8 && callbackCount == 0; frame++)
                 yield return new WaitForFixedUpdate();

@@ -2,32 +2,57 @@ ScriptsOnlyBuild:
   usedScripts:
     CQC.Game.Animation.dll:
     - CQC.Game.Animation.SpriteAnimation
+    CQC.Game.Arena.dll:
+    - CQC.Game.Arena.ArenaBounds
+    - CQC.Game.Arena.ArenaBoundsEnforcer
+    - CQC.Game.Arena.ArenaBoundsJuice
     CQC.Game.Audio.dll:
     - CQC.Game.Audio.SplitScreenAudioListener2D
     - CQC.Game.Audio.SplitScreenAudioSystem
     CQC.Game.Background.dll:
     - CQC.Game.Background.SpaceBackground
     - CQC.Game.Background.SpaceBackgroundTheme
+    CQC.Game.CameraFraming.dll:
+    - CQC.Game.CameraFraming.ShipCameraFraming
+    - CQC.Game.CameraFraming.ShipCameraFramingSettings
     CQC.Game.Destruction.dll:
     - CQC.Game.Destruction.DestructionObject
     - CQC.Game.Destruction.DestructionObjectGlobalSettings
     - CQC.Game.Destruction.DestructionObjectSettings
+    - CQC.Game.Destruction.ImpactDestruction
     - CQC.Game.Destruction.OutlineArea
     CQC.Game.Fracture.dll:
     - CQC.Game.Fracture.BreakableObject
     - CQC.Game.Fracture.FractureExplosionCreator
+    CQC.Game.GameModes.Modes.dll:
+    - CQC.Game.GameModes.Implementations.Deathmatch
     CQC.Game.GameModes.dll:
     - CQC.Game.GameModes.GameModeDescription
-    - CQC.Game.GameModes.Implementations.Deathmatch
+    - CQC.Game.GameModes.MatchAwardDefinition
+    CQC.Game.Levels.dll:
+    - CQC.Game.Levels.LevelRoot
     CQC.Game.Maps.dll:
     - CQC.Game.Maps.Map
     - CQC.Game.Maps.MapVariant
     CQC.Game.ParticleSim.dll:
     - CQC.Game.ParticleSim.Spawner
+    CQC.Game.Physics.dll:
+    - CQC.Game.Physics.ImpactReceiver
+    CQC.Game.Props.dll:
+    - CQC.Game.Props.AsteroidSpin
+    - CQC.Game.Props.LevelProp
+    CQC.Game.Ship.LifecycleFx.dll:
+    - CQC.Game.Ship.ShipDeathJuice
+    - CQC.Game.Ship.ShipLifecycleFxGlobalSettings
+    - CQC.Game.Ship.ShipLifecycleFxSettings
+    - CQC.Game.Ship.ShipRespawnJuice
+    - CQC.Game.Ship.ShipShieldJuice
     CQC.Game.Ship.dll:
     - CQC.Game.Ship.Engine
     - CQC.Game.Ship.ShipActivation
     - CQC.Game.Ship.ShipController
+    - CQC.Game.Ship.ShipDamageProfile
+    - CQC.Game.Ship.ShipHealth
     - CQC.Game.Ship.ShipInput
     - CQC.Game.Ship.ShipMovement
     - CQC.Game.Ship.ShipMovementProfile
@@ -37,18 +62,35 @@ ScriptsOnlyBuild:
     CQC.Game.ShipSpawner.dll:
     - CQC.Game.ShipSpawner.StartingSpawner
     CQC.Game.Splitscreen.dll:
+    - CQC.Game.Splitscreen.DefaultSplitscreenPlayerUI
     - CQC.Game.Splitscreen.Game.Splitscreen.SplitScreenCameraRects
     - CQC.Game.Splitscreen.Game.Splitscreen.SplitscreenCameraManager
     - CQC.Game.Splitscreen.Game.Splitscreen.SplitscreenDivider
     - CQC.Game.Splitscreen.SplitScreenPlayerUiManager
     - CQC.Game.Splitscreen.SplitscreenCMCamera
     - CQC.Game.Splitscreen.SplitscreenController
+    CQC.Game.UI.ArenaBounds.dll:
+    - CQC.Game.UI.ArenaBounds.OutOfBoundsWarning
+    CQC.Game.UI.DamageNumbers.dll:
+    - CQC.Game.UI.DamageNumbers.DamageNumberDrawer
+    - CQC.Game.UI.DamageNumbers.DamageNumberJuice
+    CQC.Game.UI.Player.DeathScreen.dll:
+    - CQC.Game.UI.Player.DeathScreenVhsWarp
+    - CQC.Game.UI.Player.PlayerDeathScreen
     CQC.Game.UI.Player.Health.dll:
     - CQC.Game.UI.Player.Health.HealthUI
+    CQC.Game.UI.Player.Hud.dll:
+    - CQC.Game.UI.Player.Hud.PlayerHudJuice
+    CQC.Game.UI.Player.MatchTime.dll:
+    - CQC.Game.UI.Player.MatchTimeUI
     CQC.Game.UI.Player.Position.dll:
     - CQC.Game.UI.Player.PositionUI
-    CQC.Game.UI.dll:
-    - CQC.Game.UI.FillImage
+    CQC.Game.UI.Player.Score.dll:
+    - CQC.Game.UI.Player.PlayerScoreUI
+    CQC.Game.UI.Player.Shield.dll:
+    - CQC.Game.UI.Player.Shield.ShieldUI
+    CQC.Game.UI.Player.WeaponCharge.dll:
+    - CQC.Game.UI.Player.WeaponCharge.WeaponChargeUI
     CQC.Game.Utils.ObjectPool.dll:
     - CQC.Game.Utils.ObjectPools.PrefabPoolManager
     - CQC.Game.Utils.ObjectPools.ReturnToPool
@@ -60,15 +102,20 @@ ScriptsOnlyBuild:
     - CQC.Game.Weapons.Bullet
     - CQC.Game.Weapons.BulletWeapon
     - CQC.Game.Weapons.BulletWeaponProfile
+    PixelLight.HeightLit2D.dll:
+    - PixelLight.HeightLit2D.HeightShadowLights2D
     Unity.Addressables.dll:
     - UnityEngine.AddressableAssets.ResourceProviders.AddressableRootAsset
     Unity.Cinemachine.dll:
     - Unity.Cinemachine.CinemachineBrain
     - Unity.Cinemachine.CinemachineCamera
+    - Unity.Cinemachine.CinemachineImpulseListener
     - Unity.Cinemachine.CinemachinePositionComposer
     Unity.InputSystem.dll:
     - UnityEngine.InputSystem.InputActionAsset
     - UnityEngine.InputSystem.InputActionReference
+    Unity.Localization.dll:
+    - UnityEngine.Localization.Components.LocalizeStringEvent
     Unity.RenderPipelines.Core.Runtime.dll:
     - UnityEngine.Rendering.Volume
     - UnityEngine.Rendering.VolumeProfile
@@ -77,11 +124,9 @@ ScriptsOnlyBuild:
     Unity.RenderPipelines.Universal.Runtime.dll:
     - UnityEngine.Rendering.Universal.Bloom
     - UnityEngine.Rendering.Universal.ColorAdjustments
-    - UnityEngine.Rendering.Universal.LensDistortion
     - UnityEngine.Rendering.Universal.MotionBlur
     - UnityEngine.Rendering.Universal.Tonemapping
     - UnityEngine.Rendering.Universal.UniversalAdditionalCameraData
-    - UnityEngine.Rendering.Universal.WhiteBalance
     Unity.TextMeshPro.dll:
     - TMPro.TMP_FontAsset
     - TMPro.TextMeshProUGUI
@@ -91,33 +136,60 @@ ScriptsOnlyBuild:
     - Unity.U2D.Physics.PhysicsPose
     UnityEngine.UI.dll:
     - UnityEngine.UI.CanvasScaler
+    - UnityEngine.UI.ContentSizeFitter
     - UnityEngine.UI.GraphicRaycaster
     - UnityEngine.UI.HorizontalLayoutGroup
     - UnityEngine.UI.Image
     - UnityEngine.UI.RawImage
+    - UnityEngine.UI.Shadow
     - UnityEngine.UI.VerticalLayoutGroup
     UnityUIExtensions.dll:
     - UnityEngine.UI.Extensions.UIGridRenderer
   serializedClasses:
     CQC.Game.Background:
+    - CQC.Game.Background.ArenaEdgeLook
     - CQC.Game.Background.SpaceBackgroundTheme/BandSettings
+    - CQC.Game.Background.SpaceBackgroundTheme/DustLayer
     - CQC.Game.Background.SpaceBackgroundTheme/GalaxySettings
+    - CQC.Game.Background.SpaceBackgroundTheme/MidLayerSettings
     - CQC.Game.Background.SpaceBackgroundTheme/NebulaSettings
     - CQC.Game.Background.SpaceBackgroundTheme/SpaceSettings
     - CQC.Game.Background.SpaceBackgroundTheme/StarSettings
+    CQC.Game.Destruction:
+    - CQC.Game.Destruction.DestructionObject/DebrisMotion
     CQC.Game.Fracture:
     - CQC.Game.Fracture.FractureBrokenUnityEvent
     CQC.Game.GameModes:
     - CQC.Game.GameModes.GameModeDescription/DetailEntry
+    - CQC.Game.GameModes.GameModeDescription/MapSelection
+    CQC.Game.GameModes.Modes.Rules:
+    - CQC.Game.GameModes.Modes.Rules.KillLimitRule
+    - CQC.Game.GameModes.Modes.Rules.RespawnTimeRule
+    - CQC.Game.GameModes.Modes.Rules.ScoreOnKill
+    - CQC.Game.GameModes.Modes.Rules.TimeLimitRule
+    CQC.Game.GameModes.Rules:
+    - CQC.Game.GameModes.Modes.Rules.RuleStore
+    CQC.Game.MatchSpawning:
+    - CQC.Game.MatchSpawning.SafestSpawnerSettings
+    CQC.Game.Physics:
+    - CQC.Game.Physics.ImpactUnityEvent
+    CQC.Game.PostFx:
+    - CQC.Game.PostFx.VhsWarpSettings
     CQC.Game.Ship:
     - CQC.Game.Ship.ShipFeelTargets
     CQC.Game.Splitscreen:
     - CQC.Game.Splitscreen.SplitScreenPlayerUiManager/HudPadding
     - CQC.Game.Splitscreen.SplitScreenPlayerUiManager/PlayerHudPaddingOverride
+    CQC.Game.UI.DamageNumbers:
+    - CQC.Game.UI.DamageNumbers.DamageNumberJuice/Tier
+    CQC.Game.UI.Player.Hud:
+    - CQC.Game.UI.Player.Hud.PlayerHudJuice/Row
     CQC.Game.Utils.ObjectPool:
     - CQC.Game.Utils.ObjectPools.PoolDefinition
     CQC.Game.Weapons:
+    - CQC.Game.Weapons.AreaDamageData
     - CQC.Game.Weapons.FirePatternData
+    - CQC.Game.Weapons.WeaponChargeData
     Eflatun.SceneReference:
     - Eflatun.SceneReference.SceneReference
     Unity.Addressables:
@@ -126,6 +198,7 @@ ScriptsOnlyBuild:
     - Unity.Cinemachine.CameraTarget
     - Unity.Cinemachine.CinemachineBlendDefinition
     - Unity.Cinemachine.CinemachineBrain/LensModeOverrideSettings
+    - Unity.Cinemachine.CinemachineImpulseListener/ImpulseReaction
     - Unity.Cinemachine.LensSettings
     - Unity.Cinemachine.LensSettings/PhysicalSettings
     - Unity.Cinemachine.LookaheadSettings
@@ -139,6 +212,11 @@ ScriptsOnlyBuild:
     - UnityEngine.InputSystem.InputBinding
     - UnityEngine.InputSystem.InputControlScheme
     - UnityEngine.InputSystem.InputControlScheme/DeviceRequirement
+    Unity.Localization:
+    - UnityEngine.Localization.Events.UnityEventString
+    - UnityEngine.Localization.LocalizedString
+    - UnityEngine.Localization.Tables.TableEntryReference
+    - UnityEngine.Localization.Tables.TableReference
     Unity.RenderPipelines.Core.Runtime:
     - UnityEngine.Rendering.BoolParameter
     - UnityEngine.Rendering.ClampedFloatParameter
@@ -147,7 +225,6 @@ ScriptsOnlyBuild:
     - UnityEngine.Rendering.FloatParameter
     - UnityEngine.Rendering.MinFloatParameter
     - UnityEngine.Rendering.TextureParameter
-    - UnityEngine.Rendering.Vector2Parameter
     - UnityEngine.Rendering.VolumeSceneObjectReference
     Unity.RenderPipelines.Universal.2D.Runtime:
     - UnityEngine.Rendering.Universal.Light2DProviderSources
@@ -163,7 +240,11 @@ ScriptsOnlyBuild:
     Unity.TextMeshPro:
     - TMPro.FaceInfo_Legacy
     - TMPro.FontAssetCreationSettings
+    - TMPro.GlyphAnchorPoint
     - TMPro.KerningTable
+    - TMPro.LigatureSubstitutionRecord
+    - TMPro.MarkPositionAdjustment
+    - TMPro.MarkToBaseAdjustmentRecord
     - TMPro.TMP_Character
     - TMPro.TMP_FontFeatureTable
     - TMPro.TMP_FontWeightPair
@@ -183,6 +264,7 @@ ScriptsOnlyBuild:
     - UnityEngine.Color32
     - UnityEngine.DictionarySerialization/SerializedKeyValue`2
     - UnityEngine.EntityId
+    - UnityEngine.Events.ArgumentCache
     - UnityEngine.Events.PersistentCallGroup
     - UnityEngine.Events.UnityEvent
     - UnityEngine.LayerMask
@@ -213,12 +295,21 @@ ScriptsOnlyBuild:
     - UnityEngine.TextCore.Glyph
     - UnityEngine.TextCore.GlyphMetrics
     - UnityEngine.TextCore.GlyphRect
+    - UnityEngine.TextCore.LowLevel.GlyphAdjustmentRecord
+    - UnityEngine.TextCore.LowLevel.GlyphPairAdjustmentRecord
+    - UnityEngine.TextCore.LowLevel.GlyphValueRecord
     UnityEngine.UI:
     - UnityEngine.UI.MaskableGraphic/CullStateChangedEvent
-  methodsToPreserve: []
+  methodsToPreserve:
+  - assembly: Unity.TextMeshPro
+    fullTypeName: TMPro.TMP_Text
+    methodName: set_text
+  - assembly: Unity.TextMeshPro
+    fullTypeName: TMPro.TMP_Text
+    methodName: set_text
   sceneClasses: {}
   scriptHashData: []
   platform: 19
   scenePathNames: []
-  nativeClasses: 000000001200000082000000d5000000150000004800000004000000020000000100000019000000d40000007200000008000000a7dd287c89fa5f041c0000001b00000030000000e0000000de000000df0000008531b47a8531c47a73000000310000001400000051000000b40000000900000003000000680000009d000000c400000017000000210000004000000038000000540000000201000059000000i
+  nativeClasses: 000000001200000082000000d500000015000000020000007200000008000000800000001c0000001b00000048000000040000000100000019000000d4000000a7dd287c89fa5f0430000000e0000000de000000df0000008531b47a8531c47a7300000031000000e10000001400000051000000b40000000900000003000000680000009d000000c400000017000000210000004000000038000000540000000201000059000000i
   playerPath: 

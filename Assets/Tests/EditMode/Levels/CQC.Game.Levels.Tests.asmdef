@@ -12,7 +12,8 @@
         "CQC.Game.Physics",
         "CQC.Game.Destruction",
         "CQC.Game.Fracture",
-        "CQC.Game.Palette"
+        "CQC.Game.Palette",
+        "Unity.Mathematics"
     ],
     "includePlatforms": [
         "Editor"

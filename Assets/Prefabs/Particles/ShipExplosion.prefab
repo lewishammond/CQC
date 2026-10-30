@@ -156,6 +156,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: CQC.Game.Utils.VFX::CQC.Utils.VFX.DestroyAfterVFXComplete
   pool: {fileID: 4039665874341435085}
   destroyAfter: 3
+  fadeLights:
+  - {fileID: 8180514789786094096}
+  lightFadeTime: 0.5
 --- !u!1 &4013408345190541045
 GameObject:
   m_ObjectHideFlags: 0

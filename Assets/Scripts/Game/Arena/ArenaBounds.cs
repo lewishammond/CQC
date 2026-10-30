@@ -6,7 +6,7 @@ namespace CQC.Game.Arena
     /// <summary>
     /// The playable area of a level: a circle around this transform on the XY plane. One per level scene. Ships that
     /// leave it start a self-destruct countdown (<see cref="ArenaBoundsEnforcer"/>). Changing the radius resizes the
-    /// level's background plane to <see cref="BackgroundExtent"/> times the arena and paints the edge into the sky;
+    /// level's background plane to <see cref="BackgroundExtent"/> times the arena and draws the edge over it;
     /// the sky's look doesn't change because its shader works in world space.
     /// </summary>
     [ExecuteAlways, DisallowMultipleComponent]
@@ -68,7 +68,7 @@ namespace CQC.Game.Arena
         public static float BackgroundLocalScale(float arenaRadius, float meshSize, float parentScale) =>
             arenaRadius * 2f * BackgroundExtent / (Mathf.Max(meshSize, 0.0001f) * Mathf.Max(parentScale, 0.0001f));
 
-        /// <summary>Fits the background plane around the arena and paints the edge into it.</summary>
+        /// <summary>Fits the background plane around the arena and draws the edge on it.</summary>
         public void ApplyToBackground()
         {
             if (background == null)
