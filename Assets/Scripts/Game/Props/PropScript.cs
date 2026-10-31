@@ -50,6 +50,16 @@ namespace CQC.Game.Props
         /// <summary>True when the cooldown has run out.</summary>
         public bool IsReady => Time.time >= m_ReadyTime;
 
+        /// <summary>Seconds until <see cref="IsReady"/>; 0 when ready.</summary>
+        public float ReadyIn => Mathf.Max(0f, m_ReadyTime - Time.time);
+
+        /// <summary>Seconds <see cref="TryUse"/> waits before it can succeed again.</summary>
+        protected float Cooldown
+        {
+            get => cooldown;
+            set => cooldown = Mathf.Max(0f, value);
+        }
+
         /// <summary>Uses the prop if it is ready and starts the cooldown. False while cooling down.</summary>
         protected bool TryUse()
         {
@@ -57,6 +67,12 @@ namespace CQC.Game.Props
                 return false;
             m_ReadyTime = Time.time + cooldown;
             return true;
+        }
+
+        /// <summary>Makes the prop wait <paramref name="seconds"/> from now before it is ready, e.g. a delayed first use.</summary>
+        protected void StartCooldown(float seconds)
+        {
+            m_ReadyTime = Time.time + Mathf.Max(0f, seconds);
         }
 
         /// <summary>A body came within <see cref="TouchRadius"/>. <paramref name="other"/> is the body's transform; look up your components on it (e.g. a ship's).</summary>

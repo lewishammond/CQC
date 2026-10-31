@@ -1,0 +1,25 @@
+{
+  "name": "CQC.Game.PowerUps.Tests",
+  "rootNamespace": "CQC.Game.PowerUps.Tests",
+  "references": [
+    "CQC.Game.Ship",
+    "CQC.Game.PowerUps",
+    "CQC.Game.Lifecycle"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
