@@ -12,23 +12,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 47edc09bfcb3f0047855eb9c579b8554, type: 3}
   m_Name: PowerUpJuice
   m_EditorClassIdentifier: CQC.Game.PowerUps.Presentation::CQC.Game.PowerUps.Presentation.PowerUpJuice
-  idleEmission: 3
+  idleEmission: 1.6
   idleBlipInterval: 2.5
   idleBlipDuration: 0.12
   idleBlipGlitch: 0.5
   smashBurstDuration: 0.1
-  smashEmission: 9
+  smashEmission: 4
   switchOffDuration: 0.32
   shockwaveDuration: 0.45
   shockwaveStartRadius: 0.6
   shockwaveEndRadius: 2.6
   shockwaveThickness: 0.12
-  shockwaveEmission: 4
+  shockwaveEmission: 2.5
   rechargeFrameAlpha: 0.25
-  rechargeEmission: 1.2
+  rechargeEmission: 1
   arcRadius: 1.55
   arcThickness: 0.07
   arcAlpha: 0.8
-  arcEmission: 1.5
   switchOnDuration: 0.4
   respawnFlashDuration: 0.35
