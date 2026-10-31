@@ -95,6 +95,8 @@ namespace CQC.Game.PowerUps.Presentation
             float burst = juice.smashBurstDuration;
             m_Sequence = NewSequence()
                 .Insert(burst, Tween(() => m_PowerOn, v => m_PowerOn = v, 0f, juice.switchOffDuration).SetEase(Ease.InCubic))
+                .Insert(burst, Tween(() => m_Flash, v => m_Flash = v, 0f, juice.switchOffDuration * 0.5f))
+                .Insert(burst, Tween(() => m_Emission, v => m_Emission = v, juice.idleEmission, juice.switchOffDuration * 0.5f))
                 .Insert(0f, Tween(() => shockwave.Radius, v => shockwave.Radius = v, juice.shockwaveEndRadius, juice.shockwaveDuration).SetEase(Ease.OutCubic))
                 .Insert(0f, Tween(() => shockwave.Thickness, v => shockwave.Thickness = v, 0f, juice.shockwaveDuration).SetEase(Ease.InQuad))
                 .AppendCallback(EnterRecharging)

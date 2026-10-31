@@ -39,7 +39,7 @@ Shader "CQC/PowerUp/Hologram"
         _Flicker ("Flicker", Range(0, 1)) = 0.12
         _GhostOffset ("Ghost Offset", Range(0, 0.1)) = 0.02
         _GhostAlpha ("Ghost Alpha", Range(0, 1)) = 0.3
-        _CollapseBoost ("Collapsed Line Brightness", Float) = 2.5
+        _CollapseBoost ("Collapsed Line Brightness", Float) = 1
     }
 
     SubShader
@@ -135,8 +135,12 @@ Shader "CQC/PowerUp/Hologram"
                 float2 c = input.uv - 0.5;
                 c.x /= max(scaleX, 1e-4);
                 c.y /= scaleY;
-                float onScreen = step(abs(c.x), 0.5) * step(abs(c.y), 0.5);
-                clip(onScreen - 0.5);
+                // Everything stays inside the circle, so the squashed picture is a lens-shaped line, never the quad.
+                float screenEdge = _FrameRadius + _FrameWidth * 2.0;
+                float screenDist = length(c);
+                float screenAa = max(fwidth(screenDist), 1e-4);
+                float onScreen = 1.0 - smoothstep(screenEdge - screenAa, screenEdge + screenAa, screenDist);
+                clip(onScreen - 1e-3);
 
                 // Row glitch: a few rows jump sideways for a frame or two.
                 float row = floor((c.y + 0.5) * 24.0);
@@ -179,7 +183,7 @@ Shader "CQC/PowerUp/Hologram"
 
                 // While squashed the whole picture becomes one solid, over-bright line.
                 float collapse = 1.0 - scaleY;
-                alpha = lerp(alpha, 1.0, collapse * collapse);
+                alpha = lerp(alpha, 1.0, collapse * collapse) * onScreen;
                 float brightness = _Emission * (1.0 + _Flash * 2.0) * (1.0 + collapse * _CollapseBoost);
 
                 return half4(_Tint.rgb * brightness, saturate(alpha) * _Tint.a);
