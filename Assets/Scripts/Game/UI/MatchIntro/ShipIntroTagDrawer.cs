@@ -258,7 +258,7 @@ namespace CQC.Game.UI.MatchIntro
             reticle.Ring.transform.localRotation = Quaternion.Euler(0f, 0f, -reticle.Angle);
             reticle.Ring.Radius = radius;
             reticle.Ring.Thickness = stroke;
-            reticle.Ring.Color = WithAlpha(reticle.Color, reticle.Alpha * m_Presence);
+            reticle.Ring.Color = WithAlpha(Glow(reticle.Color, j.reticleGlowStops), reticle.Alpha * m_Presence);
 
             // A faint solid ring inside gives the spinning dashes something to read against.
             reticle.Inner.Radius = radius * InnerRadius;
@@ -331,9 +331,16 @@ namespace CQC.Game.UI.MatchIntro
             Vector3 above = centre + Vector3.up * (edge + labelHeight * 0.5f + rise);
             Vector3 below = centre - Vector3.up * (edge + callsignHeight * 0.5f);
             Draw.Text(above, Quaternion.identity, reticle.Label, TextAlign.CenterGeoAligned, labelHeight * 10f,
-                WithAlpha(reticle.Color, reticle.TextAlpha * m_Presence));
+                WithAlpha(Glow(reticle.Color, j.reticleGlowStops), reticle.TextAlpha * m_Presence));
             Draw.Text(below, Quaternion.identity, reticle.Callsign.Evaluate(reticle.Roll), TextAlign.CenterGeoAligned,
                 callsignHeight * 10f, WithAlpha(Superficial35Palette.White, reticle.TextAlpha * m_Presence));
+        }
+
+        // Pushes rgb into HDR by stops so it catches the match's bloom; alpha is untouched.
+        private static Color Glow(Color color, float stops)
+        {
+            float k = Mathf.Pow(2f, stops);
+            return new Color(color.r * k, color.g * k, color.b * k, color.a);
         }
 
         private static Color WithAlpha(Color color, float alpha)

@@ -56,6 +56,7 @@ namespace CQC.Game.MatchSpawning
                     choice.Player.SpawnedShip = ship;
                     ShipFactory.AssignPilot(choice.Player, ship);
                     ShipOwner.Assign(ship, choice.Player.PlayerID);
+                    ColourOutline(ship, choice.Player.PlayerColor);
 
                     request.OnProgress?.Invoke(++done / (float)total, ship.name);
                     await Awaitable.NextFrameAsync();
@@ -94,11 +95,19 @@ namespace CQC.Game.MatchSpawning
             }
         }
 
+        private static void ColourOutline(GameObject ship, Color colour)
+        {
+            var outline = ship.GetComponentInChildren<ShipOutline>(true);
+            if (outline != null)
+                outline.SetColour(colour);
+        }
+
         private void RegisterBot(GameObject ship, IShipDefinition definition, BotRequest bot, int index)
         {
             int shipId = ShipOwner.AllocateNonPlayerId();
             ShipOwner.Assign(ship, shipId);
             MatchContext.Instance?.RegisterScoreable(shipId, new BotScoreable(bot.Name, BotColour(index), index, definition));
+            ColourOutline(ship, BotColour(index));
             ShipFactory.DisconnectInput(ship);
 
             if (m_BotPilots != null)

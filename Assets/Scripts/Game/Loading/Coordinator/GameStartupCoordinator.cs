@@ -59,6 +59,7 @@ namespace CQC.Game.Loading
                 
                 IsLoading = true;
                 HasLoadingFailed = false;
+                LoadingProgress = 0f;
                 SetLoadingState(LoadingState.PreparingGame);
 
                 ResolveImplementation(loadingParams);
@@ -115,7 +116,8 @@ namespace CQC.Game.Loading
         {
             if (LoadingStates != null && LoadingStates.TryGetState(state, out var definition, out var index))
             {
-                LoadingProgress = LoadingStates.GetProgress(index, progressWithinState);
+                // States can repeat or run out of order (e.g. load requirements run twice), so never go backwards.
+                LoadingProgress = Mathf.Max(LoadingProgress, LoadingStates.GetProgress(index, progressWithinState));
                 var description = definition.GetDescription(detail);
                 LoadingStatus = string.IsNullOrWhiteSpace(description) ? TextTables.Ui("Loading.Generic") : description;
                 return;

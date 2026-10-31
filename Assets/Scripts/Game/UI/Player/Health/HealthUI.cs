@@ -11,7 +11,7 @@ namespace CQC.Game.UI.Player.Health
     /// Shows the player's hull as the middle row of the HUD pip rail. Lost pips pop with sparks, regenerated pips flash in,
     /// and below the critical threshold the pips step between Red and Wine, faster as the hull runs out.
     /// </summary>
-    public class HealthUI : MonoBehaviour
+    public class HealthUI : MonoBehaviour, IPipRowPulse
     {
         // Row position in the rail, for the entrance stagger: shield, hull, charge.
         private const int k_RowIndex = 1;
@@ -26,7 +26,26 @@ namespace CQC.Game.UI.Player.Health
             if (m_Health == null)
                 return;
 
-            m_Row.Show(m_Health.Normalized, LitColour(m_Health.Normalized));
+            m_Row.Show(m_Health.Normalized, PipRowBoost.Apply(LitColour(m_Health.Normalized), m_Boosted, m_BoostTint, juice));
+        }
+
+        public HudRow Row => HudRow.Hull;
+
+        private bool m_Boosted;
+        private Color m_BoostTint;
+
+        public void SetBoost(bool on, Color tint)
+        {
+            m_Boosted = on;
+            m_BoostTint = tint;
+        }
+
+        public void Pulse(Color tint)
+        {
+            if (m_Row == null)
+                return;
+            m_Row.PulseAll(juice.powerUpPulseStagger, tint, LitColour(m_Health.Normalized));
+            m_Row.Settle(juice.powerUpPulseSettle);
         }
 
         private void OnDestroy()

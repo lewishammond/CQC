@@ -12,7 +12,7 @@ namespace CQC.Game.UI.Player.Shield
     /// recharges in the background. Soaked hits pop pips with sparks; when the shield comes back online a white flash sweeps
     /// the row and it settles.
     /// </summary>
-    public class ShieldUI : MonoBehaviour
+    public class ShieldUI : MonoBehaviour, IPipRowPulse
     {
         // Row position in the rail, for the entrance stagger: shield, hull, charge.
         private const int k_RowIndex = 0;
@@ -28,7 +28,26 @@ namespace CQC.Game.UI.Player.Shield
             if (m_Health == null)
                 return;
 
-            m_Row.Show(m_Health.Shield.Charge01, LitColour());
+            m_Row.Show(m_Health.Shield.Charge01, PipRowBoost.Apply(LitColour(), m_Boosted, m_BoostTint, juice));
+        }
+
+        public HudRow Row => HudRow.Shield;
+
+        private bool m_Boosted;
+        private Color m_BoostTint;
+
+        public void SetBoost(bool on, Color tint)
+        {
+            m_Boosted = on;
+            m_BoostTint = tint;
+        }
+
+        public void Pulse(Color tint)
+        {
+            if (m_Row == null)
+                return;
+            m_Row.PulseAll(juice.powerUpPulseStagger, tint, LitColour());
+            m_Row.Settle(juice.powerUpPulseSettle);
         }
 
         private void OnDestroy()

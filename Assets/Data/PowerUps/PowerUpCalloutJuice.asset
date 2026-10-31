@@ -19,6 +19,7 @@ MonoBehaviour:
   flashColor: {r: 1, g: 1, b: 1, a: 1}
   flashTime: 0.12
   sortingOrder: 515
+  glowStops: 0.4
   anchorHeight: 2.3
   stackSpacing: 0.7
   popOvershoot: 1.7

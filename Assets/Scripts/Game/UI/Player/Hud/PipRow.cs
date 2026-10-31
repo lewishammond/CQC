@@ -108,6 +108,13 @@ namespace CQC.Game.UI.Player.Hud
                 Flash(i, i * stagger, lit);
         }
 
+        /// <summary>Sweeps a flash in <paramref name="tint"/> along every pip, ending on <paramref name="lit"/>.</summary>
+        public void PulseAll(float stagger, Color tint, Color lit)
+        {
+            for (int i = 0; i < m_Pips.Length; i++)
+                Flash(i, i * stagger, lit, tint);
+        }
+
         /// <summary>Scales the row up to <paramref name="scale"/> and lets it settle back.</summary>
         public void Settle(float scale)
         {
@@ -169,15 +176,20 @@ namespace CQC.Game.UI.Player.Hud
                 .SetTarget(pip).SetUpdate(true).SetId(m_TweenId).SetLink(m_Root.gameObject);
         }
 
-        private void Flash(int index, float delay, Color lit)
+        private void Flash(int index, float delay, Color lit) => Flash(index, delay, lit, m_Juice.flashColor);
+
+        private void Flash(int index, float delay, Color lit, Color from)
         {
             Image pip = m_Pips[index];
             pip.DOKill();
+            // A killed Pop leaves the pip mid-scale; restore X/Z. Y is left alone because the entrance tween drives it.
+            Vector3 scale = pip.rectTransform.localScale;
+            pip.rectTransform.localScale = new Vector3(1f, scale.y > 1f ? 1f : scale.y, 1f);
             m_LockedUntil[index] = Time.unscaledTime + delay + m_Juice.flashTime;
 
             DOTween.Sequence()
                 .AppendInterval(delay)
-                .AppendCallback(() => pip.color = Glow(m_Juice.flashColor))
+                .AppendCallback(() => pip.color = Glow(from))
                 .Append(pip.DOColor(Glow(lit), m_Juice.flashTime).SetEase(Ease.OutCubic))
                 .SetTarget(pip).SetUpdate(true).SetId(m_TweenId).SetLink(m_Root.gameObject);
         }

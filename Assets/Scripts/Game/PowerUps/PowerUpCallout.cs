@@ -37,9 +37,26 @@ namespace CQC.Game.PowerUps
             public float StackFrom;
             public float StackTo;
             public float StackStart;
+            public bool Burst;
+            public int CharCount;
+        }
+
+        private struct Spark
+        {
+            public Transform Transform;
+            public SpriteRenderer Renderer;
+            public Vector2 From;
+            public Vector2 Direction;
+            public float Start;
+            public Color Colour;
+            public bool Alive;
         }
 
         private readonly Callout[] m_Callouts = new Callout[PoolSize];
+        private Spark[] m_Sparks;
+        private int m_NextSpark;
+        private Sprite m_SparkSprite;
+        private Texture2D m_SparkTexture;
         private Transform m_PoolRoot;
         private float m_LastStart = float.NegativeInfinity;
 
@@ -79,6 +96,10 @@ namespace CQC.Game.PowerUps
                     Destroy(callout.Material);
             }
 
+            if (m_SparkSprite != null)
+                Destroy(m_SparkSprite);
+            if (m_SparkTexture != null)
+                Destroy(m_SparkTexture);
             if (m_PoolRoot != null)
                 Destroy(m_PoolRoot.gameObject);
         }
@@ -97,6 +118,7 @@ namespace CQC.Game.PowerUps
                 callout.HoldUntil = Mathf.Max(callout.HoldUntil, now + j.holdTime);
                 callout.FlashUntil = now + j.flashTime;
                 callout.SettleStart = now;
+                ThrowSparks(callout.Root.transform.position, callout.Face, j.sparkCount / 2);
                 return;
             }
 
@@ -104,6 +126,10 @@ namespace CQC.Game.PowerUps
             callout.Alive = true;
             callout.Effect = effect;
             callout.Face = effect.Color;
+            // Dark effect colours sit under the bloom threshold; lift them so every callout glows about the same.
+            float luma = Mathf.Max(0.05f, callout.Face.grayscale);
+            float glow = Mathf.Pow(2f, j.glowStops) * Mathf.Clamp(j.glowLuminance / luma, 1f, 4f);
+            callout.Material.SetColor(ShaderUtilities.ID_FaceColor, new Color(glow, glow, glow, 1f));
             callout.StartTime = Mathf.Max(now, m_LastStart + j.stagger);
             callout.HoldUntil = callout.StartTime + j.hopTime + j.holdTime;
             callout.FlashUntil = callout.StartTime + j.flashTime;
@@ -115,6 +141,9 @@ namespace CQC.Game.PowerUps
 
             callout.Text.fontSize = j.height * FontPerUnit;
             callout.Text.SetText(effect.DisplayName.Resolve().ToUpperForLocale());
+            callout.Text.maxVisibleCharacters = 0;
+            callout.Burst = false;
+            callout.CharCount = 0;
             callout.Text.enabled = false;
             callout.Root.SetActive(true);
         }
@@ -131,6 +160,8 @@ namespace CQC.Game.PowerUps
                 if (callout != null && callout.Alive)
                     UpdateCallout(callout, ship, now);
             }
+
+            UpdateSparks(now);
         }
 
         private void UpdateCallout(Callout callout, Vector2 ship, float now)
@@ -153,18 +184,30 @@ namespace CQC.Game.PowerUps
             if (settle < 1f)
                 scale *= DOVirtual.EasedValue(j.refreshSettle, 1f, Mathf.Clamp01(settle), Ease.OutCubic);
 
+            if (!callout.Burst)
+            {
+                callout.Burst = true;
+                callout.CharCount = callout.Text.text.Length;
+                ThrowSparks(ship, callout.Face, j.sparkCount);
+            }
+
+            // Letters roll in one by one.
+            callout.Text.maxVisibleCharacters = j.letterRevealTime <= 0f
+                ? int.MaxValue
+                : Mathf.CeilToInt(Mathf.Clamp01(age / j.letterRevealTime) * callout.CharCount);
+
             float alpha = 1f;
             if (leaving > 0f)
             {
                 float k = DOVirtual.EasedValue(0f, 1f, leaving / j.exitTime, Ease.InCubic);
-                alpha = 1f - k;
+                alpha = j.exitBlinks > 0 ? ((int)(k * j.exitBlinks * 2f) % 2 == 0 ? 1f : 0f) : 1f - k;
                 scale *= Mathf.Lerp(1f, j.exitScale, k);
             }
 
             float stack = DOVirtual.EasedValue(callout.StackFrom, callout.StackTo,
                 Mathf.Clamp01((now - callout.StackStart) / j.hopTime), Ease.OutCubic);
             Vector2 slot = ship + Vector2.up * (j.anchorHeight + stack);
-            callout.Root.transform.SetPositionAndRotation(Vector2.LerpUnclamped(ship, slot, hop), Quaternion.identity);
+            callout.Root.transform.SetPositionAndRotation(Snap(Vector2.LerpUnclamped(ship, slot, hop)), Quaternion.identity);
             callout.Root.transform.localScale = Vector3.one * Mathf.Max(0f, scale);
 
             Color face = now < callout.FlashUntil ? j.flashColor : callout.Face;
@@ -172,6 +215,84 @@ namespace CQC.Game.PowerUps
             if (callout.Text.color != face)
                 callout.Text.color = face;
             callout.Text.enabled = true;
+        }
+
+        private Vector2 Snap(Vector2 position)
+        {
+            if (juice.pixelGrid <= 0)
+                return position;
+            float n = juice.pixelGrid;
+            return new Vector2(Mathf.Round(position.x * n) / n, Mathf.Round(position.y * n) / n);
+        }
+
+        private void ThrowSparks(Vector2 from, Color face, int count)
+        {
+            if (count <= 0)
+                return;
+            EnsureSparks();
+            for (int k = 0; k < count; k++)
+            {
+                ref Spark spark = ref m_Sparks[m_NextSpark];
+                m_NextSpark = (m_NextSpark + 1) % m_Sparks.Length;
+
+                // Fanned out evenly, with the length varying per spark.
+                float angle = (k + 0.5f * (k % 2)) / count * Mathf.PI * 2f;
+                spark.Direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * (0.65f + 0.35f * (k % 3) / 2f);
+                spark.From = from;
+                spark.Start = Time.unscaledTime;
+                spark.Colour = k % 2 == 0 ? face : juice.sparkAltColor;
+                spark.Alive = true;
+                spark.Transform.gameObject.SetActive(true);
+            }
+        }
+
+        private void UpdateSparks(float now)
+        {
+            if (m_Sparks == null)
+                return;
+            for (int i = 0; i < m_Sparks.Length; i++)
+            {
+                ref Spark spark = ref m_Sparks[i];
+                if (!spark.Alive)
+                    continue;
+                float t = (now - spark.Start) / juice.sparkTime;
+                if (t >= 1f)
+                {
+                    spark.Alive = false;
+                    spark.Transform.gameObject.SetActive(false);
+                    continue;
+                }
+
+                float travel = DOVirtual.EasedValue(0f, 1f, t, Ease.OutCubic);
+                spark.Transform.position = Snap(spark.From + spark.Direction * (juice.sparkDistance * travel));
+                float size = juice.sparkSize * (1f - t);
+                spark.Transform.localScale = Vector3.one * (juice.pixelGrid > 0 ? Mathf.Round(size * juice.pixelGrid) / juice.pixelGrid : size);
+                Color colour = spark.Colour;
+                colour.a = 1f - t * t;
+                spark.Renderer.color = colour;
+            }
+        }
+
+        private void EnsureSparks()
+        {
+            if (m_Sparks != null)
+                return;
+            m_SparkTexture = new Texture2D(1, 1, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, name = "Power-Up Spark" };
+            m_SparkTexture.SetPixel(0, 0, Color.white);
+            m_SparkTexture.Apply();
+            m_SparkSprite = Sprite.Create(m_SparkTexture, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0.5f), 1f);
+
+            m_Sparks = new Spark[Mathf.Max(1, PoolSize * juice.sparkCount)];
+            for (int i = 0; i < m_Sparks.Length; i++)
+            {
+                var go = new GameObject("Spark");
+                go.transform.SetParent(m_PoolRoot, false);
+                var renderer = go.AddComponent<SpriteRenderer>();
+                renderer.sprite = m_SparkSprite;
+                renderer.sortingOrder = juice.sortingOrder + 1;
+                go.SetActive(false);
+                m_Sparks[i] = new Spark { Transform = go.transform, Renderer = renderer };
+            }
         }
 
         // The callout already showing this effect, unless it is on its way out.
@@ -228,6 +349,7 @@ namespace CQC.Game.PowerUps
                 return;
             callout.Alive = false;
             callout.Effect = null;
+            callout.Burst = false;
             if (callout.Root != null)
                 callout.Root.SetActive(false);
         }
@@ -251,6 +373,15 @@ namespace CQC.Game.PowerUps
             callout.Material.EnableKeyword(ShaderUtilities.Keyword_Outline);
             callout.Material.SetFloat(ShaderUtilities.ID_OutlineWidth, j.outlineWidth);
             callout.Material.SetColor(ShaderUtilities.ID_OutlineColor, j.outlineColor);
+            callout.Material.EnableKeyword(ShaderUtilities.Keyword_Underlay);
+            callout.Material.SetColor(ShaderUtilities.ID_UnderlayColor, j.shadowColor);
+            callout.Material.SetFloat(ShaderUtilities.ID_UnderlayOffsetX, j.shadowOffset);
+            callout.Material.SetFloat(ShaderUtilities.ID_UnderlayOffsetY, -j.shadowOffset);
+            callout.Material.SetFloat(ShaderUtilities.ID_UnderlaySoftness, 0f);
+            callout.Material.SetFloat(ShaderUtilities.ID_UnderlayDilate, 0f);
+            // Push the face into HDR so the letters bloom like the rest of the match; the vertex colour tints it.
+            float glow = Mathf.Pow(2f, j.glowStops);
+            callout.Material.SetColor(ShaderUtilities.ID_FaceColor, new Color(glow, glow, glow, 1f));
             callout.Text.fontSharedMaterial = callout.Material;
             callout.Text.UpdateMeshPadding();
 

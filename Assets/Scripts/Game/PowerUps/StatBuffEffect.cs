@@ -32,6 +32,18 @@ namespace CQC.Game.PowerUps
 
         public Modifier[] Modifiers => modifiers;
 
+        public override bool Affects(ShipStat stat)
+        {
+            if (modifiers == null)
+                return false;
+            foreach (Modifier modifier in modifiers)
+            {
+                if (modifier.stat == stat)
+                    return true;
+            }
+            return false;
+        }
+
         public override void OnStart(in PowerUpTarget target)
         {
             if (target.Stats == null || modifiers == null)

@@ -60,6 +60,9 @@ namespace CQC.Game.PowerUps
         public float Duration => Mathf.Max(0.1f, duration);
         public RepickupPolicy Repickup => repickup;
 
+        /// <summary>True if this effect changes <paramref name="stat"/>. The HUD uses it to react on the matching row.</summary>
+        public virtual bool Affects(ShipStat stat) => false;
+
         /// <summary>The effect just started on <paramref name="target"/>. Not called again on refresh or extend.</summary>
         public virtual void OnStart(in PowerUpTarget target) { }
 

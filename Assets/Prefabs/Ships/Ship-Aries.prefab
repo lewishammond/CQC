@@ -931,6 +931,8 @@ GameObject:
   - component: {fileID: 7112796127306751160}
   - component: {fileID: 1930262324244037656}
   - component: {fileID: 1237736901670244853}
+  - component: {fileID: 3526894647866279430}
+  - component: {fileID: 4704440960758397195}
   m_Layer: 0
   m_Name: ship-aries
   m_TagString: Untagged
@@ -1289,6 +1291,35 @@ MonoBehaviour:
   fullImpactSpeed: 0
   edgeFalloff: 0.186
   indestructibleCore: 0.635
+--- !u!114 &3526894647866279430
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4711039200781080188}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 255c6011a5459e94ba584f65f1076f69, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Ship::CQC.Game.Ship.ShipLightFloor
+  minimumLight: 0.4
+--- !u!114 &4704440960758397195
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4711039200781080188}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d873593296b5fe240bf6c6124ded9724, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Ship::CQC.Game.Ship.ShipOutline
+  outlineMaterial: {fileID: 2100000, guid: 7645d45aaf60f0a4fa072a0861ec8362, type: 2}
+  thickness: 1
+  intensity: 1.5
+  colour: {r: 1, g: 1, b: 1, a: 1}
 --- !u!1 &4789327801268038825
 GameObject:
   m_ObjectHideFlags: 0

@@ -91,6 +91,8 @@ namespace CQC.Game.UI.MatchIntro
         public float orbitSpeed = 150f;
         [Tooltip("Orbit radius as a multiple of the ring radius.")]
         [Min(0f)] public float orbitRadius = 1f;
+        [Tooltip("Brightness of the ship ring and its P1/P2 label in stops above 1. Above 0 they bloom slightly.")]
+        [Range(0f, 2f)] public float reticleGlowStops = 0.3f;
         [Tooltip("Strength of the 2D light each orbiter casts on the ship as it passes.")]
         [Min(0f)] public float orbitLightIntensity = 2.5f;
         [Tooltip("Reach of each orbiter's light, as a multiple of the ring radius.")]

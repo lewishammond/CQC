@@ -1,5 +1,7 @@
 using System;
 using CQC.Game.PowerUps;
+using CQC.Game.Ship;
+using CQC.Game.UI.Player.Hud;
 using DG.Tweening;
 using Game.Player;
 using UnityEngine;
@@ -44,6 +46,9 @@ namespace CQC.Game.UI.Player.PowerUps
         private RectTransform m_Rect;
         private ShipPowerUps m_PowerUps;
         private float m_GlowScale = 1f;
+        private IPipRowPulse[] m_Rows = Array.Empty<IPipRowPulse>();
+        // Active effects acting on each HudRow, so a row stays boosted until the last one ends.
+        private readonly int[] m_RowBoosts = new int[3];
 
         private void Awake()
         {
@@ -62,6 +67,7 @@ namespace CQC.Game.UI.Player.PowerUps
             if (player.SpawnedShip == null || !player.SpawnedShip.TryGetComponent(out m_PowerUps))
                 return;
 
+            m_Rows = (rail != null && rail.parent != null ? rail.parent : transform.parent).GetComponentsInChildren<IPipRowPulse>(true);
             m_GlowScale = juice != null ? Mathf.Pow(2f, juice.glowStops) : 1f;
             m_PowerUps.EffectStarted += OnStarted;
             m_PowerUps.EffectRefreshed += OnRefreshed;
@@ -100,6 +106,8 @@ namespace CQC.Game.UI.Player.PowerUps
             plate.Icon.color = Glow(colour);
             plate.Bar.color = Glow(colour);
             plate.Root.gameObject.SetActive(true);
+            PulseRows(effect);
+            BoostRows(effect, +1);
         }
 
         private void OnRefreshed(PowerUpEffect effect)
@@ -107,13 +115,54 @@ namespace CQC.Game.UI.Player.PowerUps
             Plate plate = Find(effect);
             if (plate != null)
                 plate.SettleStart = Time.unscaledTime;
+            PulseRows(effect);
         }
+
+        // The pip rows an effect changes flash in its colour, so the HUD shows what it is acting on.
+        private void PulseRows(PowerUpEffect effect)
+        {
+            if (effect == null)
+                return;
+            Color tint = effect.Color;
+            foreach (IPipRowPulse row in m_Rows)
+            {
+                if (row != null && Affects(effect, row.Row))
+                    row.Pulse(tint);
+            }
+        }
+
+        private void BoostRows(PowerUpEffect effect, int delta)
+        {
+            if (effect == null)
+                return;
+            Color tint = effect.Color;
+            foreach (IPipRowPulse row in m_Rows)
+            {
+                if (row == null || !Affects(effect, row.Row))
+                    continue;
+                int i = (int)row.Row;
+                m_RowBoosts[i] = Mathf.Max(0, m_RowBoosts[i] + delta);
+                if (delta > 0 || m_RowBoosts[i] == 0)
+                    row.SetBoost(m_RowBoosts[i] > 0, tint);
+            }
+        }
+
+        private static bool Affects(PowerUpEffect effect, HudRow row) => row switch
+        {
+            HudRow.Shield => effect.Affects(ShipStat.ShieldCapacity) || effect.Affects(ShipStat.ShieldRechargeRate) ||
+                             effect.Affects(ShipStat.ShieldRechargeDelay),
+            HudRow.Hull => effect.Affects(ShipStat.HullRegenPerSecond),
+            HudRow.Charge => effect.Affects(ShipStat.WeaponRechargeRate) || effect.Affects(ShipStat.WeaponShotCost),
+            _ => false,
+        };
 
         private void OnEnded(PowerUpEffect effect)
         {
             Plate plate = Find(effect);
             if (plate == null)
                 return;
+            PulseRows(effect);
+            BoostRows(effect, -1);
             plate.Leaving = true;
             plate.LeaveStart = Time.unscaledTime;
             plate.Effect = null;

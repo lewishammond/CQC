@@ -11,7 +11,7 @@ namespace CQC.Game.UI.Player.WeaponCharge
     /// Shows the player's primary weapon charge as the slim bottom row of the HUD pip rail. Firing drains it quietly; when
     /// it fills back up a white flash sweeps the row to say the weapon is ready.
     /// </summary>
-    public class WeaponChargeUI : MonoBehaviour
+    public class WeaponChargeUI : MonoBehaviour, IPipRowPulse
     {
         // Row position in the rail, for the entrance stagger: shield, hull, charge.
         private const int k_RowIndex = 2;
@@ -31,12 +31,31 @@ namespace CQC.Game.UI.Player.WeaponCharge
                 return;
 
             float charge = m_Shooting.PrimaryCharge01;
-            m_Row.Show(charge, juice.charge.lit);
+            m_Row.Show(charge, PipRowBoost.Apply(juice.charge.lit, m_Boosted, m_BoostTint, juice));
 
             bool full = charge >= k_Full;
             if (full && !m_WasFull)
                 m_Row.FlashAll(juice.readyStagger, juice.charge.lit);
             m_WasFull = full;
+        }
+
+        public HudRow Row => HudRow.Charge;
+
+        private bool m_Boosted;
+        private Color m_BoostTint;
+
+        public void SetBoost(bool on, Color tint)
+        {
+            m_Boosted = on;
+            m_BoostTint = tint;
+        }
+
+        public void Pulse(Color tint)
+        {
+            if (m_Row == null)
+                return;
+            m_Row.PulseAll(juice.powerUpPulseStagger, tint, juice.charge.lit);
+            m_Row.Settle(juice.powerUpPulseSettle);
         }
 
         private void OnDestroy()

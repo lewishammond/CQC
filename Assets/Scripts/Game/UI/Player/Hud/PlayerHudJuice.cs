@@ -102,6 +102,17 @@ namespace CQC.Game.UI.Player.Hud
         [Tooltip("Seconds between pips as the ready flash sweeps along the row when the charge fills.")]
         [Min(0f)] public float readyStagger = 0.015f;
 
+        [Header("Power-Up Pulse")]
+        [Tooltip("Seconds between pips as an effect-coloured flash sweeps a row that a power-up changes.")]
+        [Min(0f)] public float powerUpPulseStagger = 0.02f;
+        [Range(1f, 1.15f)] public float powerUpPulseSettle = 1.08f;
+        [Tooltip("While a power-up boosts a row, its lit pips breathe toward the effect colour this many times a second.")]
+        [Min(0f)] public float powerUpBoostRate = 1.2f;
+        [Tooltip("Least amount of effect colour in the breath (1 = solid effect colour).")]
+        [Range(0f, 1f)] public float powerUpBoostMin = 0.5f;
+        [Tooltip("Extra brightness, in stops, at the peak of each boost breath.")]
+        [Range(0f, 3f)] public float powerUpBoostGlowStops = 1.5f;
+
         [Header("Entrance")]
         [Tooltip("Each pip grows in over this long on spawn and respawn.")]
         [Min(0.01f)] public float entranceTime = 0.28f;

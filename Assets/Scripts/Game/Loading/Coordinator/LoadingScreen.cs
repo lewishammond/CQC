@@ -31,6 +31,8 @@ namespace CQC.Game.Loading
         [SerializeField, Min(0.01f)] private float fadeInDuration = 0.35f;
         [SerializeField, Min(0.01f)] private float fadeOutDuration = 0.35f;
 
+        private const int k_SortingOrder = 1000;
+
         private CanvasGroup m_CanvasGroup;
         private float m_FadeTarget = 1f;
 
@@ -45,6 +47,17 @@ namespace CQC.Game.Loading
         private void Awake()
         {
             EnsureReferences();
+
+            // Scenes loaded during loading (split screen divider, HUDs) use canvases at order 0 and would
+            // otherwise draw over this screen.
+            var canvas = GetComponentInParent<Canvas>(true);
+            if (canvas != null && Application.isPlaying)
+            {
+                canvas = canvas.rootCanvas;
+                canvas.overrideSorting = true;
+                canvas.sortingOrder = k_SortingOrder;
+            }
+
             m_CanvasGroup.alpha = 0f;
             m_FadeTarget = 1f;
 

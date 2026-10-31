@@ -309,6 +309,8 @@ namespace CQC.Game.Levels.Editor
             }
 
             int placeholders = 0;
+            int outsideCount = 0;
+            LevelProp firstOutside = null;
             var stalePrefabs = new HashSet<LevelProp>(); // one check per prefab, not per placed copy
             var checkedPrefabs = new HashSet<LevelProp>();
             foreach (LevelProp prop in props)
@@ -321,8 +323,14 @@ namespace CQC.Game.Levels.Editor
                 if (PropBaker.IsPlaceholder(prop))
                     placeholders++;
                 if (arena != null && !arena.Contains(prop.transform.position))
-                    report.Add(LevelIssueSeverity.Warning, $"{prop.name} is outside the arena.", prop);
+                {
+                    outsideCount++;
+                    firstOutside ??= prop;
+                }
             }
+
+            if (outsideCount > 0)
+                report.Add(LevelIssueSeverity.Warning, $"Some objects are outside the arena ({outsideCount}).", firstOutside);
 
             foreach (LevelProp prefab in stalePrefabs)
                 report.Add(LevelIssueSeverity.Error, $"{prefab.name}'s maps are out of date with its art. Press 'Bake Stale'.", prefab);

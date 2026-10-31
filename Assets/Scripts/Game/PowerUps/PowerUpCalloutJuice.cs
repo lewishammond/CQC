@@ -25,6 +25,34 @@ namespace CQC.Game.PowerUps
         [Tooltip("Sorting order. Damage numbers use 520.")]
         public int sortingOrder = 515;
 
+        [Tooltip("Solid drop under the letters (TMP underlay), like the damage numbers.")]
+        public Color shadowColor = Superficial35Palette.Ink;
+        [Tooltip("Shadow offset in TMP units (0 to 1); it falls down and to the right.")]
+        [Range(0f, 1f)] public float shadowOffset = 0.3f;
+        [Tooltip("Brightness of the letters in stops relative to 1. Above 0 they glow in the match's bloom; below 0 keeps them crisp.")]
+        [Range(-2f, 6f)] public float glowStops = 0.4f;
+        [Tooltip("Darker effect colours are brightened up to this luminance before the glow, so blue blooms like pink.")]
+        [Range(0f, 1f)] public float glowLuminance = 0.6f;
+        [Tooltip("Position and sparks snap to a 1/N world unit grid for a light pixel feel. 0 = smooth.")]
+        [Min(0)] public int pixelGrid = 16;
+
+        [Header("Reveal")]
+        [Tooltip("Letters appear one by one over this long as the text pops. 0 = all at once.")]
+        [Min(0f)] public float letterRevealTime = 0.2f;
+
+        [Header("Sparks")]
+        [Min(0)] public int sparkCount = 10;
+        [Tooltip("Square chip size, world units.")]
+        [Min(0.01f)] public float sparkSize = 0.14f;
+        [Min(0f)] public float sparkDistance = 1.6f;
+        [Min(0.01f)] public float sparkTime = 0.4f;
+        [Tooltip("Sparks alternate between the effect's colour and this one.")]
+        public Color sparkAltColor = Superficial35Palette.White;
+
+        [Header("Exit")]
+        [Tooltip("The text blinks this many times as it leaves instead of fading. 0 = fade.")]
+        [Min(0)] public int exitBlinks = 3;
+
         [Header("Placement")]
         [Tooltip("Height of the first slot above the ship's centre, world units.")]
         public float anchorHeight = 2.3f;

@@ -81,6 +81,7 @@ float4 _HeightShadowParams;                        // z: penumbra (texels), w: s
 float4 _HeightShadowAmbient;                       // rgb: global light colour * intensity, never shadowed
 float4 _KeyColour;                                 // per renderer (MaterialPropertyBlock): replaces pure magenta albedo when a > 0
 float4 _HeightShadowCavity;                        // x: strength, y: radius (texels), z: depth for full darkening (texels)
+float _HeightLitMinLight;                          // per renderer (MaterialPropertyBlock): light floor 0-1, unset reads 0
 
 float HeightTexelZ(UnityTexture2D heightMap, float2 uv, float strength)
 {
@@ -246,6 +247,10 @@ void PixelHeightLighting_float(
     float cavity = HeightCavity(HeightMap, snappedUV, texelCount, HeightStrength);
     modulate *= cavity;
     additive *= cavity;
+
+    // Light floor: lifts dark texels towards the floor and fades out by full light, so lit sides and HDR highlights
+    // keep their shading while the shadowed side never sinks into the background.
+    modulate += _HeightLitMinLight * saturate(1 - modulate);
 #else
     modulate = 1;
 #endif
