@@ -3,6 +3,7 @@
     "rootNamespace": "CQC.Game.PowerUps.Presentation",
     "references": [
         "CQC.Game.Palette",
+        "Unity.InputSystem",
         "DOTween.Modules",
         "ShapesRuntime",
         "Unity.RenderPipelines.Universal.Runtime",

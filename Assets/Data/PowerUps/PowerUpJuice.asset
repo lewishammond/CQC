@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 47edc09bfcb3f0047855eb9c579b8554, type: 3}
+  m_Name: PowerUpJuice
+  m_EditorClassIdentifier: CQC.Game.PowerUps.Presentation::CQC.Game.PowerUps.Presentation.PowerUpJuice
+  idleEmission: 3
+  idleBlipInterval: 2.5
+  idleBlipDuration: 0.12
+  idleBlipGlitch: 0.5
+  smashBurstDuration: 0.1
+  smashEmission: 9
+  switchOffDuration: 0.32
+  shockwaveDuration: 0.45
+  shockwaveStartRadius: 0.6
+  shockwaveEndRadius: 2.6
+  shockwaveThickness: 0.12
+  shockwaveEmission: 4
+  rechargeFrameAlpha: 0.25
+  rechargeEmission: 1.2
+  arcRadius: 1.55
+  arcThickness: 0.07
+  arcAlpha: 0.8
+  arcEmission: 1.5
+  switchOnDuration: 0.4
+  respawnFlashDuration: 0.35
