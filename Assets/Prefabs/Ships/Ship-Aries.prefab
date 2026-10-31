@@ -2522,6 +2522,9 @@ GameObject:
   - component: {fileID: 849836945692399286}
   - component: {fileID: 5340367385856299322}
   - component: {fileID: 3085424717565843514}
+  - component: {fileID: 6760200620319899575}
+  - component: {fileID: 8161164515260802591}
+  - component: {fileID: 1361464628927397423}
   m_Layer: 0
   m_Name: Ship-Aries
   m_TagString: Untagged
@@ -3064,3 +3067,41 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5139800466671589967, guid: 70e98c93f55e78d41953897304448ae5, type: 3}
   m_PrefabInstance: {fileID: 5744962254112781933}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &6760200620319899575
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810542678088090448}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28fd78ad527f4a8eb6ab1edb698f9bdf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Ship::CQC.Game.Ship.ShipStatModifiers
+--- !u!114 &8161164515260802591
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810542678088090448}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f869048747c42de96d3b619ec566d19, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.PowerUps::CQC.Game.PowerUps.ShipPowerUps
+--- !u!114 &1361464628927397423
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810542678088090448}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f989f3be73b42a2a571bd8c9936c4ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.PowerUps::CQC.Game.PowerUps.PowerUpCallout
+  powerUps: {fileID: 8161164515260802591}
+  juice: {fileID: 11400000, guid: 2531d3acdc38450cb446852064015e50, type: 2}
