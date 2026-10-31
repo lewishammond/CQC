@@ -1,0 +1,20 @@
+{
+    "name": "CQC.Game.UI.Player.PowerUps",
+    "rootNamespace": "CQC.Game.UI.Player.PowerUps",
+    "references": [
+        "Unity.ugui",
+        "DOTween.Modules",
+        "CQC.Game.Palette",
+        "CQC.Game.Player",
+        "CQC.Game.PowerUps"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

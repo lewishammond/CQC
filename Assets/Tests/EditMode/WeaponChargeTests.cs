@@ -40,6 +40,29 @@ namespace CQC.Game.Ship.Tests
         }
 
         [Test]
+        public void CostMultiplier_ScalesWhatEachShotCosts()
+        {
+            var charge = new WeaponCharge(Data()) { CostMultiplier = 0.5f };
+
+            Assert.That(charge.TrySpend(), Is.True);
+            Assert.That(charge.Current, Is.EqualTo(8f).Within(1e-4f));
+            for (int i = 0; i < 4; i++)
+                Assert.That(charge.TrySpend(), Is.True);
+            Assert.That(charge.CanAfford, Is.False, "0 left, a shot costs 2");
+        }
+
+        [Test]
+        public void RechargeMultiplier_ScalesTheRefillRate()
+        {
+            var charge = new WeaponCharge(Data()) { RechargeMultiplier = 2f };
+            charge.TrySpend();
+
+            charge.Tick(0.9f);
+            charge.Tick(0.2f);
+            Assert.That(charge.Current, Is.EqualTo(8f).Within(1e-4f), "10 per second for 0.2 s after the delay");
+        }
+
+        [Test]
         public void NoChargeWeapon_AlwaysAffords()
         {
             var charge = new WeaponCharge(new WeaponChargeData { maxCharge = 0f });

@@ -43,6 +43,10 @@ namespace CQC.Game.Weapons
         /// <summary>Back to a fresh state (full charge, ready to fire), e.g. when the ship respawns.</summary>
         public virtual void ResetState() { }
 
+        /// <summary>Scales how fast charge comes back and what each shot costs (1 = as tuned), e.g. for a weapon-energy
+        /// buff. Weapons without charge ignore it.</summary>
+        public virtual void SetChargeModifiers(float rechargeMultiplier, float costMultiplier) { }
+
         public virtual void PrimaryFireStarted() { }
 
         public virtual void PrimaryFirePerformed() { }

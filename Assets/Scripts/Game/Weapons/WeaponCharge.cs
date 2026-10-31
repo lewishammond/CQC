@@ -34,13 +34,22 @@ namespace CQC.Game.Weapons
 
         public float Current { get; private set; }
 
+        /// <summary>Scales the recharge rate, e.g. for a weapon-energy buff. 1 = as tuned.</summary>
+        public float RechargeMultiplier { get; set; } = 1f;
+
+        /// <summary>Scales the charge each shot costs, e.g. for a weapon-energy buff. 1 = as tuned.</summary>
+        public float CostMultiplier { get; set; } = 1f;
+
+        /// <summary>Charge the next shot costs, after <see cref="CostMultiplier"/>.</summary>
+        public float CostPerShot => data != null ? data.costPerShot * Mathf.Max(0f, CostMultiplier) : 0f;
+
         public float Max => data != null ? data.maxCharge : 0f;
 
         /// <summary>1 = full. Always 1 for a weapon that needs no charge.</summary>
         public float Charge01 => Max > 0f ? Current / Max : 1f;
 
         /// <summary>Whether there is enough charge for one more shot.</summary>
-        public bool CanAfford => Max <= 0f || Current >= data.costPerShot;
+        public bool CanAfford => Max <= 0f || Current >= CostPerShot;
 
         /// <summary>Pays for one shot. False, and nothing spent, when there isn't enough charge.</summary>
         public bool TrySpend()
@@ -48,7 +57,7 @@ namespace CQC.Game.Weapons
             if (!CanAfford)
                 return false;
             if (Max > 0f)
-                Current = Mathf.Max(0f, Current - data.costPerShot);
+                Current = Mathf.Max(0f, Current - CostPerShot);
             sinceLastSpend = 0f;
             return true;
         }
@@ -62,7 +71,7 @@ namespace CQC.Game.Weapons
             if (sinceLastSpend < data.rechargeDelay || Current >= Max)
                 return;
 
-            Current = Mathf.Min(Max, Current + data.rechargePerSecond * deltaTime);
+            Current = Mathf.Min(Max, Current + data.rechargePerSecond * Mathf.Max(0f, RechargeMultiplier) * deltaTime);
         }
 
         public void Refill()

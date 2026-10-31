@@ -113,5 +113,41 @@ namespace CQC.Game.Ship.Tests
             Assert.That(ShipDamageModel.HitsShield(ImpactSource.Wall), Is.False);
             Assert.That(ShipDamageModel.HitsShield(ImpactSource.Ship), Is.False);
         }
+
+        [Test]
+        public void CapacityBuff_RaisesMax_AndChargeDropsBackWhenItEnds()
+        {
+            var host = new GameObject("Ship");
+            var stats = host.AddComponent<ShipStatModifiers>();
+            var shield = new ShipShield(m_Profile, stats);
+            object buff = new();
+
+            stats.Add(buff, ShipStat.ShieldCapacity, 0f, 2f);
+            Assert.That(shield.Max, Is.EqualTo(40f).Within(1e-4f));
+            shield.Tick(10f, 10f);
+            Assert.That(shield.Charge, Is.EqualTo(40f).Within(1e-4f), "a dented (here: under the new max) shield refills");
+
+            stats.RemoveAll(buff);
+            shield.Tick(0.01f, 20f);
+            Assert.That(shield.Charge, Is.EqualTo(20f).Within(1e-4f));
+            Object.DestroyImmediate(host);
+        }
+
+        [Test]
+        public void RechargeBuffs_ShortenTheDelayAndSpeedUpTheRefill()
+        {
+            var host = new GameObject("Ship");
+            var stats = host.AddComponent<ShipStatModifiers>();
+            var shield = new ShipShield(m_Profile, stats);
+            stats.Add(this, ShipStat.ShieldRechargeDelay, 0f, 0.25f);
+            stats.Add(this, ShipStat.ShieldRechargeRate, 0f, 2f);
+
+            shield.Absorb(10f, 0f, out _);
+            shield.Tick(1f, 0.4f);
+            Assert.That(shield.Charge, Is.EqualTo(10f).Within(1e-4f), "still inside the 0.5 s delay");
+            shield.Tick(1f, 0.6f);
+            Assert.That(shield.Charge, Is.EqualTo(20f).Within(1e-4f), "10 per second for 1 s");
+            Object.DestroyImmediate(host);
+        }
     }
 }

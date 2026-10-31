@@ -1,0 +1,26 @@
+{
+  "name": "CQC.Game.PowerUps.PlayModeTests",
+  "rootNamespace": "CQC.Game.PowerUps.Tests",
+  "references": [
+    "CQC.Game.PowerUps",
+    "CQC.Game.Ship",
+    "CQC.Game.Props",
+    "CQC.Game.Physics",
+    "Unity.U2D.Physics",
+    "UnityEngine.TestRunner",
+    "UnityEditor.TestRunner"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

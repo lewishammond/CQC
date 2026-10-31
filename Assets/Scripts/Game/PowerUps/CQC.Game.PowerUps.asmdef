@@ -1,0 +1,26 @@
+{
+    "name": "CQC.Game.PowerUps",
+    "rootNamespace": "CQC.Game.PowerUps",
+    "references": [
+        "CQC.Game.Ship",
+        "CQC.Game.Props",
+        "CQC.Game.Physics",
+        "CQC.Game.Lifecycle",
+        "CQC.Game.Palette",
+        "CQC.Game.Localization",
+        "CQC.Game.PowerUps.Presentation",
+        "Unity.Localization",
+        "Unity.TextMeshPro",
+        "Unity.U2D.Physics",
+        "DOTween.Modules"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
