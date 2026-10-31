@@ -1,5 +1,6 @@
 using CQC.Game.UI.ArenaBounds;
 using CQC.Game.UI.Player.Health;
+using CQC.Game.UI.Player.PowerUps;
 using CQC.Game.UI.Player.Shield;
 using CQC.Game.UI.Player.WeaponCharge;
 using Game.Player;
@@ -12,6 +13,7 @@ namespace CQC.Game.Splitscreen
         [SerializeField] private HealthUI healthUI;
         [SerializeField] private WeaponChargeUI weaponChargeUI;
         [SerializeField] private ShieldUI shieldUI;
+        [SerializeField] private PowerUpHudUI powerUpHudUI;
         [SerializeField] private OutOfBoundsWarning outOfBoundsWarning;
 
         protected override void OnPlayerSet(IPlayer player)
@@ -21,6 +23,8 @@ namespace CQC.Game.Splitscreen
             weaponChargeUI.AssignToPlayer(player);
             if (shieldUI != null)
                 shieldUI.AssignToPlayer(player);
+            if (powerUpHudUI != null)
+                powerUpHudUI.AssignToPlayer(player);
             if (outOfBoundsWarning != null)
                 outOfBoundsWarning.AssignToPlayer(player);
         }
