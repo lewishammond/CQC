@@ -65,6 +65,7 @@ namespace CQC.Game.PowerUps.Presentation
         public void ShowReady(bool instant)
         {
             m_Sequence?.Kill();
+            shockwave.enabled = false;
             m_Ready = true;
             m_NextBlip = Time.unscaledTime + juice.idleBlipInterval;
             if (instant)
