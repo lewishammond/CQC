@@ -7,8 +7,8 @@ namespace CQC.Game.PowerUps.Presentation
 {
     /// <summary>
     /// The buoy-ring hologram look for a power-up spawner: the hologram quad (CQC/PowerUp/Hologram) flickers while
-    /// ready, smashes off like an old TV when collected, sits as a faint frame with a countdown arc while recharging,
-    /// and switches back on when ready. Tunables live on <see cref="PowerUpJuice"/>.
+    /// ready, smashes off like an old TV when collected, sits as a faint frame with a countdown arc where the icon was
+    /// while recharging, and switches back on when ready. Tunables live on <see cref="PowerUpJuice"/>.
     /// </summary>
     public sealed class PowerUpBuoyView : MonoBehaviour, IPowerUpSpawnerView
     {
@@ -20,12 +20,12 @@ namespace CQC.Game.PowerUps.Presentation
         [NoAutoStaticsCleanup] private static readonly int s_FlashId = Shader.PropertyToID("_Flash");
         [NoAutoStaticsCleanup] private static readonly int s_DimId = Shader.PropertyToID("_Dim");
         [NoAutoStaticsCleanup] private static readonly int s_IconAlphaId = Shader.PropertyToID("_IconAlpha");
+        [NoAutoStaticsCleanup] private static readonly int s_RechargeId = Shader.PropertyToID("_Recharge");
+        [NoAutoStaticsCleanup] private static readonly int s_RechargeAlphaId = Shader.PropertyToID("_RechargeAlpha");
 
         [SerializeField] private PowerUpJuice juice;
         [SerializeField, Tooltip("Quad with the CQC/PowerUp/Hologram material.")]
         private Renderer hologram;
-        [SerializeField, Tooltip("Shapes Disc (Arc) that fills while recharging.")]
-        private Disc countdownArc;
         [SerializeField, Tooltip("Shapes Disc (Ring) that bursts outward on collect.")]
         private Disc shockwave;
 
@@ -39,6 +39,7 @@ namespace CQC.Game.PowerUps.Presentation
         private float m_Dim = 1f;
         private float m_IconAlpha = 1f;
         private float m_ArcFade;
+        private float m_Recharge;
         private bool m_Ready = true;
         private float m_NextBlip;
         private bool m_Dirty = true;
@@ -47,8 +48,6 @@ namespace CQC.Game.PowerUps.Presentation
         {
             m_Block = new MaterialPropertyBlock();
             m_Emission = juice.idleEmission;
-            countdownArc.Type = DiscType.Arc;
-            countdownArc.enabled = false;
             shockwave.Type = DiscType.Ring;
             shockwave.enabled = false;
         }
@@ -72,7 +71,6 @@ namespace CQC.Game.PowerUps.Presentation
             {
                 SetLook(power: 1f, glitch: 0f, flash: 0f, emission: juice.idleEmission, dim: 1f, iconAlpha: 1f);
                 m_ArcFade = 0f;
-                countdownArc.enabled = false;
                 return;
             }
 
@@ -80,8 +78,7 @@ namespace CQC.Game.PowerUps.Presentation
             m_Sequence = NewSequence()
                 .Append(Tween(() => m_PowerOn, v => m_PowerOn = v, 1f, juice.switchOnDuration).SetEase(Ease.OutCubic))
                 .Join(Tween(() => m_ArcFade, v => m_ArcFade = v, 0f, juice.switchOnDuration))
-                .Insert(juice.switchOnDuration * 0.5f, Tween(() => m_Flash, v => m_Flash = v, 0f, juice.respawnFlashDuration).SetEase(Ease.OutCubic))
-                .OnComplete(() => countdownArc.enabled = false);
+                .Insert(juice.switchOnDuration * 0.5f, Tween(() => m_Flash, v => m_Flash = v, 0f, juice.respawnFlashDuration).SetEase(Ease.OutCubic));
         }
 
         public void PlayCollected(Vector2 shipPosition)
@@ -107,18 +104,14 @@ namespace CQC.Game.PowerUps.Presentation
 
         public void SetRecharge01(float t)
         {
-            float end = Mathf.PI * 0.5f;
-            countdownArc.AngRadiansStart = end - Mathf.Clamp01(t) * Mathf.PI * 2f;
-            countdownArc.AngRadiansEnd = end;
+            m_Recharge = Mathf.Clamp01(t);
+            m_Dirty = true;
         }
 
         private void EnterRecharging()
         {
             shockwave.enabled = false;
             SetLook(power: 1f, glitch: 0f, flash: 0f, emission: juice.rechargeEmission, dim: 0f, iconAlpha: 0f);
-            countdownArc.enabled = true;
-            countdownArc.Radius = juice.arcRadius;
-            countdownArc.Thickness = juice.arcThickness;
             m_ArcFade = 0f;
             SetRecharge01(0f);
         }
@@ -136,8 +129,6 @@ namespace CQC.Game.PowerUps.Presentation
 
         private void LateUpdate()
         {
-            if (countdownArc.enabled)
-                countdownArc.Color = Emissive(m_Tint, juice.arcEmission, juice.arcAlpha * m_ArcFade);
             if (!m_Dirty)
                 return;
 
@@ -150,6 +141,8 @@ namespace CQC.Game.PowerUps.Presentation
             m_Block.SetFloat(s_FlashId, m_Flash);
             m_Block.SetFloat(s_DimId, m_Dim);
             m_Block.SetFloat(s_IconAlphaId, m_IconAlpha);
+            m_Block.SetFloat(s_RechargeId, m_Recharge);
+            m_Block.SetFloat(s_RechargeAlphaId, juice.arcAlpha * m_ArcFade);
             hologram.SetPropertyBlock(m_Block);
         }
 

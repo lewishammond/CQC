@@ -8,7 +8,7 @@ namespace CQC.Game.PowerUps.Presentation
     {
         [Header("Idle")]
         [Tooltip("Hologram brightness while ready (HDR multiplier; above 1 blooms).")]
-        public float idleEmission = 3f;
+        public float idleEmission = 4f;
         [Tooltip("Seconds between the small glitch blips that catch the eye while ready. 0 turns them off.")]
         public float idleBlipInterval = 2.5f;
         public float idleBlipDuration = 0.12f;
@@ -31,11 +31,8 @@ namespace CQC.Game.PowerUps.Presentation
         [Range(0f, 1f), Tooltip("Frame alpha while recharging (icon hidden).")]
         public float rechargeFrameAlpha = 0.25f;
         public float rechargeEmission = 1.2f;
-        [Tooltip("Countdown arc radius around the buoy, in world units.")]
-        public float arcRadius = 1.55f;
-        public float arcThickness = 0.07f;
-        [Range(0f, 1f)] public float arcAlpha = 0.8f;
-        public float arcEmission = 1.5f;
+        [Range(0f, 1f), Tooltip("Countdown arc alpha (drawn by the hologram where the icon sits; size it on the material).")]
+        public float arcAlpha = 1f;
 
         [Header("Respawn")]
         [Tooltip("CRT switch-on: dot to line to full picture.")]

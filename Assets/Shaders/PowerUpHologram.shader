@@ -1,5 +1,5 @@
-// A power-up's hologram, drawn on a quad inside its buoy by PowerUpBuoyView: a dashed rounded-square frame around the
-// effect's icon, with CRT scanlines, a rolling band, flicker and row glitches. _PowerOn runs the old-TV switch: 1 is
+// A power-up's hologram, drawn on a quad inside its buoy by PowerUpBuoyView: a dashed circle around the effect's icon
+// (or, while recharging, a countdown arc in the icon's place), with CRT scanlines, a rolling band, flicker and row glitches. _PowerOn runs the old-TV switch: 1 is
 // fully on, falling to 0.5 squashes it to a bright horizontal line, and on to 0 shrinks the line to a dot and out.
 // Additive, so it glows under bloom. Colour is only ever _Tint (a palette swatch); ghosts are offset copies, not an
 // RGB split, so nothing leaves the palette.
@@ -13,18 +13,22 @@ Shader "CQC/PowerUp/Hologram"
         _PowerOn ("Power On", Range(0, 1)) = 1
         _Glitch ("Glitch", Range(0, 1)) = 0
         _Flash ("Flash", Range(0, 1)) = 0
-        _Dim ("Overall Alpha", Range(0, 1)) = 1
+        _Dim ("Frame Alpha", Range(0, 1)) = 1
         _IconAlpha ("Icon Alpha", Range(0, 1)) = 1
+        _Recharge ("Recharge Progress", Range(0, 1)) = 0
+        _RechargeAlpha ("Recharge Arc Alpha", Range(0, 1)) = 0
 
         [Header(Layout)]
-        _FrameHalf ("Frame Half-Size (quad = 0.5)", Range(0.1, 0.5)) = 0.44
-        _CornerRadius ("Corner Radius", Range(0, 0.25)) = 0.1
+        _FrameRadius ("Frame Radius (quad = 0.5)", Range(0.1, 0.5)) = 0.44
         _FrameWidth ("Frame Half-Width", Range(0.002, 0.05)) = 0.018
         _DashCount ("Dash Count", Float) = 16
         _DashFill ("Dash Fill", Range(0.1, 1)) = 0.6
         _DashSpin ("Dash Crawl Speed", Float) = 0.04
         _IconScale ("Icon Size (quad = 1)", Range(0.1, 1)) = 0.5
-        _PanelAlpha ("Panel Fill Alpha", Range(0, 0.3)) = 0.05
+        _PanelAlpha ("Panel Fill Alpha", Range(0, 0.3)) = 0.02
+        _ArcRadius ("Recharge Arc Radius (quad = 0.5)", Range(0.05, 0.45)) = 0.2
+        _ArcWidth ("Recharge Arc Half-Width", Range(0.005, 0.08)) = 0.03
+        _ArcTrack ("Recharge Track Alpha", Range(0, 1)) = 0.2
 
         [Header(CRT)]
         _ScanlineCount ("Scanlines", Float) = 34
@@ -65,14 +69,18 @@ Shader "CQC/PowerUp/Hologram"
                 float _Flash;
                 float _Dim;
                 float _IconAlpha;
-                float _FrameHalf;
-                float _CornerRadius;
+                float _Recharge;
+                float _RechargeAlpha;
+                float _FrameRadius;
                 float _FrameWidth;
                 float _DashCount;
                 float _DashFill;
                 float _DashSpin;
                 float _IconScale;
                 float _PanelAlpha;
+                float _ArcRadius;
+                float _ArcWidth;
+                float _ArcTrack;
                 float _ScanlineCount;
                 float _ScanlineStrength;
                 float _ScanlineSpeed;
@@ -99,12 +107,6 @@ Shader "CQC/PowerUp/Hologram"
             float Hash(float2 p)
             {
                 return frac(sin(dot(p, float2(127.1, 311.7))) * 43758.5453);
-            }
-
-            float RoundedBox(float2 p, float halfSize, float radius)
-            {
-                float2 q = abs(p) - (halfSize - radius);
-                return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
             }
 
             float IconMask(float2 c)
@@ -141,8 +143,9 @@ Shader "CQC/PowerUp/Hologram"
                 float rowHit = step(1.0 - _Glitch * 0.6, Hash(float2(row * 3.1, floor(t * 14.0))));
                 c.x += (Hash(float2(row, floor(t * 30.0))) - 0.5) * 0.3 * _Glitch * rowHit;
 
-                // Dashed rounded-square frame; dashes crawl slowly around the perimeter.
-                float d = RoundedBox(c, _FrameHalf, _CornerRadius);
+                // Dashed circle frame; dashes crawl slowly around it.
+                float r = length(c);
+                float d = r - _FrameRadius;
                 float aa = max(fwidth(d), 1e-4);
                 float frame = 1.0 - smoothstep(_FrameWidth - aa, _FrameWidth + aa, abs(d));
                 float around = atan2(c.y, c.x) / 6.2831853 + 0.5;
@@ -158,7 +161,13 @@ Shader "CQC/PowerUp/Hologram"
                 icon += _GhostAlpha * (IconMask(c + float2(ghost, 0.0)) + IconMask(c - float2(ghost, 0.0))) * 0.5;
                 icon *= _IconAlpha;
 
-                float alpha = frame + panel + icon;
+                // Recharge countdown where the icon sits: fills clockwise from the top over a faint track.
+                float clockwise = frac(0.25 - atan2(c.y, c.x) / 6.2831853);
+                float arcAa = max(fwidth(r), 1e-4);
+                float arcBand = 1.0 - smoothstep(_ArcWidth - arcAa, _ArcWidth + arcAa, abs(r - _ArcRadius));
+                float arc = arcBand * max(step(clockwise, _Recharge), _ArcTrack) * _RechargeAlpha;
+
+                float alpha = (frame + panel) * _Dim + icon + arc;
 
                 // Scanlines, a slow bright band rolling down, and flicker.
                 float scan = 1.0 - _ScanlineStrength * (0.5 + 0.5 * sin((c.y + 0.5) * _ScanlineCount * 6.2831853 + t * _ScanlineSpeed));
@@ -173,7 +182,7 @@ Shader "CQC/PowerUp/Hologram"
                 alpha = lerp(alpha, 1.0, collapse * collapse);
                 float brightness = _Emission * (1.0 + _Flash * 2.0) * (1.0 + collapse * _CollapseBoost);
 
-                return half4(_Tint.rgb * brightness, saturate(alpha * _Dim) * _Tint.a);
+                return half4(_Tint.rgb * brightness, saturate(alpha) * _Tint.a);
             }
             ENDHLSL
         }
