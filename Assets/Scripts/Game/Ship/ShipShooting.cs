@@ -11,6 +11,7 @@ namespace CQC.Game.Ship
         [SerializeField] private Weapon[] weapons;
 
         private IShipControlSource m_Source;
+        private ShipStatModifiers m_Stats;
         private bool m_Firing;
 
         /// <summary>Where fire commands come from. Defaults to the ship's <see cref="ShipInput"/>.</summary>
@@ -49,6 +50,19 @@ namespace CQC.Game.Ship
 
         private Weapon PrimaryWeapon => weapons != null && weapons.Length > 0 ? weapons[0] : null;
 
+        private void Awake()
+        {
+            m_Stats = GetComponentInParent<ShipStatModifiers>();
+        }
+
+        private void OnEnable()
+        {
+            if (m_Stats == null)
+                return;
+            m_Stats.Changed += PushChargeModifiers;
+            PushChargeModifiers();
+        }
+
         private void Update()
         {
             IShipControlSource source = ControlSource;
@@ -58,6 +72,22 @@ namespace CQC.Game.Ship
         private void OnDisable()
         {
             SetFiring(false);
+            if (m_Stats != null)
+                m_Stats.Changed -= PushChargeModifiers;
+        }
+
+        // Weapon-energy buffs reach every weapon's charge.
+        private void PushChargeModifiers()
+        {
+            if (weapons == null)
+                return;
+            float recharge = m_Stats.Get(ShipStat.WeaponRechargeRate, 1f);
+            float cost = m_Stats.Get(ShipStat.WeaponShotCost, 1f);
+            foreach (var weapon in weapons)
+            {
+                if (weapon != null)
+                    weapon.SetChargeModifiers(recharge, cost);
+            }
         }
 
         void IRespawnable.OnDied() => SetFiring(false);

@@ -19,6 +19,7 @@ namespace CQC.Game.Ship
         private float crashGraceUntil;
         private float lastDamageTime;
         private ShipShield m_Shield;
+        private ShipStatModifiers m_Stats;
 
         public event Action<HealthChanged> HealthChanged;
         
@@ -39,7 +40,7 @@ namespace CQC.Game.Ship
         public event Action ShieldRestored;
 
         /// <summary>Shield charge and state. Read it each frame for bars; the events above mark the moments.</summary>
-        public ShipShield Shield => m_Shield ??= new ShipShield(profile);
+        public ShipShield Shield => m_Shield ??= new ShipShield(profile, GetComponentInParent<ShipStatModifiers>());
 
         public ShipDamageProfile Profile => profile;
         private float m_Current;
@@ -69,6 +70,7 @@ namespace CQC.Game.Ship
 
         private void Awake()
         {
+            m_Stats = GetComponentInParent<ShipStatModifiers>();
             ResetHealth();
         }
 
@@ -95,12 +97,17 @@ namespace CQC.Game.Ship
             if (Shield.Tick(Time.deltaTime, Time.time))
                 ShieldRestored?.Invoke();
 
-            if (profile.regenPerSecond <= 0f || Current >= Max)
-                return;
-            if (Time.time - lastDamageTime < profile.regenDelay)
+            if (Current >= Max)
                 return;
 
-            Current = Mathf.Min(Max, Current + profile.regenPerSecond * Time.deltaTime);
+            // The profile's regen waits for a quiet spell; buffed regen (a heal power-up) works straight away.
+            float regen = Time.time - lastDamageTime >= profile.regenDelay ? profile.regenPerSecond : 0f;
+            if (m_Stats != null)
+                regen += m_Stats.Get(ShipStat.HullRegenPerSecond, 0f);
+            if (regen <= 0f)
+                return;
+
+            Current = Mathf.Min(Max, Current + regen * Time.deltaTime);
         }
 
         /// <summary>Back to full health and alive.</summary>

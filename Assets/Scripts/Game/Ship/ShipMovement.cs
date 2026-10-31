@@ -14,6 +14,7 @@ namespace CQC.Game.Ship
         private bool m_FlightAssist;
         public bool FlightAssistOn => m_FlightAssist;
 
+        private ShipStatModifiers m_Stats;
         private Vector2 m_RotationInput;
         private Vector2 m_SmoothedMove;
         private Engine[] m_Engines;
@@ -42,8 +43,8 @@ namespace CQC.Game.Ship
 
         public Vector2 Velocity => Body.isValid ? Body.linearVelocity : Vector2.zero;
 
-        /// <summary>Cruise top speed from the movement profile, or 0 when no profile is assigned.</summary>
-        internal float TopSpeed => movementProfile != null ? movementProfile.topSpeed : 0f;
+        /// <summary>Cruise top speed from the movement profile with any buffs applied, or 0 when no profile is assigned.</summary>
+        internal float TopSpeed => movementProfile != null ? Modified(ShipStat.TopSpeed, movementProfile.topSpeed) : 0f;
 
         internal PhysicsBody Body => pose != null ? pose.body : default;
 
@@ -68,6 +69,7 @@ namespace CQC.Game.Ship
             }
 
             m_Health = GetComponentInParent<ShipHealth>();
+            m_Stats = GetComponentInParent<ShipStatModifiers>();
 
             if (movementProfile == null)
             {
@@ -157,11 +159,24 @@ namespace CQC.Game.Ship
             {
                 Body = body,
                 Input = input,
-                Tuning = movementProfile.CreateTuning(m_FlightAssist),
+                Tuning = ApplyStats(movementProfile.CreateTuning(m_FlightAssist)),
                 DeltaTime = Time.fixedDeltaTime
             };
             return true;
         }
+
+        // Speed buffs scale the profile's handling for this step.
+        private ShipFlightTuning ApplyStats(ShipFlightTuning tuning)
+        {
+            if (m_Stats == null)
+                return tuning;
+            tuning.TopSpeed = m_Stats.Get(ShipStat.TopSpeed, tuning.TopSpeed);
+            tuning.Acceleration = m_Stats.Get(ShipStat.Acceleration, tuning.Acceleration);
+            tuning.DriftMaxSpeed = m_Stats.Get(ShipStat.DriftMaxSpeed, tuning.DriftMaxSpeed);
+            return tuning;
+        }
+
+        private float Modified(ShipStat stat, float baseValue) => m_Stats != null ? m_Stats.Get(stat, baseValue) : baseValue;
 
         private void UpdateStagger(PhysicsBody body, float deltaTime)
         {

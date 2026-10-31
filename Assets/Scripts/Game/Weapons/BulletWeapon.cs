@@ -23,6 +23,8 @@ namespace CQC.Game.Weapons
         private PhysicsPose ownerPose;
         private int ownerCollisionGroup;
         private WeaponCharge charge;
+        private float rechargeMultiplier = 1f;
+        private float costMultiplier = 1f;
 
         public override float ProjectileSpeed => profile != null ? profile.BulletSpeed : 0f;
 
@@ -56,6 +58,7 @@ namespace CQC.Game.Weapons
             var ownerRoot = ownerPose != null ? ownerPose.transform : transform.root;
             ownerCollisionGroup = BulletCollisionGroups.Assign(ownerRoot);
             charge = new WeaponCharge(profile != null ? profile.Charge : null);
+            SetChargeModifiers(rechargeMultiplier, costMultiplier);
         }
 
         private void Start()
@@ -97,6 +100,17 @@ namespace CQC.Game.Weapons
             m_IsFiring = false;
             charge.Refill();
             bulletTimer?.Start(0f);
+        }
+
+        public override void SetChargeModifiers(float rechargeMultiplier, float costMultiplier)
+        {
+            // Kept so values pushed before Awake still reach the charge.
+            this.rechargeMultiplier = rechargeMultiplier;
+            this.costMultiplier = costMultiplier;
+            if (charge == null)
+                return;
+            charge.RechargeMultiplier = rechargeMultiplier;
+            charge.CostMultiplier = costMultiplier;
         }
 
         public override void PrimaryFireStarted()
