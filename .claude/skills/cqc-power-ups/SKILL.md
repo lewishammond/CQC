@@ -132,3 +132,6 @@ Do not edit the prefab for per-level values; change the placed instance.
 - PlayMode (`Assets/Tests/PlayMode/PowerUps`): `PowerUpSpawnerTests`.
 - Run PlayMode tests through the Unity pipeline with `--async_tests`, and poll `test_status` for the result. A
   synchronous PlayMode run over the pipeline hangs the Editor.
+
+## Spawner profile
+`PowerUpSpawnerProfile` (`Assets/Data/PowerUps/PowerUpSpawnerProfile.asset`, on the buoy prefab) holds the shared respawn time, start-ready and initial delay. When a spawner has a profile, it overrides that spawner's own fields and Cooldown; clear the profile on a copy to give it its own timing.

@@ -26,6 +26,8 @@ namespace CQC.Game.PowerUps
     {
         [Tooltip("The effect this spawner gives. One per spawner.")]
         [SerializeField] private PowerUpEffect effect;
+        [Tooltip("Shared respawn time and start rules. When set, it overrides the fields below and the Cooldown.")]
+        [SerializeField] private PowerUpSpawnerProfile profile;
         [Tooltip("Ready to collect when the match starts. Untick to wait Initial Delay first.")]
         [SerializeField] private bool startReady = true;
         [Tooltip("Seconds before the first pickup when Start Ready is off. 0 waits one full respawn time.")]
@@ -67,7 +69,15 @@ namespace CQC.Game.PowerUps
         {
             base.Awake();
             m_View = GetComponentInChildren<IPowerUpSpawnerView>(true);
+            if (profile != null)
+            {
+                Cooldown = profile.respawnSeconds;
+                startReady = profile.startReady;
+                initialDelay = profile.initialDelay;
+            }
         }
+
+        public PowerUpSpawnerProfile Profile => profile;
 
         private void Start()
         {
