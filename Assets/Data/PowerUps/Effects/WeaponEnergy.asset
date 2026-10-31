@@ -21,7 +21,7 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  icon: {fileID: 0}
+  icon: {fileID: 21300000, guid: 094d2d23a91e5934d848de45733d01ab, type: 3}
   colour: 9
   duration: 10
   repickup: 0
@@ -32,3 +32,6 @@ MonoBehaviour:
   - stat: 8
     add: 0
     multiply: 0.5
+  references:
+    version: 2
+    RefIds: []
