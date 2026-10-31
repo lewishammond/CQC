@@ -1,4 +1,5 @@
-﻿using Game.Player;
+﻿using CQC.Game.Teams;
+using Game.Player;
 using UnityEngine;
 
 namespace CQC.Game.ShipSpawner
@@ -10,6 +11,9 @@ namespace CQC.Game.ShipSpawner
 
         /// <summary>The spawner's number (the player id it belongs to); lower numbers fill first.</summary>
         public int StartingId { get; }
+
+        /// <summary>The team whose base this is; <see cref="TeamId.None"/> when any team may start here.</summary>
+        public TeamId Team { get; }
     }
     
     public partial class StartingSpawner : ShipSpawner, IStartingSpawner

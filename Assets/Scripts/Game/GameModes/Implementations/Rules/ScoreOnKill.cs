@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using Game.Player;
 using UnityEngine;
 
@@ -9,6 +9,8 @@ namespace CQC.Game.GameModes.Modes.Rules
     {
         [SerializeField] private int killPoints = 1;
         [SerializeField] private int suicidePoints = 0;
+        [Tooltip("Team modes: points for killing a teammate (only possible with friendly fire on). 0 or negative.")]
+        [SerializeField] private int teamKillPoints = 0;
 
         [NonSerialized] private IntScoreboard m_Scores;
         [NonSerialized] private MatchContext m_Match;
@@ -17,7 +19,8 @@ namespace CQC.Game.GameModes.Modes.Rules
         {
             m_Scores = ctx.GetScoreboard<IntScoreboard>();
             m_Match = ctx.Match;
-            m_Match.ShipKilled += OnShipKilled;        }
+            m_Match.ShipKilled += OnShipKilled;
+        }
 
         public void Unbind(MatchRuleContext ctx)
         {
@@ -30,14 +33,17 @@ namespace CQC.Game.GameModes.Modes.Rules
         {
             if (e.IsSuicide)
                 AddScore(e.VictimId, suicidePoints);
+            else if (m_Match.AreTeammates(e.KillerId, e.VictimId))
+                AddScore(e.KillerId, teamKillPoints);
             else
                 AddScore(e.KillerId, killPoints);
         }
 
         private void AddScore(int shipId, int points)
         {
-            if (m_Match.TryGetScoreable(shipId, out IScoreable scoreable))
-                m_Scores.Add(scoreable, points);
+            // In team modes this is the killer's team, so every member's kills add up together.
+            if (m_Match.TryGetScorer(shipId, out IScoreable scorer))
+                m_Scores.Add(scorer, points);
         }
     }
 }

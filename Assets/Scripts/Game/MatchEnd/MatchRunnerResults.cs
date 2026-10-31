@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using CQC.Game.GameModes;
 using CQC.Game.GameModes.Modes.Rules;
@@ -45,13 +45,19 @@ namespace CQC.Game.MatchEnd
         private static List<IScoreable> Participants(IScoreboard scoreboard, MatchRunner runner)
         {
             var participants = new List<IScoreable>();
-            if ((runner.Description.ModeFlags & IGameModeDescription.GameModeFlags.TeamBased) != 0)
+            if (runner.GameMode != null && runner.GameMode.UsesTeams)
             {
+                // Both teams always show, even one that never scored.
+                if (MatchContext.TryGetInstance(out var teamMatch))
+                {
+                    foreach (var team in teamMatch.Teams)
+                        participants.Add(team);
+                }
                 var scores = new Dictionary<IScoreable, float>();
                 scoreboard.ReadScores(scores);
                 foreach (var key in scores.Keys)
                 {
-                    if (key is ITeam)
+                    if (key is ITeam && !participants.Contains(key))
                         participants.Add(key);
                 }
                 if (participants.Count > 0)

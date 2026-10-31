@@ -2,6 +2,7 @@
     "name": "CQC.Game.MatchSpawning",
     "rootNamespace": "CQC.Game.MatchSpawning",
     "references": [
+    "CQC.Game.Teams",
         "CQC.Game.Ship",
         "CQC.Game.ShipDefinition",
         "CQC.Game.ShipSpawner",

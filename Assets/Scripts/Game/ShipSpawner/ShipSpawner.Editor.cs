@@ -9,9 +9,16 @@ namespace CQC.Game.ShipSpawner
     public partial class ShipSpawner
     {
         // A plain spawner is a respawn point: a faint grey arrow, so it reads apart from the coloured starting spawners.
+        /// <summary>Team A's base draws Blue, team B's Red; shared spawners keep <paramref name="shared"/>.</summary>
+        protected Color TeamGizmoColour(Color shared) => team switch {
+            CQC.Game.Teams.TeamId.A => Superficial35Palette.Blue,
+            CQC.Game.Teams.TeamId.B => Superficial35Palette.Red,
+            _ => shared
+        };
+
         protected virtual void OnDrawGizmos()
         {
-            DrawShipArrow(transform.position, transform.right, Superficial35Palette.Mist, 0.5f);
+            DrawShipArrow(transform.position, transform.right, TeamGizmoColour(Superficial35Palette.Mist), 0.5f);
         }
 
         private void OnDrawGizmosSelected()

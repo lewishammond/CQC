@@ -2,6 +2,9 @@
     "name": "CQC.Game.Menu.BotSetup",
     "rootNamespace": "CQC.Game.Menu.BotSetup",
     "references": [
+    "CQC.Game.GameModes.Rules",
+    "CQC.Game.GameModes.Implementations",
+    "CQC.Game.Teams",
         "Unity.ugui",
         "Unity.TextMeshPro",
         "Unity.InputSystem",

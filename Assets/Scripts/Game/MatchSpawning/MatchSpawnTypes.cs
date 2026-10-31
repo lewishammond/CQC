@@ -1,6 +1,7 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using CQC.Game.ShipDefinition;
+using CQC.Game.Teams;
 using Game.Player;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -13,10 +14,14 @@ namespace CQC.Game.MatchSpawning
         public readonly IPlayer Player;
         public readonly IShipDefinition Ship;
 
-        public PlayerShipChoice(IPlayer player, IShipDefinition ship)
+        /// <summary>The player's team in team modes; <see cref="TeamId.None"/> otherwise.</summary>
+        public readonly TeamId Team;
+
+        public PlayerShipChoice(IPlayer player, IShipDefinition ship, TeamId team = TeamId.None)
         {
             Player = player;
             Ship = ship;
+            Team = team;
         }
     }
 
@@ -28,10 +33,14 @@ namespace CQC.Game.MatchSpawning
         /// <summary>The bot's difficulty as chosen on Bot Setup: 0 Easy, 1 Normal, 2 Hard (the <c>BotDifficulty</c> order).</summary>
         public readonly int DifficultyLevel;
 
-        public BotRequest(string name, int difficultyLevel)
+        /// <summary>The bot's team in team modes; <see cref="TeamId.None"/> otherwise.</summary>
+        public readonly TeamId Team;
+
+        public BotRequest(string name, int difficultyLevel, TeamId team = TeamId.None)
         {
             Name = name;
             DifficultyLevel = difficultyLevel;
+            Team = team;
         }
     }
 
@@ -41,6 +50,13 @@ namespace CQC.Game.MatchSpawning
         public Scene LevelScene;
         public IReadOnlyList<PlayerShipChoice> Players;
         public IReadOnlyList<BotRequest> Bots;
+
+        /// <summary>Whether this is a team mode: ships wear team colours, score for their team and prefer their team's
+        /// spawners.</summary>
+        public bool TeamBased;
+
+        /// <summary>Localised team names, indexed by <c>(int)TeamId - 1</c>. Only read when <see cref="TeamBased"/>.</summary>
+        public string[] TeamNames;
 
         /// <summary>Reports spawn progress (0..1) with the name of the ship just made; may be null.</summary>
         public Action<float, string> OnProgress;

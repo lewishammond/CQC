@@ -1,4 +1,4 @@
-using CQC.Game.GameModes;
+﻿using CQC.Game.GameModes;
 using CQC.Game.Playlists;
 using DG.Tweening;
 using TMPro;
@@ -14,6 +14,8 @@ namespace CQC.Game.Menu.GameModeSelect
     public sealed class GameModeDetailsPanel : MonoBehaviour
     {
         [Header("Header")]
+        [SerializeField, Tooltip("Finds each mode's implementation; modes with the Teams Required rule show as Teams.")]
+        private GameModeImplementationRegistry implementationRegistry;
         [SerializeField] private SpriteFlipbook banner;
         [SerializeField] private Image icon;
         [SerializeField] private TMP_Text title;
@@ -183,7 +185,7 @@ namespace CQC.Game.Menu.GameModeSelect
 
         private string FormatOf(GameModeDescription mode)
         {
-            if ((mode.ModeFlags & IGameModeDescription.GameModeFlags.TeamBased) != 0)
+            if (implementationRegistry != null && implementationRegistry.UsesTeams(mode))
                 return teamsFormatText.Resolve();
             return mode.MaxPlayers == 1 ? soloFormatText.Resolve() : freeForAllFormatText.Resolve();
         }

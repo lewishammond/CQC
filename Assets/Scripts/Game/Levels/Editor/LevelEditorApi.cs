@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -13,6 +13,7 @@ using CQC.Game.Maps;
 using CQC.Game.Physics;
 using CQC.Game.Props;
 using CQC.Game.ShipSpawner;
+using CQC.Game.Teams;
 using CQC.Game.UI.Palette;
 using Unity.Scripting.LifecycleManagement;
 using Unity.U2D.Physics;
@@ -148,7 +149,7 @@ namespace CQC.Game.Levels.Editor
         /// Adds a respawn point: a plain spawner ships respawn at (not tied to a player, any number allowed), facing
         /// <paramref name="facing"/> or the arena centre.
         /// </summary>
-        public static ShipSpawner.ShipSpawner AddRespawnPoint(Vector2 position, Vector2? facing = null)
+        public static ShipSpawner.ShipSpawner AddRespawnPoint(Vector2 position, Vector2? facing = null, TeamId team = TeamId.None)
         {
             LevelRoot root = EnsureLevelRoot();
             var existing = new List<ShipSpawner.ShipSpawner>();
@@ -159,9 +160,30 @@ namespace CQC.Game.Levels.Editor
             Undo.SetTransformParent(spawnerObject.transform, Group(root, SpawnerGroup), "Add Respawn Point");
             spawnerObject.transform.SetPositionAndRotation(position, FacingRotation(root, position, facing));
             var spawner = Undo.AddComponent<ShipSpawner.ShipSpawner>(spawnerObject);
+            WriteTeam(spawner, team);
             MarkDirty(spawnerObject);
             RaiseChanged();
             return spawner;
+        }
+
+        /// <summary>
+        /// Makes <paramref name="spawner"/> (starting spawner or respawn point) a base for <paramref name="team"/> in team
+        /// modes, or shared by every team with <see cref="TeamId.None"/>. Free-for-all modes ignore it.
+        /// </summary>
+        public static void SetSpawnerTeam(ShipSpawner.ShipSpawner spawner, TeamId team)
+        {
+            if (spawner == null)
+                return;
+            WriteTeam(spawner, team);
+            MarkDirty(spawner.gameObject);
+            RaiseChanged();
+        }
+
+        private static void WriteTeam(ShipSpawner.ShipSpawner spawner, TeamId team)
+        {
+            var serialized = new SerializedObject(spawner);
+            serialized.FindProperty("team").enumValueIndex = (int)team;
+            serialized.ApplyModifiedProperties();
         }
 
         private static Quaternion FacingRotation(LevelRoot root, Vector2 position, Vector2? facing)
@@ -173,7 +195,9 @@ namespace CQC.Game.Levels.Editor
             return Quaternion.Euler(0f, 0f, Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg);
         }
 
-        public static StartingSpawner AddSpawner(Vector2 position, Vector2? facing = null, int playerId = 0)
+        /// <param name="team">Team modes: the team whose base this is. None = any team may start here.</param>
+        public static StartingSpawner AddSpawner(Vector2 position, Vector2? facing = null, int playerId = 0,
+            TeamId team = TeamId.None)
         {
             LevelRoot root = EnsureLevelRoot();
             var spawners = new List<StartingSpawner>();
@@ -194,6 +218,7 @@ namespace CQC.Game.Levels.Editor
             var serialized = new SerializedObject(spawner);
             serialized.FindProperty("startingSpawnerForPlayerId").intValue = Mathf.Clamp(playerId, 1, 8);
             serialized.ApplyModifiedProperties();
+            WriteTeam(spawner, team);
             MarkDirty(spawnerObject);
             RaiseChanged();
             return spawner;
@@ -273,6 +298,17 @@ namespace CQC.Game.Levels.Editor
                 report.Add(LevelIssueSeverity.Error, $"{spawners.Count} spawners, needs {needed} (the map's most players).", root);
             foreach (IGrouping<int, StartingSpawner> duplicate in spawners.GroupBy(s => s.StartingId).Where(g => g.Count() > 1))
                 report.Add(LevelIssueSeverity.Warning, $"{duplicate.Count()} spawners share player {duplicate.Key}.", duplicate.First());
+
+            // A level with team bases should give both teams somewhere to start: their own base or a shared spawner.
+            if (spawners.Any(s => s.Team != TeamId.None) && !spawners.Any(s => s.Team == TeamId.None))
+            {
+                foreach (TeamId team in new[] { TeamId.A, TeamId.B })
+                {
+                    if (!spawners.Any(s => s.Team == team))
+                        report.Add(LevelIssueSeverity.Warning,
+                            $"Team {team} has no starting spawner and there are no shared ones; it will start at the other team's base.", root);
+                }
+            }
 
             var props = new List<LevelProp>();
             root.GetProps(props);

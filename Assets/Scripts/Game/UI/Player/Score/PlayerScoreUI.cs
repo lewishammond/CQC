@@ -1,4 +1,4 @@
-using CQC.Game.UI.GameModeHud;
+﻿using CQC.Game.UI.GameModeHud;
 using CQC.Game.UI.MatchResults;
 using DG.Tweening;
 using Game.Player;
@@ -8,8 +8,9 @@ using UnityEngine;
 namespace CQC.Game.UI.Player
 {
     /// <summary>
-    /// The viewing player's own score with the mode's unit, e.g. "12 KILLS". Goes in a mode's per-player HUD prefab;
-    /// hides itself on the match-wide HUD.
+    /// The viewing player's own score with the mode's unit, e.g. "12 KILLS". In team modes it is the team's score, then
+    /// the other team's in their colour, e.g. "12 KILLS  9". Goes in a mode's per-player HUD prefab; hides itself on the
+    /// match-wide HUD.
     /// </summary>
     public class PlayerScoreUI : ScoreHudElement
     {
@@ -21,6 +22,7 @@ namespace CQC.Game.UI.Player
         [SerializeField, Min(0f)] private float settleSeconds = 0.25f;
 
         private string m_Unit;
+        private string m_OpponentColour;
 
         protected override void OnScoresReset(GameModeHudContext context)
         {
@@ -28,13 +30,22 @@ namespace CQC.Game.UI.Player
             if (!context.IsPerPlayer)
                 return;
 
-            string colour = ColorUtility.ToHtmlStringRGBA(context.Viewer.PlayerColor);
+            var scorer = ViewerScorer;
+            string colour = ColorUtility.ToHtmlStringRGBA(scorer.DisplayColor);
             m_Unit = $"<color=#{colour}>{ScoreText.Unit(context.Description.ScoreFormat)}</color>";
-            ShowScore(GetScore(context.Viewer));
+            var opponent = OpposingTeam;
+            m_OpponentColour = opponent != null ? ColorUtility.ToHtmlStringRGBA(opponent.DisplayColor) : null;
+            ShowScore(GetScore(scorer));
         }
 
         protected override void OnScoreChanged(IScoreable scorer, float total)
         {
+            bool opponent = m_OpponentColour != null && Equals(scorer, OpposingTeam);
+            if (opponent)
+            {
+                ShowScore(GetScore(ViewerScorer));
+                return;
+            }
             if (!IsViewer(scorer))
                 return;
 
@@ -50,8 +61,11 @@ namespace CQC.Game.UI.Player
 
         private void ShowScore(float total)
         {
-            if (valueText != null)
-                valueText.text = $"<b>{FormatScore(total)}</b> {m_Unit}";
+            if (valueText == null)
+                return;
+            valueText.text = m_OpponentColour == null
+                ? $"<b>{FormatScore(total)}</b> {m_Unit}"
+                : $"<b>{FormatScore(total)}</b> {m_Unit}  <color=#{m_OpponentColour}>{FormatScore(GetScore(OpposingTeam))}</color>";
         }
 
         protected override void OnDestroy()

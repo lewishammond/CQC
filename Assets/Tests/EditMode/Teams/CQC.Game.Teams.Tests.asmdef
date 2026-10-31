@@ -1,0 +1,31 @@
+{
+  "name": "CQC.Game.Teams.Tests",
+  "rootNamespace": "CQC.Game.Teams.Tests",
+  "references": [
+    "CQC.Game.Teams",
+    "CQC.Game.Player",
+    "CQC.Game.Loading",
+    "CQC.Game.MatchResults",
+    "CQC.Game.GameModes",
+    "CQC.Game.GameModes.Rules",
+    "CQC.Game.ShipDefinition",
+    "Unity.PlatformToolkit",
+    "Unity.InputSystem"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

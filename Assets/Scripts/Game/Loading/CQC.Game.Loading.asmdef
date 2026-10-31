@@ -2,6 +2,7 @@
   "name": "CQC.Game.Loading",
   "rootNamespace": "CQC.Game.Loading",
   "references": [
+    "CQC.Game.Teams",
         "CQC.Game.GameModes.Implementations",
     "CQC.Game.Localization",
     "Unity.Localization",

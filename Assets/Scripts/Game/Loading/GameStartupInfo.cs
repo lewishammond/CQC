@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using CQC.Game.GameModes;
 using CQC.Game.GameModes.Modes.Rules;
 using CQC.Game.Maps;
@@ -90,6 +90,24 @@ namespace CQC.Game.Loading
         }
 
         public static IGameModeDescription GameMode => s_Instance != null ? s_Instance.m_GameMode : null;
+
+        /// <summary>Whether the chosen mode, or any mode in the playlist, plays in teams (its implementation in
+        /// <paramref name="registry"/> has the <see cref="TeamsRequired"/> rule); Bot Setup then asks the host to assign
+        /// them.</summary>
+        public static bool UsesTeams(GameModeImplementationRegistry registry)
+        {
+            if (s_Instance == null || registry == null)
+                return false;
+            if (registry.UsesTeams(s_Instance.m_GameMode))
+                return true;
+            var playlist = s_Instance.m_Playlist;
+            for (int i = 0; i < playlist.Count; i++)
+            {
+                if (registry.UsesTeams(playlist[i].Mode))
+                    return true;
+            }
+            return false;
+        }
         public static IMapVariant Map => s_Instance != null ? s_Instance.m_Map : null;
 
         public static void SetGameMode(IGameModeDescription gameMode)

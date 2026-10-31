@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+﻿#if UNITY_EDITOR
 using CQC.Game.UI.Palette;
 using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
@@ -20,9 +20,12 @@ namespace CQC.Game.ShipSpawner
 
         protected override void OnDrawGizmos()
         {
-            DrawShipArrow(transform.position, transform.right, PlayerColour(startingSpawnerForPlayerId), 1f);
-            var style = new GUIStyle(EditorStyles.boldLabel) { normal = { textColor = PlayerColour(startingSpawnerForPlayerId) } };
-            Handles.Label(transform.position + Vector3.up * 1.1f + Vector3.left * 0.2f, $"P{startingSpawnerForPlayerId}", style);
+            // Team bases draw in their team's colour and say which team; shared spawners keep the player colour.
+            var colour = TeamGizmoColour(PlayerColour(startingSpawnerForPlayerId));
+            DrawShipArrow(transform.position, transform.right, colour, 1f);
+            var style = new GUIStyle(EditorStyles.boldLabel) { normal = { textColor = colour } };
+            string label = Team == CQC.Game.Teams.TeamId.None ? $"P{startingSpawnerForPlayerId}" : $"P{startingSpawnerForPlayerId} {Team}";
+            Handles.Label(transform.position + Vector3.up * 1.1f + Vector3.left * 0.2f, label, style);
         }
     }
 }

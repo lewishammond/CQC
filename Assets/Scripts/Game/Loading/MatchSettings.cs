@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 
 namespace CQC.Game.Loading
 {
@@ -20,7 +20,7 @@ namespace CQC.Game.Loading
         public ShipHealthScale ShipHealth = ShipHealthScale.Normal;
         /// <summary>Whether ramming and hull impacts deal damage. Not applied yet: there is no damage system.</summary>
         public bool CollisionDamage = true;
-        /// <summary>Whether teammates can damage each other. Not applied yet: there are no teams.</summary>
+        /// <summary>Whether teammates' weapons can damage each other in team modes. Rams and walls always hurt.</summary>
         public bool FriendlyFire;
 
         /// <summary><see cref="ShipHealth"/> as a multiplier, e.g. 0.5 for Half.</summary>

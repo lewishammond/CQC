@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using CQC.Game.Maps;
 using CQC.Game.Release;
@@ -8,12 +8,6 @@ namespace CQC.Game.GameModes
     public interface IGameModeDescription
     {
         [Flags]
-        public enum GameModeFlags
-        {
-            TeamBased = 1 << 0,
-        }
-
-        [Flags]
         public enum UIFlags
         {
             MatchUI = 1 << 0,
@@ -21,7 +15,6 @@ namespace CQC.Game.GameModes
         }
 
         public ReleaseFlags InRelease { get; }
-        public GameModeFlags ModeFlags { get; }
         public UIFlags UIMode { get; }
         public int MinPlayers { get; }
         public int MaxPlayers { get; }

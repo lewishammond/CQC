@@ -2,6 +2,7 @@
     "name": "CQC.Game.Levels.Editor",
     "rootNamespace": "CQC.Game.Levels.Editor",
     "references": [
+        "CQC.Game.Teams",
         "GUID:546aa8e398a6ec84e9f32fc41688bbc2",
         "CQC.Game.Levels",
         "CQC.Game.Props",

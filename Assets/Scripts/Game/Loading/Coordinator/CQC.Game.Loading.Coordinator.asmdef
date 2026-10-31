@@ -2,6 +2,7 @@
   "name": "CQC.Game.Loading.Coordinator",
   "rootNamespace": "CQC.Game.Loading",
   "references": [
+    "CQC.Game.Teams",
         "CQC.Game.GameModes.Implementations",
     "CQC.Game.GameModes.Rules",
     "CQC.Game.GameModes.MatchContext",

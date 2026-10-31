@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using CQC.Game.GameModes.Modes.Rules;
 using CQC.Game.MatchSpawning;
 using UnityEngine;
@@ -19,6 +19,8 @@ namespace CQC.Game.GameModes
         public bool IsMatchStarted { get; }
         /// <summary>The first rule of type <typeparamref name="T"/> (a class or an interface such as <see cref="IMatchClock"/>).</summary>
         public bool TryGetRule<T>(out T rule) where T : class, IMatchRule;
+        /// <summary>Whether this is a team mode: it has the <see cref="TeamsRequired"/> rule.</summary>
+        public bool UsesTeams => TryGetRule<TeamsRequired>(out _);
         public void StartMatch();
         public bool ShouldEndMatch();
         public void TickGameMode();

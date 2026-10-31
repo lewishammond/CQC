@@ -1,5 +1,6 @@
-using System;
+﻿using System;
 using CQC.Game.Ship;
+using CQC.Game.Teams;
 using UnityEngine;
 
 namespace CQC.Game.MatchSpawning
@@ -49,16 +50,23 @@ namespace CQC.Game.MatchSpawning
             if (request.Spawners == null)
                 return false;
 
+            // Team modes: the ship's own base and shared spawners first; another team's base only if there is no other.
+            TeamId team = ShipTeam.Of(request.Ship);
+            if (team != TeamId.None &&
+                (TryPickSafest(request, true, team, out point) || TryPickSafest(request, false, team, out point)))
+                return true;
+
             // Clear spawners first; if every one is crowded, the least dangerous crowded one still beats nothing.
-            return TryPickSafest(request, requireClearance: true, out point) ||
-                   TryPickSafest(request, requireClearance: false, out point);
+            return TryPickSafest(request, requireClearance: true, TeamId.None, out point) ||
+                   TryPickSafest(request, requireClearance: false, TeamId.None, out point);
         }
 
         /// <summary>How likely a ship appearing at <paramref name="position"/> is to be shot right now; 0 = no enemies.</summary>
         public float Danger(in RespawnRequest request, Vector2 position)
             => Danger(request, position, FindShip(request, request.KillerId));
 
-        private bool TryPickSafest(in RespawnRequest request, bool requireClearance, out RespawnPoint point)
+        /// <param name="team">Only spawners this team may use; <see cref="TeamId.None"/> allows every spawner.</param>
+        private bool TryPickSafest(in RespawnRequest request, bool requireClearance, TeamId team, out RespawnPoint point)
         {
             point = default;
             ShipMovement killer = FindShip(request, request.KillerId);
@@ -69,7 +77,7 @@ namespace CQC.Game.MatchSpawning
             for (int i = 0; i < request.Spawners.Count; i++)
             {
                 var spawner = request.Spawners[i];
-                if (spawner == null)
+                if (spawner == null || (team != TeamId.None && !spawner.AllowsTeam(team)))
                     continue;
 
                 Vector2 position = spawner.Position;
@@ -102,7 +110,8 @@ namespace CQC.Game.MatchSpawning
             for (int i = 0; i < ships.Count; i++)
             {
                 var ship = ships[i];
-                if (ship == null || IsVictim(request, ship))
+                // Teammates are no threat.
+                if (ship == null || IsVictim(request, ship) || ShipTeam.AreTeammates(ship.gameObject, request.Ship))
                     continue;
 
                 Vector2 toSpawn = position - (Vector2)ship.transform.position;

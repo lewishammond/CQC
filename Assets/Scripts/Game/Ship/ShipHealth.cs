@@ -1,6 +1,7 @@
 ﻿using System;
 using CQC.Game.Lifecycle;
 using CQC.Game.Physics;
+using CQC.Game.Teams;
 using UnityEngine;
 
 namespace CQC.Game.Ship
@@ -189,6 +190,10 @@ namespace CQC.Game.Ship
             GameObject instigator)
         {
             if (IsDead || rawDamage <= 0f || Time.time < invulnerableUntil)
+                return;
+
+            // Teammates' weapons pass harmlessly unless friendly fire is on; rams and walls always hurt.
+            if (ShipDamageModel.IsWeapon(source) && FriendlyFire.Blocks(gameObject, instigator))
                 return;
 
             // The crash grace window stops one crash counting several times; weapon hits always land.

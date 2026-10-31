@@ -2193,7 +2193,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <size=125%><sprite name="keyboardmouse_keyboard_arrow_left"></size><size=125%><sprite name="keyboardmouse_keyboard_arrow_right"></size> Change
+  m_text: <size=125%><sprite name="keyboardmouse_keyboard_a"><sprite name="keyboardmouse_keyboard_d"></size> Change
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 7856aaed4002b2f4993ba90e9ce48a25, type: 2}
   m_sharedMaterial: {fileID: -8890624298840451708, guid: 7856aaed4002b2f4993ba90e9ce48a25, type: 2}
@@ -2794,6 +2794,7 @@ MonoBehaviour:
     m_WaitForCompletion: 0
     m_LocalVariables: []
   previewPilots: 1
+  implementationRegistry: {fileID: 11400000, guid: e0851bf398b9443cadde3c89cd8ea064, type: 2}
   start: {fileID: 2066311399}
   back: {fileID: 1157510590}
   editRosterAction: {fileID: -1273359597876174322, guid: 9493d8923cd790d49b16cd8c9e043744, type: 3}

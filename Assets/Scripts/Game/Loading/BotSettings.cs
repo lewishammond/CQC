@@ -1,5 +1,6 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
+using CQC.Game.Teams;
 using UnityEngine;
 
 namespace CQC.Game.Loading
@@ -17,11 +18,14 @@ namespace CQC.Game.Loading
     {
         public string Name;
         public BotDifficulty Difficulty = BotDifficulty.Normal;
+        /// <summary>The bot's team, used only in team modes.</summary>
+        public TeamId Team = TeamId.None;
 
-        public Bot(string name, BotDifficulty difficulty)
+        public Bot(string name, BotDifficulty difficulty, TeamId team = TeamId.None)
         {
             Name = name;
             Difficulty = difficulty;
+            Team = team;
         }
     }
 
@@ -83,11 +87,21 @@ namespace CQC.Game.Loading
 
         public void SetDifficulty(int index, BotDifficulty difficulty) => bots[index].Difficulty = difficulty;
 
+        public void SetTeam(int index, TeamId team) => bots[index].Team = team;
+
+        /// <summary>The team of bot <paramref name="index"/>, or the alternating default continuing after
+        /// <paramref name="playerCount"/> players when unassigned.</summary>
+        public TeamId BotTeamOf(int index, int playerCount)
+        {
+            var team = index < bots.Count ? bots[index].Team : TeamId.None;
+            return team != TeamId.None ? team : TeamIds.Alternate(playerCount + index);
+        }
+
         public BotSettings Clone()
         {
             var copy = new BotSettings { CountsForLeaderboard = CountsForLeaderboard };
             foreach (var bot in bots)
-                copy.bots.Add(new Bot(bot.Name, bot.Difficulty));
+                copy.bots.Add(new Bot(bot.Name, bot.Difficulty, bot.Team));
             return copy;
         }
 

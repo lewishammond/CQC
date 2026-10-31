@@ -1133,7 +1133,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <size=125%><sprite name="keyboardmouse_keyboard_enter"></size> Start
+  m_text: <size=125%><sprite name="keyboardmouse_keyboard_enter"></size> Select
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 7856aaed4002b2f4993ba90e9ce48a25, type: 2}
   m_sharedMaterial: {fileID: -8890624298840451708, guid: 7856aaed4002b2f4993ba90e9ce48a25, type: 2}
@@ -6262,7 +6262,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: <size=125%><sprite name="keyboardmouse_keyboard_arrow_left"></size><size=125%><sprite name="keyboardmouse_keyboard_arrow_right"></size> Change
+  m_text: <size=125%><sprite name="keyboardmouse_keyboard_a"><sprite name="keyboardmouse_keyboard_d"></size> Change
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 7856aaed4002b2f4993ba90e9ce48a25, type: 2}
   m_sharedMaterial: {fileID: -8890624298840451708, guid: 7856aaed4002b2f4993ba90e9ce48a25, type: 2}
@@ -6717,6 +6717,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: edbba249686550b4ea7cf0e1a7980616, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.Menu.GameModeSelect::CQC.Game.Menu.GameModeSelect.GameModeDetailsPanel
+  implementationRegistry: {fileID: 11400000, guid: e0851bf398b9443cadde3c89cd8ea064, type: 2}
   banner: {fileID: 518314433}
   icon: {fileID: 430802158}
   title: {fileID: 1226787472}

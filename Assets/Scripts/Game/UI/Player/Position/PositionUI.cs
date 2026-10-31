@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using CQC.Game.GameModes;
 using CQC.Game.UI.GameModeHud;
 using CQC.Game.UI.MatchResults;
@@ -55,11 +55,20 @@ namespace CQC.Game.UI.Player
         {
             m_Scores.Clear();
             Context.Scoreboard.ReadScores(m_Scores);
-            foreach (var player in Context.Players)
-                m_Scores.TryAdd(player, 0f);
+            // Team modes rank the teams; everyone else ranks pilots.
+            if (Context.Events != null && Context.Events.Teams.Count > 0)
+            {
+                foreach (var team in Context.Events.Teams)
+                    m_Scores.TryAdd(team, 0f);
+            }
+            else
+            {
+                foreach (var player in Context.Players)
+                    m_Scores.TryAdd(player, 0f);
+            }
 
             bool lowerIsBetter = Context.Description.ScoreFormat == MatchScoreFormat.FinishTime;
-            float viewerScore = m_Scores.GetValueOrDefault(Context.Viewer);
+            float viewerScore = m_Scores.GetValueOrDefault(ViewerScorer);
             int ahead = 0;
             foreach (var score in m_Scores.Values)
             {

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using CQC.Game.GameModes;
 using CQC.Game.GameModes.Modes.Rules;
@@ -42,8 +42,16 @@ namespace CQC.Game.MatchResults
                 if (participant is ITeam team)
                 {
                     var pilots = new List<ResultPilot>(team.Members.Count);
-                    foreach (var member in team.Members)
-                        pilots.Add(ResultPilot.From(member, ships?.Invoke(member)));
+                    for (int m = 0; m < team.Members.Count; m++)
+                    {
+                        var member = team.Members[m];
+                        pilots.Add(member switch
+                        {
+                            IPlayer player => ResultPilot.From(player, ships?.Invoke(player)),
+                            BotScoreable bot => ResultPilot.From(bot, ships?.Invoke(bot)),
+                            _ => new ResultPilot(-2000 - i * 16 - m, member.DisplayName, member.DisplayColor),
+                        });
+                    }
                     entries.Add(new MatchResultEntry(team.DisplayName, team.DisplayColor, pilots, value, outOfMatch, tie));
                 }
                 else

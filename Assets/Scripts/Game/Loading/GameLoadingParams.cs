@@ -5,6 +5,7 @@ using CQC.Game.GameModes.Modes.Rules;
 using CQC.Game.Maps;
 using CQC.Game.Playlists;
 using CQC.Game.ShipDefinition;
+using CQC.Game.Teams;
 using Game.Player;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
@@ -29,6 +30,11 @@ namespace CQC.Game.Loading
 
         private readonly IPlayerDatabase m_PlayerDatabase;
         private Dictionary<IPlayer, IShipDefinition> m_PlayersToShips;
+
+        /// <summary>Whether the chosen mode plays in two teams: its implementation has the
+        /// <see cref="TeamsRequired"/> rule.</summary>
+        public bool TeamBased => GameModeImplementationPrefab != null && GameModeImplementationPrefab.UsesTeams;
+
 
         public GameLoadingParams(IPlayerDatabase playerDatabase)
         {

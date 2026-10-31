@@ -1,9 +1,10 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using CQC.Game.GameModes;
 using CQC.Game.Ship;
 using CQC.Game.ShipDefinition;
 using CQC.Game.ShipSpawner;
+using CQC.Game.Teams;
 using CQC.Game.UI.Palette;
 using CQC.Game.Utils;
 using Game.Player;
@@ -13,7 +14,8 @@ namespace CQC.Game.MatchSpawning
 {
     /// <summary>
     /// Players take the starting spawner numbered with their player id; bots take the spawners left empty, lowest id
-    /// first, and fly the ships the players picked in turn. Modes wanting another layout supply their own
+    /// first, and fly the ships the players picked in turn. In team modes everyone instead starts at their own team's
+    /// spawners (then shared ones), wears the team colour and scores for the team. Modes wanting another layout supply their own
     /// <see cref="IMatchSpawnBehaviour"/>.
     /// </summary>
     public sealed class DefaultMatchSpawnBehaviour : IMatchSpawnBehaviour
@@ -37,11 +39,16 @@ namespace CQC.Game.MatchSpawning
             int total = request.Players.Count + request.Bots.Count;
             int done = 0;
 
+            var teams = request.TeamBased ? CreateTeams(request.TeamNames) : null;
+
             // Reserved up front so a bot can never take a spawner a player is about to need.
             var playerSpawners = new IStartingSpawner[request.Players.Count];
             for (int i = 0; i < playerSpawners.Length; i++)
             {
-                playerSpawners[i] = FindSpawnerForPlayer(request.Players[i].Player, spawners);
+                var player = request.Players[i].Player;
+                playerSpawners[i] = teams != null
+                    ? TakeTeamSpawner(spawners, claimed, request.Players[i].Team, $"player {player.PlayerID}")
+                    : FindSpawnerForPlayer(player, spawners);
                 claimed.Add(playerSpawners[i]);
             }
 
@@ -56,6 +63,10 @@ namespace CQC.Game.MatchSpawning
                     choice.Player.SpawnedShip = ship;
                     ShipFactory.AssignPilot(choice.Player, ship);
                     ShipOwner.Assign(ship, choice.Player.PlayerID);
+                    // The assigned team stays on the player between matches; only the colour follows the mode.
+                    choice.Player.ShowsTeamColour = teams != null;
+                    if (teams != null)
+                        JoinTeam(ship, choice.Player.PlayerID, TeamFor(teams, choice.Team), choice.Player);
                     ColourOutline(ship, choice.Player.PlayerColor);
 
                     request.OnProgress?.Invoke(++done / (float)total, ship.name);
@@ -72,12 +83,16 @@ namespace CQC.Game.MatchSpawning
                     var ship = await ShipFactory.CreateAsync(definition, request.LevelScene, $"bot {bot.Name}");
                     result.Ships.Add(ship);
                     result.BotShips.Add(ship);
-                    RegisterBot(ship, definition, bot, i);
+                    RegisterBot(ship, definition, bot, i, teams);
 
                     request.OnProgress?.Invoke(++done / (float)total, ship.name);
                     await Awaitable.NextFrameAsync();
 
-                    Place(ship, TakeEmptySpawner(spawners, claimed, bot.Name), 0);
+                    var spawner = teams != null
+                        ? TakeTeamSpawner(spawners, claimed, bot.Team, bot.Name)
+                        : TakeEmptySpawner(spawners, claimed, bot.Name);
+                    claimed.Add(spawner);
+                    Place(ship, spawner, 0);
                     await Awaitable.NextFrameAsync();
                 }
 
@@ -102,12 +117,17 @@ namespace CQC.Game.MatchSpawning
                 outline.SetColour(colour);
         }
 
-        private void RegisterBot(GameObject ship, IShipDefinition definition, BotRequest bot, int index)
+        private void RegisterBot(GameObject ship, IShipDefinition definition, BotRequest bot, int index, Team[] teams)
         {
             int shipId = ShipOwner.AllocateNonPlayerId();
             ShipOwner.Assign(ship, shipId);
-            MatchContext.Instance?.RegisterScoreable(shipId, new BotScoreable(bot.Name, BotColour(index), index, definition));
-            ColourOutline(ship, BotColour(index));
+            var team = teams != null ? TeamFor(teams, bot.Team) : null;
+            var colour = team != null ? team.DisplayColor : BotColour(index);
+            var scoreable = new BotScoreable(bot.Name, colour, index, definition);
+            MatchContext.Instance?.RegisterScoreable(shipId, scoreable);
+            if (team != null)
+                JoinTeam(ship, shipId, team, scoreable);
+            ColourOutline(ship, colour);
             ShipFactory.DisconnectInput(ship);
 
             if (m_BotPilots != null)
@@ -115,6 +135,52 @@ namespace CQC.Game.MatchSpawning
             else
                 Debug.LogWarning($"{nameof(DefaultMatchSpawnBehaviour)}: no {nameof(IBotPilotInstaller)}, so bot {bot.Name} will not fly.");
         }
+
+        private static Team[] CreateTeams(IReadOnlyList<string> names) => new[]
+        {
+            new Team(TeamId.A, names != null && names.Count > 0 ? names[0] : "A"),
+            new Team(TeamId.B, names != null && names.Count > 1 ? names[1] : "B"),
+        };
+
+        // Anyone left without a team (shouldn't happen) is put on A rather than fighting for no one.
+        private static Team TeamFor(Team[] teams, TeamId id) => id == TeamId.B ? teams[1] : teams[0];
+
+        private static void JoinTeam(GameObject ship, int shipId, Team team, IScoreable member)
+        {
+            team.Add(member);
+            ShipTeam.Assign(ship, team.Id);
+            MatchContext.Instance?.RegisterTeam(shipId, team);
+        }
+
+        /// <summary>The lowest-numbered free spawner at <paramref name="team"/>'s base, else a shared one, else any free
+        /// one so the match can still start on a level with too few team spawners.</summary>
+        private static IStartingSpawner TakeTeamSpawner(
+            IEnumerable<IStartingSpawner> spawners, HashSet<IStartingSpawner> claimed, TeamId team, string who)
+        {
+            IStartingSpawner own = null, shared = null, other = null;
+            foreach (var spawner in spawners)
+            {
+                if (claimed.Contains(spawner))
+                    continue;
+                if (spawner.Team == team)
+                    own = Lowest(own, spawner);
+                else if (spawner.Team == TeamId.None)
+                    shared = Lowest(shared, spawner);
+                else
+                    other = Lowest(other, spawner);
+            }
+
+            var best = own ?? shared ?? other;
+            if (best == null)
+                throw new InvalidOperationException($"No empty starting spawner left for {who}.");
+            if (best == other)
+                Debug.LogWarning($"{nameof(DefaultMatchSpawnBehaviour)}: no free team {team} or shared spawner for {who}; " +
+                                 "starting at the other team's base. Add more team spawners to this level.");
+            return best;
+        }
+
+        private static IStartingSpawner Lowest(IStartingSpawner current, IStartingSpawner candidate) =>
+            current == null || candidate.StartingId < current.StartingId ? candidate : current;
 
         private static void Place(GameObject ship, IStartingSpawner spawner, int playerId)
         {

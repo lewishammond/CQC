@@ -1,7 +1,9 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using CQC.Game.MatchSpawning;
+using CQC.Game.Localization;
 using CQC.Game.Ship;
+using CQC.Game.Teams;
 using Game.Player;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -68,6 +70,7 @@ namespace CQC.Game.Loading
 
             private MatchSpawnRequest BuildRequest(GameLoadingParams loadingParams, Scene levelScene)
             {
+                bool teamBased = loadingParams.TeamBased;
                 var players = new List<PlayerShipChoice>();
                 foreach (var player in loadingParams.Players)
                 {
@@ -78,18 +81,28 @@ namespace CQC.Game.Loading
                             $"No ship prefab was configured for player {player.PlayerID}.");
                     }
 
-                    players.Add(new PlayerShipChoice(player, shipDefinition));
+                    players.Add(new PlayerShipChoice(player, shipDefinition,
+                        teamBased ? player.TeamOrDefault : TeamId.None));
                 }
 
                 var bots = new List<BotRequest>();
-                foreach (var bot in loadingParams.Bots.Bots)
-                    bots.Add(new BotRequest(bot.Name, (int)bot.Difficulty));
+                var botList = loadingParams.Bots.Bots;
+                for (int i = 0; i < botList.Count; i++)
+                {
+                    var bot = botList[i];
+                    var team = teamBased ? loadingParams.Bots.BotTeamOf(i, players.Count) : TeamId.None;
+                    bots.Add(new BotRequest(bot.Name, (int)bot.Difficulty, team));
+                }
 
                 return new MatchSpawnRequest
                 {
                     LevelScene = levelScene,
                     Players = players,
                     Bots = bots,
+                    TeamBased = teamBased,
+                    TeamNames = teamBased
+                        ? new[] { TextTables.Ui(global::Game.Player.Team.NameKey(TeamId.A)), TextTables.Ui(global::Game.Player.Team.NameKey(TeamId.B)) }
+                        : null,
                     OnProgress = m_OnProgress,
                 };
             }
@@ -97,6 +110,7 @@ namespace CQC.Game.Loading
             // Ships start with the match's flight assist; pilots can still toggle it from there.
             private static void ApplyMatchSettings(MatchSettings match, IEnumerable<GameObject> ships)
             {
+                FriendlyFire.Enabled = match != null && match.FriendlyFire;
                 if (match == null)
                     return;
                 foreach (var ship in ships) {

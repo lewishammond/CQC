@@ -1,9 +1,11 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
+using CQC.Game.GameModes;
 using CQC.Game.Loading;
 using CQC.Game.Menu.GameModeSelect;
 using CQC.Game.Menu.Transitions;
 using CQC.Game.Player.Names;
 using CQC.Game.Playlists;
+using CQC.Game.Teams;
 using CQC.Game.UI.InputGlyphs;
 using CQC.Game.UI.Palette;
 using Game.Player;
@@ -99,6 +101,10 @@ namespace CQC.Game.Menu.BotSetup
         [SerializeField, Min(0), Tooltip("Editor only: pilots shown when the scene is played with nobody joined.")]
         private int previewPilots = 1;
 
+        [Header("Teams")]
+        [SerializeField, Tooltip("Finds each mode's implementation; a mode with the Teams Required rule asks the host to assign teams.")]
+        private GameModeImplementationRegistry implementationRegistry;
+
         [Header("Flow")]
         [SerializeField, Tooltip("Loading; where Start goes.")] private SceneTransitionTrigger start;
         [SerializeField, Tooltip("Player join; where Cancel goes.")] private SceneTransitionTrigger back;
@@ -127,6 +133,10 @@ namespace CQC.Game.Menu.BotSetup
 
         private readonly List<BotSetupSlot> m_Slots = new();
         private readonly List<BotSetupSlot> m_BotSlots = new();
+        // Team modes: every pilot's and bot's slot, in roster order, with the player it belongs to (null for a bot).
+        private readonly List<BotSetupSlot> m_TeamSlots = new();
+        private readonly List<IPlayer> m_TeamSlotPlayers = new();
+        private bool m_UsesTeams;
         private readonly List<Selectable> m_MenuRows = new();
         private readonly List<string> m_PilotNames = new();
         private readonly List<TMP_Text> m_RowLabels = new();
@@ -153,9 +163,12 @@ namespace CQC.Game.Menu.BotSetup
         private int m_PreviewPilots;
         private bool m_CanStart;
 
+        private const string SwitchTeamHintKey = "BotSetup.SwitchTeamHint";
         private static bool Busy => SceneTransitioner.IsTransitioning;
         private int HumanCount => (m_PlayerDatabase != null ? m_PlayerDatabase.PlayerCount : 0) + m_PreviewPilots;
         private bool EditingRoster => m_Focused is BotSetupSlot;
+        // The slots the roster can focus: everyone in team modes (to assign teams), otherwise just the bots.
+        private List<BotSetupSlot> EditableSlots => m_UsesTeams ? m_TeamSlots : m_BotSlots;
 
         private void Start()
         {
@@ -172,6 +185,8 @@ namespace CQC.Game.Menu.BotSetup
             // kept unless a player has since taken one.
             m_Bots.SetCount(m_BotRange.IsEmpty ? 0 : m_BotRange.Min, m_PilotNames, NextBotName);
             m_Bots.RenameConflicts(m_PilotNames, NextBotName);
+            m_UsesTeams = GameStartupInfo.UsesTeams(implementationRegistry);
+            ApplyPlayerTeams();
 
             if (slotTemplate != null)
                 slotTemplate.gameObject.SetActive(false);
@@ -299,6 +314,38 @@ namespace CQC.Game.Menu.BotSetup
             Refresh();
         }
 
+        // Each player's team lives on the player in the roster. They wear it (join screen, HUD) while a team mode is
+        // chosen, and their own colour otherwise.
+        private void ApplyPlayerTeams()
+        {
+            if (m_PlayerDatabase == null)
+                return;
+            foreach (var player in m_PlayerDatabase.Players) {
+                if (m_UsesTeams && player.Team == TeamId.None)
+                    player.Team = player.TeamOrDefault;
+                player.ShowsTeamColour = m_UsesTeams;
+            }
+        }
+
+        private void SwitchTeam(BotSetupSlot slot)
+        {
+            int index = m_TeamSlots.IndexOf(slot);
+            if (!m_UsesTeams || index < 0)
+                return;
+            var player = m_TeamSlotPlayers[index];
+            if (player != null) {
+                player.Team = TeamIds.Other(player.TeamOrDefault);
+            } else {
+                int bot = m_BotSlots.IndexOf(slot);
+                if (bot < 0)
+                    return;
+                m_Bots.SetTeam(bot, TeamIds.Other(m_Bots.BotTeamOf(bot, HumanCount)));
+            }
+            Refresh();
+        }
+
+        private static string TeamName(TeamId team) => TextTables.Ui(global::Game.Player.Team.NameKey(team));
+
         private void ToggleFlightAssist()
         {
             m_Match.FlightAssist = !m_Match.FlightAssist;
@@ -348,10 +395,10 @@ namespace CQC.Game.Menu.BotSetup
 
         private void EnterRoster()
         {
-            if (m_BotSlots.Count == 0)
+            if (EditableSlots.Count == 0)
                 return;
             m_MenuFocus = m_Focused;
-            Select(m_BotSlots[0]);
+            Select(EditableSlots[0]);
         }
 
         private void ExitRoster()
@@ -454,7 +501,7 @@ namespace CQC.Game.Menu.BotSetup
             LinkVertically(m_MenuRows);
 
             m_MenuRows.Clear();
-            m_MenuRows.AddRange(m_BotSlots);
+            m_MenuRows.AddRange(EditableSlots);
             LinkVertically(m_MenuRows);
 
             if (m_Focused != null && (!m_Focused.gameObject.activeInHierarchy || !m_Focused.IsInteractable()))
@@ -513,10 +560,20 @@ namespace CQC.Game.Menu.BotSetup
             int required = m_BotRange.IsEmpty ? 0 : m_BotRange.Min;
             int index = 0;
             m_BotSlots.Clear();
+            m_TeamSlots.Clear();
+            m_TeamSlotPlayers.Clear();
 
             if (m_PlayerDatabase != null) {
-                foreach (var player in m_PlayerDatabase.Players)
-                    SetPilotSlot(index++, player.PlayerID, PilotName(player), ShipName(player), player.PlayerColor);
+                foreach (var player in m_PlayerDatabase.Players) {
+                    string ship = ShipName(player);
+                    if (m_UsesTeams)
+                        ship = TeamName(player.TeamOrDefault) + " · " + ship;
+                    var slot = SetPilotSlot(index++, player.PlayerID, PilotName(player), ship, player.PlayerColor);
+                    if (m_UsesTeams) {
+                        m_TeamSlots.Add(slot);
+                        m_TeamSlotPlayers.Add(player);
+                    }
+                }
             }
             for (int i = 0; i < m_PreviewPilots; i++)
                 SetPilotSlot(index++, i + 1, unnamedPilotFormatText.Resolve(i + 1), noShipTextText.Resolve(), PlayerColors.ForId(i + 1));
@@ -528,9 +585,19 @@ namespace CQC.Game.Menu.BotSetup
                     difficulty > (int)BotDifficulty.Easy, difficulty < (int)BotDifficulty.Hard));
                 if (i < required)
                     detail += $"<color=#{ColorUtility.ToHtmlStringRGB(requiredColor)}>{requiredDetailText.Resolve()}</color>";
+                var accent = botAccent;
+                if (m_UsesTeams) {
+                    var team = m_Bots.BotTeamOf(i, HumanCount);
+                    detail = TeamName(team) + " · " + detail;
+                    accent = global::Game.Player.Team.ColourOf(team);
+                }
                 var slot = Slot(index++, true);
-                slot.Set(botTagFormatText.Resolve(i + 1), bot.Name, detail, botPlate, botAccent, titleColor, detailColor, false);
+                slot.Set(botTagFormatText.Resolve(i + 1), bot.Name, detail, botPlate, accent, titleColor, detailColor, false);
                 m_BotSlots.Add(slot);
+                if (m_UsesTeams) {
+                    m_TeamSlots.Add(slot);
+                    m_TeamSlotPlayers.Add(null);
+                }
             }
 
             int filled = index;
@@ -543,8 +610,13 @@ namespace CQC.Game.Menu.BotSetup
                 slotCount.text = slotCountFormatText.Resolve(filled, slots);
         }
 
-        private void SetPilotSlot(int index, int playerId, string pilot, string ship, Color color)
-            => Slot(index, false).Set(pilotTagFormatText.Resolve(playerId), pilot, ship, pilotPlate, color, titleColor, detailColor, false);
+        private BotSetupSlot SetPilotSlot(int index, int playerId, string pilot, string ship, Color color)
+        {
+            // Pilot slots can only be focused in team modes, where the host assigns their team.
+            var slot = Slot(index, m_UsesTeams);
+            slot.Set(pilotTagFormatText.Resolve(playerId), pilot, ship, pilotPlate, color, titleColor, detailColor, false);
+            return slot;
+        }
 
         // Only bot slots can be focused; the rest are display only.
         private BotSetupSlot Slot(int index, bool selectable)
@@ -554,8 +626,13 @@ namespace CQC.Game.Menu.BotSetup
                 slot.name = $"Slot {m_Slots.Count + 1}";
                 slot.Focused += OnFocused;
                 slot.Stepped += OnSlotStepped;
-                slot.Submitted += _ => {
-                    if (!Busy)
+                slot.Submitted += submitted => {
+                    if (Busy)
+                        return;
+                    // Team modes: A moves the pilot or bot to the other team; Cancel leaves the roster.
+                    if (m_UsesTeams)
+                        SwitchTeam(submitted);
+                    else
                         ExitRoster();
                 };
                 slot.Cancelled += _ => {
@@ -574,9 +651,13 @@ namespace CQC.Game.Menu.BotSetup
 
         private void OnSlotStepped(BotSetupSlot slot, int direction)
         {
+            if (Busy)
+                return;
             int index = m_BotSlots.IndexOf(slot);
-            if (!Busy && index >= 0)
+            if (index >= 0)
                 StepDifficulty(index, direction);
+            else if (m_UsesTeams)
+                SwitchTeam(slot); // Pilots have no difficulty, so Left/Right swaps their team too.
         }
 
         // The hint bar names what Submit, Left/Right and Cancel do on the focused row; the roster hint says whether
@@ -586,17 +667,18 @@ namespace CQC.Game.Menu.BotSetup
             m_Focused = focused;
             bool editing = EditingRoster;
 
-            SetHint(selectHint, editing ? doneHintTextText.Resolve()
+            SetHint(selectHint, editing ? (m_UsesTeams ? TextTables.Ui(SwitchTeamHintKey) : doneHintTextText.Resolve())
                 : focused == m_StartRow ? (m_CanStart ? startHintTextText.Resolve() : null)
                 : IsToggle(focused) ? toggleHintTextText.Resolve()
                 : continueHintTextText.Resolve());
-            SetHint(changeHint, editing ? difficultyHintTextText.Resolve()
+            SetHint(changeHint, editing ? (focused is BotSetupSlot slot && m_BotSlots.Contains(slot)
+                    ? difficultyHintTextText.Resolve() : TextTables.Ui(SwitchTeamHintKey))
                 : focused == m_CountRow ? countHintTextText.Resolve()
                 : IsToggle(focused) ? leaderboardHintTextText.Resolve()
                 : focused == m_ShipHealthRow ? changeHintTextText.Resolve()
                 : null);
             SetHint(backHint, editing ? backToMenuHintTextText.Resolve() : backHintTextText.Resolve());
-            SetHint(rosterHint, m_BotSlots.Count == 0 ? null : editing ? rosterDoneHintTextText.Resolve() : rosterEditHintTextText.Resolve());
+            SetHint(rosterHint, EditableSlots.Count == 0 ? null : editing ? rosterDoneHintTextText.Resolve() : rosterEditHintTextText.Resolve());
         }
 
         private bool IsToggle(Selectable row)

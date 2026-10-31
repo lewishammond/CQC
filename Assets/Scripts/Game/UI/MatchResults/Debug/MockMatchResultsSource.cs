@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using CQC.Game.GameModes;
 using CQC.Game.GameModes.Modes.Rules;
@@ -23,6 +23,8 @@ namespace CQC.Game.UI.MatchResults.Debug
     [NoAutoStaticsCleanup] // Immutable lookup data only.
     public sealed class MockMatchResultsSource : MonoBehaviour, IMatchResultsSource
     {
+        [SerializeField, Tooltip("Finds each mode's implementation; modes with the Teams Required rule get team results.")]
+        private GameModeImplementationRegistry implementationRegistry;
         [SerializeField, Tooltip("Modes the mock playlist cycles through; ones that can't take the player count are skipped.")]
         private GameModeDescription[] modes = Array.Empty<GameModeDescription>();
         [SerializeField, Range(1, 4)] private int playerCount = 4;
@@ -271,9 +273,12 @@ namespace CQC.Game.UI.MatchResults.Debug
             return false;
         }
 
+        private bool IsTeamMode(GameModeDescription mode) =>
+            implementationRegistry != null && implementationRegistry.UsesTeams(mode);
+
         private bool Supports(GameModeDescription mode)
         {
-            bool team = (mode.ModeFlags & IGameModeDescription.GameModeFlags.TeamBased) != 0;
+            bool team = IsTeamMode(mode);
             return playerCount >= mode.MinPlayers && playerCount <= mode.MaxPlayers && (!team || playerCount >= 2);
         }
 
@@ -284,7 +289,7 @@ namespace CQC.Game.UI.MatchResults.Debug
             var random = new System.Random(seed * 7919 + m_MatchSeed * 31 + m_ModeIndex);
             EnsurePlayers();
             var format = mode.ScoreFormat;
-            bool team = (mode.ModeFlags & IGameModeDescription.GameModeFlags.TeamBased) != 0 && playerCount >= 2;
+            bool team = IsTeamMode(mode) && playerCount >= 2;
 
             var participants = new List<IScoreable>();
             if (team)
@@ -522,7 +527,7 @@ namespace CQC.Game.UI.MatchResults.Debug
 
             public string DisplayName { get; }
             public Color DisplayColor { get; }
-            public IReadOnlyList<IPlayer> Members { get; }
+            public IReadOnlyList<IScoreable> Members { get; }
         }
     }
 }

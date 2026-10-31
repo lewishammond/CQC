@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using CQC.Game.Utils.Singleton;
 using Game.Player;
@@ -11,6 +11,8 @@ namespace CQC.Game.GameModes
     public sealed class MatchContext : MonoBehaviourSingleton<MatchContext, SceneScoped>
     {
         private readonly Dictionary<int, IScoreable> m_Scoreables = new();
+        private readonly Dictionary<int, ITeam> m_TeamsByShip = new();
+        private readonly List<ITeam> m_Teams = new();
 
         public event Action<PlayerKilledEvent> ShipKilled;
 
@@ -45,5 +47,34 @@ namespace CQC.Game.GameModes
 
         /// <summary>Every registered scorer, players and bots alike. One scorer can be registered for several ships.</summary>
         public IEnumerable<IScoreable> Scoreables => m_Scoreables.Values;
+
+        /// <summary>Puts ship <paramref name="shipId"/> on <paramref name="team"/>. Team modes only; rules credit the team
+        /// instead of the pilot when the ship has one.</summary>
+        public void RegisterTeam(int shipId, ITeam team)
+        {
+            m_TeamsByShip[shipId] = team;
+            if (!m_Teams.Contains(team))
+                m_Teams.Add(team);
+        }
+
+        public bool TryGetTeam(int shipId, out ITeam team) => m_TeamsByShip.TryGetValue(shipId, out team);
+
+        /// <summary>Whether both ships are on the same team. Always false outside team modes.</summary>
+        public bool AreTeammates(int shipA, int shipB) =>
+            TryGetTeam(shipA, out var a) && TryGetTeam(shipB, out var b) && a == b;
+
+        /// <summary>The match's teams in order (A then B); empty outside team modes.</summary>
+        public IReadOnlyList<ITeam> Teams => m_Teams;
+
+        /// <summary>Who a score for ship <paramref name="shipId"/> goes to: its team in team modes, otherwise its pilot.</summary>
+        public bool TryGetScorer(int shipId, out IScoreable scorer)
+        {
+            if (TryGetTeam(shipId, out var team))
+            {
+                scorer = team;
+                return true;
+            }
+            return TryGetScoreable(shipId, out scorer);
+        }
     }
 }

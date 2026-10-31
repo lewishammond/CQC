@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using CQC.Game.ShipDefinition;
+using CQC.Game.Teams;
 using JetBrains.Annotations;
 using Unity.PlatformToolkit;
 using UnityEngine;
@@ -16,8 +17,19 @@ namespace Game.Player
         IAccount Account { get; }
         string PilotName { get; set; }
 
-        /// <summary>This player's colour. Defaults to <see cref="PlayerColors.ForId"/> for the player's ID.</summary>
+        /// <summary>This player's colour. Defaults to <see cref="PlayerColors.ForId"/> for the player's ID; the team's
+        /// colour while <see cref="ShowsTeamColour"/>.</summary>
         Color PlayerColor { get; set; }
+
+        /// <summary>The team the host assigned this player for team modes; kept between matches, so a playlist mixing
+        /// solo and team modes keeps the same sides. <see cref="TeamId.None"/> until assigned.</summary>
+        TeamId Team { get => TeamId.None; set { } }
+
+        /// <summary>Whether the player is wearing their team's colour: true while a team mode is chosen or playing.</summary>
+        bool ShowsTeamColour { get => false; set { } }
+
+        /// <summary>The player's team, or the alternating default (slot 1 A, slot 2 B, …) when the host hasn't assigned one.</summary>
+        TeamId TeamOrDefault => Team != TeamId.None ? Team : TeamIds.Alternate(PlayerID - 1);
 
         void SetPlayerID(int playerID);
         int PlayerIndex => PlayerID - 1;
@@ -74,11 +86,37 @@ namespace Game.Player
         private bool m_PlayerColorOverridden;
         public Color PlayerColor
         {
-            get => m_PlayerColor;
+            get => m_ShowsTeamColour ? global::Game.Player.Team.ColourOf(((IPlayer)this).TeamOrDefault) : m_PlayerColor;
             set
             {
                 m_PlayerColor = value;
                 m_PlayerColorOverridden = true;
+                PlayerInfoUpdated?.Invoke();
+            }
+        }
+
+        private TeamId m_Team;
+        public TeamId Team
+        {
+            get => m_Team;
+            set
+            {
+                if (m_Team == value)
+                    return;
+                m_Team = value;
+                PlayerInfoUpdated?.Invoke();
+            }
+        }
+
+        private bool m_ShowsTeamColour;
+        public bool ShowsTeamColour
+        {
+            get => m_ShowsTeamColour;
+            set
+            {
+                if (m_ShowsTeamColour == value)
+                    return;
+                m_ShowsTeamColour = value;
                 PlayerInfoUpdated?.Invoke();
             }
         }

@@ -1,4 +1,5 @@
 ﻿using CQC.Game.Physics;
+using CQC.Game.Teams;
 using Unity.Collections;
 using Unity.U2D.Physics;
 using UnityEngine;
@@ -14,6 +15,16 @@ namespace CQC.Game.ShipSpawner
     {
         [Tooltip("Anything solid inside this radius blocks spawning here. Half a ship by default.")]
         [SerializeField, Min(0.01f)] private float occupiedRadius = 0.65f;
+
+        [Tooltip("Team modes: only this team starts and respawns here (its base). None = any team may use it. " +
+                 "Ignored in free-for-all modes.")]
+        [SerializeField] private TeamId team = TeamId.None;
+
+        /// <summary>The team whose base this is; <see cref="TeamId.None"/> for a spawner every team shares.</summary>
+        public TeamId Team => team;
+
+        /// <summary>Whether a ship on <paramref name="shipTeam"/> may use this spawner in a team mode.</summary>
+        public bool AllowsTeam(TeamId shipTeam) => team == TeamId.None || team == shipTeam;
 
         /// <summary>Where a ship placed here starts.</summary>
         public Vector2 Position => transform.position;

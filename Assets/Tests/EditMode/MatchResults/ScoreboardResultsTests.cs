@@ -98,7 +98,7 @@ namespace CQC.Game.MatchResults.Tests
 
             public string DisplayName { get; }
             public Color DisplayColor => Color.blue;
-            public IReadOnlyList<IPlayer> Members { get; }
+            public IReadOnlyList<IScoreable> Members { get; }
         }
     }
 }

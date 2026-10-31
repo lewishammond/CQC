@@ -161,7 +161,6 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  skipGlyphSets: 3
   audioSource: {fileID: 1042009161}
   rowClip: {fileID: 0}
   drumrollClip: {fileID: 0}
@@ -422,6 +421,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 482cdab82b4741942a8e6365a2392216, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.UI.MatchResults.Debug::CQC.Game.UI.MatchResults.Debug.MockMatchResultsSource
+  implementationRegistry: {fileID: 11400000, guid: e0851bf398b9443cadde3c89cd8ea064, type: 2}
   modes:
   - {fileID: 11400000, guid: ea86915ef498c4549bdf4d4c33f327a5, type: 2}
   - {fileID: 11400000, guid: e6a5d04675664b39b6128cf7aa0292af, type: 2}
@@ -440,6 +440,12 @@ MonoBehaviour:
   - ZAP
   - MAX
   - POO
+  botCount: 1
+  botCallsigns:
+  - NOVA
+  - BYTE
+  - COG
+  - VOLT
   playlistLength: 4
   inPlaylist: 1
   forceDraw: 0

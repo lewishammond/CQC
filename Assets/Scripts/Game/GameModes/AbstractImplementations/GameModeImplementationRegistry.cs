@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -21,6 +21,14 @@ namespace CQC.Game.GameModes
         [SerializeField] private List<Entry> entries = new();
 
         /// <summary>The implementation for <paramref name="description"/>, or null if none is assigned.</summary>
+        /// <summary>Whether <paramref name="description"/>'s implementation has the
+        /// <see cref="Modes.Rules.TeamsRequired"/> rule, making it a team mode.</summary>
+        public bool UsesTeams(IGameModeDescription description)
+        {
+            IGameModeImplementation implementation = description != null ? GetImplementation(description) : null;
+            return implementation != null && implementation.UsesTeams;
+        }
+
         public AbstractGameModeImplementation GetImplementation(IGameModeDescription description)
         {
             if (description == null)
