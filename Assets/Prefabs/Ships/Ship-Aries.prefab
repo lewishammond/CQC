@@ -1073,7 +1073,7 @@ MonoBehaviour:
         rgba: 0
     m_Density: 1
     m_IsTrigger: 0
-    m_TriggerEvents: 0
+    m_TriggerEvents: 1
     m_ContactEvents: 1
     m_HitEvents: 0
     m_ContactFilterCallbacks: 0

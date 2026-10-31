@@ -37,9 +37,6 @@ namespace CQC.Game.Loading.Editor
         private const int RecentSceneLimit = 5;
         private const string RecentScenesToolbarPath = "CQC/Recent Scenes";
 
-        private static MainToolbarButton s_Button;
-        private static MainToolbarDropdown s_Dropdown;
-        private static MainToolbarDropdown s_RecentScenesDropdown;
         private static ShipDatabaseAsset s_ShipDatabase;
         private static bool s_HasLoadedShipDatabase;
 
@@ -207,30 +204,38 @@ namespace CQC.Game.Loading.Editor
         [MainToolbarElement(ToolbarPath, defaultDockPosition = MainToolbarDockPosition.Middle, defaultDockIndex = 1)]
         private static IEnumerable<MainToolbarElement> CreateToolbar()
         {
-            s_Button = new MainToolbarButton(CreatePlayButtonContent(), PlaySelectedConfiguration)
+            // Built fresh on every MainToolbar.Refresh: element properties set after creation aren't reliably redrawn.
+            MainToolbarContent playContent;
+            bool canPlay;
+            try
             {
-                enabled = CanPlaySelectedConfiguration()
-            };
-            s_Dropdown = new MainToolbarDropdown(
+                playContent = CreatePlayButtonContent();
+                canPlay = CanPlaySelectedConfiguration();
+            }
+            catch (Exception exception)
+            {
+                // A throwing builder leaves the toolbar frozen on its last state, so degrade instead.
+                Debug.LogException(exception);
+                playContent = new MainToolbarContent("Play", "Start Level toolbar failed to build; see the console");
+                canPlay = false;
+            }
+
+            yield return new MainToolbarButton(playContent, PlaySelectedConfiguration) { enabled = canPlay };
+            yield return new MainToolbarDropdown(
                 new MainToolbarContent(string.Empty, "Choose a game mode, map variant, and player count"),
                 ShowConfigurationMenu)
             {
                 enabled = !EditorApplication.isPlayingOrWillChangePlaymode
             };
-            yield return s_Button;
-            yield return s_Dropdown;
         }
 
         [MainToolbarElement(RecentScenesToolbarPath, defaultDockPosition = MainToolbarDockPosition.Middle, defaultDockIndex = 2)]
         private static IEnumerable<MainToolbarElement> CreateRecentScenesToolbar()
         {
-            if (s_RecentScenesDropdown == null)
-                s_RecentScenesDropdown = new MainToolbarDropdown(
-                    CreateRecentScenesContent(),
-                    ShowRecentScenesMenu);
-
-            s_RecentScenesDropdown.enabled = !EditorApplication.isPlayingOrWillChangePlaymode;
-            yield return s_RecentScenesDropdown;
+            yield return new MainToolbarDropdown(CreateRecentScenesContent(), ShowRecentScenesMenu)
+            {
+                enabled = !EditorApplication.isPlayingOrWillChangePlaymode
+            };
         }
 
         private static MainToolbarContent CreateRecentScenesContent()
@@ -708,8 +713,31 @@ namespace CQC.Game.Loading.Editor
                 AssetDatabase.GetAssetPath(EditorSceneManager.playModeStartScene));
             EditorSceneManager.playModeStartScene = loadingScene;
             SessionState.SetBool(StartRequestedKey, true);
-            UpdateToolbar();
             EditorApplication.isPlaying = true;
+            UpdateToolbar();
+            // Unity can refuse the request (e.g. compile errors) without raising playModeStateChanged.
+            EditorApplication.update -= WatchForRefusedPlay;
+            EditorApplication.update += WatchForRefusedPlay;
+        }
+
+        private static void WatchForRefusedPlay()
+        {
+            if (EditorApplication.isPlaying)
+            {
+                EditorApplication.update -= WatchForRefusedPlay;
+                return;
+            }
+
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+                return;
+
+            EditorApplication.update -= WatchForRefusedPlay;
+            if (!SessionState.GetBool(StartRequestedKey, false))
+                return;
+
+            SessionState.EraseBool(StartRequestedKey);
+            RestorePreviousStartScene();
+            UpdateToolbar();
         }
 
         private static void StoreInStartupInfo(GameLoadingParams configuration)
@@ -747,22 +775,34 @@ namespace CQC.Game.Loading.Editor
                     return;
                 }
 
-                var configuration = GetSelectedConfiguration();
-                var coordinator = UnityEngine.Object.FindAnyObjectByType<GameStartupCoordinator>(FindObjectsInactive.Include);
-                if (configuration != null && coordinator != null)
+                try
                 {
-                    StoreInStartupInfo(configuration);
-                    // The coordinator's Start may already have run with nothing pending; this call covers that order.
-                    coordinator.TryLoadFromStartupInfo();
+                    var configuration = GetSelectedConfiguration();
+                    var coordinator = UnityEngine.Object.FindAnyObjectByType<GameStartupCoordinator>(FindObjectsInactive.Include);
+                    if (configuration != null && coordinator != null)
+                    {
+                        StoreInStartupInfo(configuration);
+                        // The coordinator's Start may already have run with nothing pending; this call covers that order.
+                        coordinator.TryLoadFromStartupInfo();
+                    }
+                    else if (configuration != null)
+                        EditorApplication.isPlaying = false;
                 }
-                else if (configuration != null)
-                    EditorApplication.isPlaying = false;
+                finally
+                {
+                    // Must run even if startup throws, or LoadingScene stays the play-mode start scene.
+                    RestorePreviousStartScene();
+                    UpdateToolbar();
+                }
 
-                RestorePreviousStartScene();
+                return;
             }
-            else if (state == PlayModeStateChange.EnteredEditMode)
+
+            if (state == PlayModeStateChange.EnteredEditMode)
             {
                 SessionState.EraseBool(StartRequestedKey);
+                // Defer one tick: isPlayingOrWillChangePlaymode can still read true inside this callback.
+                EditorApplication.delayCall += UpdateToolbar;
             }
 
             UpdateToolbar();
@@ -779,17 +819,9 @@ namespace CQC.Game.Loading.Editor
 
         private static void UpdateToolbar()
         {
-            if (s_Button != null)
-            {
-            s_Button.content = CreatePlayButtonContent();
-                s_Button.enabled = CanPlaySelectedConfiguration();
-            }
-
-            if (s_Dropdown != null)
-                s_Dropdown.enabled = !EditorApplication.isPlayingOrWillChangePlaymode;
-
-            if (s_RecentScenesDropdown != null)
-                s_RecentScenesDropdown.enabled = !EditorApplication.isPlayingOrWillChangePlaymode;
+            MainToolbar.Refresh(ToolbarPath);
+            MainToolbar.Refresh(RecentScenesToolbarPath);
+            LevelPlayLauncher.RaisePlayStateChanged();
         }
     }
 }

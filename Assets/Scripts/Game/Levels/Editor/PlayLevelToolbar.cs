@@ -20,6 +20,7 @@ namespace CQC.Game.Levels.Editor
             EditorSceneManager.sceneSaved += _ => Refresh();
             EditorApplication.playModeStateChanged += _ => Refresh();
             EditorApplication.projectChanged += Refresh;
+            LevelPlayLauncher.PlayStateChanged += Refresh;
         }
 
         [MainToolbarElement(ToolbarPath, defaultDockPosition = MainToolbarDockPosition.Middle, defaultDockIndex = 3)]

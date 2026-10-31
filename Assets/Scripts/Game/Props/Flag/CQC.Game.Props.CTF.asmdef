@@ -1,0 +1,20 @@
+{
+    "name": "CQC.Game.Props.CTF",
+    "rootNamespace": "CQC.Game.Props.CTF",
+    "references": [
+        "CQC.Game.Teams",
+        "GUID:546aa8e398a6ec84e9f32fc41688bbc2",
+        "CQC.Game.Ship",
+        "CQC.Game.Props.CTF.Presentation",
+        "GUID:a7f33816f7938cb429a9f02bfa27a87f"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -7,6 +7,11 @@ namespace CQC.Game.Loading.Editor
     {
         public const int DefaultBotCount = StartLevelToolbar.DefaultBotCount;
 
+        /// <summary>Raised whenever play availability may have changed (play started, entered, refused or ended).</summary>
+        public static event System.Action PlayStateChanged;
+
+        internal static void RaisePlayStateChanged() => PlayStateChanged?.Invoke();
+
         /// <summary>True when an implemented game mode lists a map variant for <paramref name="scenePath"/>.</summary>
         public static bool CanPlay(string scenePath) => StartLevelToolbar.CanPlayScene(scenePath);
 

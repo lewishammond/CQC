@@ -1,0 +1,106 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b797b3ec22b4ad4398ba6a97b2b1b43, type: 3}
+  m_Name: FlagJuice
+  m_EditorClassIdentifier: CQC.Game.Props.CTF.Presentation::CQC.Game.Props.CTF.Presentation.FlagJuice
+  dockedSize: 1
+  dockedGlow: 1.6
+  dockedBlipInterval: 3
+  dockedFrameSpin: 0.04
+  standRadius: 1.45
+  standThickness: 0.08
+  standOuterRadius: 1.75
+  standOuterThickness: 0.05
+  standSpin: 0.05
+  standGlow: 0.55
+  standBreath: 0.25
+  standBreathTime: 2.4
+  droppedSize: 1
+  droppedGlow: 1.8
+  droppedBlink: 0.45
+  droppedBlinkTime: 0.8
+  droppedBlipInterval: 1.1
+  droppedFrameSpin: 0.12
+  pingInterval: 1.2
+  pingDuration: 0.9
+  pingStartRadius: 0.9
+  pingEndRadius: 3
+  pingThickness: 0.08
+  pingGlow: 0.9
+  carriedSize: 0.7
+  carriedGlow: 2.4
+  carriedFrameAlpha: 0.7
+  carriedBlipInterval: 0
+  carriedFrameSpin: 0.35
+  blipDuration: 0.12
+  blipStrength: 0.5
+  takenFromBase:
+    duration: 0.35
+    glitch: 1
+    glitchTime: 0.25
+    flash: 1
+    sizeBounce: 2.5
+    burstRing: 1
+    switchOn: 0
+    stand: 2
+  pickedUp:
+    duration: 0.3
+    glitch: 0.7
+    glitchTime: 0.15
+    flash: 0.8
+    sizeBounce: 2
+    burstRing: 1
+    switchOn: 0
+    stand: 0
+  dropped:
+    duration: 0.35
+    glitch: 1
+    glitchTime: 0.5
+    flash: 0.3
+    sizeBounce: 1.2
+    burstRing: 0
+    switchOn: 0
+    stand: 0
+  broughtToBase:
+    duration: 0.45
+    glitch: 0.3
+    glitchTime: 0.15
+    flash: 1
+    sizeBounce: 1.7
+    burstRing: 1
+    switchOn: 1
+    stand: 1
+  returnedToBase:
+    duration: 0.45
+    glitch: 0.3
+    glitchTime: 0.15
+    flash: 1
+    sizeBounce: 1.7
+    burstRing: 1
+    switchOn: 1
+    stand: 1
+  knockedOff:
+    duration: 0.35
+    glitch: 0.8
+    glitchTime: 0.3
+    flash: 0.5
+    sizeBounce: 1.5
+    burstRing: 0
+    switchOn: 0
+    stand: 2
+  burstDuration: 0.45
+  burstStartRadius: 0.6
+  burstEndRadius: 2.8
+  burstThickness: 0.14
+  burstGlow: 1.2
+  standMotionReach: 2.2
+  keepUpright: 1
