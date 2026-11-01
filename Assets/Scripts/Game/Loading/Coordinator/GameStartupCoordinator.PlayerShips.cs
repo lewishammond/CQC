@@ -100,9 +100,9 @@ namespace CQC.Game.Loading
                     Players = players,
                     Bots = bots,
                     TeamBased = teamBased,
-                    TeamNames = teamBased
-                        ? new[] { TextTables.Ui(global::Game.Player.Team.NameKey(TeamId.A)), TextTables.Ui(global::Game.Player.Team.NameKey(TeamId.B)) }
-                        : null,
+                    TeamNames = !teamBased ? null
+                        : loadingParams.TeamNames is { Length: TeamIds.Count } names ? names
+                        : new[] { TextTables.Ui(global::Game.Player.Team.NameKey(TeamId.A)), TextTables.Ui(global::Game.Player.Team.NameKey(TeamId.B)) },
                     OnProgress = m_OnProgress,
                 };
             }

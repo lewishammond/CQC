@@ -362,6 +362,56 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.UI.ArenaBounds::CQC.Game.UI.ArenaBounds.OutOfBoundsWarning
   juice: {fileID: 11400000, guid: 0c9e2ac5cf450a548b01d159ffd215ad, type: 2}
+--- !u!1 &3516616877135482669
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5071379369149909725}
+  - component: {fileID: 7439536479280862319}
+  m_Layer: 0
+  m_Name: ShipIndicators
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &5071379369149909725
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3516616877135482669}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6387585055024385491}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &7439536479280862319
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3516616877135482669}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 38bae9ed3f4e7df46a2c4cce30a05e2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.UI.Player.ShipIndicators::CQC.Game.UI.Player.ShipIndicators.OffscreenShipIndicators
+  juice: {fileID: 11400000, guid: e92d64b792f584b4e82c7c49b0407935, type: 2}
 --- !u!1 &6667805316866173876
 GameObject:
   m_ObjectHideFlags: 0
@@ -472,6 +522,7 @@ RectTransform:
   m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 5071379369149909725}
   - {fileID: 6738818554602988979}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -544,6 +595,7 @@ MonoBehaviour:
   shieldUI: {fileID: 6378487110600839300}
   powerUpHudUI: {fileID: 7214938501017198715}
   outOfBoundsWarning: {fileID: 8847968665603350657}
+  shipIndicators: {fileID: 7439536479280862319}
 --- !u!1 &8942394472764411242
 GameObject:
   m_ObjectHideFlags: 0

@@ -36,6 +36,9 @@ namespace CQC.Game.Ship
         private Sprite m_AppliedSprite;
         private float m_AppliedAlpha = -1f;
 
+        /// <summary>The pilot's colour the outline is drawn in.</summary>
+        public Color Colour => colour;
+
         /// <summary>Sets the outline to <paramref name="pilotColour"/> (alpha is kept from the hull's tint).</summary>
         public void SetColour(Color pilotColour)
         {

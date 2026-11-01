@@ -27,6 +27,8 @@ namespace CQC.Game.Loading
         public MatchSettings Match = new();
         /// <summary>Player-chosen game-mode rule values (time limit, kill limit, ...); never null.</summary>
         public MatchRuleOverrides RuleOverrides = new();
+        /// <summary>Display names of teams A and B, already resolved (custom or localised); null uses the defaults.</summary>
+        public string[] TeamNames;
 
         private readonly IPlayerDatabase m_PlayerDatabase;
         private Dictionary<IPlayer, IShipDefinition> m_PlayersToShips;

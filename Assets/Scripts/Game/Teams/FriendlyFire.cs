@@ -21,7 +21,11 @@ namespace CQC.Game.Teams
             var instigatorTag = instigator.GetComponentInParent<ShipTeam>();
             if (victimTag == null || instigatorTag == null || victimTag == instigatorTag)
                 return false;
-            return TeamIds.AreTeammates(victimTag.Team, instigatorTag.Team);
+            if (!TeamIds.AreTeammates(victimTag.Team, instigatorTag.Team))
+                return false;
+            TeamsDebug.Trace($"friendly fire off: dropped damage from {instigatorTag.name} to {victimTag.name} ({victimTag.Team}).",
+                victimTag);
+            return true;
         }
     }
 }

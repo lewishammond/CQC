@@ -40,8 +40,6 @@ namespace CQC.Game.Loading
         private const string FallbackNamePrefix = "AI";
 
         [SerializeField] private List<Bot> bots = new();
-        /// <summary>Whether bot results are ranked on the leaderboard alongside the players'.</summary>
-        public bool CountsForLeaderboard;
 
         public IReadOnlyList<Bot> Bots => bots;
         public int Count => bots.Count;
@@ -85,6 +83,9 @@ namespace CQC.Game.Loading
             return changed;
         }
 
+        /// <summary>Removes bot <paramref name="index"/>; later bots move up one.</summary>
+        public void RemoveAt(int index) => bots.RemoveAt(index);
+
         public void SetDifficulty(int index, BotDifficulty difficulty) => bots[index].Difficulty = difficulty;
 
         public void SetTeam(int index, TeamId team) => bots[index].Team = team;
@@ -99,7 +100,7 @@ namespace CQC.Game.Loading
 
         public BotSettings Clone()
         {
-            var copy = new BotSettings { CountsForLeaderboard = CountsForLeaderboard };
+            var copy = new BotSettings();
             foreach (var bot in bots)
                 copy.bots.Add(new Bot(bot.Name, bot.Difficulty, bot.Team));
             return copy;

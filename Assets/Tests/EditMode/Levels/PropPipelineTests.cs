@@ -9,6 +9,13 @@ namespace CQC.Game.Levels.Tests
 {
     public sealed class PropPipelineTests
     {
+        /// <summary>Props own Physics Core bodies; unload them so later tests don't collide with leftover rocks.</summary>
+        [TearDown]
+        public void TearDown()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        }
+
         [Test]
         public void PlaceholderArt_SameSpecDrawsSamePixels()
         {

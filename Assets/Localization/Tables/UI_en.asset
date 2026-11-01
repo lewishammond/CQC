@@ -220,7 +220,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 189789032455
-    m_Localized: "AI  \xB7  {0}"
+    m_Localized: '{0}'
     m_Metadata:
       m_Items: []
   - m_Id: 189789032456
@@ -228,11 +228,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 189789032457
-    m_Localized: OPEN
+    m_Localized: OPEN BAY
     m_Metadata:
       m_Items: []
   - m_Id: 189797421056
-    m_Localized: Open Slot
+    m_Localized: Add Bot
     m_Metadata:
       m_Items: []
   - m_Id: 189797421057
@@ -240,7 +240,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 189797421058
-    m_Localized: Set the rules and fill open slots with AI pilots.
+    m_Localized: Add AI pilots to fill open slots.
     m_Metadata:
       m_Items: []
   - m_Id: 189797421059
@@ -513,11 +513,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 401949511680
-    m_Localized: Match Roster
+    m_Localized: Pilots
     m_Metadata:
       m_Items: []
   - m_Id: 401953705984
-    m_Localized: Match Settings
+    m_Localized: Roster
     m_Metadata:
       m_Items: []
   - m_Id: 407653765120
@@ -852,7 +852,71 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7360486707220480
-    m_Localized: Switch Team
+    m_Localized: <size=125%>[Input:UI/Navigate:left,right]</size> Switch Team
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7601053798158336
+    m_Localized: Add AI pilots to fill open slots, and pick the teams.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7601053852684288
+    m_Localized: <size=125%>[Input:UI/Submit]</size> Bot Difficulty
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7601053852684289
+    m_Localized: <size=125%>[Input:UI/Submit]</size> Rename Team
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7601053852684290
+    m_Localized: <size=125%>[Input:UI/Submit]</size> Keep Name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7601053852684291
+    m_Localized: <size=125%>[Input:UI/Navigate:up,down]</size> Letter  <size=125%>[Input:UI/Navigate:left,right]</size> Move
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7601053852684292
+    m_Localized: <size=125%>[Input:UI/Cancel]</size> Discard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7601053852684293
+    m_Localized: Shuffle Teams
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7601053852684294
+    m_Localized: <size=125%>[Input:UI/Submit]</size> Shuffle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7601053852684295
+    m_Localized: 'Teams only apply in team modes: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7607433703641088
+    m_Localized: <size=125%>[Input:UI/EditRules]</size> Switch Team
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7607433703641089
+    m_Localized: <size=125%>[Input:UI/Submit]</size> Switch Team
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7611599918387200
+    m_Localized: Start Match
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7611599918387201
+    m_Localized: <size=125%>[Input:UI/Submit]</size> Add Bot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7611599918387202
+    m_Localized: <size=125%>[Input:UI/ResetRules]</size> Remove Bot
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7611599918387203
+    m_Localized: '<size=125%>[Input:UI/PreviousTab]</size> Bots on Leaderboard: {0}'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7611599918387204
+    m_Localized: <size=125%>[Input:UI/NextTab]</size> Shuffle Teams
     m_Metadata:
       m_Items: []
   references:

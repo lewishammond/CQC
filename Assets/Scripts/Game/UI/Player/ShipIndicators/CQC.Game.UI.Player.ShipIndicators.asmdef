@@ -1,0 +1,19 @@
+{
+    "name": "CQC.Game.UI.Player.ShipIndicators",
+    "rootNamespace": "CQC.Game.UI.Player.ShipIndicators",
+    "references": [
+        "Unity.ugui",
+        "CQC.Game.Palette",
+        "CQC.Game.Player",
+        "CQC.Game.Ship"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

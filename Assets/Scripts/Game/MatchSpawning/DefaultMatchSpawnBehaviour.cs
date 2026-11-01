@@ -96,6 +96,8 @@ namespace CQC.Game.MatchSpawning
                     await Awaitable.NextFrameAsync();
                 }
 
+                if (teams != null)
+                    LogRoster(teams);
                 return result;
             }
             catch
@@ -174,9 +176,28 @@ namespace CQC.Game.MatchSpawning
             if (best == null)
                 throw new InvalidOperationException($"No empty starting spawner left for {who}.");
             if (best == other)
-                Debug.LogWarning($"{nameof(DefaultMatchSpawnBehaviour)}: no free team {team} or shared spawner for {who}; " +
-                                 "starting at the other team's base. Add more team spawners to this level.");
+                TeamsDebug.Warn($"no free team {team} or shared spawner for {who}; starting at the other team's base " +
+                                $"(spawner {best.StartingId}). Add more team {team} spawners to this level.");
+            else
+                TeamsDebug.Log($"{who} (team {team}) starts at {(best == own ? "own base" : "shared")} spawner {best.StartingId}.");
             return best;
+        }
+
+        private static void LogRoster(Team[] teams)
+        {
+            var text = new System.Text.StringBuilder("match roster:");
+            foreach (var team in teams)
+            {
+                text.Append($"\n  {team.Id} \"{team.DisplayName}\" ({team.Members.Count}):");
+                foreach (var member in team.Members)
+                    text.Append(' ').Append(member.DisplayName).Append(';');
+            }
+
+            text.Append($"\n  friendly fire {(FriendlyFire.Enabled ? "ON" : "off")}");
+            if (teams[0].Members.Count == 0 || teams[1].Members.Count == 0)
+                TeamsDebug.Warn(text.Append("\n  one team is empty: check Bot Setup assignments.").ToString());
+            else
+                TeamsDebug.Log(text.ToString());
         }
 
         private static IStartingSpawner Lowest(IStartingSpawner current, IStartingSpawner candidate) =>

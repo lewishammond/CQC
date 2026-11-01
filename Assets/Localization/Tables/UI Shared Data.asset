@@ -899,6 +899,70 @@ MonoBehaviour:
     m_Key: BotSetup.SwitchTeamHint
     m_Metadata:
       m_Items: []
+  - m_Id: 7601053798158336
+    m_Key: BotSetup.TeamSummary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7601053852684288
+    m_Key: BotSetup.CycleDifficultyHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7601053852684289
+    m_Key: BotSetup.RenameTeamHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7601053852684290
+    m_Key: BotSetup.RenameKeepHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7601053852684291
+    m_Key: BotSetup.RenameLetterHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7601053852684292
+    m_Key: BotSetup.RenameDiscardHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7601053852684293
+    m_Key: BotSetup.ShuffleTeams
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7601053852684294
+    m_Key: BotSetup.ShuffleHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7601053852684295
+    m_Key: BotSetup.TeamsNote
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7607433703641088
+    m_Key: BotSetup.SwitchTeamButtonHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7607433703641089
+    m_Key: BotSetup.SwitchTeamSubmitHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7611599918387200
+    m_Key: BotSetup.StartMatch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7611599918387201
+    m_Key: BotSetup.AddBotHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7611599918387202
+    m_Key: BotSetup.RemoveBotHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7611599918387203
+    m_Key: BotSetup.LeaderboardToggle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7611599918387204
+    m_Key: BotSetup.ShuffleToggle
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

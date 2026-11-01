@@ -17,3 +17,7 @@ MonoBehaviour:
     hierarchyPath: Match Results
     reason: Full-screen results screen UI stingers (PlayOneShot); non-spatial, heard
       by everyone, so no split-screen panning applies.
+  - assetPath: Assets/Prefabs/UI/MatchResults/MatchResultsHud.prefab
+    hierarchyPath: MatchResultsHud
+    reason: Full-screen results screen UI stingers (PlayOneShot); non-spatial, heard
+      by everyone, so no split-screen panning applies.

@@ -328,6 +328,9 @@ namespace PixelLight.HeightLit2D
             }
 
             var global = m_GlobalLight;
+            // Keep the ambient light already in use; FindObjectsByType order is arbitrary, so a rescan could swap it for a newly spawned one.
+            if (global == null && m_Global != null && m_Global.isActiveAndEnabled && m_Global.lightType == Light2D.LightType.Global)
+                global = m_Global;
             if (global == null && sceneLights != null)
             {
                 foreach (var light in sceneLights)

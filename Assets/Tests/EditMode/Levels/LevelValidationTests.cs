@@ -16,6 +16,13 @@ namespace CQC.Game.Levels.Tests
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
         }
 
+        /// <summary>Props own Physics Core bodies; unload them so later tests don't collide with leftover rocks.</summary>
+        [TearDown]
+        public void TearDown()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        }
+
         private static IEnumerable<MapVariant> MapVariants() => LevelEditorApi.GetMapVariants();
 
         [TestCaseSource(nameof(MapVariants))]

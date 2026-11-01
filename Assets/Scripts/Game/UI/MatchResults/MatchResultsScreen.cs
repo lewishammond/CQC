@@ -676,6 +676,11 @@ namespace CQC.Game.UI.MatchResults
                 audioSource.PlayOneShot(clip);
         }
 
-        private void OnDestroy() => DOTween.Kill(this);
+        private void OnDestroy()
+        {
+            // Destroyed mid-play (scene change, match abort): the shared skip action must not stay enabled.
+            UnbindSkip();
+            DOTween.Kill(this);
+        }
     }
 }

@@ -2,10 +2,13 @@
     "name": "CQC.Game.Menu.BotSetup",
     "rootNamespace": "CQC.Game.Menu.BotSetup",
     "references": [
+    "CQC.Game.GameModes",
     "CQC.Game.GameModes.Rules",
     "CQC.Game.GameModes.Implementations",
     "CQC.Game.Teams",
         "Unity.ugui",
+        "Unity.Addressables",
+        "Unity.ResourceManager",
         "Unity.TextMeshPro",
         "Unity.InputSystem",
         "CQC.Game.Loading",
@@ -18,7 +21,8 @@
         "CQC.Game.Menu.Transitions",
         "CQC.Game.Menu.GameModeSelect",
         "CQC.Game.Palette",
-        "CQC.Game.UI.InputGlyphs"
+        "CQC.Game.UI.InputGlyphs",
+        "DOTween.Modules"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -28,6 +28,7 @@ namespace CQC.Game.Menu.PlaylistMenu.Tests
         private IEnumerator OpenPlaylistMenu()
         {
             m_Gamepad = InputSystem.AddDevice<Gamepad>();
+            SharedInputActionsReset.Run();
             GameStartupInfo.Clear();
             var mode = AssetDatabase.LoadAssetAtPath<GameModeDescription>(ModePath);
             Assert.That(mode, Is.Not.Null, ModePath);

@@ -30,6 +30,7 @@ namespace CQC.Game.Menu.PlaylistMenu.Tests
         private IEnumerator OpenGameModeSelect()
         {
             m_Gamepad = InputSystem.AddDevice<Gamepad>();
+            SharedInputActionsReset.Run();
             GameStartupInfo.Clear();
             SceneManager.LoadScene(GameModeSelect);
             yield return WaitForScene(GameModeSelect);

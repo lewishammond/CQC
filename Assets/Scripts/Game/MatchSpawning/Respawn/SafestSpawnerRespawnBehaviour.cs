@@ -54,7 +54,14 @@ namespace CQC.Game.MatchSpawning
             TeamId team = ShipTeam.Of(request.Ship);
             if (team != TeamId.None &&
                 (TryPickSafest(request, true, team, out point) || TryPickSafest(request, false, team, out point)))
+            {
+                TeamsDebug.Trace($"{TeamsDebug.Describe(request.Ship)} respawns at a team {team} or shared spawner.", request.Ship);
                 return true;
+            }
+
+            if (team != TeamId.None)
+                TeamsDebug.Warn($"{TeamsDebug.Describe(request.Ship)} found no team {team} or shared spawner; " +
+                                "respawning at any spawner, possibly the enemy base.", request.Ship);
 
             // Clear spawners first; if every one is crowded, the least dangerous crowded one still beats nothing.
             return TryPickSafest(request, requireClearance: true, TeamId.None, out point) ||

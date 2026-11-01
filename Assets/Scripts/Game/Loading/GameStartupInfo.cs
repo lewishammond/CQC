@@ -4,7 +4,9 @@ using CQC.Game.GameModes.Modes.Rules;
 using CQC.Game.Maps;
 using CQC.Game.MatchResults;
 using CQC.Game.Playlists;
+using CQC.Game.Localization;
 using CQC.Game.ShipDefinition;
+using CQC.Game.Teams;
 using Game.Player;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
@@ -32,6 +34,8 @@ namespace CQC.Game.Loading
         private BotSettings m_Bots = new();
         private MatchSettings m_Match = new();
         private MatchRuleOverrides m_RuleOverrides = new();
+        // Host-chosen team names, indexed by TeamId - 1; null keeps the localised default.
+        private readonly string[] m_TeamNames = new string[TeamIds.Count];
 
         /// <summary>True once a game mode has been chosen or the playlist has entries, i.e. there is a match waiting to be loaded.</summary>
         public static bool HasPendingGame => s_Instance != null && (s_Instance.m_GameMode != null || !s_Instance.m_Playlist.IsEmpty);
@@ -110,6 +114,32 @@ namespace CQC.Game.Loading
         }
         public static IMapVariant Map => s_Instance != null ? s_Instance.m_Map : null;
 
+        /// <summary>
+        /// The name <paramref name="team"/> plays under: the host's custom name from the Roster screen, otherwise the
+        /// localised default (Team.Blue / Team.Red). Kept between matches.
+        /// </summary>
+        public static string TeamName(TeamId team)
+        {
+            string custom = CustomTeamName(team);
+            return custom ?? TextTables.Ui(Team.NameKey(team));
+        }
+
+        /// <summary>The host's custom name for <paramref name="team"/>, or null while it uses the default.</summary>
+        public static string CustomTeamName(TeamId team)
+        {
+            int index = (int)team - 1;
+            return s_Instance != null && index >= 0 && index < TeamIds.Count ? s_Instance.m_TeamNames[index] : null;
+        }
+
+        /// <summary>Renames <paramref name="team"/>; a blank name goes back to the default.</summary>
+        public static void SetTeamName(TeamId team, string name)
+        {
+            int index = (int)team - 1;
+            if (index < 0 || index >= TeamIds.Count)
+                return;
+            GetOrCreate().m_TeamNames[index] = string.IsNullOrWhiteSpace(name) ? null : name.Trim();
+        }
+
         public static void SetGameMode(IGameModeDescription gameMode)
         {
             GetOrCreate().m_GameMode = gameMode;
@@ -174,6 +204,7 @@ namespace CQC.Game.Loading
             loadingParams.Bots = bots;
             loadingParams.Match = info.m_Match.Clone();
             loadingParams.RuleOverrides = info.m_RuleOverrides.Clone();
+            loadingParams.TeamNames = new[] { TeamName(TeamId.A), TeamName(TeamId.B) };
 
             foreach (var player in playerDatabase.Players)
             {
@@ -233,6 +264,7 @@ namespace CQC.Game.Loading
             info.m_Bots = new BotSettings();
             info.m_Match = new MatchSettings();
             info.m_RuleOverrides = new MatchRuleOverrides();
+            System.Array.Clear(info.m_TeamNames, 0, info.m_TeamNames.Length);
 
             if (Application.isPlaying)
                 Destroy(info.gameObject);
