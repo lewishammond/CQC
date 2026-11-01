@@ -551,12 +551,23 @@ namespace CQC.Game.Levels.Editor
             else if (State.mode == BrushMode.Marker)
             {
                 var role = new EnumField("Marker", State.markerRole);
-                role.RegisterValueChangedCallback(e => State.markerRole = (LevelMarkerRole)e.newValue);
+                role.RegisterValueChangedCallback(e =>
+                {
+                    State.markerRole = (LevelMarkerRole)e.newValue;
+                    BuildBrush(); // The Team field only shows for flag bases.
+                });
                 var size = new Slider("Radius", 1f, 40f) { value = State.markerRadius, showInputField = true };
                 size.RegisterValueChangedCallback(e => State.markerRadius = e.newValue);
                 m_Brush.Add(role);
+                if (State.markerRole == LevelMarkerRole.FlagBase)
+                {
+                    var team = new EnumField("Team", State.markerTeam) { tooltip = "The team whose base this is. Capture the Flag needs one base per team." };
+                    team.RegisterValueChangedCallback(e => State.markerTeam = (CQC.Game.Teams.TeamId)e.newValue);
+                    m_Brush.Add(team);
+                }
                 m_Brush.Add(size);
-                m_Brush.Add(Label("Click to place · Shift+scroll resizes. King of the Hill needs an Objective Zone.", "le-note"));
+                m_Brush.Add(Label("Click to place · Shift+scroll resizes. King of the Hill needs an Objective Zone; " +
+                                  "Capture the Flag needs a Flag Base for team A and one for team B (the radius is the capture area).", "le-note"));
             }
             else
             {

@@ -265,6 +265,20 @@ namespace CQC.Game.Levels.Editor
             return marker;
         }
 
+        /// <summary>
+        /// Adds a Capture the Flag base for <paramref name="team"/>: a <see cref="LevelMarkerRole.FlagBase"/> marker
+        /// whose index is the team (1 = A, 2 = B). <paramref name="radius"/> is the capture radius.
+        /// </summary>
+        public static LevelMarker AddFlagBase(Vector2 position, TeamId team, float radius = 6f)
+        {
+            if (team == TeamId.None)
+                throw new ArgumentException("A flag base needs team A or B.", nameof(team));
+            LevelMarker marker = AddMarker(LevelMarkerRole.FlagBase, position, radius, (int)team);
+            Undo.RecordObject(marker.gameObject, "Add Flag Base");
+            marker.gameObject.name = $"Flag Base {team}";
+            return marker;
+        }
+
         // ---------------------------------------------------------------- Validation, play, summary
 
         /// <summary>Checks the active scene's level. See <see cref="Validate(LevelRoot, MapVariant)"/>.</summary>
@@ -324,12 +338,15 @@ namespace CQC.Game.Levels.Editor
                     report.Add(LevelIssueSeverity.Warning, $"{spawner.name} overlaps {blocking.name}; ships would spawn inside it.", spawner);
             }
 
+            bool flagBasesRequired = false;
             if (variant != null)
             {
                 foreach (GameModeDescription mode in ModesUsing(variant))
                 {
                     foreach (LevelMarkerRole role in mode.RequiredMarkerRoles)
                     {
+                        if (role == LevelMarkerRole.FlagBase)
+                            flagBasesRequired = true;
                         if (root.FindMarker(role) == null)
                             report.Add(LevelIssueSeverity.Error,
                                 $"{mode.name} needs a {ObjectNames.NicifyVariableName(role.ToString())} marker.", root);
@@ -343,6 +360,8 @@ namespace CQC.Game.Levels.Editor
             {
                 report.Add(LevelIssueSeverity.Info, "No Map Variant points at this scene yet, so it can't be picked in menus.", root);
             }
+
+            ValidateFlagBases(root, spawners, flagBasesRequired, report);
 
             int placeholders = 0;
             int outsideCount = 0;
@@ -374,6 +393,66 @@ namespace CQC.Game.Levels.Editor
                 report.Add(LevelIssueSeverity.Info, $"{placeholders} props still use placeholder art.", root);
 
             return report;
+        }
+
+        /// <summary>
+        /// Capture the Flag needs exactly one Flag Base for team A and one for team B. Problems are errors when a mode
+        /// using the map needs flag bases, and warnings when the level just has some. Also warns when a base sits nearer
+        /// the other team's spawners than its own.
+        /// </summary>
+        private static void ValidateFlagBases(LevelRoot root, List<StartingSpawner> spawners, bool required, LevelValidationReport report)
+        {
+            var bases = new List<LevelMarker>();
+            root.GetMarkers(LevelMarkerRole.FlagBase, bases);
+            if (!required && bases.Count == 0)
+                return;
+
+            LevelIssueSeverity severity = required ? LevelIssueSeverity.Error : LevelIssueSeverity.Warning;
+            foreach (LevelMarker marker in bases.Where(m => m.Index is not ((int)TeamId.A or (int)TeamId.B)))
+                report.Add(severity, $"{marker.name} has no team. Set its Team to A or B.", marker);
+
+            foreach (TeamId team in new[] { TeamId.A, TeamId.B })
+            {
+                LevelMarker[] own = bases.Where(m => m.Index == (int)team).ToArray();
+                if (own.Length == 0)
+                    report.Add(severity, $"No Flag Base for team {team}. Capture the Flag needs one per team.", root);
+                else if (own.Length > 1)
+                    report.Add(severity, $"{own.Length} Flag Bases for team {team}. Capture the Flag needs exactly one.", own[1]);
+            }
+
+            ArenaBounds arena = root.Arena;
+            foreach (LevelMarker marker in bases)
+            {
+                if (arena != null && !arena.Contains(marker.Position))
+                    report.Add(severity, $"{marker.name} is outside the arena.", marker);
+
+                var team = (TeamId)marker.Index;
+                TeamId other = team == TeamId.A ? TeamId.B : TeamId.A;
+                if (team is not (TeamId.A or TeamId.B) || !TryTeamSpawnCentre(spawners, team, out Vector2 ownCentre) ||
+                    !TryTeamSpawnCentre(spawners, other, out Vector2 otherCentre))
+                    continue;
+                if ((marker.Position - ownCentre).sqrMagnitude > (marker.Position - otherCentre).sqrMagnitude)
+                    report.Add(LevelIssueSeverity.Warning,
+                        $"{marker.name} is nearer team {other}'s spawners than team {team}'s. Move it towards its own team's start.", marker);
+            }
+        }
+
+        private static bool TryTeamSpawnCentre(List<StartingSpawner> spawners, TeamId team, out Vector2 centre)
+        {
+            centre = Vector2.zero;
+            int count = 0;
+            foreach (StartingSpawner spawner in spawners)
+            {
+                if (spawner.Team != team)
+                    continue;
+                centre += spawner.Position;
+                count++;
+            }
+
+            if (count == 0)
+                return false;
+            centre /= count;
+            return true;
         }
 
         /// <summary>Opens <paramref name="variant"/>'s scene if needed, validates it and closes it again.</summary>

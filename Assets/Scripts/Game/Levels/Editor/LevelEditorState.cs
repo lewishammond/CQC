@@ -47,6 +47,8 @@ namespace CQC.Game.Levels.Editor
         [Header("Markers")]
         public CQC.Game.Maps.LevelMarkerRole markerRole = CQC.Game.Maps.LevelMarkerRole.ObjectiveZone;
         public float markerRadius = 6f;
+        [Tooltip("Flag Base markers: the team whose base it is (stored as the marker's index).")]
+        public CQC.Game.Teams.TeamId markerTeam = CQC.Game.Teams.TeamId.A;
 
         [Header("Map Preview")]
         [Tooltip("Show the map preview's capture area in the Scene view, with handles to move and resize it.")]
