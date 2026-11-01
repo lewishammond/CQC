@@ -919,6 +919,18 @@ MonoBehaviour:
     m_Localized: <size=125%>[Input:UI/NextTab]</size> Shuffle Teams
     m_Metadata:
       m_Items: []
+  - m_Id: 7660793941118976
+    m_Localized: Capture Limit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7660794008227840
+    m_Localized: Flag Spawn Delay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7660794008227841
+    m_Localized: Flag Respawn Time
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

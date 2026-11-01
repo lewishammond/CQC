@@ -3349,45 +3349,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8483955954652782241, guid: 1199c05f0a545b345bb31b2d3c0f4922, type: 3}
   m_PrefabInstance: {fileID: 69310020}
   m_PrefabAsset: {fileID: 0}
---- !u!21 &69998053
-Material:
-  serializedVersion: 8
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: Disc Additive (INNER_RADIUS) (instance)
-  m_Shader: {fileID: 4800000, guid: ea79d94536e806545b3c4e880b4101f6, type: 3}
-  m_Parent: {fileID: 0}
-  m_ModifiedSerializedProperties: 0
-  m_ValidKeywords:
-  - INNER_RADIUS
-  m_InvalidKeywords: []
-  m_LightmapFlags: 4
-  m_EnableInstancingVariants: 1
-  m_DoubleSidedGI: 0
-  m_CustomRenderQueue: -1
-  stringTagMap: {}
-  disabledShaderPasses: []
-  m_LockedProperties: 
-  m_SavedProperties:
-    serializedVersion: 3
-    m_TexEnvs: []
-    m_Ints: []
-    m_Floats:
-    - _ColorMask: 15
-    - _StencilComp: 8
-    - _StencilID: 0
-    - _StencilOp: 0
-    - _StencilOpPass: 0
-    - _StencilReadMask: 255
-    - _StencilWriteMask: 255
-    - _ZOffsetFactor: 0
-    - _ZOffsetUnits: 0
-    - _ZTest: 8
-    m_Colors: []
-  m_BuildTextureStacks: []
-  m_AllowLocking: 1
 --- !u!1001 &70123344
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6415,6 +6376,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.ShipSpawner::CQC.Game.ShipSpawner.StartingSpawner
   occupiedRadius: 0.65
+  team: 0
   startingSpawnerForPlayerId: 1
 --- !u!1001 &156305079
 PrefabInstance:
@@ -12432,46 +12394,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8483955954652782241, guid: 1199c05f0a545b345bb31b2d3c0f4922, type: 3}
   m_PrefabInstance: {fileID: 315611722}
   m_PrefabAsset: {fileID: 0}
---- !u!21 &316551582
-Material:
-  serializedVersion: 8
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: Disc Additive (INNER_RADIUS)(SECTOR) (instance)
-  m_Shader: {fileID: 4800000, guid: ea79d94536e806545b3c4e880b4101f6, type: 3}
-  m_Parent: {fileID: 0}
-  m_ModifiedSerializedProperties: 0
-  m_ValidKeywords:
-  - INNER_RADIUS
-  - SECTOR
-  m_InvalidKeywords: []
-  m_LightmapFlags: 4
-  m_EnableInstancingVariants: 1
-  m_DoubleSidedGI: 0
-  m_CustomRenderQueue: -1
-  stringTagMap: {}
-  disabledShaderPasses: []
-  m_LockedProperties: 
-  m_SavedProperties:
-    serializedVersion: 3
-    m_TexEnvs: []
-    m_Ints: []
-    m_Floats:
-    - _ColorMask: 15
-    - _StencilComp: 8
-    - _StencilID: 0
-    - _StencilOp: 0
-    - _StencilOpPass: 0
-    - _StencilReadMask: 255
-    - _StencilWriteMask: 255
-    - _ZOffsetFactor: 0
-    - _ZOffsetUnits: 0
-    - _ZTest: 8
-    m_Colors: []
-  m_BuildTextureStacks: []
-  m_AllowLocking: 1
 --- !u!1001 &319298992
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -14204,45 +14126,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2278345284078643426, guid: be1fe79d09cd3a840a2fa1f448dc9947, type: 3}
   m_PrefabInstance: {fileID: 346479762}
   m_PrefabAsset: {fileID: 0}
---- !u!21 &350608713
-Material:
-  serializedVersion: 8
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: Disc Additive (INNER_RADIUS) (instance)
-  m_Shader: {fileID: 4800000, guid: ea79d94536e806545b3c4e880b4101f6, type: 3}
-  m_Parent: {fileID: 0}
-  m_ModifiedSerializedProperties: 0
-  m_ValidKeywords:
-  - INNER_RADIUS
-  m_InvalidKeywords: []
-  m_LightmapFlags: 4
-  m_EnableInstancingVariants: 1
-  m_DoubleSidedGI: 0
-  m_CustomRenderQueue: -1
-  stringTagMap: {}
-  disabledShaderPasses: []
-  m_LockedProperties: 
-  m_SavedProperties:
-    serializedVersion: 3
-    m_TexEnvs: []
-    m_Ints: []
-    m_Floats:
-    - _ColorMask: 15
-    - _StencilComp: 8
-    - _StencilID: 0
-    - _StencilOp: 0
-    - _StencilOpPass: 0
-    - _StencilReadMask: 255
-    - _StencilWriteMask: 255
-    - _ZOffsetFactor: 0
-    - _ZOffsetUnits: 0
-    - _ZTest: 8
-    m_Colors: []
-  m_BuildTextureStacks: []
-  m_AllowLocking: 1
 --- !u!1001 &351169766
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -17621,45 +17504,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8483955954652782241, guid: 1199c05f0a545b345bb31b2d3c0f4922, type: 3}
   m_PrefabInstance: {fileID: 426720019}
   m_PrefabAsset: {fileID: 0}
---- !u!21 &426804338
-Material:
-  serializedVersion: 8
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: Disc Additive (INNER_RADIUS) (instance)
-  m_Shader: {fileID: 4800000, guid: ea79d94536e806545b3c4e880b4101f6, type: 3}
-  m_Parent: {fileID: 0}
-  m_ModifiedSerializedProperties: 0
-  m_ValidKeywords:
-  - INNER_RADIUS
-  m_InvalidKeywords: []
-  m_LightmapFlags: 4
-  m_EnableInstancingVariants: 1
-  m_DoubleSidedGI: 0
-  m_CustomRenderQueue: -1
-  stringTagMap: {}
-  disabledShaderPasses: []
-  m_LockedProperties: 
-  m_SavedProperties:
-    serializedVersion: 3
-    m_TexEnvs: []
-    m_Ints: []
-    m_Floats:
-    - _ColorMask: 15
-    - _StencilComp: 8
-    - _StencilID: 0
-    - _StencilOp: 0
-    - _StencilOpPass: 0
-    - _StencilReadMask: 255
-    - _StencilWriteMask: 255
-    - _ZOffsetFactor: 0
-    - _ZOffsetUnits: 0
-    - _ZTest: 8
-    m_Colors: []
-  m_BuildTextureStacks: []
-  m_AllowLocking: 1
 --- !u!1001 &426849409
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -21013,6 +20857,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.ShipSpawner::CQC.Game.ShipSpawner.StartingSpawner
   occupiedRadius: 0.65
+  team: 0
   startingSpawnerForPlayerId: 3
 --- !u!1001 &499659212
 PrefabInstance:
@@ -30819,45 +30664,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8483955954652782241, guid: 1199c05f0a545b345bb31b2d3c0f4922, type: 3}
   m_PrefabInstance: {fileID: 698985110}
   m_PrefabAsset: {fileID: 0}
---- !u!21 &700195010
-Material:
-  serializedVersion: 8
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: Disc Additive (INNER_RADIUS) (instance)
-  m_Shader: {fileID: 4800000, guid: ea79d94536e806545b3c4e880b4101f6, type: 3}
-  m_Parent: {fileID: 0}
-  m_ModifiedSerializedProperties: 0
-  m_ValidKeywords:
-  - INNER_RADIUS
-  m_InvalidKeywords: []
-  m_LightmapFlags: 4
-  m_EnableInstancingVariants: 1
-  m_DoubleSidedGI: 0
-  m_CustomRenderQueue: -1
-  stringTagMap: {}
-  disabledShaderPasses: []
-  m_LockedProperties: 
-  m_SavedProperties:
-    serializedVersion: 3
-    m_TexEnvs: []
-    m_Ints: []
-    m_Floats:
-    - _ColorMask: 15
-    - _StencilComp: 8
-    - _StencilID: 0
-    - _StencilOp: 0
-    - _StencilOpPass: 0
-    - _StencilReadMask: 255
-    - _StencilWriteMask: 255
-    - _ZOffsetFactor: 0
-    - _ZOffsetUnits: 0
-    - _ZTest: 8
-    m_Colors: []
-  m_BuildTextureStacks: []
-  m_AllowLocking: 1
 --- !u!1001 &702137550
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -35495,45 +35301,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8483955954652782241, guid: 1199c05f0a545b345bb31b2d3c0f4922, type: 3}
   m_PrefabInstance: {fileID: 802594243}
   m_PrefabAsset: {fileID: 0}
---- !u!21 &804124917
-Material:
-  serializedVersion: 8
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: Disc Additive (INNER_RADIUS) (instance)
-  m_Shader: {fileID: 4800000, guid: ea79d94536e806545b3c4e880b4101f6, type: 3}
-  m_Parent: {fileID: 0}
-  m_ModifiedSerializedProperties: 0
-  m_ValidKeywords:
-  - INNER_RADIUS
-  m_InvalidKeywords: []
-  m_LightmapFlags: 4
-  m_EnableInstancingVariants: 1
-  m_DoubleSidedGI: 0
-  m_CustomRenderQueue: -1
-  stringTagMap: {}
-  disabledShaderPasses: []
-  m_LockedProperties: 
-  m_SavedProperties:
-    serializedVersion: 3
-    m_TexEnvs: []
-    m_Ints: []
-    m_Floats:
-    - _ColorMask: 15
-    - _StencilComp: 8
-    - _StencilID: 0
-    - _StencilOp: 0
-    - _StencilOpPass: 0
-    - _StencilReadMask: 255
-    - _StencilWriteMask: 255
-    - _ZOffsetFactor: 0
-    - _ZOffsetUnits: 0
-    - _ZTest: 8
-    m_Colors: []
-  m_BuildTextureStacks: []
-  m_AllowLocking: 1
 --- !u!1001 &804394256
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -39728,45 +39495,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5161206886345394835, guid: 2315f3cee3cb82c4fb3d12207fd6478b, type: 3}
   m_PrefabInstance: {fileID: 909274356}
   m_PrefabAsset: {fileID: 0}
---- !u!21 &911524264
-Material:
-  serializedVersion: 8
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: Disc Additive (INNER_RADIUS) (instance)
-  m_Shader: {fileID: 4800000, guid: ea79d94536e806545b3c4e880b4101f6, type: 3}
-  m_Parent: {fileID: 0}
-  m_ModifiedSerializedProperties: 0
-  m_ValidKeywords:
-  - INNER_RADIUS
-  m_InvalidKeywords: []
-  m_LightmapFlags: 4
-  m_EnableInstancingVariants: 1
-  m_DoubleSidedGI: 0
-  m_CustomRenderQueue: -1
-  stringTagMap: {}
-  disabledShaderPasses: []
-  m_LockedProperties: 
-  m_SavedProperties:
-    serializedVersion: 3
-    m_TexEnvs: []
-    m_Ints: []
-    m_Floats:
-    - _ColorMask: 15
-    - _StencilComp: 8
-    - _StencilID: 0
-    - _StencilOp: 0
-    - _StencilOpPass: 0
-    - _StencilReadMask: 255
-    - _StencilWriteMask: 255
-    - _ZOffsetFactor: 0
-    - _ZOffsetUnits: 0
-    - _ZTest: 8
-    m_Colors: []
-  m_BuildTextureStacks: []
-  m_AllowLocking: 1
 --- !u!1001 &913624681
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -43718,6 +43446,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.ShipSpawner::CQC.Game.ShipSpawner.StartingSpawner
   occupiedRadius: 0.65
+  team: 0
   startingSpawnerForPlayerId: 4
 --- !u!1001 &1008779260
 PrefabInstance:
@@ -50179,6 +49908,53 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8483955954652782241, guid: 1199c05f0a545b345bb31b2d3c0f4922, type: 3}
   m_PrefabInstance: {fileID: 1180187631}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1180283152
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1180283153}
+  - component: {fileID: 1180283154}
+  m_Layer: 0
+  m_Name: Flag Base B
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1180283153
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1180283152}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 36, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1359407375}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1180283154
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1180283152}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9de4e9b8e7144bb4eb46b26b12081139, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Levels::CQC.Game.Levels.LevelMarker
+  role: 2
+  radius: 6
+  index: 2
 --- !u!1001 &1180910354
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -50286,6 +50062,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.ShipSpawner::CQC.Game.ShipSpawner.StartingSpawner
   occupiedRadius: 0.65
+  team: 0
   startingSpawnerForPlayerId: 2
 --- !u!1001 &1183824017
 PrefabInstance:
@@ -56905,7 +56682,9 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1550952963}
+  - {fileID: 1180283153}
   m_Father: {fileID: 843089991}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1361143437
@@ -63274,45 +63053,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1040532478675990299, guid: 4e4c51d7367af5f4f850a6bdab57f05f, type: 3}
   m_PrefabInstance: {fileID: 1516455710}
   m_PrefabAsset: {fileID: 0}
---- !u!21 &1517152161
-Material:
-  serializedVersion: 8
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: Disc Additive (INNER_RADIUS) (instance)
-  m_Shader: {fileID: 4800000, guid: ea79d94536e806545b3c4e880b4101f6, type: 3}
-  m_Parent: {fileID: 0}
-  m_ModifiedSerializedProperties: 0
-  m_ValidKeywords:
-  - INNER_RADIUS
-  m_InvalidKeywords: []
-  m_LightmapFlags: 4
-  m_EnableInstancingVariants: 1
-  m_DoubleSidedGI: 0
-  m_CustomRenderQueue: -1
-  stringTagMap: {}
-  disabledShaderPasses: []
-  m_LockedProperties: 
-  m_SavedProperties:
-    serializedVersion: 3
-    m_TexEnvs: []
-    m_Ints: []
-    m_Floats:
-    - _ColorMask: 15
-    - _StencilComp: 8
-    - _StencilID: 0
-    - _StencilOp: 0
-    - _StencilOpPass: 0
-    - _StencilReadMask: 255
-    - _StencilWriteMask: 255
-    - _ZOffsetFactor: 0
-    - _ZOffsetUnits: 0
-    - _ZTest: 8
-    m_Colors: []
-  m_BuildTextureStacks: []
-  m_AllowLocking: 1
 --- !u!1001 &1517537208
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -64997,6 +64737,53 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1040532478675990299, guid: 4e4c51d7367af5f4f850a6bdab57f05f, type: 3}
   m_PrefabInstance: {fileID: 1550485047}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1550952962
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1550952963}
+  - component: {fileID: 1550952964}
+  m_Layer: 0
+  m_Name: Flag Base A
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1550952963
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1550952962}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -36, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1359407375}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1550952964
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1550952962}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9de4e9b8e7144bb4eb46b26b12081139, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Levels::CQC.Game.Levels.LevelMarker
+  role: 2
+  radius: 6
+  index: 1
 --- !u!1001 &1551445255
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -67435,46 +67222,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2278345284078643426, guid: be1fe79d09cd3a840a2fa1f448dc9947, type: 3}
   m_PrefabInstance: {fileID: 1622015914}
   m_PrefabAsset: {fileID: 0}
---- !u!21 &1623651625
-Material:
-  serializedVersion: 8
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: Disc Additive (INNER_RADIUS)(SECTOR) (instance)
-  m_Shader: {fileID: 4800000, guid: ea79d94536e806545b3c4e880b4101f6, type: 3}
-  m_Parent: {fileID: 0}
-  m_ModifiedSerializedProperties: 0
-  m_ValidKeywords:
-  - INNER_RADIUS
-  - SECTOR
-  m_InvalidKeywords: []
-  m_LightmapFlags: 4
-  m_EnableInstancingVariants: 1
-  m_DoubleSidedGI: 0
-  m_CustomRenderQueue: -1
-  stringTagMap: {}
-  disabledShaderPasses: []
-  m_LockedProperties: 
-  m_SavedProperties:
-    serializedVersion: 3
-    m_TexEnvs: []
-    m_Ints: []
-    m_Floats:
-    - _ColorMask: 15
-    - _StencilComp: 8
-    - _StencilID: 0
-    - _StencilOp: 0
-    - _StencilOpPass: 0
-    - _StencilReadMask: 255
-    - _StencilWriteMask: 255
-    - _ZOffsetFactor: 0
-    - _ZOffsetUnits: 0
-    - _ZTest: 8
-    m_Colors: []
-  m_BuildTextureStacks: []
-  m_AllowLocking: 1
 --- !u!1001 &1626620773
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -78919,45 +78666,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8483955954652782241, guid: 1199c05f0a545b345bb31b2d3c0f4922, type: 3}
   m_PrefabInstance: {fileID: 1890869014}
   m_PrefabAsset: {fileID: 0}
---- !u!21 &1892707904
-Material:
-  serializedVersion: 8
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: Disc Additive (INNER_RADIUS) (instance)
-  m_Shader: {fileID: 4800000, guid: ea79d94536e806545b3c4e880b4101f6, type: 3}
-  m_Parent: {fileID: 0}
-  m_ModifiedSerializedProperties: 0
-  m_ValidKeywords:
-  - INNER_RADIUS
-  m_InvalidKeywords: []
-  m_LightmapFlags: 4
-  m_EnableInstancingVariants: 1
-  m_DoubleSidedGI: 0
-  m_CustomRenderQueue: -1
-  stringTagMap: {}
-  disabledShaderPasses: []
-  m_LockedProperties: 
-  m_SavedProperties:
-    serializedVersion: 3
-    m_TexEnvs: []
-    m_Ints: []
-    m_Floats:
-    - _ColorMask: 15
-    - _StencilComp: 8
-    - _StencilID: 0
-    - _StencilOp: 0
-    - _StencilOpPass: 0
-    - _StencilReadMask: 255
-    - _StencilWriteMask: 255
-    - _ZOffsetFactor: 0
-    - _ZOffsetUnits: 0
-    - _ZTest: 8
-    m_Colors: []
-  m_BuildTextureStacks: []
-  m_AllowLocking: 1
 --- !u!1001 &1894194886
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -84445,45 +84153,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2278345284078643426, guid: be1fe79d09cd3a840a2fa1f448dc9947, type: 3}
   m_PrefabInstance: {fileID: 2009492325}
   m_PrefabAsset: {fileID: 0}
---- !u!21 &2010401930
-Material:
-  serializedVersion: 8
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: Disc Additive (INNER_RADIUS) (instance)
-  m_Shader: {fileID: 4800000, guid: ea79d94536e806545b3c4e880b4101f6, type: 3}
-  m_Parent: {fileID: 0}
-  m_ModifiedSerializedProperties: 0
-  m_ValidKeywords:
-  - INNER_RADIUS
-  m_InvalidKeywords: []
-  m_LightmapFlags: 4
-  m_EnableInstancingVariants: 1
-  m_DoubleSidedGI: 0
-  m_CustomRenderQueue: -1
-  stringTagMap: {}
-  disabledShaderPasses: []
-  m_LockedProperties: 
-  m_SavedProperties:
-    serializedVersion: 3
-    m_TexEnvs: []
-    m_Ints: []
-    m_Floats:
-    - _ColorMask: 15
-    - _StencilComp: 8
-    - _StencilID: 0
-    - _StencilOp: 0
-    - _StencilOpPass: 0
-    - _StencilReadMask: 255
-    - _StencilWriteMask: 255
-    - _ZOffsetFactor: 0
-    - _ZOffsetUnits: 0
-    - _ZTest: 8
-    m_Colors: []
-  m_BuildTextureStacks: []
-  m_AllowLocking: 1
 --- !u!1001 &2011470147
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -88942,45 +88611,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8483955954652782241, guid: 1199c05f0a545b345bb31b2d3c0f4922, type: 3}
   m_PrefabInstance: {fileID: 2113434042}
   m_PrefabAsset: {fileID: 0}
---- !u!21 &2114254689
-Material:
-  serializedVersion: 8
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: Disc Additive (INNER_RADIUS) (instance)
-  m_Shader: {fileID: 4800000, guid: ea79d94536e806545b3c4e880b4101f6, type: 3}
-  m_Parent: {fileID: 0}
-  m_ModifiedSerializedProperties: 0
-  m_ValidKeywords:
-  - INNER_RADIUS
-  m_InvalidKeywords: []
-  m_LightmapFlags: 4
-  m_EnableInstancingVariants: 1
-  m_DoubleSidedGI: 0
-  m_CustomRenderQueue: -1
-  stringTagMap: {}
-  disabledShaderPasses: []
-  m_LockedProperties: 
-  m_SavedProperties:
-    serializedVersion: 3
-    m_TexEnvs: []
-    m_Ints: []
-    m_Floats:
-    - _ColorMask: 15
-    - _StencilComp: 8
-    - _StencilID: 0
-    - _StencilOp: 0
-    - _StencilOpPass: 0
-    - _StencilReadMask: 255
-    - _StencilWriteMask: 255
-    - _ZOffsetFactor: 0
-    - _ZOffsetUnits: 0
-    - _ZTest: 8
-    m_Colors: []
-  m_BuildTextureStacks: []
-  m_AllowLocking: 1
 --- !u!1001 &2116242184
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -90371,91 +90001,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5161206886345394835, guid: 2315f3cee3cb82c4fb3d12207fd6478b, type: 3}
   m_PrefabInstance: {fileID: 2146943372}
   m_PrefabAsset: {fileID: 0}
---- !u!1001 &1000810916833846301
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 610881695449289159, guid: 3d50de7e39aa13a4badb5a580e158802, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 316551582}
-    - target: {fileID: 665301401369926624, guid: 3d50de7e39aa13a4badb5a580e158802, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 911524264}
-    - target: {fileID: 1089383678212003481, guid: 3d50de7e39aa13a4badb5a580e158802, type: 3}
-      propertyPath: m_Name
-      value: Flag
-      objectReference: {fileID: 0}
-    - target: {fileID: 2653135218309466491, guid: 3d50de7e39aa13a4badb5a580e158802, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2010401930}
-    - target: {fileID: 5054933823113501469, guid: 3d50de7e39aa13a4badb5a580e158802, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 426804338}
-    - target: {fileID: 7100000000000000002, guid: 3d50de7e39aa13a4badb5a580e158802, type: 3}
-      propertyPath: returnTime
-      value: 25
-      objectReference: {fileID: 0}
-    - target: {fileID: 7700094942568004807, guid: 3d50de7e39aa13a4badb5a580e158802, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7700094942568004807, guid: 3d50de7e39aa13a4badb5a580e158802, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 28.12
-      objectReference: {fileID: 0}
-    - target: {fileID: 7700094942568004807, guid: 3d50de7e39aa13a4badb5a580e158802, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7700094942568004807, guid: 3d50de7e39aa13a4badb5a580e158802, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 7700094942568004807, guid: 3d50de7e39aa13a4badb5a580e158802, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7700094942568004807, guid: 3d50de7e39aa13a4badb5a580e158802, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7700094942568004807, guid: 3d50de7e39aa13a4badb5a580e158802, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7700094942568004807, guid: 3d50de7e39aa13a4badb5a580e158802, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7700094942568004807, guid: 3d50de7e39aa13a4badb5a580e158802, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7700094942568004807, guid: 3d50de7e39aa13a4badb5a580e158802, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8135152116384947343, guid: 3d50de7e39aa13a4badb5a580e158802, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 69998053}
-    - target: {fileID: 8335706531407331586, guid: 3d50de7e39aa13a4badb5a580e158802, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 350608713}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 3d50de7e39aa13a4badb5a580e158802, type: 3}
 --- !u!1001 &3841219480409355174
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -90530,4 +90075,3 @@ SceneRoots:
   - {fileID: 3841219480409355174}
   - {fileID: 843089991}
   - {fileID: 741729950}
-  - {fileID: 1000810916833846301}

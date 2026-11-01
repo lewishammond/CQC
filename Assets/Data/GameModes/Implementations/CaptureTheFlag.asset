@@ -1,0 +1,132 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc0e2163f1ca94d4dbe9c46370dc8ec1, type: 3}
+  m_Name: CaptureTheFlag
+  m_EditorClassIdentifier: CQC.Game.GameModes.Modes::CQC.Game.GameModes.Implementations.CaptureTheFlag
+  ruleStore:
+    rules:
+    - rid: 237637484143181940
+    - rid: 237637484143181941
+    - rid: 237637484143181942
+    - rid: 237637484143181943
+    - rid: 237637484143181944
+    - rid: 237637484143181945
+  respawnPoints:
+    threatFalloffDistance: 12
+    facingWeight: 1.5
+    killerWeight: 2
+    clearance: 2
+  flagBasePrefab: {fileID: 320709906037722763, guid: 09235d0da8a03254699f304bd4b66cb7, type: 3}
+  references:
+    version: 2
+    RefIds:
+    - rid: 237637484143181940
+      type: {class: TimeLimitRule, ns: CQC.Game.GameModes.Modes.Rules, asm: CQC.Game.GameModes.Modes.Rules}
+      data:
+        durationSeconds: 300
+        minSeconds: 60
+        maxSeconds: 1200
+        stepSeconds: 60
+        unlimited: 0
+        labelText:
+          m_TableReference:
+            m_TableCollectionName: UI
+          m_TableEntryReference:
+            m_KeyId: 0
+            m_Key: Rules.TimeLimit
+          m_FallbackState: 0
+          m_WaitForCompletion: 0
+          m_LocalVariables: []
+    - rid: 237637484143181941
+      type: {class: CaptureLimitRule, ns: CQC.Game.GameModes.Modes.Rules, asm: CQC.Game.GameModes.Modes.Rules}
+      data:
+        captureLimit: 3
+        minCaptures: 1
+        maxCaptures: 10
+        stepCaptures: 1
+        unlimited: 0
+        labelText:
+          m_TableReference:
+            m_TableCollectionName: UI
+          m_TableEntryReference:
+            m_KeyId: 0
+            m_Key: Rules.CaptureLimit
+          m_FallbackState: 0
+          m_WaitForCompletion: 0
+          m_LocalVariables: []
+    - rid: 237637484143181942
+      type: {class: ScoreOnCapture, ns: CQC.Game.GameModes.Modes.Rules, asm: CQC.Game.GameModes.Modes.Rules}
+      data:
+        capturePoints: 1
+    - rid: 237637484143181943
+      type: {class: FlagSpawnTimingRule, ns: CQC.Game.GameModes.Modes.Rules, asm: CQC.Game.GameModes.Modes.Rules}
+      data:
+        firstSpawnSeconds: 5
+        maxFirstSpawnSeconds: 15
+        firstSpawnLabel:
+          m_TableReference:
+            m_TableCollectionName: UI
+          m_TableEntryReference:
+            m_KeyId: 0
+            m_Key: Rules.FlagFirstSpawnDelay
+          m_FallbackState: 0
+          m_WaitForCompletion: 0
+          m_LocalVariables: []
+        respawnSeconds: 5
+        maxRespawnSeconds: 20
+        respawnLabel:
+          m_TableReference:
+            m_TableCollectionName: UI
+          m_TableEntryReference:
+            m_KeyId: 0
+            m_Key: Rules.FlagRespawnCooldown
+          m_FallbackState: 0
+          m_WaitForCompletion: 0
+          m_LocalVariables: []
+        stepSeconds: 1
+        instantText:
+          m_TableReference:
+            m_TableCollectionName: UI
+          m_TableEntryReference:
+            m_KeyId: 0
+            m_Key: Rules.Instant
+          m_FallbackState: 0
+          m_WaitForCompletion: 0
+          m_LocalVariables: []
+    - rid: 237637484143181944
+      type: {class: TeamsRequired, ns: CQC.Game.GameModes.Modes.Rules, asm: CQC.Game.GameModes.Rules}
+      data: 
+    - rid: 237637484143181945
+      type: {class: RespawnTimeRule, ns: CQC.Game.GameModes.Modes.Rules, asm: CQC.Game.GameModes.Modes.Rules}
+      data:
+        respawnSeconds: 3
+        minSeconds: 0
+        maxSeconds: 10
+        stepSeconds: 1
+        labelText:
+          m_TableReference:
+            m_TableCollectionName: UI
+          m_TableEntryReference:
+            m_KeyId: 0
+            m_Key: Rules.RespawnTime
+          m_FallbackState: 0
+          m_WaitForCompletion: 0
+          m_LocalVariables: []
+        instantText:
+          m_TableReference:
+            m_TableCollectionName: UI
+          m_TableEntryReference:
+            m_KeyId: 0
+            m_Key: Rules.Instant
+          m_FallbackState: 0
+          m_WaitForCompletion: 0
+          m_LocalVariables: []

@@ -11,7 +11,10 @@
     "CQC.Game.ShipSpawner",
     "CQC.Game.Player",
     "Unity.Localization",
-    "Unity.U2D.Physics"
+    "Unity.U2D.Physics",
+    "CQC.Game.GameModes.MatchContext",
+    "CQC.Game.Teams",
+    "CQC.Game.Utils.Singleton"
   ],
   "includePlatforms": [
     "Editor"
