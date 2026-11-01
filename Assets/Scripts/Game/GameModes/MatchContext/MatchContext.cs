@@ -26,6 +26,11 @@ namespace CQC.Game.GameModes
         /// countdown stops (it flew back in, died or left play).</summary>
         public event Action<ShipOutOfBoundsEvent> ShipOutOfBoundsChanged;
 
+        /// <summary>Raised when a ship brings the other team's flag home and scores (Capture the Flag).</summary>
+        public event Action<FlagCapturedEvent> FlagCaptured;
+
+        public void RaiseFlagCaptured(FlagCapturedEvent captured) => FlagCaptured?.Invoke(captured);
+
         public void RaiseShipKilled(int victimId, int killerId) =>
             ShipKilled?.Invoke(new PlayerKilledEvent(victimId, killerId));
 

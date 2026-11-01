@@ -4,7 +4,8 @@
     "references": [
         "CQC.Game.GameModes",
         "CQC.Game.Player",
-        "CQC.Game.Utils.Singleton"
+        "CQC.Game.Utils.Singleton",
+        "CQC.Game.Teams"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

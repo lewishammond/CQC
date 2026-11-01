@@ -122,6 +122,24 @@ namespace CQC.Game.Props.CTF.Presentation
         /// <summary>Hides the reset countdown.</summary>
         public void HideResetTimer() => resetProgress = -0.01f;
 
+        /// <summary>Raised when the capture animation started by <see cref="PlayCapture"/> has finished and the flag is
+        /// hidden. Gameplay then moves the flag home and starts the respawn countdown.</summary>
+        public event System.Action CaptureFinished;
+
+        /// <summary>
+        /// Plays the capture: the flag flies into <paramref name="baseCentre"/> (world space), slams onto the scoring
+        /// base in <paramref name="scorerColour"/> and beams out. Ends hidden in <see cref="FlagVisualState.Respawning"/>
+        /// and raises <see cref="CaptureFinished"/>. Gameplay must stop moving the flag while this plays.
+        /// </summary>
+        public void PlayCapture(Vector2 baseCentre, Superficial35Swatch scorerColour) {
+            // Placeholder until the capture animation is built: hide straight away.
+            SetState(FlagVisualState.Respawning, instant: true);
+            CaptureFinished?.Invoke();
+        }
+
+        /// <summary>Brings a hidden (Respawning) flag back on its stand with the power-on juice.</summary>
+        public void PlayRespawn() => SetState(FlagVisualState.Docked);
+
         // Lets the state and colour be previewed from the Inspector in Play Mode.
         private void OnValidate() {
             if (!Application.isPlaying) {

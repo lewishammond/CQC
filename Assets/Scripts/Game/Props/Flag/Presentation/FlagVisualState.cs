@@ -9,5 +9,9 @@ namespace CQC.Game.Props.CTF.Presentation
         Dropped,
         /// <summary>Following a ship that holds it.</summary>
         Carried,
+        /// <summary>Just brought into the scoring base: plays the capture animation, then goes hidden.</summary>
+        Captured,
+        /// <summary>Hidden at its home base while the respawn countdown runs (after a capture or before the first spawn).</summary>
+        Respawning,
     }
 }
