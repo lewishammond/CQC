@@ -7,7 +7,9 @@
         "CQC.Game.Player",
         "CQC.Game.Utils.Singleton",
         "Unity.Localization",
-        "CQC.Game.Localization"
+        "CQC.Game.Localization",
+        "CQC.Game.Props.CTF",
+        "CQC.Game.Teams"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
