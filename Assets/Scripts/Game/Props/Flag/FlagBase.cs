@@ -238,6 +238,7 @@ namespace CQC.Game.Props.CTF
         private void Capture(FlagState enemyFlag, ShipMovement carrier) {
             TeamId flagTeam = enemyFlag.DefendingTeam;
             enemyFlag.Capture(carrier, Position);
+            // After merging teams: if (view != null) view.PlayScored(FlagState.SwatchOf(team));
             if (MatchContext.HasInstance)
                 MatchContext.Instance.RaiseFlagCaptured(new FlagCapturedEvent(ShipOwner.IdOf(carrier.gameObject), team, flagTeam));
         }
