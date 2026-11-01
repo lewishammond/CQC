@@ -84,4 +84,41 @@ namespace CQC.Game.Levels.Editor
             DrawDefaultInspector();
         }
     }
+
+    /// <summary>Marker inspector: flag bases pick their team from a dropdown instead of a raw index.</summary>
+    [CustomEditor(typeof(LevelMarker))]
+    [CanEditMultipleObjects]
+    internal sealed class LevelMarkerEditor : UnityEditor.Editor
+    {
+        private static readonly GUIContent TeamLabel = new("Team", "The team whose base this is. Capture the Flag needs one base for team A and one for team B.");
+
+        public override void OnInspectorGUI()
+        {
+            serializedObject.Update();
+            SerializedProperty role = serializedObject.FindProperty("role");
+            SerializedProperty radius = serializedObject.FindProperty("radius");
+            SerializedProperty index = serializedObject.FindProperty("index");
+
+            EditorGUILayout.PropertyField(role);
+            EditorGUILayout.PropertyField(radius);
+            if (!role.hasMultipleDifferentValues && role.enumValueIndex >= 0 &&
+                (CQC.Game.Maps.LevelMarkerRole)role.intValue == CQC.Game.Maps.LevelMarkerRole.FlagBase)
+            {
+                EditorGUI.showMixedValue = index.hasMultipleDifferentValues;
+                EditorGUI.BeginChangeCheck();
+                var team = (CQC.Game.Teams.TeamId)EditorGUILayout.EnumPopup(TeamLabel, (CQC.Game.Teams.TeamId)index.intValue);
+                if (EditorGUI.EndChangeCheck())
+                    index.intValue = (int)team;
+                EditorGUI.showMixedValue = false;
+                if (!index.hasMultipleDifferentValues && index.intValue is not (1 or 2))
+                    EditorGUILayout.HelpBox("A flag base needs team A or B.", MessageType.Warning);
+            }
+            else
+            {
+                EditorGUILayout.PropertyField(index);
+            }
+
+            serializedObject.ApplyModifiedProperties();
+        }
+    }
 }

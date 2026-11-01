@@ -967,6 +967,18 @@ MonoBehaviour:
     m_Key: CTF.FlagCaptured
     m_Metadata:
       m_Items: []
+  - m_Id: 7660793941118976
+    m_Key: Rules.CaptureLimit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7660794008227840
+    m_Key: Rules.FlagFirstSpawnDelay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 7660794008227841
+    m_Key: Rules.FlagRespawnCooldown
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

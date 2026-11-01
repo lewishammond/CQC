@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using CQC.Game.Destruction;
+using CQC.Game.Maps;
 using CQC.Game.Props;
 using CQC.Game.ShipSpawner;
 using CQC.Game.UI.Palette;
@@ -205,7 +206,8 @@ namespace CQC.Game.Levels.Editor
 
         private static void DoMarker(LevelEditorState state, Event current, Vector2 point)
         {
-            Color colour = LevelMarker.RoleColour(state.markerRole);
+            bool flagBase = state.markerRole == LevelMarkerRole.FlagBase;
+            Color colour = LevelMarker.MarkerColour(state.markerRole, flagBase ? (int)state.markerTeam : 0);
             DrawBrush(point, state.markerRadius, colour);
             if (current.type == EventType.ScrollWheel && current.shift)
             {
@@ -215,7 +217,10 @@ namespace CQC.Game.Levels.Editor
 
             if (current.type == EventType.MouseDown && current.button == 0 && !current.alt)
             {
-                Selection.activeGameObject = LevelEditorApi.AddMarker(state.markerRole, point, state.markerRadius).gameObject;
+                LevelMarker marker = flagBase && state.markerTeam != CQC.Game.Teams.TeamId.None
+                    ? LevelEditorApi.AddFlagBase(point, state.markerTeam, state.markerRadius)
+                    : LevelEditorApi.AddMarker(state.markerRole, point, state.markerRadius);
+                Selection.activeGameObject = marker.gameObject;
                 current.Use();
             }
         }
@@ -315,7 +320,7 @@ namespace CQC.Game.Levels.Editor
                 BrushMode.Spawner => state.placeRespawnPoints || NextSpawnerId(LevelEditorApi.CurrentLevel) == 0
                     ? "Respawn point: click to place, drag to aim (default faces the centre) · Esc exit"
                     : $"Starting spawner P{NextSpawnerId(LevelEditorApi.CurrentLevel)}: click to place, drag to aim (default faces the centre) · Esc exit",
-                BrushMode.Marker => $"{ObjectNames.NicifyVariableName(state.markerRole.ToString())}: click to place · Shift+scroll resizes · Esc exit",
+                BrushMode.Marker => $"{(state.markerRole == LevelMarkerRole.FlagBase ? LevelMarker.MarkerLabel(state.markerRole, (int)state.markerTeam) : ObjectNames.NicifyVariableName(state.markerRole.ToString()))}: click to place · Shift+scroll resizes · Esc exit",
                 _ => "Erase: click or drag · Esc exit",
             };
 

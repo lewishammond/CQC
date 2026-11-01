@@ -17,7 +17,7 @@ loaded additively via the Addressables **Levels** group. Everything in it hangs 
 Level (LevelRoot)
 ├─ Arena      ArenaBounds (+ ArenaBoundsEnforcer, Background)
 ├─ Spawners   StartingSpawner per player id 1–8 (ship nose = spawner's +X)
-├─ Markers    LevelMarker (role: ObjectiveZone / Checkpoint / FlagBase, radius, index)
+├─ Markers    LevelMarker (role: ObjectiveZone / Checkpoint / FlagBase, radius, index; FlagBase index = team 1 A / 2 B)
 └─ Props      LevelProp (+ AsteroidField parents)
 ```
 
@@ -101,6 +101,7 @@ CQC.Game.Levels.Editor.LevelEditorApi.EnsureLevelRoot();                 // adop
 CQC.Game.Levels.Editor.LevelEditorApi.EnsureArena(45f);
 CQC.Game.Levels.Editor.LevelEditorApi.LayOutSpawnersOnRing(4, 0.6f);     // fair start, facing centre
 CQC.Game.Levels.Editor.LevelEditorApi.AddMarker(CQC.Game.Maps.LevelMarkerRole.ObjectiveZone, new UnityEngine.Vector2(0, 0), 6f);
+CQC.Game.Levels.Editor.LevelEditorApi.AddFlagBase(new UnityEngine.Vector2(-30, 0), CQC.Game.Teams.TeamId.A, 6f); // CTF base
 var rocks = CQC.Game.Levels.Editor.LevelEditorApi.GetProps(CQC.Game.Props.PropCategory.Asteroid);
 var field = CQC.Game.Levels.Editor.LevelEditorApi.AddField(new UnityEngine.Vector2(-20, 15), 12f, rocks);
 CQC.Game.Levels.Editor.LevelEditorApi.BakeField(field);                  // deterministic per field.Seed
@@ -119,7 +120,9 @@ Other calls: `GetProps(category?, search?)`, `FindProp(name)`, `GetLooks`, `Pref
 ## Checks, preview, play
 - `Validate()` returns a `LevelValidationReport` (errors / warnings / info, `ToString()` for text): Level Root,
   arena, ≥ `Map.MaxPlayers` spawners inside the arena and clear of props, marker roles every mode using the map
-  requires (`GameModeDescription.requiredMarkerRoles`, e.g. King of the Hill → ObjectiveZone), Addressables entry,
+  requires (`GameModeDescription.requiredMarkerRoles`, e.g. King of the Hill → ObjectiveZone, Capture the Flag →
+  FlagBase), Capture the Flag bases (exactly one for team A and one for team B, inside the arena; errors when a mode on
+  the map needs them, warnings otherwise; warns when a base is nearer the other team's spawners), Addressables entry,
   stale prefab bakes, copies that are not prefab instances; placeholders are info only. `LevelValidationTests` runs it for every map.
 - New levels: File ▸ New Scene ▸ **CQC Level** (`Assets/Settings/LevelSceneTemplate.scenetemplate`, from
   `Assets/Scenes/Levels/Templates/LevelTemplate.unity`): Level Root, arena r50, background, `LevelLighting` prefab
@@ -139,6 +142,11 @@ Other calls: `GetProps(category?, search?)`, `FindProp(name)`, `GetLooks`, `Pref
 - Change levels through `LevelEditorApi` (Undo, dirtying, component switches stay consistent); don't hand-edit scene YAML.
 - Game-mode logic (e.g. King of the Hill scoring) is user code in `GameModes/Implementations/`; it finds zones with
   `LevelRoot.Current.GetMarkers(LevelMarkerRole.ObjectiveZone, list)`.
+- Capture the Flag: place one **Flag Base** per team with `AddFlagBase(pos, TeamId, radius)` or the Zone brush
+  (Marker = Flag Base, then pick the Team; the radius is the capture area). The marker inspector shows a Team
+  dropdown instead of the raw index, and the gizmo is blue (A) / red (B), labelled "Flag Base A/B". At match
+  prep the `CaptureTheFlag` mode turns each marker into a `FlagBase` prefab (`FlagBaseSpawner`), which spawns
+  its team's flag. Never place Flag prefabs in levels by hand.
 - Colours: Superficial35 only (magenta key colour is a shader sentinel, never shown).
 - Bakes happen in the editor, never at runtime. Placeholder art is deleted once real art replaces it.
 - Keep this skill up to date when the API, conventions or checks change.

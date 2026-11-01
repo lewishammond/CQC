@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using CQC.Game.Levels.Editor;
 using CQC.Game.Maps;
+using CQC.Game.Teams;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -108,6 +109,78 @@ namespace CQC.Game.Levels.Tests
 
             root.SetupForCombatants(6);
             Assert.IsTrue(gated.activeSelf);
+        }
+
+        private static bool HasFlagBaseIssue(LevelValidationReport report) =>
+            report.Issues.Any(i => i.Message.Contains("Flag Base"));
+
+        [Test]
+        public void AddFlagBase_PlacesAFlagBaseMarkerOnItsTeam()
+        {
+            LevelRoot root = LevelEditorApi.EnsureLevelRoot();
+
+            LevelMarker flagBase = LevelEditorApi.AddFlagBase(new Vector2(-20f, 0f), TeamId.B, 5f);
+
+            Assert.AreEqual(LevelMarkerRole.FlagBase, flagBase.Role);
+            Assert.AreEqual((int)TeamId.B, flagBase.Index);
+            Assert.AreEqual(5f, flagBase.Radius);
+            Assert.AreSame(flagBase, root.FindMarker(LevelMarkerRole.FlagBase));
+            Assert.Throws<System.ArgumentException>(() => LevelEditorApi.AddFlagBase(Vector2.zero, TeamId.None));
+        }
+
+        [Test]
+        public void OneFlagBasePerTeam_HasNoFlagBaseIssues()
+        {
+            LevelEditorApi.EnsureArena(40f);
+            LevelEditorApi.AddSpawner(new Vector2(-20f, 0f), null, 1, TeamId.A);
+            LevelEditorApi.AddSpawner(new Vector2(20f, 0f), null, 2, TeamId.B);
+            LevelEditorApi.AddFlagBase(new Vector2(-25f, 0f), TeamId.A);
+            LevelEditorApi.AddFlagBase(new Vector2(25f, 0f), TeamId.B);
+
+            LevelValidationReport report = LevelEditorApi.Validate();
+
+            Assert.IsFalse(HasFlagBaseIssue(report), report.ToString());
+        }
+
+        [Test]
+        public void TwoFlagBasesForOneTeamAndNoneForTheOther_AreReported()
+        {
+            LevelEditorApi.EnsureArena(40f);
+            LevelEditorApi.AddFlagBase(new Vector2(-25f, 0f), TeamId.A);
+            LevelEditorApi.AddFlagBase(new Vector2(-25f, 10f), TeamId.A);
+
+            LevelValidationReport report = LevelEditorApi.Validate();
+
+            Assert.IsTrue(report.Issues.Any(i => i.Message.Contains("2 Flag Bases for team A")), report.ToString());
+            Assert.IsTrue(report.Issues.Any(i => i.Message.Contains("No Flag Base for team B")), report.ToString());
+        }
+
+        [Test]
+        public void FlagBaseWithNoTeam_IsReported()
+        {
+            LevelEditorApi.EnsureArena(40f);
+            LevelEditorApi.AddFlagBase(new Vector2(-25f, 0f), TeamId.A);
+            LevelEditorApi.AddFlagBase(new Vector2(25f, 0f), TeamId.B);
+            LevelEditorApi.AddMarker(LevelMarkerRole.FlagBase, new Vector2(0f, 20f), 6f, 0);
+
+            LevelValidationReport report = LevelEditorApi.Validate();
+
+            Assert.IsTrue(report.Issues.Any(i => i.Message.Contains("has no team")), report.ToString());
+        }
+
+        [Test]
+        public void FlagBaseNearerTheOtherTeamsSpawners_IsAWarning()
+        {
+            LevelEditorApi.EnsureArena(40f);
+            LevelEditorApi.AddSpawner(new Vector2(-20f, 0f), null, 1, TeamId.A);
+            LevelEditorApi.AddSpawner(new Vector2(20f, 0f), null, 2, TeamId.B);
+            LevelEditorApi.AddFlagBase(new Vector2(25f, 0f), TeamId.A);
+            LevelEditorApi.AddFlagBase(new Vector2(-25f, 0f), TeamId.B);
+
+            LevelValidationReport report = LevelEditorApi.Validate();
+
+            Assert.IsTrue(report.Issues.Any(i => i.Severity == LevelIssueSeverity.Warning &&
+                                                 i.Message.Contains("nearer team B's spawners")), report.ToString());
         }
     }
 }
