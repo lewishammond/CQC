@@ -311,6 +311,11 @@ namespace CQC.Game.Props.CTF.Tests
             Assert.AreEqual(0, captures, "Scored while the team's own flag was away.");
             Assert.AreEqual(FlagPhase.Carried, enemyFlag.Phase);
 
+            // The tow spring can drag the teleported ship about, so put it back in the base before its flag returns.
+            Move(m_ShipA, BaseAPosition);
+            yield return Steps(1);
+            Assert.AreEqual(0, captures, "Scored while the team's own flag was away.");
+
             // The waiting carrier scores the moment its own flag is home again.
             ownFlag.ReturnToBase();
             Assert.AreEqual(1, captures);
