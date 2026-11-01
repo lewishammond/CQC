@@ -20,6 +20,8 @@ namespace CQC.Game.Weapons
         private ITimer bulletTimer;
         private bool m_IsFiring;
         private bool m_IsPoolReady;
+        private bool m_CouldAfford = true;
+        private bool m_DryFireRaised;
         private PhysicsPose ownerPose;
         private int ownerCollisionGroup;
         private WeaponCharge charge;
@@ -82,16 +84,34 @@ namespace CQC.Game.Weapons
         private void Update()
         {
             charge.Tick(Time.deltaTime);
+            var canAfford = charge.CanAfford;
+            if (canAfford && !m_CouldAfford)
+                RaiseRecharged();
+            m_CouldAfford = canAfford;
+
             if (!m_IsPoolReady)
                 return;
 
             // The shot spacing counts down whether or not the trigger is held, so a re-press can't fire early or late.
             bulletTimer.Advance(Time.deltaTime);
 
-            if (!m_IsFiring || !bulletTimer.IsDone() || !charge.TrySpend())
+            if (!m_IsFiring || !bulletTimer.IsDone())
                 return;
 
+            if (!charge.TrySpend())
+            {
+                if (!m_DryFireRaised)
+                {
+                    m_DryFireRaised = true;
+                    RaiseDryFired();
+                }
+                return;
+            }
+
+            m_DryFireRaised = false;
             FireBullet();
+            RaiseFired();
+            m_CouldAfford = charge.CanAfford;
             bulletTimer.Start(ShotInterval);
         }
 
@@ -116,6 +136,7 @@ namespace CQC.Game.Weapons
         public override void PrimaryFireStarted()
         {
             m_IsFiring = true;
+            m_DryFireRaised = false;
         }
 
         public override void PrimaryFireEnded()

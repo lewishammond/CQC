@@ -36,8 +36,23 @@ namespace CQC.Game.Audio
             {
                 Position = new float2(position.x, position.y),
                 Right = new float2(right.x, right.y),
-                Viewport = new float4(viewport.x, viewport.y, viewport.width, viewport.height)
+                Viewport = new float4(viewport.x, viewport.y, viewport.width, viewport.height),
+                HalfWidth = VisibleHalfWidth(position)
             };
+        }
+
+        /// <summary>
+        /// Half the world width this camera shows on the play plane (z = 0), so a sound at the
+        /// edge of this player's screen pans to the edge of their screen.
+        /// </summary>
+        private float VisibleHalfWidth(Vector3 position)
+        {
+            if (listenerCamera == null)
+                return 0f;
+            var halfHeight = listenerCamera.orthographic
+                ? listenerCamera.orthographicSize
+                : Mathf.Abs(position.z) * Mathf.Tan(0.5f * listenerCamera.fieldOfView * Mathf.Deg2Rad);
+            return Mathf.Max(0f, halfHeight * listenerCamera.aspect);
         }
     }
 }

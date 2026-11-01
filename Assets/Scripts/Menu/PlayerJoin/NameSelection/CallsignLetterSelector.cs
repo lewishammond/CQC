@@ -1,4 +1,5 @@
 using System;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -8,7 +9,8 @@ namespace CQC.Game.Menu.PlayerJoin.NameSelection
     /// Moves the selection between the callsign's letters with the NameUI Navigate axis (Left/Right).
     /// The selected letter is highlighted and is the only one that responds to ChangeLetter.
     /// </summary>
-    public class CallsignLetterSelector : MonoBehaviour
+    [AutoStaticsCleanup]
+    public partial class CallsignLetterSelector : MonoBehaviour
     {
         [SerializeField] private PlayerInput input;
         [Tooltip("Letters from left to right. Collected from children if left empty.")]
@@ -37,6 +39,12 @@ namespace CQC.Game.Menu.PlayerJoin.NameSelection
         /// <summary>Raised when input moves the selection to another letter.</summary>
         public event Action<int> SelectionChanged;
 
+        /// <summary>Any selector moved its cursor (for feedback listeners).</summary>
+        public static event Action AnyCursorMoved;
+
+        /// <summary>Any selector changed a letter.</summary>
+        public static event Action AnyLetterChanged;
+
         /// <summary>Raised when input rolls a letter (index, new character).</summary>
         public event Action<int, char> LetterChanged;
 
@@ -53,7 +61,7 @@ namespace CQC.Game.Menu.PlayerJoin.NameSelection
             for (var i = 0; i < letters.Length; i++)
             {
                 var index = i;
-                letters[i].CharChanged += c => LetterChanged?.Invoke(index, c);
+                letters[i].CharChanged += c => { LetterChanged?.Invoke(index, c); AnyLetterChanged?.Invoke(); };
             }
         }
 
@@ -130,6 +138,7 @@ namespace CQC.Game.Menu.PlayerJoin.NameSelection
             selectedIndex = next;
             ApplySelection();
             SelectionChanged?.Invoke(selectedIndex);
+            AnyCursorMoved?.Invoke();
         }
 
         private void ApplySelection()

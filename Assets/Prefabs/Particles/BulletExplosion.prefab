@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 6378475706798584425}
   - component: {fileID: 4039665874341435085}
   - component: {fileID: 6104115239086518269}
+  - component: {fileID: 7065240274413288785}
   m_Layer: 0
   m_Name: BulletExplosion
   m_TagString: Untagged
@@ -159,6 +160,19 @@ MonoBehaviour:
   fadeLights:
   - {fileID: 5735920187742091960}
   lightFadeTime: 0.5
+--- !u!114 &7065240274413288785
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1441415480737782892}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da9ec0e3bb3c9ef489675988708bdc88, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Audio.Hooks::CQC.Game.Audio.Hooks.ExplosionAudio
+  blast: {fileID: 0}
 --- !u!1 &5167366172590410340
 GameObject:
   m_ObjectHideFlags: 0

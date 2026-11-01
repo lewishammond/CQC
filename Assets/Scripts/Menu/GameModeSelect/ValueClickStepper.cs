@@ -1,4 +1,5 @@
 using System;
+using Unity.Scripting.LifecycleManagement;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -10,10 +11,14 @@ namespace CQC.Game.Menu.GameModeSelect
     /// value text, so the click doesn't reach the row (which would submit); the press still selects the row.
     /// </summary>
     [RequireComponent(typeof(TMP_Text))]
-    public sealed class ValueClickStepper : MonoBehaviour, IPointerClickHandler
+    [AutoStaticsCleanup]
+    public sealed partial class ValueClickStepper : MonoBehaviour, IPointerClickHandler
     {
         /// <summary>Raised with -1 (left half) or +1 (right half).</summary>
         public event Action<int> Stepped;
+
+        /// <summary>Any stepper stepped (for feedback listeners that cannot subscribe to runtime-created steppers).</summary>
+        public static event Action<int> AnyStepped;
 
         private TMP_Text m_Text;
 
@@ -32,7 +37,9 @@ namespace CQC.Game.Menu.GameModeSelect
                 return;
             }
 
-            Stepped?.Invoke(local.x < m_Text.textBounds.center.x ? -1 : 1);
+            int direction = local.x < m_Text.textBounds.center.x ? -1 : 1;
+            Stepped?.Invoke(direction);
+            AnyStepped?.Invoke(direction);
         }
     }
 }

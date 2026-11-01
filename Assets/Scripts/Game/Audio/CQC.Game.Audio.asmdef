@@ -1,7 +1,12 @@
 {
   "name": "CQC.Game.Audio",
   "rootNamespace": "CQC.Game.Audio",
-  "references": [],
+  "references": [
+    "Unity.Addressables",
+    "Unity.ResourceManager",
+    "CQC.Settings",
+    "CQC.Settings.GameSettings"
+  ],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,

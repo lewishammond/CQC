@@ -11,6 +11,9 @@ namespace CQC.Game.Audio
     [CreateAssetMenu(menuName = "CQC/Audio/Sound Cue", fileName = "SoundCue")]
     public sealed class SoundCue : ScriptableObject
     {
+        [Tooltip("Notes for yourself: when this plays and which hook plays it.")]
+        [SerializeField, TextArea(1, 3)] private string notes;
+
         [Header("What plays")]
         [Tooltip("One is picked at random each time. An Audio Random Container also works as a single entry.")]
         [SerializeField] private AudioResource[] clips = new AudioResource[0];
@@ -23,14 +26,21 @@ namespace CQC.Game.Audio
         [SerializeField, Range(0.25f, 3f)] private float pitch = 1f;
         [Tooltip("Random change in pitch each play.")]
         [SerializeField, Range(0f, 0.5f)] private float pitchVariety = 0.05f;
+        [Tooltip("Cut the sound short after this many seconds (fading out by the end). 0 = play the whole clip. Not used by loops.")]
+        [SerializeField, Min(0f)] private float maxLength;
+        [Tooltip("How long the fade-out at Max Length takes (seconds).")]
+        [SerializeField, Min(0f)] private float fadeOutTime = 0.5f;
 
         [Header("Where it is heard")]
         [Tooltip("UI, music, announcer: same loudness for everyone, no split-screen panning.")]
         [SerializeField] private bool heardEverywhere;
         [SerializeField, Min(0f)] private float fullLoudnessDistance = 1f;
         [SerializeField, Min(0.01f)] private float silentDistance = 20f;
-        [SerializeField, Min(0.01f)] private float stereoWidth = 10f;
-        [SerializeField] private AnimationCurve fadeWithDistance = AnimationCurve.Linear(0f, 1f, 1f, 0f);
+        [Tooltip("Loudness from Full Loudness Distance (left) to Silent Distance (right). The default drops fast close up " +
+                 "and tails off, like a real sound. Use 'Reset' in the curve's menu to get it back.")]
+        [SerializeField] private AnimationCurve fadeWithDistance = SplitScreenAudioEmitter.CreateNaturalFade();
+        [Tooltip("How much duller it gets as it fades with distance. 0 = just as bright far away (UI-like), 1 = very muffled.")]
+        [SerializeField, Range(0f, 1f)] private float muffleWithDistance = 0.7f;
 
         [Header("Crowd control")]
         [Tooltip("Most copies of this cue playing at once. The oldest is cut when full.")]
@@ -52,11 +62,13 @@ namespace CQC.Game.Audio
         public bool HeardEverywhere => heardEverywhere;
         public float FullLoudnessDistance => fullLoudnessDistance;
         public float SilentDistance => silentDistance;
-        public float StereoWidth => stereoWidth;
         public AnimationCurve FadeWithDistance => fadeWithDistance;
+        public float MuffleWithDistance => muffleWithDistance;
         public int MaxAtOnce => maxAtOnce;
         public float MinGap => minGap;
         public int Importance => importance;
+        public float MaxLength => maxLength;
+        public float FadeOutTime => fadeOutTime;
         public float Responsiveness => responsiveness;
         public bool HasClips => clips != null && clips.Length > 0;
 
@@ -79,7 +91,7 @@ namespace CQC.Game.Audio
         private void OnValidate()
         {
             silentDistance = Mathf.Max(fullLoudnessDistance + 0.01f, silentDistance);
-            fadeWithDistance ??= AnimationCurve.Linear(0f, 1f, 1f, 0f);
+            fadeWithDistance ??= SplitScreenAudioEmitter.CreateNaturalFade();
             loudnessByInput ??= AnimationCurve.Linear(0f, 0.2f, 1f, 1f);
             pitchByInput ??= AnimationCurve.Linear(0f, 0.8f, 1f, 1.2f);
         }

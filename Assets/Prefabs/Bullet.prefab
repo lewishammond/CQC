@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: -2266136802245969696}
   - component: {fileID: 1448879345608434682}
   - component: {fileID: 1479390319985499319}
+  - component: {fileID: 8258863684635403491}
   m_Layer: 0
   m_Name: Bullet
   m_TagString: Untagged
@@ -273,3 +274,18 @@ MonoBehaviour:
     m_Center2: {x: 0.024000002, y: -4.656613e-10}
     m_Radius: 0.0139999995
   m_GeometryAsset: {fileID: 0}
+--- !u!114 &8258863684635403491
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3526982896141232599}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e055f35111d7dc4dab4fda408749cb9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Audio.Hooks::CQC.Game.Audio.Hooks.ProjectileSounds
+  hitDamageable: {fileID: 0}
+  hitOther: {fileID: 0}
+  fizzle: {fileID: 0}

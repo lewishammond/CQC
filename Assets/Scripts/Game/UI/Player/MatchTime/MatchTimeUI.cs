@@ -79,6 +79,9 @@ namespace CQC.Game.UI.Player
             group.DOFade(0f, exitSeconds).SetEase(Ease.InCubic).SetUpdate(true).SetLink(gameObject);
         }
 
+        /// <summary>A second ticked in the final countdown. Argument: seconds left.</summary>
+        public event System.Action<float> FinalTicked;
+
         protected override void OnTimeChanged(float seconds, string text)
         {
             if (timeText == null)
@@ -89,6 +92,8 @@ namespace CQC.Game.UI.Player
             timeText.color = isFinal ? m_ModeColour : Superficial35Palette.White;
             if (!isFinal || seconds <= 0f)
                 return;
+
+            FinalTicked?.Invoke(seconds);
 
             var target = timeText.rectTransform;
             target.DOKill(true);

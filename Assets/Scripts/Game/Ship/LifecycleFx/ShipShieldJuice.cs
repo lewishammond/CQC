@@ -30,8 +30,5 @@ namespace CQC.Game.Ship
         [Min(0f)] public float onlineLightIntensity = 0.2f;
         [Min(0f)] public float onlineLightRadius = 3f;
         [Min(0.01f)] public float onlineLightTime = 0.4f;
-        [Tooltip("Optional; played on the ship's AudioSource when the shield comes back online.")]
-        public AudioClip onlineClip;
-        [Range(0f, 1f)] public float onlineVolume = 1f;
     }
 }

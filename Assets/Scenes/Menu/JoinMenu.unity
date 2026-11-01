@@ -300,7 +300,6 @@ GameObject:
   m_Component:
   - component: {fileID: 92071692}
   - component: {fileID: 92071691}
-  - component: {fileID: 92071690}
   m_Layer: 0
   m_Name: PlaylistTransition
   m_TagString: Untagged
@@ -308,20 +307,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &92071690
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 92071689}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7abd727670f56e946b2baf0cd67baa28, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: CQC.Game.Menu.PlayerJoin.Ready::CQC.Game.Menu.PlayerJoin.EveryoneReadyTransition
-  readyManager: {fileID: 1875102248}
-  next: {fileID: 92071691}
 --- !u!114 &92071691
 MonoBehaviour:
   m_ObjectHideFlags: 0

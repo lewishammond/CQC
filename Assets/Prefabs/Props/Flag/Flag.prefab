@@ -16,6 +16,7 @@ GameObject:
   - component: {fileID: 5139745543961192070}
   - component: {fileID: 7100000000000000001}
   - component: {fileID: 7100000000000000002}
+  - component: {fileID: 8679530967702574148}
   m_Layer: 0
   m_Name: Flag
   m_TagString: Untagged
@@ -317,6 +318,24 @@ MonoBehaviour:
   flagView: {fileID: 2454315934015038174}
   flagPose: {fileID: 6565017003780523406}
   returnTime: 10
+--- !u!114 &8679530967702574148
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1089383678212003481}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 44c50f46f417eff47a632678bc1f07cb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Audio.Hooks::CQC.Game.Audio.Hooks.FlagAudio
+  pickedUp: {fileID: 11400000, guid: 5a7dece7d58cf05408e41c0e98ef1e30, type: 2}
+  dropped: {fileID: 11400000, guid: 342cc0ff02e4a1c478ba1f09b7491901, type: 2}
+  returned: {fileID: 11400000, guid: c0a14ffc135fb5842bb8b1d08fc43343, type: 2}
+  captured: {fileID: 11400000, guid: 6d23b79fc6d38f04b85101bec0643a75, type: 2}
+  respawned: {fileID: 11400000, guid: e6301cc9805ff86449169d145696284d, type: 2}
+  carriedLoop: {fileID: 11400000, guid: 66ba44d8e75f9f14c83226653b0caaa1, type: 2}
 --- !u!1 &2147750634111497038
 GameObject:
   m_ObjectHideFlags: 0

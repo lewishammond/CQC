@@ -47,6 +47,19 @@ namespace CQC.Game.Weapons
         /// buff. Weapons without charge ignore it.</summary>
         public virtual void SetChargeModifiers(float rechargeMultiplier, float costMultiplier) { }
 
+        /// <summary>A shot left the muzzle.</summary>
+        public event System.Action Fired;
+
+        /// <summary>The trigger is held and the weapon is ready, but there's no charge for a shot. Raised once per empty spell.</summary>
+        public event System.Action DryFired;
+
+        /// <summary>Charge went from "can't afford a shot" back to "can".</summary>
+        public event System.Action Recharged;
+
+        protected void RaiseFired() => Fired?.Invoke();
+        protected void RaiseDryFired() => DryFired?.Invoke();
+        protected void RaiseRecharged() => Recharged?.Invoke();
+
         public virtual void PrimaryFireStarted() { }
 
         public virtual void PrimaryFirePerformed() { }

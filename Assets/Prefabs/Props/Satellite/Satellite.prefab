@@ -15,6 +15,8 @@ GameObject:
   - component: {fileID: 4142810309877843541}
   - component: {fileID: 7914524634907472326}
   - component: {fileID: 4452469583669795453}
+  - component: {fileID: 4941940262159473003}
+  - component: {fileID: 1731461821137716301}
   m_Layer: 0
   m_Name: Satellite
   m_TagString: Untagged
@@ -285,6 +287,7 @@ MonoBehaviour:
     Lifetime: {x: 0.6, y: 1.4}
     ConeAngle: 100
     InheritVelocity: 1
+  debrisBrightness: 1
   spriteRenderer: {fileID: 3171076813920928678}
   destructionMultiplier: 1
   destructionMapTexture: {fileID: 2800000, guid: cf901d5de7c18bf418dbb598afba111b, type: 3}
@@ -294,6 +297,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   useOwnContacts: 1
+  minImpactSpeed: 0
+  fullImpactSpeed: 0
   edgeFalloff: 0.3
   indestructibleCore: 0.2
 --- !u!114 &4452469583669795453
@@ -329,3 +334,30 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   destroyOriginalObject: 1
+--- !u!114 &4941940262159473003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2842819271286293498}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51d153395bbed424d93308a9e9473906, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Audio.Hooks::CQC.Game.Audio.Hooks.DestructionAudio
+  chip: {fileID: 11400000, guid: 7a112cc7268d7704a8755271b679e9d8, type: 2}
+  severed: {fileID: 11400000, guid: b6351e318425158478c40cb81539d194, type: 2}
+--- !u!114 &1731461821137716301
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2842819271286293498}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a474e9cce2db57f41919e242cfa8aa00, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Audio.Hooks::CQC.Game.Audio.Hooks.BreakableAudio
+  broken: {fileID: 11400000, guid: 1b312d08c2d56dc4b802d0eea0c07e5d, type: 2}

@@ -8,7 +8,7 @@ namespace CQC.Game.Ship
     /// <summary>
     /// A ship's shield bubble. Invisible during normal play: each shot the shield soaks lights a thin arc of the bubble's rim
     /// where it landed, fading out to the sides (brighter for the hit that breaks it). When a broken shield comes back
-    /// online the whole rim flashes, a ring pulses out with a light, and the juice's clip plays.
+    /// online the whole rim flashes, a ring pulses out with a light.
     /// The bubble is a quad drawn with the CQC/Ship/Shield shader, only enabled while something is showing.
     /// Tune it with a <see cref="ShipShieldJuice"/>.
     /// </summary>
@@ -27,7 +27,6 @@ namespace CQC.Game.Ship
         [SerializeField] private ShipHealth health;
         [SerializeField, Tooltip("Leave empty for the shared look.")] private ShipShieldJuice juice;
         [SerializeField, Tooltip("Sizes and sorts the bubble. Empty = the ship's hull sprite.")] private SpriteRenderer hull;
-        [SerializeField, Tooltip("Optional; plays the juice's clip.")] private AudioSource audioSource;
 
         private readonly Vector4[] m_Hits = new Vector4[HitCount];
         private readonly float[] m_HitStart = new float[HitCount];
@@ -134,8 +133,6 @@ namespace CQC.Game.Ship
             m_Fx.Ring(point, m_Radius, m_Radius * j.onlineRingScale, m_Radius * j.onlineRingStroke, colour * j.glow,
                 j.onlineRingTime, 0f, Ease.OutCubic);
             m_Fx.Light(point, colour, j.onlineLightIntensity, j.onlineLightRadius, 0.03f, j.onlineLightTime, 0f);
-            if (audioSource != null && j.onlineClip != null)
-                audioSource.PlayOneShot(j.onlineClip, j.onlineVolume);
         }
 
         private void LateUpdate()

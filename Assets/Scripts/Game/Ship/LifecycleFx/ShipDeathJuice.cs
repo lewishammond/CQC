@@ -68,10 +68,8 @@ namespace CQC.Game.Ship
         public Superficial35Swatch[] emberColours =
             { Superficial35Swatch.Orange, Superficial35Swatch.Red, Superficial35Swatch.Gray, Superficial35Swatch.Charcoal };
 
-        [Header("Camera and sound")]
+        [Header("Camera")]
         [Min(0f), Tooltip("Shake on the cameras near the ship when it goes critical.")] public float criticalImpulse = 0.15f;
         [Min(0f), Tooltip("Shake on the cameras near the ship at the final burst.")] public float burstImpulse = 0.5f;
-        public AudioClip criticalClip;
-        public AudioClip burstClip;
     }
 }

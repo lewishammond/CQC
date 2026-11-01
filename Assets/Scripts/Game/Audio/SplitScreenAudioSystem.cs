@@ -30,6 +30,9 @@ namespace CQC.Game.Audio
 
         public static SplitScreenAudioSystem Instance { get; private set; }
 
+        /// <summary>Created by <see cref="AudioBootstrap"/> and kept across scene loads. Set before the component enables.</summary>
+        internal bool IsPersistent { get; set; }
+
         private void Awake()
         {
             if (outputListener == null)
@@ -42,7 +45,9 @@ namespace CQC.Game.Audio
         {
             if (Instance != null && Instance != this)
             {
-                Debug.LogError("Only one SplitScreenAudioSystem can be enabled at a time.", this);
+                // The persistent system from AudioBootstrap outlives every scene; scene-placed copies step aside.
+                if (!Instance.IsPersistent)
+                    Debug.LogError("Only one SplitScreenAudioSystem can be enabled at a time.", this);
                 enabled = false;
                 return;
             }
@@ -120,6 +125,29 @@ namespace CQC.Game.Audio
         internal static void UnregisterEmitter(SplitScreenAudioEmitter emitter)
         {
             s_Emitters.Remove(emitter);
+        }
+
+        /// <summary>
+        /// Works out an emitter's gains right now on the main thread, for a sound that is about to start:
+        /// its first samples then play at the right loudness and pan instead of fading in from the
+        /// pooled voice's previous position (which blurs the attack of hits and shots).
+        /// </summary>
+        internal static float2 EvaluateNow(SplitScreenAudioEmitter emitter)
+        {
+            var data = emitter.CreateSnapshot(0);
+            var weightedDirection = float2.zero;
+            var strongestAttenuation = 0f;
+            for (var index = 0; index < s_Listeners.Count; index++)
+            {
+                var listener = s_Listeners[index];
+                if (listener == null || !listener.isActiveAndEnabled)
+                    continue;
+                var snapshot = listener.CreateSnapshot();
+                var attenuation = emitter.EvaluateAttenuation(math.distance(data.Position, snapshot.Position));
+                SplitScreenAudioMixJob.Accumulate(snapshot, data, attenuation, ref weightedDirection, ref strongestAttenuation);
+            }
+
+            return SplitScreenAudioMixJob.Resolve(weightedDirection, strongestAttenuation);
         }
 
         private void OnSceneLoaded(Scene _, LoadSceneMode __)

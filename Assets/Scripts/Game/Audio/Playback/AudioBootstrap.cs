@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.AddressableAssets;
 
 namespace CQC.Game.Audio
 {
@@ -9,21 +10,53 @@ namespace CQC.Game.Audio
     /// </summary>
     internal static class AudioBootstrap
     {
+        /// <summary>
+        /// Addressable key of the prefab holding the always-on hooks (match, menu, ambience): <c>Assets/Audio/GlobalAudio.prefab</c>.
+        /// It is optional; without it only the per-prefab hooks play.
+        /// </summary>
+        private const string GlobalAudioKey = "GlobalAudio";
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Create()
         {
+            AudioVolumes.LoadSaved();
+
+            // A scene-placed system (e.g. in the Split Screen Camera Controller prefab) dies with its scene, taking
+            // the voice pool and GlobalAudio hooks with it, so the persistent one always takes over.
+            if (SplitScreenAudioSystem.Instance != null && !SplitScreenAudioSystem.Instance.IsPersistent)
+                SplitScreenAudioSystem.Instance.enabled = false;
             if (SplitScreenAudioSystem.Instance != null)
-            {
-                if (SplitScreenAudioSystem.Instance.GetComponent<SoundPlayer>() == null)
-                    SplitScreenAudioSystem.Instance.gameObject.AddComponent<SoundPlayer>();
                 return;
-            }
 
             var audio = new GameObject("Audio");
+            audio.SetActive(false);
             Object.DontDestroyOnLoad(audio);
             audio.AddComponent<AudioListener>();
-            audio.AddComponent<SplitScreenAudioSystem>();
+            audio.AddComponent<SplitScreenAudioSystem>().IsPersistent = true;
             audio.AddComponent<SoundPlayer>();
+            audio.SetActive(true);
+            LoadGlobalHooks(audio.transform);
+        }
+
+        private static void LoadGlobalHooks(Transform parent)
+        {
+            if (parent.Find(GlobalAudioKey) != null)
+                return;
+            var locations = Addressables.LoadResourceLocationsAsync(GlobalAudioKey);
+            locations.Completed += located =>
+            {
+                var found = located.Status == UnityEngine.ResourceManagement.AsyncOperations.AsyncOperationStatus.Succeeded
+                    && located.Result.Count > 0;
+                Addressables.Release(located);
+                if (!found || parent == null)
+                    return;
+                var instance = Addressables.InstantiateAsync(GlobalAudioKey, parent);
+                instance.Completed += done =>
+                {
+                    if (done.Result != null)
+                        done.Result.name = GlobalAudioKey;
+                };
+            };
         }
     }
 }

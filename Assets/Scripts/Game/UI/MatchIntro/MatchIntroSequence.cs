@@ -38,21 +38,30 @@ namespace CQC.Game.UI.MatchIntro
         public Func<bool> HoldBeforeReveal;
     }
 
+    /// <summary>The moments of the match intro that listeners can react to.</summary>
+    public enum MatchIntroBeat
+    {
+        CardSlam,
+        TagLand,
+        CountdownBeat,
+        Go,
+    }
+
     /// <summary>
     /// Plays the match intro: reveal, ship reticles, mode card, the mode's special animation, countdown and GO. The same
     /// beats play for any number of players. Controls are the caller's job: it hands them over in <c>onGo</c>.
     /// </summary>
-    public sealed class MatchIntroSequence : MonoBehaviour, IMatchIntroStage
+    [Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+    public sealed partial class MatchIntroSequence : MonoBehaviour, IMatchIntroStage
     {
         [SerializeField, Tooltip("Timings and strengths. Empty uses the built-in defaults.")]
         private MatchIntroJuice juice;
 
-        [Header("Audio")]
-        [SerializeField] private AudioSource audioSource;
-        [SerializeField] private AudioClip tagLandClip;
-        [SerializeField] private AudioClip cardSlamClip;
-        [SerializeField] private AudioClip countdownBeatClip;
-        [SerializeField] private AudioClip goClip;
+        /// <summary>A beat of the intro landed, for feedback listeners (sound, haptics).</summary>
+        public event Action<MatchIntroBeat> Beat;
+
+        /// <summary>An intro starts playing. Static so listeners are subscribed before the first beat.</summary>
+        public static event Action<MatchIntroSequence> Started;
 
         [Header("Events")]
         [SerializeField] private UnityEvent tagLanded = new();
@@ -109,6 +118,7 @@ namespace CQC.Game.UI.MatchIntro
                 throw new ArgumentNullException(nameof(request));
 
             IsPlaying = true;
+            Started?.Invoke(this);
             m_Request = request;
             var rule = request.Rule ?? new MatchIntroRule();
             bool completed = false;
@@ -153,7 +163,7 @@ namespace CQC.Game.UI.MatchIntro
                     m_TagDrawer.SetPresence(j.ringsBehindCard, j.partIn);
                     float card = m_Overlay.PlayModeCard(request.ModeName, request.Objective, request.ModeIcon, () =>
                         {
-                            Play(cardSlamClip);
+                            Beat?.Invoke(MatchIntroBeat.CardSlam);
                             modeCardShown.Invoke();
                         });
                     next = MatchIntroTiming.OnGrid(next + card, j.beat);
@@ -176,7 +186,7 @@ namespace CQC.Game.UI.MatchIntro
                 {
                     await WaitUntilAsync(next, cancellationToken);
                     m_Overlay.PlayBeat(count);
-                    Play(countdownBeatClip);
+                    Beat?.Invoke(MatchIntroBeat.CountdownBeat);
                     countdownBeat.Invoke(count);
                     next += j.beat * j.beatsPerCount;
                 }
@@ -184,7 +194,7 @@ namespace CQC.Game.UI.MatchIntro
                 // GO: play begins on this exact beat; the flourish runs on afterwards.
                 await WaitUntilAsync(next, cancellationToken);
                 onGo?.Invoke();
-                Play(goClip);
+                Beat?.Invoke(MatchIntroBeat.Go);
                 go.Invoke();
                 float goLength = Mathf.Max(m_Overlay.PlayGo(TextTables.Ui("Intro.Go")), m_TagDrawer.Burst());
                 if (j.arenaWakeUp)
@@ -295,7 +305,7 @@ namespace CQC.Game.UI.MatchIntro
                 float locked = m_TagDrawer.Lock(ship.Info.Ship, ship.Info.Label, ship.Info.Callsign, ship.Info.Color,
                     VisualRadius(ship.VisualsRoot != null ? ship.VisualsRoot : ship.Info.Ship), at - Elapsed, () =>
                     {
-                        Play(tagLandClip);
+                        Beat?.Invoke(MatchIntroBeat.TagLand);
                         tagLanded.Invoke();
                     });
                 lastLock = Mathf.Max(lastLock, Elapsed + locked);
@@ -331,12 +341,6 @@ namespace CQC.Game.UI.MatchIntro
                 if (fx.Camera != null)
                     fx.Apply();
             }
-        }
-
-        private void Play(AudioClip clip)
-        {
-            if (clip != null && audioSource != null)
-                audioSource.PlayOneShot(clip);
         }
 
         // Waits until the intro clock reaches the given time, so every beat lands on the grid.

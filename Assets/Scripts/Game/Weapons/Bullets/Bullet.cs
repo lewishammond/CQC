@@ -102,6 +102,8 @@ namespace CQC.Game.Weapons
         private IEnumerator DestroyAfterLifeTime(float time)
         {
             yield return new WaitForSeconds(time);
+            if (!isReturnedToPool)
+                ProjectileEvents.RaiseExpired(Position, shooter.Instigator, gameObject);
             ReturnToPoolOnce();
         }
 
@@ -121,12 +123,16 @@ namespace CQC.Game.Weapons
             // The struck body took the direct hit, so splash skips it and it never blocks the splash's line of sight.
             PhysicsBody bodyA = beginEvent.beginEvent.shapeA.body;
             PhysicsBody struck = bodyA == pose.body ? beginEvent.beginEvent.shapeB.body : bodyA;
-            if (otherTransform.GetComponentInParent<ImpactReceiver>() is { } receiver)
+            var receiver = otherTransform.GetComponentInParent<ImpactReceiver>();
+            var hitDamage = Damage;
+            if (receiver != null)
             {
                 Vector2 normalAToB = PhysicsContacts2D.TryGetFirstPoint(beginEvent.beginEvent, out _, out Vector2 n) ? n : Vector2.zero;
                 Vector2 normalIntoReceiver = beginEvent.areaA == area ? normalAToB : -normalAToB;
-                receiver.ReportBulletHit(point, normalIntoReceiver, pose.body.linearVelocity, Damage, shooter.Instigator);
+                receiver.ReportBulletHit(point, normalIntoReceiver, pose.body.linearVelocity, hitDamage, shooter.Instigator);
             }
+
+            ProjectileEvents.RaiseHit(new ProjectileHit(point, shooter.Instigator, otherTransform.gameObject, receiver != null, hitDamage, gameObject));
 
             if (profile != null)
                 AreaDamage.Apply(profile.AreaDamage, point, shooter.Instigator, shooter.Body, struck);

@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 1957964064771178018}
   - component: {fileID: 3438232974998618504}
   - component: {fileID: 7073972896830383575}
+  - component: {fileID: 6827530174689352240}
   m_Layer: 0
   m_Name: Wreckage
   m_TagString: Untagged
@@ -292,6 +293,7 @@ MonoBehaviour:
     Lifetime: {x: 0.6, y: 1.4}
     ConeAngle: 100
     InheritVelocity: 1
+  debrisBrightness: 1
   spriteRenderer: {fileID: 2959076549176788528}
   destructionMultiplier: 1
   destructionMapTexture: {fileID: 2800000, guid: 2ae499d0863a7484da0de96f0df82483, type: 3}
@@ -301,5 +303,21 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   useOwnContacts: 1
+  minImpactSpeed: 0
+  fullImpactSpeed: 0
   edgeFalloff: 0.3
   indestructibleCore: 0.2
+--- !u!114 &6827530174689352240
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5509016314797622742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51d153395bbed424d93308a9e9473906, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Audio.Hooks::CQC.Game.Audio.Hooks.DestructionAudio
+  chip: {fileID: 11400000, guid: 7a112cc7268d7704a8755271b679e9d8, type: 2}
+  severed: {fileID: 11400000, guid: b6351e318425158478c40cb81539d194, type: 2}

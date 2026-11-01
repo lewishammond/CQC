@@ -1,0 +1,162 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1148826458204522755
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3598965458287158552}
+  - component: {fileID: 7548422423073956857}
+  - component: {fileID: 8462650110482787212}
+  - component: {fileID: 6812827976489075633}
+  - component: {fileID: 2417533399228707111}
+  - component: {fileID: 6606306724277658681}
+  - component: {fileID: 5341003571197105496}
+  - component: {fileID: 1989837931407935705}
+  - component: {fileID: 7235027946293689128}
+  m_Layer: 0
+  m_Name: GlobalAudio
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3598965458287158552
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1148826458204522755}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7548422423073956857
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1148826458204522755}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 362f23dc7c3d07f4fbab2fe256a71bdc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Audio.Hooks::CQC.Game.Audio.Hooks.MatchAudio
+  matchEnded: {fileID: 11400000, guid: 15ce980edc26b864f80e7c22e50f11cf, type: 2}
+  flagCaptured: {fileID: 11400000, guid: e60521bce2104db4d9f492ca4d8572a5, type: 2}
+--- !u!114 &8462650110482787212
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1148826458204522755}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3113479e1ebd254ab33cb70ed789bf4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Audio.Hooks::CQC.Game.Audio.Hooks.MatchIntroAudio
+  cardSlam: {fileID: 11400000, guid: f3795bdcbc0644d47a4f98325c672816, type: 2}
+  tagLand: {fileID: 11400000, guid: ac90a60dac709d14a8031615ef260ed0, type: 2}
+  countdownBeat: {fileID: 11400000, guid: ef13184de2b7b824495d00fe184058b2, type: 2}
+  go: {fileID: 11400000, guid: 886226bd0d7f9324bb3c4f41a5bd5c21, type: 2}
+--- !u!114 &6812827976489075633
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1148826458204522755}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a42a653aaed1e24688826d0ff88227c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Audio.Hooks::CQC.Game.Audio.Hooks.MatchResultsAudio
+  row: {fileID: 11400000, guid: 92f4a279f1aec7c4eac915e1357ffe09, type: 2}
+  drumrollStep: {fileID: 11400000, guid: cb4b0b3806c090e4a969f46d431f049a, type: 2}
+  climax: {fileID: 11400000, guid: e9bc823359d2d5d47b6e094b4628def9, type: 2}
+  points: {fileID: 11400000, guid: 15faa4f5c5b2f1b448366b4521560ce3, type: 2}
+  placeChange: {fileID: 11400000, guid: 10cd7d5992a6e5f4abd1b770123c1a2a, type: 2}
+--- !u!114 &2417533399228707111
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1148826458204522755}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e326b493104e5c14da1df5c3db628395, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Audio.Hooks::CQC.Game.Audio.Hooks.MenuAudio
+  move: {fileID: 11400000, guid: 8206188772668d84fa9fd1b986fba6fe, type: 2}
+  confirm: {fileID: 11400000, guid: a3846bbffa018ca4fb8a5eac998a0d50, type: 2}
+  back: {fileID: 11400000, guid: 0e66f688b4e4bdd43ae4cbe0404c59bc, type: 2}
+  quietAfterSceneLoad: 0.4
+--- !u!114 &6606306724277658681
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1148826458204522755}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98baf7b3daaa5744f86baab4602870b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Audio.Hooks::CQC.Game.Audio.Hooks.AmbienceAudio
+  bed: {fileID: 11400000, guid: 72d6c76c52485894a80739a735c6c413, type: 2}
+--- !u!114 &5341003571197105496
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1148826458204522755}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c093dfe2ef9a8448b72c42e282da8a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Audio.Hooks::CQC.Game.Audio.Hooks.MatchTimeAudio
+  tick: {fileID: 11400000, guid: 5aa7b858b91b3ba47883872f90a60f2f, type: 2}
+  lastTick: {fileID: 11400000, guid: 148eede86623a3747b6bc8a431c8cc3b, type: 2}
+  lastTickSeconds: 3
+--- !u!114 &1989837931407935705
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1148826458204522755}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4cda5112a43ecf14e9ec87e9972e1d22, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Audio.Hooks::CQC.Game.Audio.Hooks.ControlAudio
+  step: {fileID: 11400000, guid: 9e11241f31717f6479bf276557204b16, type: 2}
+  callsignCursor: {fileID: 11400000, guid: d51857d2ee2451c4cb91b0fb3ebb2392, type: 2}
+  callsignLetter: {fileID: 11400000, guid: 270795d2c6349d348a31277a621bdcd9, type: 2}
+--- !u!114 &7235027946293689128
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1148826458204522755}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bfe31022110499249b164d018fa78907, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Audio.Hooks::CQC.Game.Audio.Hooks.PlayerJoinAudio
+  joined: {fileID: 11400000, guid: 0e1eed85744bc0340a365ee54d1db699, type: 2}
+  readied: {fileID: 11400000, guid: 145d5d9a74d3eeb4bbaedeb80ecb7fca, type: 2}
+  unreadied: {fileID: 11400000, guid: d962c66145c815a48a7e151f7886439b, type: 2}

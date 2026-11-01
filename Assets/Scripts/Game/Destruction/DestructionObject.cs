@@ -118,6 +118,9 @@ namespace CQC.Game.Destruction
         /// </summary>
         public event Action<DestructionObject> Severed;
 
+        /// <summary>Damage was applied to the pixels (a chip, a cut). Fires often under sustained fire; listeners should throttle.</summary>
+        public event Action<DestructionObject> Chipped;
+
         /// <summary>Inspector-configurable sever callback.</summary>
         public UnityEvent OnSevered => onSevered;
 
@@ -269,6 +272,7 @@ namespace CQC.Game.Destruction
                 using (s_ColliderMarker.Auto())
                     ApplyColliderPaths();
 
+                Chipped?.Invoke(this);
                 if (wasSevered)
                     NotifySevered();
             }

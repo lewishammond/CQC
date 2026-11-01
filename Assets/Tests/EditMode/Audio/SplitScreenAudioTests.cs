@@ -135,6 +135,75 @@ namespace CQC.Game.Audio.Tests
         }
 
         [Test]
+        public void MixJob_PansBySoundPositionOnTheListenersScreen()
+        {
+            var listener = CreateListener(new float4(0f, 0f, 1f, 1f));
+            listener.HalfWidth = 20f;
+            var emitter = CreateEmitter(new float2(10f, 0f));
+            var direction = float2.zero;
+            var strongest = 0f;
+
+            SplitScreenAudioMixJob.Accumulate(listener, emitter, 1f, ref direction, ref strongest);
+            var gains = SplitScreenAudioMixJob.Resolve(direction, strongest);
+
+            // Halfway to the right edge of a 40-unit-wide view: right of centre, but not hard right.
+            Assert.That(gains.y, Is.GreaterThan(gains.x));
+            Assert.That(gains.x, Is.GreaterThan(0.3f));
+        }
+
+        [Test]
+        public void MixJob_NeverPansFullyIntoOneEar()
+        {
+            var listener = CreateListener(new float4(0f, 0f, 1f, 1f));
+            listener.HalfWidth = 10f;
+            var direction = float2.zero;
+            var strongest = 0f;
+
+            SplitScreenAudioMixJob.Accumulate(listener, CreateEmitter(new float2(-50f, 0f)), 1f, ref direction, ref strongest);
+            var gains = SplitScreenAudioMixJob.Resolve(direction, strongest);
+
+            Assert.That(gains.y, Is.GreaterThan(0.05f));
+            Assert.That(gains.x, Is.GreaterThan(gains.y));
+        }
+
+        [Test]
+        public void AudioFilter_MufflesQuietFarSoundsButNotNearOnes()
+        {
+            var gameObject = new GameObject("Muffle Test", typeof(AudioSource), typeof(SplitScreenAudioEmitter));
+            var emitter = gameObject.GetComponent<SplitScreenAudioEmitter>();
+            try
+            {
+                emitter.Configure(0f, 10f, null, 1f);
+                Assert.That(Energy(emitter, 1f), Is.EqualTo(1f).Within(0.0001f), "Near sound passes unfiltered.");
+                // An alternating (Nyquist) signal is pure treble: the low-pass should strip most of it when far.
+                Assert.That(Energy(emitter, 0.2f), Is.LessThan(0.25f), "Far sound loses its top end.");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(gameObject);
+            }
+        }
+
+        /// <summary>Plays a few buffers of mono treble at a steady gain, returns the last buffer's level relative to that gain.</summary>
+        private static float Energy(SplitScreenAudioEmitter emitter, float gain)
+        {
+            var samples = new float[256];
+            for (var pass = 0; pass < 4; pass++)
+            {
+                for (var i = 0; i < samples.Length; i++)
+                    samples[i] = (i & 1) == 0 ? 1f : -1f;
+                // Mono output uses the average of both gains; loudness (nearness) is their length.
+                emitter.SetTargetGains(new float2(gain, gain) / math.SQRT2);
+                emitter.ProcessAudioBuffer(samples, 1);
+            }
+
+            var peak = 0f;
+            for (var i = samples.Length / 2; i < samples.Length; i++)
+                peak = math.max(peak, math.abs(samples[i]));
+            return peak / (gain / math.SQRT2);
+        }
+
+        [Test]
         public void ProjectAudioSources_HaveSplitEmittersOrDocumentedExceptions()
         {
             var settings = UnityEditor.AssetDatabase.LoadAssetAtPath<SplitScreenAudioAuditSettings>(AuditSettingsPath);

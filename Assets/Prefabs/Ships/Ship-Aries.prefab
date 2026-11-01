@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 5355729831570889371}
   - component: {fileID: 953114821253320393}
   - component: {fileID: 2200585212817930207}
+  - component: {fileID: 339386522097675465}
   m_Layer: 0
   m_Name: ThrusterReverseLeft
   m_TagString: Untagged
@@ -254,6 +255,25 @@ MonoBehaviour:
   bounciness: 0.75
   collisionSkin: 0.001
   collisionWorldRefreshInterval: 0.5
+--- !u!114 &339386522097675465
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1256189337535003883}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4d338ed95fe65a41a8307945b2be5f5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Audio.Hooks::CQC.Game.Audio.Hooks.EngineAudio
+  engine: {fileID: 953114821253320393}
+  loop: {fileID: 11400000, guid: 17f8f0f6c6d9888489ba0f0d7763c2ab, type: 2}
+  silentBelow: 0.03
+  ignite: {fileID: 0}
+  cutOff: {fileID: 0}
+  thrustingAbove: 0.35
+  settleMargin: 0.1
 --- !u!1 &1959020019971513765
 GameObject:
   m_ObjectHideFlags: 0
@@ -265,6 +285,7 @@ GameObject:
   - component: {fileID: 2180723259174174061}
   - component: {fileID: 8501340754948429232}
   - component: {fileID: 6945769040535905296}
+  - component: {fileID: 8398569205872964059}
   m_Layer: 0
   m_Name: ThrusterNoseRight
   m_TagString: Untagged
@@ -508,6 +529,25 @@ MonoBehaviour:
   bounciness: 0.75
   collisionSkin: 0.001
   collisionWorldRefreshInterval: 0.5
+--- !u!114 &8398569205872964059
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1959020019971513765}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4d338ed95fe65a41a8307945b2be5f5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Audio.Hooks::CQC.Game.Audio.Hooks.EngineAudio
+  engine: {fileID: 8501340754948429232}
+  loop: {fileID: 11400000, guid: 17f8f0f6c6d9888489ba0f0d7763c2ab, type: 2}
+  silentBelow: 0.03
+  ignite: {fileID: 0}
+  cutOff: {fileID: 0}
+  thrustingAbove: 0.35
+  settleMargin: 0.1
 --- !u!1 &2737945790178878918
 GameObject:
   m_ObjectHideFlags: 0
@@ -571,6 +611,7 @@ GameObject:
   - component: {fileID: 1493366764964822863}
   - component: {fileID: 4748400428071425670}
   - component: {fileID: 8133210704126643294}
+  - component: {fileID: 4994810237270876110}
   m_Layer: 0
   m_Name: EngineFlameLeft
   m_TagString: Untagged
@@ -815,6 +856,25 @@ MonoBehaviour:
   bounciness: 0.75
   collisionSkin: 0.001
   collisionWorldRefreshInterval: 0.5
+--- !u!114 &4994810237270876110
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3321965817308144805}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4d338ed95fe65a41a8307945b2be5f5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Audio.Hooks::CQC.Game.Audio.Hooks.EngineAudio
+  engine: {fileID: 4748400428071425670}
+  loop: {fileID: 11400000, guid: d1608960abf9dca4d85a5b8737664d72, type: 2}
+  silentBelow: 0.03
+  ignite: {fileID: 0}
+  cutOff: {fileID: 0}
+  thrustingAbove: 0.35
+  settleMargin: 0.1
 --- !u!1 &3413099994066275037
 GameObject:
   m_ObjectHideFlags: 0
@@ -1331,6 +1391,7 @@ GameObject:
   - component: {fileID: 7060599228226248029}
   - component: {fileID: 1854665462506299731}
   - component: {fileID: 7380525158112666978}
+  - component: {fileID: 3880570474368551515}
   m_Layer: 0
   m_Name: ThrusterTailLeft
   m_TagString: Untagged
@@ -1574,6 +1635,25 @@ MonoBehaviour:
   bounciness: 0.75
   collisionSkin: 0.001
   collisionWorldRefreshInterval: 0.5
+--- !u!114 &3880570474368551515
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4789327801268038825}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4d338ed95fe65a41a8307945b2be5f5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Audio.Hooks::CQC.Game.Audio.Hooks.EngineAudio
+  engine: {fileID: 1854665462506299731}
+  loop: {fileID: 11400000, guid: 17f8f0f6c6d9888489ba0f0d7763c2ab, type: 2}
+  silentBelow: 0.03
+  ignite: {fileID: 0}
+  cutOff: {fileID: 0}
+  thrustingAbove: 0.35
+  settleMargin: 0.1
 --- !u!1 &5234308856999670995
 GameObject:
   m_ObjectHideFlags: 0
@@ -1631,6 +1711,7 @@ GameObject:
   - component: {fileID: 4388061831376149583}
   - component: {fileID: 8659707667427052881}
   - component: {fileID: 2266990930619850232}
+  - component: {fileID: 128819888761099349}
   m_Layer: 0
   m_Name: ThrusterNoseLeft
   m_TagString: Untagged
@@ -1874,6 +1955,25 @@ MonoBehaviour:
   bounciness: 0.75
   collisionSkin: 0.001
   collisionWorldRefreshInterval: 0.5
+--- !u!114 &128819888761099349
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6374531497094824371}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4d338ed95fe65a41a8307945b2be5f5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Audio.Hooks::CQC.Game.Audio.Hooks.EngineAudio
+  engine: {fileID: 8659707667427052881}
+  loop: {fileID: 11400000, guid: 17f8f0f6c6d9888489ba0f0d7763c2ab, type: 2}
+  silentBelow: 0.03
+  ignite: {fileID: 0}
+  cutOff: {fileID: 0}
+  thrustingAbove: 0.35
+  settleMargin: 0.1
 --- !u!1 &6862454961163492293
 GameObject:
   m_ObjectHideFlags: 0
@@ -1885,6 +1985,7 @@ GameObject:
   - component: {fileID: 7594218021549233266}
   - component: {fileID: 4358751100361415473}
   - component: {fileID: 8135530033049801564}
+  - component: {fileID: 8841262463789082229}
   m_Layer: 0
   m_Name: ThrusterReverseRight
   m_TagString: Untagged
@@ -2128,6 +2229,25 @@ MonoBehaviour:
   bounciness: 0.75
   collisionSkin: 0.001
   collisionWorldRefreshInterval: 0.5
+--- !u!114 &8841262463789082229
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6862454961163492293}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4d338ed95fe65a41a8307945b2be5f5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Audio.Hooks::CQC.Game.Audio.Hooks.EngineAudio
+  engine: {fileID: 4358751100361415473}
+  loop: {fileID: 11400000, guid: 17f8f0f6c6d9888489ba0f0d7763c2ab, type: 2}
+  silentBelow: 0.03
+  ignite: {fileID: 0}
+  cutOff: {fileID: 0}
+  thrustingAbove: 0.35
+  settleMargin: 0.1
 --- !u!1 &6966093904217209088
 GameObject:
   m_ObjectHideFlags: 0
@@ -2139,6 +2259,7 @@ GameObject:
   - component: {fileID: 8766505471221452965}
   - component: {fileID: 8200993479830373982}
   - component: {fileID: 4328511822382477518}
+  - component: {fileID: 5998303254564514770}
   m_Layer: 0
   m_Name: ThrusterTailRight
   m_TagString: Untagged
@@ -2382,6 +2503,25 @@ MonoBehaviour:
   bounciness: 0.75
   collisionSkin: 0.001
   collisionWorldRefreshInterval: 0.5
+--- !u!114 &5998303254564514770
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6966093904217209088}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4d338ed95fe65a41a8307945b2be5f5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Audio.Hooks::CQC.Game.Audio.Hooks.EngineAudio
+  engine: {fileID: 8200993479830373982}
+  loop: {fileID: 11400000, guid: 17f8f0f6c6d9888489ba0f0d7763c2ab, type: 2}
+  silentBelow: 0.03
+  ignite: {fileID: 0}
+  cutOff: {fileID: 0}
+  thrustingAbove: 0.35
+  settleMargin: 0.1
 --- !u!1 &8042623626853704580
 GameObject:
   m_ObjectHideFlags: 0
@@ -2559,6 +2699,9 @@ GameObject:
   - component: {fileID: 6760200620319899575}
   - component: {fileID: 8161164515260802591}
   - component: {fileID: 1361464628927397423}
+  - component: {fileID: 6628819214782365276}
+  - component: {fileID: 2634595003311746547}
+  - component: {fileID: 5064740224662448458}
   m_Layer: 0
   m_Name: Ship-Aries
   m_TagString: Untagged
@@ -2818,6 +2961,92 @@ MonoBehaviour:
   m_EditorClassIdentifier: CQC.Game.PowerUps::CQC.Game.PowerUps.PowerUpCallout
   powerUps: {fileID: 8161164515260802591}
   juice: {fileID: 11400000, guid: 2531d3acdc38450cb446852064015e50, type: 2}
+--- !u!114 &6628819214782365276
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810542678088090448}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8758d606eef415e44a627eabf5afa7c8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Audio.Hooks::CQC.Game.Audio.Hooks.ShipAudio
+  hullHit: {fileID: 11400000, guid: 38e197b2d74a08847877ad7fc894b0ac, type: 2}
+  hullHitCritical: {fileID: 11400000, guid: c0cb6ed1492436d4f8304caf70a4c4a2, type: 2}
+  shieldHit: {fileID: 11400000, guid: bcdc8e7e7cfe71049a92bd8148e85e71, type: 2}
+  shieldBroken: {fileID: 11400000, guid: d0af91cfcffa1bc4eb44d722766d8043, type: 2}
+  shieldBackOnline: {fileID: 11400000, guid: ec0eb84afa12e1347972770b881c72f5, type: 2}
+  collision: {fileID: 11400000, guid: e2503e2fa8bdf5a42b0582b11ae52022, type: 2}
+  quietestBumpSpeed: 1.5
+  loudestBumpSpeed: 12
+  lowHealthLoop: {fileID: 11400000, guid: 9c619f18c7f157548ba35f95418f0088, type: 2}
+  lowHealthBelow: 0.3
+  outOfBoundsLeft: {fileID: 11400000, guid: ec5abdd63e626e64fab3033a7d9a62f5, type: 2}
+  outOfBoundsTick: {fileID: 11400000, guid: 1ccb1de89d4b5ab4097f023ca11aaf4e, type: 2}
+  outOfBoundsFinalTick: {fileID: 11400000, guid: 916598ae720b8764d968334b9f8e0f76, type: 2}
+  finalTickSeconds: 3
+  outOfBoundsReturned: {fileID: 11400000, guid: 8e719f17072369a42968333fccf2825a, type: 2}
+  death: {fileID: 11400000, guid: 499b4c603a97eed488ad22f6a50664de, type: 2}
+  deathBurst: {fileID: 11400000, guid: b286fe2ed9e5c8747b57b43d13ec32a5, type: 2}
+  respawnWarning: {fileID: 11400000, guid: 51bd6ae50d6581643a77d25c00fbe8bb, type: 2}
+  respawnArrive: {fileID: 11400000, guid: fb836dd2e18dff1488e3d16fb2ff90ba, type: 2}
+--- !u!114 &2634595003311746547
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810542678088090448}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed5993fbdfeb01c4e8a7182de762d0f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Audio.Hooks::CQC.Game.Audio.Hooks.WeaponAudio
+  weapon: {fileID: 0}
+  shot: {fileID: 11400000, guid: 195afcaa3dbc44249882c3568a725d43, type: 2}
+  empty: {fileID: 11400000, guid: d1eb3e7021de4974f94a57b20e38e9d6, type: 2}
+  recharged: {fileID: 11400000, guid: 7bab302fc34d3e04faa15d95d3deb55e, type: 2}
+  hitDamageable: {fileID: 11400000, guid: 198f4f3eca5de6a4cb85e093715629af, type: 2}
+  hitOther: {fileID: 11400000, guid: e0be6e8e493eac244b2552d1681afec6, type: 2}
+  fizzle: {fileID: 0}
+--- !u!114 &5064740224662448458
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810542678088090448}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c23f7303b11950b41b9e5834cd1ffbaf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Audio.Hooks::CQC.Game.Audio.Hooks.PowerUpAudio
+  started: {fileID: 11400000, guid: 75bf306c91e25e447bd832f063fa4c94, type: 2}
+  refreshed: {fileID: 11400000, guid: a8d29629803146c4eacc4edb3193e2e1, type: 2}
+  ended: {fileID: 11400000, guid: 41d3c3261b8ae154c88f087bda06c85f, type: 2}
+  effects:
+  - effect: {fileID: 11400000, guid: 6500cd2454814d0a9e87c0eb41d3f293, type: 2}
+    started: {fileID: 0}
+    refreshed: {fileID: 0}
+    ended: {fileID: 0}
+    whileActive: {fileID: 0}
+  - effect: {fileID: 11400000, guid: 8268df37b1e544469921bf4c382c4e53, type: 2}
+    started: {fileID: 0}
+    refreshed: {fileID: 0}
+    ended: {fileID: 0}
+    whileActive: {fileID: 0}
+  - effect: {fileID: 11400000, guid: 66762c3f122e4ec3803f408b033b5e4a, type: 2}
+    started: {fileID: 0}
+    refreshed: {fileID: 0}
+    ended: {fileID: 0}
+    whileActive: {fileID: 0}
+  - effect: {fileID: 11400000, guid: 319937f67cc241f3ac4c7346ee166aa4, type: 2}
+    started: {fileID: 0}
+    refreshed: {fileID: 0}
+    ended: {fileID: 0}
+    whileActive: {fileID: 0}
 --- !u!1 &9084950357874191170
 GameObject:
   m_ObjectHideFlags: 0
@@ -2829,6 +3058,7 @@ GameObject:
   - component: {fileID: 8613109488870943093}
   - component: {fileID: 8658357433229828682}
   - component: {fileID: 7062297331299513973}
+  - component: {fileID: 7363356184035937529}
   m_Layer: 0
   m_Name: EngineFlameRight
   m_TagString: Untagged
@@ -3073,6 +3303,25 @@ MonoBehaviour:
   bounciness: 0.75
   collisionSkin: 0.001
   collisionWorldRefreshInterval: 0.5
+--- !u!114 &7363356184035937529
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9084950357874191170}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4d338ed95fe65a41a8307945b2be5f5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Audio.Hooks::CQC.Game.Audio.Hooks.EngineAudio
+  engine: {fileID: 8658357433229828682}
+  loop: {fileID: 11400000, guid: d1608960abf9dca4d85a5b8737664d72, type: 2}
+  silentBelow: 0.03
+  ignite: {fileID: 0}
+  cutOff: {fileID: 0}
+  thrustingAbove: 0.35
+  settleMargin: 0.1
 --- !u!1001 &5744962254112781933
 PrefabInstance:
   m_ObjectHideFlags: 0

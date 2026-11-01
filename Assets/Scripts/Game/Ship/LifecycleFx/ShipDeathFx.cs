@@ -33,7 +33,9 @@ namespace CQC.Game.Ship
         [SerializeField, Tooltip("Particle spawner for debris and embers. Empty = the shared one.")]
         private AssetReferenceGameObject debrisSpawnerPrefab;
         [SerializeField, Tooltip("Empty = the ship's own, added if it has none.")] private CinemachineImpulseSource impulse;
-        [SerializeField, Tooltip("Optional; plays the juice's clips.")] private AudioSource audioSource;
+
+        /// <summary>The final burst goes off, a moment after the ship dies. Argument: where.</summary>
+        public event Action<Vector2> Bursting;
 
         private Color[] m_HullColours;
         private Transform m_Visuals;
@@ -118,7 +120,6 @@ namespace CQC.Game.Ship
             GoCritical(j, burstAt);
             ChainExplosions(j, centre, burstAt);
             Kick(j.criticalImpulse);
-            Play(j.criticalClip);
 
             // The blasts belong to the wreck's spot, so a quick respawn ends the hull tweens but not these.
             DOVirtual.DelayedCall(burstAt, () => Burst(j, centre, fatalHit.Direction), ignoreTimeScale: false).SetId(m_Fx);
@@ -179,7 +180,7 @@ namespace CQC.Game.Ship
                 m_Wreck.Burst(hull[0].transform, push, j);
             Aftermath(j, centre);
             Kick(j.burstImpulse);
-            Play(j.burstClip);
+            Bursting?.Invoke(centre);
         }
 
         // Blasts keep popping on the tumbling chunks and embers linger, so the kill reads after the flash.
@@ -263,12 +264,6 @@ namespace CQC.Game.Ship
         {
             if (impulse != null && force > 0f)
                 impulse.GenerateImpulseWithVelocity(Random.insideUnitCircle.normalized * force);
-        }
-
-        private void Play(AudioClip clip)
-        {
-            if (audioSource != null && clip != null)
-                audioSource.PlayOneShot(clip);
         }
 
         private void SetHullColour(Color colour)

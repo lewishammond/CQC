@@ -16,6 +16,9 @@ namespace CQC.Game.Audio.Hooks
         [Tooltip("The constant engine sound. Its curves turn throttle into loudness and pitch.")]
         [SerializeField] private SoundCue loop;
 
+        [Tooltip("Throttle at or below this makes no sound at all.")]
+        [SerializeField, Range(0f, 0.5f)] private float silentBelow = 0.03f;
+
         [Tooltip("Optional burst when the engine kicks from idle to thrusting.")]
         [SerializeField] private SoundCue ignite;
         [Tooltip("Optional sigh when thrust is cut.")]
@@ -58,22 +61,31 @@ namespace CQC.Game.Audio.Hooks
 
             if (loop != null)
             {
-                if (!m_Loop.IsPlaying)
-                    m_Loop = Sound.Player.StartLoop(loop, engine.transform, throttle);
-                m_Loop.SetInput(throttle);
+                // Silent (and no voice used) while the engine idles.
+                if (throttle > silentBelow)
+                {
+                    if (!m_Loop.IsPlaying)
+                        m_Loop = Sound.Player.StartLoop(loop, engine.transform, this, 0f);
+                    m_Loop.SetInput(throttle);
+                }
+                else if (m_Loop.IsPlaying)
+                {
+                    m_Loop.Stop(0.25f);
+                    m_Loop = default;
+                }
             }
 
             if (!m_Thrusting && throttle > thrustingAbove)
             {
                 m_Thrusting = true;
                 if (ignite != null)
-                    Sound.Player.Play(ignite, engine.transform);
+                    Sound.Player.Play(ignite, engine.transform, this);
             }
             else if (m_Thrusting && throttle < thrustingAbove - settleMargin)
             {
                 m_Thrusting = false;
                 if (cutOff != null)
-                    Sound.Player.Play(cutOff, engine.transform);
+                    Sound.Player.Play(cutOff, engine.transform, this);
             }
         }
     }

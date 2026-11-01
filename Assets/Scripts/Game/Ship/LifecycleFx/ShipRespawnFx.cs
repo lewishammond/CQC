@@ -29,7 +29,6 @@ namespace CQC.Game.Ship
         [SerializeField, Tooltip("Particle spawner for the inrushing sparks. Empty = the shared one.")]
         private AssetReferenceGameObject sparkSpawnerPrefab;
         [SerializeField, Tooltip("Empty = the ship's own, added if it has none.")] private CinemachineImpulseSource impulse;
-        [SerializeField, Tooltip("Optional; plays the juice's clip.")] private AudioSource audioSource;
 
         private Color[] m_HullColours;
         private SpriteRenderer m_Ghost;
@@ -200,8 +199,6 @@ namespace CQC.Game.Ship
             m_Fx.Light(point, colour, j.warpLightIntensity, j.warpLightRadius, 0.02f, j.warpLightTime, 0f);
             if (impulse != null && j.warpImpulse > 0f)
                 impulse.GenerateImpulseWithVelocity(Random.insideUnitCircle.normalized * j.warpImpulse);
-            if (audioSource != null && j.warpClip != null)
-                audioSource.PlayOneShot(j.warpClip);
 
             Blink(j, lifecycle.Health != null ? lifecycle.Health.InvulnerableFor : 0f);
         }

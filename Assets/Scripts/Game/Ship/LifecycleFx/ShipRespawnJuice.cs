@@ -32,7 +32,6 @@ namespace CQC.Game.Ship
         [Min(0f)] public float warpLightRadius = 4f;
         [Min(0.01f)] public float warpLightTime = 0.5f;
         [Min(0f)] public float warpImpulse = 0.1f;
-        public AudioClip warpClip;
 
         [Header("Spawn protection")]
         [Min(1f), Tooltip("Hull blinks per second while the ship can't be hurt.")] public float blinkRate = 10f;

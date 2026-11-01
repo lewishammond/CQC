@@ -16,6 +16,16 @@ using UnityEngine.Localization;
 
 namespace CQC.Game.UI.MatchResults
 {
+    /// <summary>The moments of the results reveal that listeners can react to.</summary>
+    public enum MatchResultsBeat
+    {
+        Row,
+        DrumrollStep,
+        Climax,
+        Points,
+        PlaceChange,
+    }
+
     /// <summary>
     /// Plays the full-screen results after a match, on one beat grid: the match scores (last place first, a drumroll
     /// through the contenders, then the winner), the match's award cards, then, in a playlist, the running standings (points land, rows overtake each other, the leader
@@ -35,13 +45,8 @@ namespace CQC.Game.UI.MatchResults
         [SerializeField, Tooltip("The prompt in the bottom bar. [input] becomes the button's glyphs.")]
         private LocalizedString skipPromptText = new();
 
-        [Header("Audio")]
-        [SerializeField] private AudioSource audioSource;
-        [SerializeField] private AudioClip rowClip;
-        [SerializeField, Tooltip("Each drumroll step.")] private AudioClip drumrollClip;
-        [SerializeField] private AudioClip climaxClip;
-        [SerializeField] private AudioClip pointsClip;
-        [SerializeField] private AudioClip placeChangeClip;
+        /// <summary>A beat of the results reveal landed, for feedback listeners (sound, haptics).</summary>
+        public event Action<MatchResultsBeat> Beat;
 
         [Header("Events")]
         [SerializeField] private UnityEvent rowShown = new();
@@ -264,7 +269,7 @@ namespace CQC.Game.UI.MatchResults
             seq.Insert(0f, row.Enter());
             seq.Insert(0f, row.SettleBadge(j.rowSettleScale));
             seq.Insert(j.partIn * 0.5f, row.Count());
-            Play(rowClip);
+            Beat?.Invoke(MatchResultsBeat.Row);
             rowShown.Invoke();
         }
 
@@ -292,7 +297,7 @@ namespace CQC.Game.UI.MatchResults
                 var edge = award is ITeamMvpAward mvp ? mvp.TeamColor : award.Pilot.Color;
                 card.Bind(award.Title, award.Pilot.Name.ToUpperForLocale(), award.Detail, award.Pilot.Color, edge, award.Pilot.Ship);
                 card.Enter();
-                Play(rowClip);
+                Beat?.Invoke(MatchResultsBeat.Row);
                 next += quarter * j.awardStaggerQuarters;
             }
             return MatchIntroTiming.OnGrid(next + j.partIn + j.awardsHoldBeats * j.beat, j.beat);
@@ -353,7 +358,7 @@ namespace CQC.Game.UI.MatchResults
                     row.ShowChip(ScoreText.Points(points));
                 row.RevealLastPip();
                 row.Count();
-                Play(pointsClip);
+                Beat?.Invoke(MatchResultsBeat.Points);
                 next += quarter * j.pointsStaggerQuarters;
             }
             next = MatchIntroTiming.OnGrid(next + j.countUp, j.beat);
@@ -371,7 +376,7 @@ namespace CQC.Game.UI.MatchResults
                 m_RowByPrevious[i].MoveTo(m_Overlay.SlotY(now), climbed);
             }
             if (anyMoved)
-                Play(placeChangeClip);
+                Beat?.Invoke(MatchResultsBeat.PlaceChange);
             next = MatchIntroTiming.OnGrid(next + (anyMoved ? j.reorder : 0f), j.beat);
 
             // Top place first: each row that moved rolls its badge and shows the places it gained or lost.
@@ -454,7 +459,7 @@ namespace CQC.Game.UI.MatchResults
 
             await WaitUntilAsync(next, token);
             float length = m_Overlay.PlayChampions(m_Champions, report.ChampionHighlights);
-            Play(climaxClip);
+            Beat?.Invoke(MatchResultsBeat.Climax);
             climax.Invoke();
             if (j.arenaReacts)
                 length = Mathf.Max(length, PowerOnArena());
@@ -489,7 +494,7 @@ namespace CQC.Game.UI.MatchResults
 
             await WaitUntilAsync(next, token);
             float length = m_Overlay.PlayNextMatch(preview, report.LaterMatches, standings.MatchesPlayed + 2);
-            Play(rowClip);
+            Beat?.Invoke(MatchResultsBeat.Row);
 
             // The rest of the playlist follows on its own beat, once the next match's names have landed.
             next = MatchIntroTiming.OnGrid(next + length, j.beat);
@@ -525,7 +530,7 @@ namespace CQC.Game.UI.MatchResults
                     await WaitUntilAsync(next, token);
                     var (name, color) = m_Contenders[(first + k) % count];
                     m_Overlay.DrumrollTick(name, color, landed: k == ticks - 1);
-                    Play(drumrollClip);
+                    Beat?.Invoke(MatchResultsBeat.DrumrollStep);
                     next += quarter * (k >= ticks - j.drumrollSlowTicks ? j.drumrollSlowQuarters : 1);
                 }
             }
@@ -537,14 +542,14 @@ namespace CQC.Game.UI.MatchResults
             float length = m_Overlay.PlayBanner(text, color, isClimax);
             if (isClimax)
             {
-                Play(climaxClip);
+                Beat?.Invoke(MatchResultsBeat.Climax);
                 climax.Invoke();
                 if (m_Juice.arenaReacts)
                     length = Mathf.Max(length, PowerOnArena());
             }
             else
             {
-                Play(rowClip);
+                Beat?.Invoke(MatchResultsBeat.Row);
             }
             return length;
         }
@@ -668,12 +673,6 @@ namespace CQC.Game.UI.MatchResults
         {
             while (Elapsed < clockTime)
                 await Awaitable.NextFrameAsync(cancellationToken);
-        }
-
-        private void Play(AudioClip clip)
-        {
-            if (clip != null && audioSource != null)
-                audioSource.PlayOneShot(clip);
         }
 
         private void OnDestroy()

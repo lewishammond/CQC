@@ -6,17 +6,55 @@ namespace CQC.Game.Audio
 {
     /// <summary>
     /// Plays <see cref="SoundCue"/>s through a fixed pool of split-screen emitter voices.
-    /// Place one next to the <see cref="SplitScreenAudioSystem"/>. Hooks reach it through
-    /// <see cref="Sound.Player"/>.
+    /// Created by <see cref="AudioBootstrap"/>. Hooks reach it through <see cref="Sound.Player"/>.
     /// </summary>
+    [AutoStaticsCleanup]
     [DisallowMultipleComponent]
-    public sealed class SoundPlayer : MonoBehaviour, ISoundPlayer
+    public sealed partial class SoundPlayer : MonoBehaviour, ISoundPlayer
     {
+        /// <summary>One entry in the recent-plays history shown by the Sound Monitor.</summary>
+        public struct PlayRecord
+        {
+            public SoundCue Cue;
+            public Object PlayedBy;
+            public float Time;
+            public Vector2 Position;
+            public bool Dropped;
+        }
+
+        public const int HistoryLength = 128;
+
+        /// <summary>How long a copy cut by its cue's cap takes to fade out. Long enough not to click, short enough to read as a cut.</summary>
+        private const float CutFadeSeconds = 0.04f;
+
         [Tooltip("Total sounds that can play at once across every screen.")]
         [SerializeField, Range(8, 128)] private int voiceCount = 48;
 
         private SoundVoice[] m_Voices;
         private readonly Dictionary<SoundCue, float> m_LastPlayed = new();
+        private readonly PlayRecord[] m_History = new PlayRecord[HistoryLength];
+        private int m_HistoryNext;
+        private int m_HistoryCount;
+        private readonly HashSet<SoundCue> m_Muted = new();
+        private SoundCue m_Solo;
+
+        public static SoundPlayer Current { get; private set; }
+
+        /// <summary>Every pooled voice; check <see cref="SoundVoice.IsPlaying"/>.</summary>
+        public IReadOnlyList<SoundVoice> Voices => m_Voices;
+        public int HistoryCount => m_HistoryCount;
+
+        /// <summary>Most recent first.</summary>
+        public PlayRecord GetHistory(int newestIndex) =>
+            m_History[(m_HistoryNext - 1 - newestIndex + HistoryLength * 2) % HistoryLength];
+
+        public void ClearHistory() => m_HistoryCount = m_HistoryNext = 0;
+
+        /// <summary>Debug: silence a cue (or everything except the solo cue) to find what you're hearing.</summary>
+        public bool IsMuted(SoundCue cue) => m_Muted.Contains(cue) || (m_Solo != null && m_Solo != cue);
+        public bool IsMutedByUser(SoundCue cue) => m_Muted.Contains(cue);
+        public void SetMuted(SoundCue cue, bool muted) { if (muted) m_Muted.Add(cue); else m_Muted.Remove(cue); }
+        public SoundCue Solo { get => m_Solo; set => m_Solo = value; }
 
         private void Awake()
         {
@@ -31,10 +69,16 @@ namespace CQC.Game.Audio
             }
         }
 
-        private void OnEnable() => Sound.Register(this);
+        private void OnEnable()
+        {
+            Current = this;
+            Sound.Register(this);
+        }
 
         private void OnDisable()
         {
+            if (Current == this)
+                Current = null;
             Sound.Unregister(this);
             if (m_Voices == null)
                 return;
@@ -46,33 +90,37 @@ namespace CQC.Game.Audio
         {
             var deltaTime = Time.unscaledDeltaTime;
             foreach (var voice in m_Voices)
+            {
                 voice.Tick(deltaTime);
+                if (voice.IsBusy)
+                    voice.SetMutedForDebug(IsMuted(voice.Cue));
+            }
         }
 
-        public void Play(SoundCue cue, Vector2 position, float loudnessScale = 1f, float pitchScale = 1f)
+        public void Play(SoundCue cue, Vector2 position, Object source, float loudnessScale = 1f, float pitchScale = 1f)
         {
-            var voice = Claim(cue);
+            var voice = Claim(cue, source, position);
             if (voice != null)
-                voice.Begin(cue, position, null, false, cue.PickLoudness(loudnessScale), cue.PickPitch(pitchScale), 0f);
+                voice.Begin(cue, position, null, source, false, cue.PickLoudness(loudnessScale), cue.PickPitch(pitchScale), 0f);
         }
 
-        public void Play(SoundCue cue, Transform follow, float loudnessScale = 1f, float pitchScale = 1f)
+        public void Play(SoundCue cue, Transform follow, Object source, float loudnessScale = 1f, float pitchScale = 1f)
         {
             if (follow == null)
                 return;
-            var voice = Claim(cue);
+            var voice = Claim(cue, source, follow.position);
             if (voice != null)
-                voice.Begin(cue, follow.position, follow, false, cue.PickLoudness(loudnessScale), cue.PickPitch(pitchScale), 0f);
+                voice.Begin(cue, follow.position, follow, source, false, cue.PickLoudness(loudnessScale), cue.PickPitch(pitchScale), 0f);
         }
 
-        public SoundLoop StartLoop(SoundCue cue, Transform follow, float input01 = 0f)
+        public SoundLoop StartLoop(SoundCue cue, Transform follow, Object source, float input01 = 0f)
         {
             if (follow == null)
                 return default;
-            var voice = Claim(cue, ignoreGap: true);
+            var voice = Claim(cue, source, follow.position, ignoreGap: true);
             if (voice == null)
                 return default;
-            var generation = voice.Begin(cue, follow.position, follow, true, 0f, 0f, input01);
+            var generation = voice.Begin(cue, follow.position, follow, source, true, 0f, 0f, input01);
             return new SoundLoop(voice, generation);
         }
 
@@ -81,22 +129,33 @@ namespace CQC.Game.Audio
         /// gap, cut its oldest copy when at its cap, take a free voice, else steal the least
         /// important (oldest on ties) voice that is not more important than this cue.
         /// </summary>
-        private SoundVoice Claim(SoundCue cue, bool ignoreGap = false)
+        private SoundVoice Claim(SoundCue cue, Object source, Vector2 position, bool ignoreGap = false)
         {
-            if (cue == null || !cue.HasClips || m_Voices == null)
+            if (cue == null || m_Voices == null)
                 return null;
 
             var now = Time.unscaledTime;
-            if (!ignoreGap && cue.MinGap > 0f && m_LastPlayed.TryGetValue(cue, out var last) && now - last < cue.MinGap)
+            if (!cue.HasClips || (!ignoreGap && cue.MinGap > 0f && m_LastPlayed.TryGetValue(cue, out var last) && now - last < cue.MinGap))
+            {
+                Record(cue, source, position, now, dropped: true);
                 return null;
+            }
 
-            SoundVoice free = null, oldestSame = null, weakest = null;
+            SoundVoice free = null, fading = null, oldestSame = null, weakest = null;
             var sameCount = 0;
             foreach (var voice in m_Voices)
             {
                 if (!voice.IsBusy)
                 {
                     free ??= voice;
+                    continue;
+                }
+
+                // Already being cut: nearly silent, so it is the cheapest voice to reuse.
+                if (voice.IsFading)
+                {
+                    if (fading == null || voice.StartedAt < fading.StartedAt)
+                        fading = voice;
                     continue;
                 }
 
@@ -112,18 +171,37 @@ namespace CQC.Game.Audio
                     weakest = voice;
             }
 
+            // Stopping a voice mid-waveform clicks, so a copy over the cap fades out on its own voice
+            // while the new one starts elsewhere. Only reuse it outright when nothing else is spare.
             SoundVoice chosen;
             if (sameCount >= cue.MaxAtOnce)
-                chosen = oldestSame;
+            {
+                var spare = free ?? fading;
+                if (spare != null)
+                    oldestSame.FadeOut(CutFadeSeconds);
+                chosen = spare ?? oldestSame;
+            }
             else if (free != null)
                 chosen = free;
+            else if (fading != null)
+                chosen = fading;
             else if (weakest != null && weakest.Importance <= cue.Importance)
                 chosen = weakest;
             else
-                return null;
+                chosen = null;
 
-            m_LastPlayed[cue] = now;
+            Record(cue, source, position, now, dropped: chosen == null);
+            if (chosen != null)
+                m_LastPlayed[cue] = now;
             return chosen;
+        }
+
+        private void Record(SoundCue cue, Object source, Vector2 position, float time, bool dropped)
+        {
+            m_History[m_HistoryNext] = new PlayRecord { Cue = cue, PlayedBy = source, Time = time, Position = position, Dropped = dropped };
+            m_HistoryNext = (m_HistoryNext + 1) % HistoryLength;
+            if (m_HistoryCount < HistoryLength)
+                m_HistoryCount++;
         }
     }
 
@@ -147,8 +225,8 @@ namespace CQC.Game.Audio
     internal sealed class NullSoundPlayer : ISoundPlayer
     {
         [NoAutoStaticsCleanup] internal static readonly NullSoundPlayer Instance = new();
-        public void Play(SoundCue cue, Vector2 position, float loudnessScale = 1f, float pitchScale = 1f) { }
-        public void Play(SoundCue cue, Transform follow, float loudnessScale = 1f, float pitchScale = 1f) { }
-        public SoundLoop StartLoop(SoundCue cue, Transform follow, float input01 = 0f) => default;
+        public void Play(SoundCue cue, Vector2 position, Object source, float loudnessScale = 1f, float pitchScale = 1f) { }
+        public void Play(SoundCue cue, Transform follow, Object source, float loudnessScale = 1f, float pitchScale = 1f) { }
+        public SoundLoop StartLoop(SoundCue cue, Transform follow, Object source, float input01 = 0f) => default;
     }
 }
