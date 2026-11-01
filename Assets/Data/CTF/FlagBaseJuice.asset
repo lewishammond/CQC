@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd3d31af49290b943992ad968e14ce3a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Props.CTF.Presentation::CQC.Game.Props.CTF.Presentation.FlagBaseJuice
+  rimThickness: 0.035
+  rimAlpha: 0.9
+  rimColour: 17
+  ringThickness: 0.02
+  ringDashes: 16
+  ringDashGap: 0.5
+  ringGlow: 1.2
+  ringSpin: 0.02
+  ringBreath: 0.2
+  ringBreathTime: 2.4
+  innerRadius: 0.9
+  innerThickness: 0.006
+  innerAlpha: 0.35
+  fillEdgeAlpha: 0.55
+  fillCentreAlpha: 0.3
+  fillShade: 0.25
+  rippleInterval: 1.4
+  rippleDuration: 1.2
+  rippleEnd: 0.3
+  rippleThickness: 0.008
+  rippleAlpha: 0.2
+  awayDim: 0.3
+  awaySpin: 0
+  awayFadeTime: 0.3
+  countdownRadius: 1.6
+  countdownThickness: 0.16
+  countdownGlow: 1.4
+  countdownTrackAlpha: 0.2
+  countdownWarnFrom: 0.75
+  countdownWarnFlashRate: 5
+  shockDuration: 0.6
+  shockGap: 0.12
+  shockStartRadius: 0.15
+  shockEndRadius: 1.35
+  shockThickness: 0.05
+  shockGlow: 1.2
+  scoredFlash: 0.8
+  scoredWashAlpha: 0.25
+  scoredFlashTime: 0.8

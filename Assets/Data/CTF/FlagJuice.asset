@@ -36,6 +36,12 @@ MonoBehaviour:
   pingEndRadius: 3
   pingThickness: 0.08
   pingGlow: 0.9
+  timerRadius: 1.3
+  timerThickness: 0.1
+  timerGlow: 0.9
+  timerTrackAlpha: 0.15
+  timerWarnFrom: 0.75
+  timerWarnFlashRate: 6
   carriedSize: 0.7
   carriedGlow: 2.4
   carriedFrameAlpha: 0.7
@@ -97,6 +103,26 @@ MonoBehaviour:
     burstRing: 0
     switchOn: 0
     stand: 2
+  respawned:
+    duration: 0.5
+    glitch: 0.6
+    glitchTime: 0.3
+    flash: 1
+    sizeBounce: 2
+    burstRing: 1
+    switchOn: 1
+    stand: 1
+  captureZipToCentre: 0.3
+  captureKeepClear: 3.4
+  captureZipTime: 0.22
+  captureSize: 1.4
+  captureSizeBounce: 2.5
+  captureGlow: 4
+  captureTakesScorerColour: 0
+  captureHoldTime: 0.3
+  captureBeamOutTime: 0.3
+  captureBeamOutGlitch: 0.8
+  captureBurstScale: 0
   burstDuration: 0.45
   burstStartRadius: 0.6
   burstEndRadius: 2.8

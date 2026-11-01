@@ -4,7 +4,8 @@
     "references": [
         "CQC.Game.Palette",
         "DOTween.Modules",
-        "ShapesRuntime"
+        "ShapesRuntime",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

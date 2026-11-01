@@ -311,6 +311,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6f6cdb66e5ee46839a2dd3039e7ae44d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.Props.CTF::CQC.Game.Props.CTF.FlagState
+  defendingTeam: 0
   flagTrigger: {fileID: 7100000000000000001}
   flagAttachment: {fileID: 5893565721326189042}
   flagView: {fileID: 2454315934015038174}

@@ -72,6 +72,9 @@ namespace CQC.Game.Props.CTF.Presentation
         private float m_PingClock;
         private float m_StandAngle;
         private bool m_Started;
+        private float m_CaptureGlow;
+        private Color m_CaptureScorer;
+        private Vector3 m_VisualsHome;
 
         /// <summary>The look the flag is showing.</summary>
         public FlagVisualState State => state;
@@ -89,6 +92,7 @@ namespace CQC.Game.Props.CTF.Presentation
             resetTimer.enabled = false;
             resetTimerTrack.enabled = false;
             ping.enabled = false;
+            m_VisualsHome = visuals.localPosition;
             ApplyTeamColour();
         }
 
@@ -127,14 +131,65 @@ namespace CQC.Game.Props.CTF.Presentation
         public event System.Action CaptureFinished;
 
         /// <summary>
-        /// Plays the capture: the flag flies into <paramref name="baseCentre"/> (world space), slams onto the scoring
-        /// base in <paramref name="scorerColour"/> and beams out. Ends hidden in <see cref="FlagVisualState.Respawning"/>
+        /// Plays the capture: the flag locks in just inside the scoring base round <paramref name="baseCentre"/> (world
+        /// space, kept clear of that team's own flag), flashes with a burst in <paramref name="scorerColour"/> and beams
+        /// out. Ends hidden in <see cref="FlagVisualState.Respawning"/>
         /// and raises <see cref="CaptureFinished"/>. Gameplay must stop moving the flag while this plays.
         /// </summary>
         public void PlayCapture(Vector2 baseCentre, Superficial35Swatch scorerColour) {
-            // Placeholder until the capture animation is built: hide straight away.
-            SetState(FlagVisualState.Respawning, instant: true);
+            m_Change?.Kill();
+            m_CaptureGlow = GlowOf(m_Shown);
+            state = m_Shown = FlagVisualState.Captured;
+            m_BlipStart = -1f;
+            m_CaptureScorer = Superficial35PaletteUtility.Get(scorerColour);
+
+            // Locks in where it crossed into the base, pulled in a little, but kept clear of that team's own flag.
+            Vector3 from = visuals.position;
+            Vector2 offset = (Vector2)from - baseCentre;
+            float distance = offset.magnitude;
+            Vector2 direction = distance > 0.001f ? offset / distance : Vector2.down;
+            Vector2 land = baseCentre + direction * Mathf.Max(juice.captureKeepClear, distance * (1f - juice.captureZipToCentre));
+            var to = new Vector3(land.x, land.y, from.z);
+            float zip = juice.captureZipTime;
+            m_Change = DOTween.Sequence().SetLink(gameObject)
+                .Append(visuals.DOMove(to, zip).SetEase(Ease.OutCubic))
+                .Join(DOTween.To(() => m_Size, v => m_Size = v, juice.captureSize, zip).SetEase(Ease.OutBack, juice.captureSizeBounce))
+                .Join(DOTween.To(() => m_StandFade, v => m_StandFade = v, 0f, zip))
+                .AppendCallback(LandCapture)
+                .Append(DOTween.To(() => m_Flash, v => m_Flash = v, 0f, juice.captureHoldTime).SetEase(Ease.OutCubic))
+                .Join(DOTween.To(() => m_Glitch, v => m_Glitch = v, 0f, juice.captureHoldTime))
+                .Append(DOTween.To(() => m_PowerOn, v => m_PowerOn = v, 0f, juice.captureBeamOutTime).SetEase(Ease.InCubic))
+                .Join(DOTween.To(() => m_Glitch, v => m_Glitch = v, juice.captureBeamOutGlitch, juice.captureBeamOutTime))
+                .OnComplete(FinishCapture);
+        }
+
+        // The flag hits the middle of the scoring base: flash, colour flip, big burst.
+        private void LandCapture() {
+            m_Flash = 1f;
+            m_Glitch = 0.4f;
+            m_CaptureGlow = juice.captureGlow;
+            if (juice.captureTakesScorerColour)
+                m_Tint = m_CaptureScorer;
+            if (juice.captureBurstScale > 0f)
+                PlayBurst(m_CaptureScorer, juice.captureBurstScale);
+        }
+
+        private void FinishCapture() {
+            m_Change = null;
+            HideForRespawn();
             CaptureFinished?.Invoke();
+        }
+
+        private void HideForRespawn() {
+            state = m_Shown = FlagVisualState.Respawning;
+            visuals.localPosition = m_VisualsHome;
+            m_Size = juice.dockedSize;
+            m_PowerOn = 0f;
+            m_Glitch = 0f;
+            m_Flash = 0f;
+            m_StandFade = 0f;
+            m_StandReach = 1f;
+            m_Tint = Superficial35PaletteUtility.Get(teamColour);
         }
 
         /// <summary>Brings a hidden (Respawning) flag back on its stand with the power-on juice.</summary>
@@ -183,6 +238,13 @@ namespace CQC.Game.Props.CTF.Presentation
             m_NextBlip = Time.time + BlipInterval(newState);
             m_PingClock = 0f;
 
+            if (newState == FlagVisualState.Respawning) {
+                HideForRespawn();
+                return;
+            }
+            visuals.localPosition = m_VisualsHome;
+            m_Tint = Superficial35PaletteUtility.Get(teamColour);
+
             float size = SizeOf(newState);
             bool docked = newState == FlagVisualState.Docked;
             if (instant) {
@@ -197,6 +259,9 @@ namespace CQC.Game.Props.CTF.Presentation
 
             FlagChangeJuice change = juice.For(previous, newState);
             float d = change.duration;
+            // Coming back from hidden: grow from small so the bounce reads.
+            if (previous is FlagVisualState.Respawning or FlagVisualState.Captured)
+                m_Size = size * 0.4f;
             m_Glitch = change.glitch;
             m_Flash = change.flash;
             m_Change = DOTween.Sequence().SetLink(gameObject)
@@ -227,17 +292,17 @@ namespace CQC.Game.Props.CTF.Presentation
             }
 
             if (change.burstRing)
-                PlayBurst();
+                PlayBurst(m_Tint, 1f);
         }
 
-        private void PlayBurst() {
+        private void PlayBurst(Color tint, float scale) {
             m_BurstTween?.Kill();
             burst.enabled = true;
-            burst.Radius = juice.burstStartRadius;
-            burst.Thickness = juice.burstThickness;
-            burst.Color = Emissive(m_Tint, juice.burstGlow, 1f);
+            burst.Radius = juice.burstStartRadius * scale;
+            burst.Thickness = juice.burstThickness * scale;
+            burst.Color = Emissive(tint, juice.burstGlow, 1f);
             m_BurstTween = DOTween.Sequence().SetLink(gameObject)
-                .Join(DOTween.To(() => burst.Radius, v => burst.Radius = v, juice.burstEndRadius, juice.burstDuration).SetEase(Ease.OutCubic))
+                .Join(DOTween.To(() => burst.Radius, v => burst.Radius = v, juice.burstEndRadius * scale, juice.burstDuration).SetEase(Ease.OutCubic))
                 .Join(DOTween.To(() => burst.Thickness, v => burst.Thickness = v, 0f, juice.burstDuration).SetEase(Ease.InQuad))
                 .OnComplete(HideBurst);
         }
@@ -359,7 +424,8 @@ namespace CQC.Game.Props.CTF.Presentation
         }
 
         private void UpdateHologram(float time) {
-            float glow = GlowOf(m_Shown);
+            hologram.enabled = m_Shown != FlagVisualState.Respawning;
+            float glow = m_Shown == FlagVisualState.Captured ? m_CaptureGlow : GlowOf(m_Shown);
             if (m_Shown == FlagVisualState.Dropped) {
                 float blink = 0.5f * (1f + Mathf.Sin(time * 2f * Mathf.PI / Mathf.Max(0.05f, juice.droppedBlinkTime)));
                 glow *= 1f - juice.droppedBlink * blink;

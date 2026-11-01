@@ -110,6 +110,36 @@ namespace CQC.Game.Props.CTF.Presentation
             stand = FlagChangeJuice.StandMotion.BlowOut,
         };
 
+        [Tooltip("Respawning -> Docked: the flag spawns back on its stand after the countdown (match start or after a capture).")]
+        public FlagChangeJuice respawned = new() {
+            duration = 0.5f, glitch = 0.6f, glitchTime = 0.3f, flash = 1f, sizeBounce = 2f, burstRing = true,
+            switchOn = true, stand = FlagChangeJuice.StandMotion.SlamIn,
+        };
+
+        [Header("Captured (brought into the scoring base)")]
+        [Range(0f, 1f), Tooltip("How far the flag is pulled towards the middle of the scoring base as it locks (0 = stays where it is).")]
+        public float captureZipToCentre = 0.3f;
+        [Tooltip("The flag never lands closer than this to the middle of the scoring base, in metres, so it doesn't sit on top of that team's own flag.")]
+        public float captureKeepClear = 3.4f;
+        [Tooltip("Seconds the flag takes to lock into place.")]
+        [Min(0.01f)] public float captureZipTime = 0.22f;
+        [Tooltip("Hologram size when it locks in (1 = the prefab's size).")]
+        public float captureSize = 1.4f;
+        [Range(0f, 4f), Tooltip("How much it overshoots that size when it lands.")]
+        public float captureSizeBounce = 2.5f;
+        [Tooltip("Hologram brightness when it lands (HDR multiplier).")]
+        public float captureGlow = 4f;
+        [Tooltip("The flag turns the scoring team's colour as it lands. Off keeps it in its own colour so it reads as the enemy flag being taken in.")]
+        public bool captureTakesScorerColour = false;
+        [Tooltip("Seconds it sits on the scoring base, glowing, before it beams out.")]
+        [Min(0f)] public float captureHoldTime = 0.3f;
+        [Tooltip("Seconds the beam-out takes (the hologram collapses to a line and a dot, like an old TV switching off).")]
+        [Min(0.01f)] public float captureBeamOutTime = 0.3f;
+        [Range(0f, 1f), Tooltip("How hard it glitches as it beams out.")]
+        public float captureBeamOutGlitch = 0.8f;
+        [Tooltip("Size of the burst ring fired from the flag as it locks in, relative to the normal burst ring. 0 = none (the base fires its own shockwaves).")]
+        public float captureBurstScale = 0f;
+
         [Header("Burst ring and stand rings")]
         [Tooltip("How long the burst ring takes to fade out, in seconds.")]
         public float burstDuration = 0.45f;
@@ -127,6 +157,8 @@ namespace CQC.Game.Props.CTF.Presentation
             (FlagVisualState.Carried, FlagVisualState.Dropped) => dropped,
             (FlagVisualState.Carried, FlagVisualState.Docked) => broughtToBase,
             (FlagVisualState.Dropped, FlagVisualState.Docked) => returnedToBase,
+            (FlagVisualState.Respawning, FlagVisualState.Docked) => respawned,
+            (FlagVisualState.Captured, FlagVisualState.Docked) => respawned,
             _ => knockedOff,
         };
 

@@ -52,7 +52,6 @@ MonoBehaviour:
     m_WaitForCompletion: 0
     m_LocalVariables: []
   <ThemeColor>k__BackingField: {r: 0.21176471, g: 0.47058824, b: 0.70980394, a: 1}
-  <ModeFlags>k__BackingField: 1
   <UIMode>k__BackingField: 0
   <MinPlayers>k__BackingField: 2
   <MaxPlayers>k__BackingField: 4
@@ -108,8 +107,12 @@ MonoBehaviour:
       m_FallbackState: 0
       m_WaitForCompletion: 0
       m_LocalVariables: []
+  matchHudPrefabs:
+  - {fileID: 2313891424331695555, guid: 6aed380722e4d7e40b9a3770298b350b, type: 3}
+  playerHudPrefabs: []
   <InRelease>k__BackingField: 4
   allowedMaps: []
+  requiredMarkerRoles: 
   references:
     version: 2
     RefIds: []
