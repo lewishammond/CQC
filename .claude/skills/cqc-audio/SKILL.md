@@ -18,6 +18,12 @@ the system changes (it's the user's documentation).
 - Always pass the hook as `source` (`Sound.Player.Play(cue, pos, this)`) so the Sound Monitor attributes it.
 - Loops: `StartLoop` → `SetInput(0..1)` each frame → `Stop()` (also in `OnDisable`). Don't keep a
   loop running while silent; stop it (see `EngineAudio` silentBelow).
+- **Loading is Addressables, all at boot, resident.** `SoundCue.clipReferences` are `AssetReferenceT<AudioResource>`
+  (never hard clip refs). `SoundLibrary` discovers every Addressable SoundCue by type (no labels/lists) and loads its
+  clips plus audio data. `GlobalAudio` waits for it, and matches wait via `SoundLoadGate` (`IMustLoadBeforePlay`).
+  `SoundAddressablesSync` (Editor postprocessor) makes new or changed cues and their clips Addressable (`Audio` group).
+  Don't add per-hook loading. A cue played before load drops as `DropReason.NotLoaded`. In tests, use
+  `cue.SetLoadedClipsForTests(...)`.
 - Every cue sets a GameMixer group. Positional by default (split-screen panned via
   `SplitScreenAudioEmitter`); `heardEverywhere` for UI/music/announcer.
 - No per-frame allocations in hooks; unsubscribe in `OnDisable`.

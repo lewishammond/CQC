@@ -13,13 +13,19 @@ MonoBehaviour:
   m_Name: WeaponRecharged
   m_EditorClassIdentifier: CQC.Game.Audio::CQC.Game.Audio.SoundCue
   notes: Charge back after running dry. WeaponAudio.Recharged.
-  clips:
-  - {fileID: 8300000, guid: 800dcc7657052484db8a4328233e9995, type: 3}
+  clipReferences:
+  - m_AssetGUID: 800dcc7657052484db8a4328233e9995
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
   mixerGroup: {fileID: -5695007418463577546, guid: 49fb3a452f306294891ca901a7df9676, type: 2}
   loudness: 0.35
   loudnessVariety: 0.1
   pitch: 1
   pitchVariety: 0.05
+  maxLength: 0
+  fadeOutTime: 0.5
   heardEverywhere: 0
   fullLoudnessDistance: 1
   silentDistance: 25

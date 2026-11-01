@@ -13,13 +13,19 @@ MonoBehaviour:
   m_Name: ShipEngineMain
   m_EditorClassIdentifier: CQC.Game.Audio::CQC.Game.Audio.SoundCue
   notes: 
-  clips:
-  - {fileID: 8300000, guid: 79d3069bd22a9c14a861bd1fadcbf71b, type: 3}
+  clipReferences:
+  - m_AssetGUID: 79d3069bd22a9c14a861bd1fadcbf71b
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
   mixerGroup: {fileID: -2887981095492515404, guid: 49fb3a452f306294891ca901a7df9676, type: 2}
   loudness: 0.45
   loudnessVariety: 0
   pitch: 1
   pitchVariety: 0
+  maxLength: 0
+  fadeOutTime: 0.5
   heardEverywhere: 0
   fullLoudnessDistance: 1
   silentDistance: 25

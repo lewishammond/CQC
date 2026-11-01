@@ -13,13 +13,19 @@ MonoBehaviour:
   m_Name: MatchTimeTick
   m_EditorClassIdentifier: CQC.Game.Audio::CQC.Game.Audio.SoundCue
   notes: 
-  clips:
-  - {fileID: 8300000, guid: 69ce5efeac8721a4ba8b7eceaa141d43, type: 3}
+  clipReferences:
+  - m_AssetGUID: 69ce5efeac8721a4ba8b7eceaa141d43
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
   mixerGroup: {fileID: -358386969123679124, guid: 49fb3a452f306294891ca901a7df9676, type: 2}
   loudness: 0.45
   loudnessVariety: 0.1
   pitch: 1
   pitchVariety: 0.02
+  maxLength: 0
+  fadeOutTime: 0.5
   heardEverywhere: 1
   fullLoudnessDistance: 1
   silentDistance: 20

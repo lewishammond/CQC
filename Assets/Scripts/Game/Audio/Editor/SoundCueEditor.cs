@@ -85,7 +85,7 @@ namespace CQC.Game.Audio.Editor
             var source = PreviewSource();
             source.Stop();
             source.loop = false;
-            source.resource = cue.PickClip();
+            source.resource = cue.PickEditorClip();
             source.outputAudioMixerGroup = cue.MixerGroup;
             source.volume = cue.PickLoudness(1f);
             source.pitch = cue.PickPitch(1f);
@@ -103,7 +103,7 @@ namespace CQC.Game.Audio.Editor
             var source = PreviewSource();
             source.Stop();
             source.loop = true;
-            source.resource = cue.PickClip();
+            source.resource = cue.PickEditorClip();
             source.outputAudioMixerGroup = cue.MixerGroup;
             source.volume = cue.LoopLoudness(m_PreviewInput);
             source.pitch = cue.LoopPitch(m_PreviewInput);
@@ -162,12 +162,16 @@ namespace CQC.Game.Audio.Editor
             var cue = CreateInstance<SoundCue>();
             AssetDatabase.CreateAsset(cue, path);
             var serialized = new SerializedObject(cue);
-            var list = serialized.FindProperty("clips");
+            var list = serialized.FindProperty("clipReferences");
             list.arraySize = clips.Count;
             for (var index = 0; index < clips.Count; index++)
-                list.GetArrayElementAtIndex(index).objectReferenceValue = clips[index];
+            {
+                var guid = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(clips[index]));
+                list.GetArrayElementAtIndex(index).FindPropertyRelative("m_AssetGUID").stringValue = guid;
+            }
             serialized.ApplyModifiedPropertiesWithoutUndo();
             AssetDatabase.SaveAssetIfDirty(cue);
+            SoundAddressablesSync.Sync(cue);
             Selection.activeObject = cue;
             EditorGUIUtility.PingObject(cue);
         }

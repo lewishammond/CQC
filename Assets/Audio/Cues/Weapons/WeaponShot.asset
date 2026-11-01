@@ -13,8 +13,12 @@ MonoBehaviour:
   m_Name: WeaponShot
   m_EditorClassIdentifier: CQC.Game.Audio::CQC.Game.Audio.SoundCue
   notes: Every shot. WeaponAudio.Shot on the ship.
-  clips:
-  - {fileID: 8300000, guid: 039dfbda1b6204409aeb52ea32a3aef0, type: 3}
+  clipReferences:
+  - m_AssetGUID: 039dfbda1b6204409aeb52ea32a3aef0
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
   mixerGroup: {fileID: -5695007418463577546, guid: 49fb3a452f306294891ca901a7df9676, type: 2}
   loudness: 0.45
   loudnessVariety: 0.1

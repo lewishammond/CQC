@@ -15,7 +15,7 @@ MonoBehaviour:
   m_DefaultGroup: 9385904acaa645d46a96a54d49621579
   m_currentHash:
     serializedVersion: 2
-    Hash: 00000000000000000000000000000000
+    Hash: ce7cc327211b13a14c29770d827e1875
   m_ExtractTypeTreeData: 0
   m_DisableWriteTypeTree: 0
   m_OptimizeCatalogSize: 0
@@ -82,6 +82,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 06ff2be8818570d4c9e22bf00ded8207, type: 2}
   - {fileID: 11400000, guid: 64d37f566177bcb4ba270b494dafcd88, type: 2}
   - {fileID: 11400000, guid: 17ccc97f6b372d14dac11d240f2ac4bc, type: 2}
+  - {fileID: 11400000, guid: eda0bdace07128e4cbbe352b8a2c9b94, type: 2}
   - {fileID: 11400000, guid: 8ecdae7c513775a4a8002886066f4684, type: 2}
   - {fileID: 11400000, guid: 6795c34b939bda04a9a84315ba37fb0a, type: 2}
   - {fileID: 11400000, guid: 3ae567c08e6fce04abc1d816fdb16689, type: 2}
@@ -132,6 +133,7 @@ MonoBehaviour:
     - Locale
     - Locale-en
     - Preload
+    - SoundCue
   m_SchemaTemplates: []
   m_GroupTemplateObjects:
   - {fileID: 11400000, guid: 729e4163c4940da428f73882384c5ef0, type: 2}

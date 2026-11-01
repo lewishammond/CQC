@@ -13,10 +13,22 @@ MonoBehaviour:
   m_Name: ShipDeathBurst
   m_EditorClassIdentifier: CQC.Game.Audio::CQC.Game.Audio.SoundCue
   notes: The final burst a moment after the ship dies. ShipAudio.DeathBurst.
-  clips:
-  - {fileID: 8300000, guid: c0df9507085dc7b4bb835daad4495c80, type: 3}
-  - {fileID: 8300000, guid: e8a5bc94c14317949ae504576439673d, type: 3}
-  - {fileID: 8300000, guid: 64fb6e3b9b7cfe3429030a77308abc34, type: 3}
+  clipReferences:
+  - m_AssetGUID: c0df9507085dc7b4bb835daad4495c80
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: e8a5bc94c14317949ae504576439673d
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 64fb6e3b9b7cfe3429030a77308abc34
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
   mixerGroup: {fileID: -846823063711370898, guid: 49fb3a452f306294891ca901a7df9676, type: 2}
   loudness: 0.9
   loudnessVariety: 0.1

@@ -13,13 +13,19 @@ MonoBehaviour:
   m_Name: WeaponEmpty
   m_EditorClassIdentifier: CQC.Game.Audio::CQC.Game.Audio.SoundCue
   notes: Trigger held with no charge. WeaponAudio.Empty.
-  clips:
-  - {fileID: 8300000, guid: a454598543bfa9546a328949041b7555, type: 3}
+  clipReferences:
+  - m_AssetGUID: a454598543bfa9546a328949041b7555
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
   mixerGroup: {fileID: -5695007418463577546, guid: 49fb3a452f306294891ca901a7df9676, type: 2}
   loudness: 0.5
   loudnessVariety: 0.1
   pitch: 1
   pitchVariety: 0.05
+  maxLength: 0
+  fadeOutTime: 0.5
   heardEverywhere: 0
   fullLoudnessDistance: 1
   silentDistance: 25

@@ -14,10 +14,20 @@ namespace CQC.Game.Audio.PlayMode.Tests
         private SoundPlayer m_Player;
         private AudioClip m_Clip;
         private readonly List<Object> m_Made = new();
+        private GameObject m_PausedGlobalAudio;
 
         [SetUp]
         public void SetUp()
         {
+            // The always-on hooks (ambience, menus) would otherwise play into this test's player and skew its counts.
+            var gate = Object.FindAnyObjectByType<SoundLoadGate>();
+            var global = gate != null ? gate.transform.Find("GlobalAudio") : null;
+            if (global != null && global.gameObject.activeSelf)
+            {
+                m_PausedGlobalAudio = global.gameObject;
+                m_PausedGlobalAudio.SetActive(false);
+            }
+
             m_Clip = AudioClip.Create("test", 44100, 1, 44100, false);
             m_Made.Add(m_Clip);
             m_PlayerObject = new GameObject("TestSoundPlayer");
@@ -31,6 +41,9 @@ namespace CQC.Game.Audio.PlayMode.Tests
         public void TearDown()
         {
             Object.Destroy(m_PlayerObject);
+            if (m_PausedGlobalAudio != null)
+                m_PausedGlobalAudio.SetActive(true);
+            m_PausedGlobalAudio = null;
             foreach (var made in m_Made)
                 Object.Destroy(made);
             m_Made.Clear();
@@ -43,7 +56,7 @@ namespace CQC.Game.Audio.PlayMode.Tests
         {
             var cue = ScriptableObject.CreateInstance<SoundCue>();
             m_Made.Add(cue);
-            SetField(cue, "clips", withClip ? new AudioResource[] { m_Clip } : new AudioResource[0]);
+            cue.SetLoadedClipsForTests(withClip ? new AudioResource[] { m_Clip } : new AudioResource[0]);
             SetField(cue, "maxAtOnce", maxAtOnce);
             SetField(cue, "minGap", minGap);
             SetField(cue, "importance", importance);
@@ -78,6 +91,29 @@ namespace CQC.Game.Audio.PlayMode.Tests
         }
 
         [Test]
+        public void CueWhoseClipsAreNotLoadedIsDroppedAsNotLoaded()
+        {
+            var cue = ScriptableObject.CreateInstance<SoundCue>();
+            m_Made.Add(cue);
+            SetField(cue, "clipReferences", new[] { new UnityEngine.AddressableAssets.AssetReferenceT<AudioResource>("0123456789abcdef0123456789abcdef") });
+            m_Player.Play(cue, Vector2.zero, m_Player);
+            Assert.AreEqual(0, Busy());
+            Assert.AreEqual(SoundPlayer.DropReason.NotLoaded, m_Player.GetHistory(0).Reason);
+        }
+
+        [UnityTest]
+        public IEnumerator LibraryFindsAndLoadsEveryAddressableCue()
+        {
+            SoundLibrary.StartLoading();
+            var deadline = Time.realtimeSinceStartup + 60f;
+            while (!SoundLibrary.IsLoaded && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.IsTrue(SoundLibrary.IsLoaded, "sounds did not finish loading");
+            Assert.IsFalse(SoundLibrary.HasFailed);
+            Assert.Greater(SoundLibrary.CueCount, 0, "no Addressable cues were found, so nothing would play");
+        }
+
+        [Test]
         public void NullCueIsIgnored()
         {
             m_Player.Play(null, Vector2.zero, m_Player);
@@ -100,7 +136,12 @@ namespace CQC.Game.Audio.PlayMode.Tests
             var cue = MakeCue(maxAtOnce: 2);
             for (var i = 0; i < 5; i++)
                 m_Player.Play(cue, Vector2.zero, m_Player);
-            Assert.AreEqual(2, Busy());
+            // Cut copies fade out briefly (no click) on their own voice, so count only the ones still sounding.
+            var sounding = 0;
+            foreach (var voice in m_Player.Voices)
+                if (voice.IsBusy && !voice.IsFading)
+                    sounding++;
+            Assert.AreEqual(2, sounding);
         }
 
         [Test]

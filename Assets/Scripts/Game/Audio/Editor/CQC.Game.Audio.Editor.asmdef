@@ -2,7 +2,9 @@
   "name": "CQC.Game.Audio.Editor",
   "rootNamespace": "CQC.Game.Audio.Editor",
   "references": [
-    "CQC.Game.Audio"
+    "CQC.Game.Audio",
+    "Unity.Addressables",
+    "Unity.Addressables.Editor"
   ],
   "includePlatforms": [
     "Editor"

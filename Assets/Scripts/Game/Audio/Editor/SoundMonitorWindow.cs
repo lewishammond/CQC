@@ -73,7 +73,7 @@ namespace CQC.Game.Audio.Editor
                 {
                     GUILayout.Label($"{now - record.Time:0.0}s ago", GUILayout.Width(70));
                     CueButton(record.Cue);
-                    GUILayout.Label(record.Dropped ? DropReason(record.Cue) : "", GUILayout.Width(170));
+                    GUILayout.Label(DropLabel(record), GUILayout.Width(170));
                     SourceButton(record.PlayedBy);
                     MuteSolo(player, record.Cue);
                 }
@@ -85,8 +85,14 @@ namespace CQC.Game.Audio.Editor
         private bool Matches(SoundCue cue) =>
             string.IsNullOrEmpty(m_Filter) || (cue != null && cue.name.IndexOf(m_Filter, System.StringComparison.OrdinalIgnoreCase) >= 0);
 
-        private static string DropReason(SoundCue cue) =>
-            cue == null ? "dropped: no cue" : !cue.HasClips ? "dropped: cue has no clips" : "dropped: gap / out of voices";
+        private static string DropLabel(SoundPlayer.PlayRecord record) => record.Reason switch
+        {
+            SoundPlayer.DropReason.None => "",
+            SoundPlayer.DropReason.NoClips => "dropped: cue has no clips",
+            SoundPlayer.DropReason.NotLoaded => "dropped: not loaded yet",
+            SoundPlayer.DropReason.TooSoon => "dropped: too soon (min gap)",
+            _ => "dropped: out of voices",
+        };
 
         private static void CueButton(SoundCue cue)
         {

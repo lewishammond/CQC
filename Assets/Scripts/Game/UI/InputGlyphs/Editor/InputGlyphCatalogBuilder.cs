@@ -15,8 +15,10 @@ namespace CQC.Game.UI.InputGlyphs.Editor
         private const string Root = "Assets/Sprites/UI/ControllerGlyps";
         private const string CatalogPath = "Assets/Data/UI/InputGlyphCatalog.asset";
         private const string GeneratedRoot = "Assets/Generated/InputGlyphs";
-        private const string TextAtlasPath = GeneratedRoot + "/ControllerGlyphsTMP.png";
-        private const string TextSpriteAssetPath = GeneratedRoot + "/ControllerGlyphsTMP.asset";
+        // The hub keeps its path and GUID so scenes and prefabs that reference it keep working. It holds no glyphs itself;
+        // TMP finds every glyph through its fallbacks, one small atlas per controller family.
+        private const string HubSpriteAssetPath = GeneratedRoot + "/ControllerGlyphsTMP.asset";
+        private const string LegacyAtlasPath = GeneratedRoot + "/ControllerGlyphsTMP.png";
         private const int TileSize = 128;
         private const int HighQualityTileSize = 256;
         // Mipmaps blend neighbouring texels at lower levels, so keep enough clear space for four mip levels.
@@ -77,7 +79,7 @@ namespace CQC.Game.UI.InputGlyphs.Editor
                     Debug.Log($"Input glyph colour source: {source.SpriteTag} <- {source.Path}");
             }
 
-            TMP_SpriteAsset textSpriteAsset = BuildTextSpriteAsset(sources, tileSize);
+            Dictionary<InputGlyphSet, TMP_SpriteAsset> setSpriteAssets = BuildTextSpriteAssets(sources, tileSize);
 
             // Several differently named files can resolve to the same Input System control.
             // Resolve that collision here too, so a colour glyph can never be overwritten by
@@ -102,7 +104,7 @@ namespace CQC.Game.UI.InputGlyphs.Editor
                     source.Set,
                     controlPath,
                     AssetDatabase.LoadAssetAtPath<Sprite>(source.Path),
-                    textSpriteAsset,
+                    setSpriteAssets[source.Set],
                     source.SpriteTag));
             }
 
@@ -112,39 +114,136 @@ namespace CQC.Game.UI.InputGlyphs.Editor
             Debug.Log($"Built {entries.Count} input glyph catalog entries.");
         }
 
-        private static TMP_SpriteAsset BuildTextSpriteAsset(IReadOnlyList<GlyphSource> sources, int tileSize)
+        private static Dictionary<InputGlyphSet, TMP_SpriteAsset> BuildTextSpriteAssets(IReadOnlyList<GlyphSource> sources, int tileSize)
         {
             Directory.CreateDirectory(GeneratedRoot);
-            int columns = Mathf.CeilToInt(Mathf.Sqrt(sources.Count));
+            Dictionary<InputGlyphSet, List<GlyphSource>> bySet = new();
+            foreach (GlyphSource source in sources)
+            {
+                if (!bySet.TryGetValue(source.Set, out List<GlyphSource> list))
+                    bySet[source.Set] = list = new List<GlyphSource>();
+                list.Add(source);
+            }
 
+            TMP_SpriteAsset hub = LoadOrCreateSpriteAsset(HubSpriteAssetPath);
+            Dictionary<InputGlyphSet, TMP_SpriteAsset> built = new();
+            foreach (KeyValuePair<InputGlyphSet, List<GlyphSource>> pair in bySet)
+            {
+                string basePath = $"{GeneratedRoot}/ControllerGlyphsTMP_{pair.Key}";
+                TMP_SpriteAsset setAsset = BuildTextSpriteAsset(pair.Value, tileSize, basePath + ".png", basePath + ".asset");
+                // One string can mix families (keyboard plus the generic fallback), so every family reaches the others via the hub.
+                setAsset.fallbackSpriteAssets = new List<TMP_SpriteAsset> { hub };
+                EditorUtility.SetDirty(setAsset);
+                built[pair.Key] = setAsset;
+            }
+
+            BuildHub(hub, built.Values);
+            DeleteStaleGeneratedFiles(built.Keys);
+            AssetDatabase.SaveAssets();
+            return built;
+        }
+
+        private static void BuildHub(TMP_SpriteAsset hub, IEnumerable<TMP_SpriteAsset> setAssets)
+        {
+            hub.spriteSheet = null;
+            SerializedObject serializedHub = new SerializedObject(hub);
+            serializedHub.FindProperty("m_GlyphTable").arraySize = 0;
+            serializedHub.FindProperty("m_SpriteCharacterTable").arraySize = 0;
+            serializedHub.ApplyModifiedPropertiesWithoutUndo();
+            hub.spriteGlyphTable.Clear();
+            hub.spriteCharacterTable.Clear();
+            hub.fallbackSpriteAssets = new List<TMP_SpriteAsset>(setAssets);
+            Material material = EnsureMaterial(hub);
+            material.SetTexture(ShaderUtilities.ID_MainTex, null);
+            hub.UpdateLookupTables();
+            EditorUtility.SetDirty(material);
+            EditorUtility.SetDirty(hub);
+        }
+
+        // Removes the old single atlas and the atlases of families that no longer have glyphs.
+        private static void DeleteStaleGeneratedFiles(ICollection<InputGlyphSet> builtSets)
+        {
+            AssetDatabase.DeleteAsset(LegacyAtlasPath);
+            foreach (InputGlyphSet set in Enum.GetValues(typeof(InputGlyphSet)))
+            {
+                if (builtSets.Contains(set))
+                    continue;
+                AssetDatabase.DeleteAsset($"{GeneratedRoot}/ControllerGlyphsTMP_{set}.png");
+                AssetDatabase.DeleteAsset($"{GeneratedRoot}/ControllerGlyphsTMP_{set}.asset");
+            }
+        }
+
+        private static TMP_SpriteAsset LoadOrCreateSpriteAsset(string path)
+        {
+            TMP_SpriteAsset spriteAsset = AssetDatabase.LoadAssetAtPath<TMP_SpriteAsset>(path);
+            if (spriteAsset == null)
+            {
+                spriteAsset = ScriptableObject.CreateInstance<TMP_SpriteAsset>();
+                AssetDatabase.CreateAsset(spriteAsset, path);
+            }
+
+            // A new asset has no version, which makes UpdateLookupTables run TMP's legacy upgrade: it wipes the
+            // tables and throws on the missing legacy sprite list. Stamp the current format instead.
+            using SerializedObject serialized = new SerializedObject(spriteAsset);
+            SerializedProperty version = serialized.FindProperty("m_Version");
+            if (string.IsNullOrEmpty(version.stringValue))
+            {
+                version.stringValue = "1.1.0";
+                serialized.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            return spriteAsset;
+        }
+
+        private static Material EnsureMaterial(TMP_SpriteAsset spriteAsset)
+        {
+            Material material = spriteAsset.material;
+            if (material != null)
+                return material;
+            material = new Material(Shader.Find("TextMeshPro/Sprite")) { name = spriteAsset.name + " Material" };
+            AssetDatabase.AddObjectToAsset(material, spriteAsset);
+            spriteAsset.material = material;
+            return material;
+        }
+
+        private static TMP_SpriteAsset BuildTextSpriteAsset(IReadOnlyList<GlyphSource> sources, int tileSize, string atlasPath, string spriteAssetPath)
+        {
             // Every glyph is rasterized at the same height and only its width follows the aspect ratio,
             // so wide keycaps (Space, Enter) match the height and baseline of square buttons in TMP text.
             // Glyphs are shelf-packed left to right, with padding so bilinear sampling cannot bleed.
             List<Sprite> sprites = new(sources.Count);
-            List<RectInt> glyphRects = new(sources.Count);
-            int rowWidth = columns * tileSize;
-            int atlasWidth = rowWidth;
-            int cursorX = 0;
-            int cursorY = 0;
+            List<Vector2Int> rasterSizes = new(sources.Count);
             foreach (GlyphSource source in sources)
             {
                 Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(source.Path);
                 if (sprite == null) throw new InvalidOperationException($"Input glyph is not a Sprite: {source.Path}");
-
-                Vector2Int rasterSize = GetRasterSize(sprite, tileSize);
-                if (cursorX > 0 && cursorX + rasterSize.x > rowWidth)
-                {
-                    cursorX = 0;
-                    cursorY += tileSize + GlyphPadding;
-                }
-
                 sprites.Add(sprite);
-                glyphRects.Add(new RectInt(cursorX, cursorY, rasterSize.x, rasterSize.y));
-                cursorX += rasterSize.x + GlyphPadding;
-                atlasWidth = Mathf.Max(atlasWidth, cursorX - GlyphPadding);
+                rasterSizes.Add(GetRasterSize(sprite, tileSize));
             }
 
-            int atlasHeight = cursorY + tileSize;
+            // Unity only block-compresses (BC7) a mipmapped texture when every mip level is a multiple of 4, which in
+            // practice means power-of-two sides. A non-power-of-two atlas silently imports as uncompressed RGBA32 (4x the size).
+            // Try each power-of-two row width and keep the one whose padded atlas is smallest.
+            List<RectInt> glyphRects = null;
+            int atlasWidth = 0;
+            int atlasHeight = 0;
+            // Capped at 4096 so no atlas becomes a long strip that older GPUs cannot load.
+            for (int rowWidth = tileSize; rowWidth <= 4096; rowWidth *= 2)
+            {
+                List<RectInt> rects = Pack(rasterSizes, rowWidth, tileSize, out int usedWidth, out int usedHeight);
+                int width = Mathf.NextPowerOfTwo(usedWidth);
+                int height = Mathf.NextPowerOfTwo(usedHeight);
+                bool better = glyphRects == null
+                    || (long)width * height < (long)atlasWidth * atlasHeight
+                    || ((long)width * height == (long)atlasWidth * atlasHeight && Mathf.Max(width, height) < Mathf.Max(atlasWidth, atlasHeight));
+                if (better)
+                {
+                    glyphRects = rects;
+                    atlasWidth = width;
+                    atlasHeight = height;
+                }
+            }
+
             int maxSupportedTextureSize = Mathf.Min(16384, SystemInfo.maxTextureSize);
             if (atlasWidth > maxSupportedTextureSize || atlasHeight > maxSupportedTextureSize)
             {
@@ -191,7 +290,7 @@ namespace CQC.Game.UI.InputGlyphs.Editor
                     UnityEngine.Object.DestroyImmediate(tile);
                 }
 
-                File.WriteAllBytes(TextAtlasPath, atlas.EncodeToPNG());
+                File.WriteAllBytes(atlasPath, atlas.EncodeToPNG());
             }
             finally
             {
@@ -200,8 +299,8 @@ namespace CQC.Game.UI.InputGlyphs.Editor
                 UnityEngine.Object.DestroyImmediate(atlas);
             }
 
-            AssetDatabase.ImportAsset(TextAtlasPath, ImportAssetOptions.ForceUpdate);
-            TextureImporter importer = (TextureImporter)AssetImporter.GetAtPath(TextAtlasPath);
+            AssetDatabase.ImportAsset(atlasPath, ImportAssetOptions.ForceUpdate);
+            TextureImporter importer = (TextureImporter)AssetImporter.GetAtPath(atlasPath);
             importer.textureType = TextureImporterType.Default;
             // TMP reads glyph rects from the sprite asset, not Unity sprites. Stale sprite rects from a
             // previous, larger atlas make the reimport throw when the atlas layout changes.
@@ -214,20 +313,16 @@ namespace CQC.Game.UI.InputGlyphs.Editor
             importer.anisoLevel = 4;
             importer.wrapMode = TextureWrapMode.Clamp;
             importer.isReadable = false;
-            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            // High-quality block compression (BC7 on desktop): near-lossless for flat glyph art, a quarter of RGBA32's size.
+            importer.textureCompression = TextureImporterCompression.CompressedHQ;
             // Glyph rects are authored in exact source pixels. Never let Unity resize an NPOT
             // atlas or clamp a 256px rebuild to 8192, otherwise TMP samples the wrong UVs.
             importer.npotScale = TextureImporterNPOTScale.None;
             importer.maxTextureSize = Mathf.NextPowerOfTwo(Mathf.Max(atlasWidth, atlasHeight));
             importer.SaveAndReimport();
 
-            Texture2D spriteSheet = AssetDatabase.LoadAssetAtPath<Texture2D>(TextAtlasPath);
-            TMP_SpriteAsset spriteAsset = AssetDatabase.LoadAssetAtPath<TMP_SpriteAsset>(TextSpriteAssetPath);
-            if (spriteAsset == null)
-            {
-                spriteAsset = ScriptableObject.CreateInstance<TMP_SpriteAsset>();
-                AssetDatabase.CreateAsset(spriteAsset, TextSpriteAssetPath);
-            }
+            Texture2D spriteSheet = AssetDatabase.LoadAssetAtPath<Texture2D>(atlasPath);
+            TMP_SpriteAsset spriteAsset = LoadOrCreateSpriteAsset(spriteAssetPath);
 
             spriteAsset.spriteSheet = spriteSheet;
             SerializedObject serializedSpriteAsset = new SerializedObject(spriteAsset);
@@ -257,19 +352,35 @@ namespace CQC.Game.UI.InputGlyphs.Editor
                 spriteAsset.spriteCharacterTable.Add(new TMP_SpriteCharacter(0xFFFE, glyph) { name = sources[index].SpriteTag, scale = 1f });
             }
 
-            Material material = spriteAsset.material;
-            if (material == null)
-            {
-                material = new Material(Shader.Find("TextMeshPro/Sprite")) { name = spriteAsset.name + " Material" };
-                AssetDatabase.AddObjectToAsset(material, spriteAsset);
-                spriteAsset.material = material;
-            }
+            Material material = EnsureMaterial(spriteAsset);
             material.SetTexture(ShaderUtilities.ID_MainTex, spriteSheet);
             spriteAsset.UpdateLookupTables();
             EditorUtility.SetDirty(material);
             EditorUtility.SetDirty(spriteAsset);
-            AssetDatabase.SaveAssets();
             return spriteAsset;
+        }
+
+        private static List<RectInt> Pack(IReadOnlyList<Vector2Int> sizes, int rowWidth, int tileSize, out int usedWidth, out int usedHeight)
+        {
+            List<RectInt> rects = new(sizes.Count);
+            int cursorX = 0;
+            int cursorY = 0;
+            usedWidth = 0;
+            foreach (Vector2Int size in sizes)
+            {
+                if (cursorX > 0 && cursorX + size.x > rowWidth)
+                {
+                    cursorX = 0;
+                    cursorY += tileSize + GlyphPadding;
+                }
+
+                rects.Add(new RectInt(cursorX, cursorY, size.x, size.y));
+                cursorX += size.x + GlyphPadding;
+                usedWidth = Mathf.Max(usedWidth, cursorX - GlyphPadding);
+            }
+
+            usedHeight = cursorY + tileSize;
+            return rects;
         }
 
         private static Vector2Int GetRasterSize(Sprite sprite, int tileSize)

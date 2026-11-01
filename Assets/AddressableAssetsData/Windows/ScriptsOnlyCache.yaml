@@ -6,7 +6,26 @@ ScriptsOnlyBuild:
     - CQC.Game.Arena.ArenaBounds
     - CQC.Game.Arena.ArenaBoundsEnforcer
     - CQC.Game.Arena.ArenaBoundsJuice
+    CQC.Game.Audio.Hooks.dll:
+    - CQC.Game.Audio.Hooks.AmbienceAudio
+    - CQC.Game.Audio.Hooks.BreakableAudio
+    - CQC.Game.Audio.Hooks.ControlAudio
+    - CQC.Game.Audio.Hooks.DestructionAudio
+    - CQC.Game.Audio.Hooks.EngineAudio
+    - CQC.Game.Audio.Hooks.ExplosionAudio
+    - CQC.Game.Audio.Hooks.FlagAudio
+    - CQC.Game.Audio.Hooks.MatchAudio
+    - CQC.Game.Audio.Hooks.MatchIntroAudio
+    - CQC.Game.Audio.Hooks.MatchResultsAudio
+    - CQC.Game.Audio.Hooks.MatchTimeAudio
+    - CQC.Game.Audio.Hooks.MenuAudio
+    - CQC.Game.Audio.Hooks.PlayerJoinAudio
+    - CQC.Game.Audio.Hooks.PowerUpAudio
+    - CQC.Game.Audio.Hooks.ProjectileSounds
+    - CQC.Game.Audio.Hooks.ShipAudio
+    - CQC.Game.Audio.Hooks.WeaponAudio
     CQC.Game.Audio.dll:
+    - CQC.Game.Audio.SoundCue
     - CQC.Game.Audio.SplitScreenAudioListener2D
     - CQC.Game.Audio.SplitScreenAudioSystem
     CQC.Game.Background.dll:
@@ -25,11 +44,13 @@ ScriptsOnlyBuild:
     - CQC.Game.Fracture.BreakableObject
     - CQC.Game.Fracture.FractureExplosionCreator
     CQC.Game.GameModes.Modes.dll:
+    - CQC.Game.GameModes.Implementations.CaptureTheFlag
     - CQC.Game.GameModes.Implementations.Deathmatch
     CQC.Game.GameModes.dll:
     - CQC.Game.GameModes.GameModeDescription
     - CQC.Game.GameModes.MatchAwardDefinition
     CQC.Game.Levels.dll:
+    - CQC.Game.Levels.LevelMarker
     - CQC.Game.Levels.LevelRoot
     CQC.Game.Maps.dll:
     - CQC.Game.Maps.Map
@@ -38,6 +59,20 @@ ScriptsOnlyBuild:
     - CQC.Game.ParticleSim.Spawner
     CQC.Game.Physics.dll:
     - CQC.Game.Physics.ImpactReceiver
+    CQC.Game.PowerUps.dll:
+    - CQC.Game.PowerUps.PowerUpCallout
+    - CQC.Game.PowerUps.PowerUpCalloutJuice
+    - CQC.Game.PowerUps.ShipPowerUps
+    - CQC.Game.PowerUps.StatBuffEffect
+    CQC.Game.Props.CTF.Presentation.dll:
+    - CQC.Game.Props.CTF.Presentation.FlagBaseView
+    - CQC.Game.Props.CTF.Presentation.FlagJuice
+    - CQC.Game.Props.CTF.Presentation.FlagView
+    CQC.Game.Props.CTF.dll:
+    - CQC.Game.Props.CTF.FlagAttachment
+    - CQC.Game.Props.CTF.FlagBase
+    - CQC.Game.Props.CTF.FlagState
+    - CQC.Game.Props.CTF.FlagTrigger
     CQC.Game.Props.dll:
     - CQC.Game.Props.AsteroidSpin
     - CQC.Game.Props.LevelProp
@@ -54,10 +89,13 @@ ScriptsOnlyBuild:
     - CQC.Game.Ship.ShipDamageProfile
     - CQC.Game.Ship.ShipHealth
     - CQC.Game.Ship.ShipInput
+    - CQC.Game.Ship.ShipLightFloor
     - CQC.Game.Ship.ShipMovement
     - CQC.Game.Ship.ShipMovementProfile
+    - CQC.Game.Ship.ShipOutline
     - CQC.Game.Ship.ShipShooting
     - CQC.Game.Ship.ShipSpeedLines
+    - CQC.Game.Ship.ShipStatModifiers
     - CQC.Game.Ship.SpeedLinesOcclusion
     CQC.Game.ShipSpawner.dll:
     - CQC.Game.ShipSpawner.StartingSpawner
@@ -85,10 +123,16 @@ ScriptsOnlyBuild:
     - CQC.Game.UI.Player.MatchTimeUI
     CQC.Game.UI.Player.Position.dll:
     - CQC.Game.UI.Player.PositionUI
+    CQC.Game.UI.Player.PowerUps.dll:
+    - CQC.Game.UI.Player.PowerUps.PowerUpHudJuice
+    - CQC.Game.UI.Player.PowerUps.PowerUpHudUI
     CQC.Game.UI.Player.Score.dll:
     - CQC.Game.UI.Player.PlayerScoreUI
     CQC.Game.UI.Player.Shield.dll:
     - CQC.Game.UI.Player.Shield.ShieldUI
+    CQC.Game.UI.Player.ShipIndicators.dll:
+    - CQC.Game.UI.Player.ShipIndicators.OffscreenShipIndicators
+    - CQC.Game.UI.Player.ShipIndicators.ShipIndicatorJuice
     CQC.Game.UI.Player.WeaponCharge.dll:
     - CQC.Game.UI.Player.WeaponCharge.WeaponChargeUI
     CQC.Game.Utils.ObjectPool.dll:
@@ -104,6 +148,8 @@ ScriptsOnlyBuild:
     - CQC.Game.Weapons.BulletWeaponProfile
     PixelLight.HeightLit2D.dll:
     - PixelLight.HeightLit2D.HeightShadowLights2D
+    ShapesRuntime.dll:
+    - Shapes.Disc
     Unity.Addressables.dll:
     - UnityEngine.AddressableAssets.ResourceProviders.AddressableRootAsset
     Unity.Cinemachine.dll:
@@ -132,7 +178,9 @@ ScriptsOnlyBuild:
     - TMPro.TextMeshProUGUI
     Unity.U2D.Physics.dll:
     - Unity.U2D.Physics.PhysicsAreaCapsule
+    - Unity.U2D.Physics.PhysicsAreaCircle
     - Unity.U2D.Physics.PhysicsAreaPolygon
+    - Unity.U2D.Physics.PhysicsConstraintRelative
     - Unity.U2D.Physics.PhysicsPose
     UnityEngine.UI.dll:
     - UnityEngine.UI.CanvasScaler
@@ -146,6 +194,8 @@ ScriptsOnlyBuild:
     UnityUIExtensions.dll:
     - UnityEngine.UI.Extensions.UIGridRenderer
   serializedClasses:
+    CQC.Game.Audio.Hooks:
+    - CQC.Game.Audio.Hooks.PowerUpAudio/EffectSounds
     CQC.Game.Background:
     - CQC.Game.Background.ArenaEdgeLook
     - CQC.Game.Background.SpaceBackgroundTheme/BandSettings
@@ -163,18 +213,26 @@ ScriptsOnlyBuild:
     - CQC.Game.GameModes.GameModeDescription/DetailEntry
     - CQC.Game.GameModes.GameModeDescription/MapSelection
     CQC.Game.GameModes.Modes.Rules:
+    - CQC.Game.GameModes.Modes.Rules.CaptureLimitRule
+    - CQC.Game.GameModes.Modes.Rules.FlagSpawnTimingRule
     - CQC.Game.GameModes.Modes.Rules.KillLimitRule
     - CQC.Game.GameModes.Modes.Rules.RespawnTimeRule
+    - CQC.Game.GameModes.Modes.Rules.ScoreOnCapture
     - CQC.Game.GameModes.Modes.Rules.ScoreOnKill
     - CQC.Game.GameModes.Modes.Rules.TimeLimitRule
     CQC.Game.GameModes.Rules:
     - CQC.Game.GameModes.Modes.Rules.RuleStore
+    - CQC.Game.GameModes.Modes.Rules.TeamsRequired
     CQC.Game.MatchSpawning:
     - CQC.Game.MatchSpawning.SafestSpawnerSettings
     CQC.Game.Physics:
     - CQC.Game.Physics.ImpactUnityEvent
     CQC.Game.PostFx:
     - CQC.Game.PostFx.VhsWarpSettings
+    CQC.Game.PowerUps:
+    - CQC.Game.PowerUps.StatBuffEffect/Modifier
+    CQC.Game.Props.CTF.Presentation:
+    - CQC.Game.Props.CTF.Presentation.FlagChangeJuice
     CQC.Game.Ship:
     - CQC.Game.Ship.ShipFeelTargets
     CQC.Game.Splitscreen:
@@ -192,8 +250,11 @@ ScriptsOnlyBuild:
     - CQC.Game.Weapons.WeaponChargeData
     Eflatun.SceneReference:
     - Eflatun.SceneReference.SceneReference
+    ShapesRuntime:
+    - Shapes.DashStyle
     Unity.Addressables:
     - UnityEngine.AddressableAssets.AssetReferenceGameObject
+    - UnityEngine.AddressableAssets.AssetReferenceT`1
     Unity.Cinemachine:
     - Unity.Cinemachine.CameraTarget
     - Unity.Cinemachine.CinemachineBlendDefinition
@@ -255,6 +316,7 @@ ScriptsOnlyBuild:
     - Unity.U2D.Physics.PhysicsArea/TriggerBeginUnityEvent
     - Unity.U2D.Physics.PhysicsArea/TriggerEndUnityEvent
     - Unity.U2D.Physics.PhysicsCompoundTransform
+    - Unity.U2D.Physics.PhysicsConstraint/JointThresholdUnityEvent
     - Unity.U2D.Physics.PhysicsPose/BodyUpdateUnityEvent
     UnityEngine.CoreModule:
     - Unity.Loading.LoadableObjectId
@@ -278,9 +340,11 @@ ScriptsOnlyBuild:
     - UnityEngine.Vector4
     UnityEngine.PhysicsCore2DModule:
     - Unity.U2D.Physics.CapsuleGeometry
+    - Unity.U2D.Physics.CircleGeometry
     - Unity.U2D.Physics.PhysicsBody/MassConfiguration
     - Unity.U2D.Physics.PhysicsBodyDefinition
     - Unity.U2D.Physics.PhysicsMask
+    - Unity.U2D.Physics.PhysicsRelativeJointDefinition
     - Unity.U2D.Physics.PhysicsRotate
     - Unity.U2D.Physics.PhysicsShape/ContactFilter
     - Unity.U2D.Physics.PhysicsShape/MoverData
@@ -311,5 +375,5 @@ ScriptsOnlyBuild:
   scriptHashData: []
   platform: 19
   scenePathNames: []
-  nativeClasses: 000000001200000082000000d500000015000000020000007200000008000000800000001c0000001b00000048000000040000000100000019000000d4000000a7dd287c89fa5f0430000000e0000000de000000df0000008531b47a8531c47a7300000031000000e10000001400000051000000b40000000900000003000000680000009d000000c400000017000000210000004000000038000000540000000201000059000000i
+  nativeClasses: 000000001200000082000000530000007de237150f010000d500000015000000020000007200000008000000800000001c0000001b00000048000000040000000100000019000000d4000000a7dd287c89fa5f0430000000e0000000de000000df0000008531b47a8531c47a7300000031000000e10000001400000051000000b40000000900000003000000680000009d000000c40000001700000021000000400000003800000054000000f300000011010000f1000000f0000000f5000000100100002b0000000201000059000000i
   playerPath: 

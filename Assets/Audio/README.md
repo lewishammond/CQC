@@ -48,7 +48,7 @@ Changes apply immediately, even in Play Mode.
 - **Sound Monitor** (Play Mode): every row shows the **cue**, the **clip**, and the
   **object · hook** that played it. Click the object to select it in the Hierarchy.
   **Mute** / **Solo** a cue to work out which one you're hearing.
-  "Recent plays" also lists dropped sounds and *why* (no clips, too soon, out of voices).
+  "Recent plays" also lists dropped sounds and *why* (no clips, not loaded yet, too soon, out of voices).
 - **Cue Inspector → "Find everything that uses this cue"** lists every prefab/scene using it.
 - Each cue has a **Notes** field saying what triggers it and which hook slot it's in.
 
@@ -59,6 +59,20 @@ Changes apply immediately, even in Play Mode.
    **Create → CQC → Audio → Sound Cue From Clips** to make a new cue (move it into the
    right `Assets/Audio/Cues/<Feature>/` folder and name it after the action).
 3. Set the cue's **Mixer Group** (see below), then drag the cue into a hook's slot.
+
+## Loading (Addressables)
+
+You never set up loading. Every cue and every clip a cue uses is **Addressable**, and the game loads them all once
+at startup, then keeps them loaded:
+
+- Creating or changing a cue makes it Addressable automatically, along with its clips. New entries go in the
+  **Audio** group. Anything already in another group stays there.
+- At startup `SoundLibrary` finds every Addressable Sound Cue (any group, no label needed). It loads the clips and
+  waits until their audio data is ready.
+- The always-on hooks (`GlobalAudio`) only appear once loading is done, and a match won't start until it is.
+- A cue that plays before it's loaded is dropped and shows **"dropped: not loaded yet"** in the Sound Monitor. A cue
+  that is *never* loaded (not Addressable) also logs a warning naming it.
+- The test `SoundAddressablesTests` fails if any cue or clip isn't Addressable.
 
 ## I want a sound on an event that already has a hook slot
 
@@ -204,7 +218,7 @@ on cameras.
 
 | Path | What |
 |---|---|
-| `Assets/Scripts/Game/Audio/Playback/` | `SoundCue`, `Sound.Player`, voice pool, bootstrap |
+| `Assets/Scripts/Game/Audio/Playback/` | `SoundCue`, `Sound.Player`, voice pool, bootstrap, `SoundLibrary` (loads every cue) + `SoundLoadGate` (match waits on it) |
 | `Assets/Scripts/Game/Audio/Hooks/` | all `…Audio` hook components (one asmdef), grouped Ship / Weapons / PowerUps / World / Match / UI / Global |
 | `Assets/Audio/GlobalAudio.prefab` | the always-on hooks (Addressable key `GlobalAudio`) |
 | `Assets/Scripts/Game/Audio/Editor/` | Sound Monitor, cue Inspector, split-screen audit |

@@ -13,8 +13,12 @@ MonoBehaviour:
   m_Name: RespawnArrive
   m_EditorClassIdentifier: CQC.Game.Audio::CQC.Game.Audio.SoundCue
   notes: Ship warps in. ShipAudio.RespawnArrive.
-  clips:
-  - {fileID: 8300000, guid: 33d1867000df8874baa013bf361cd276, type: 3}
+  clipReferences:
+  - m_AssetGUID: 33d1867000df8874baa013bf361cd276
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
   mixerGroup: {fileID: -2887981095492515404, guid: 49fb3a452f306294891ca901a7df9676, type: 2}
   loudness: 0.6
   loudnessVariety: 0.1

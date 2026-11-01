@@ -19,7 +19,18 @@ namespace CQC.Game.Audio
             public Object PlayedBy;
             public float Time;
             public Vector2 Position;
-            public bool Dropped;
+            public DropReason Reason;
+            public bool Dropped => Reason != DropReason.None;
+        }
+
+        /// <summary>Why a play was dropped; <see cref="DropReason.None"/> when it played.</summary>
+        public enum DropReason
+        {
+            None,
+            NoClips,
+            NotLoaded,
+            TooSoon,
+            OutOfVoices,
         }
 
         public const int HistoryLength = 128;
@@ -36,6 +47,7 @@ namespace CQC.Game.Audio
         private int m_HistoryNext;
         private int m_HistoryCount;
         private readonly HashSet<SoundCue> m_Muted = new();
+        private readonly HashSet<SoundCue> m_WarnedNotLoaded = new();
         private SoundCue m_Solo;
 
         public static SoundPlayer Current { get; private set; }
@@ -135,9 +147,16 @@ namespace CQC.Game.Audio
                 return null;
 
             var now = Time.unscaledTime;
-            if (!cue.HasClips || (!ignoreGap && cue.MinGap > 0f && m_LastPlayed.TryGetValue(cue, out var last) && now - last < cue.MinGap))
+            var drop = !cue.HasClips ? DropReason.NoClips
+                : !cue.IsLoaded ? DropReason.NotLoaded
+                : !cue.HasLoadedClips ? DropReason.NoClips
+                : !ignoreGap && cue.MinGap > 0f && m_LastPlayed.TryGetValue(cue, out var last) && now - last < cue.MinGap ? DropReason.TooSoon
+                : DropReason.None;
+            if (drop != DropReason.None)
             {
-                Record(cue, source, position, now, dropped: true);
+                if (drop == DropReason.NotLoaded)
+                    WarnNotLoaded(cue, source);
+                Record(cue, source, position, now, drop);
                 return null;
             }
 
@@ -190,15 +209,24 @@ namespace CQC.Game.Audio
             else
                 chosen = null;
 
-            Record(cue, source, position, now, dropped: chosen == null);
+            Record(cue, source, position, now, chosen == null ? DropReason.OutOfVoices : DropReason.None);
             if (chosen != null)
                 m_LastPlayed[cue] = now;
             return chosen;
         }
 
-        private void Record(SoundCue cue, Object source, Vector2 position, float time, bool dropped)
+        // A cue played before SoundLibrary finished, or one that isn't Addressable so it never gets loaded.
+        private void WarnNotLoaded(SoundCue cue, Object source)
         {
-            m_History[m_HistoryNext] = new PlayRecord { Cue = cue, PlayedBy = source, Time = time, Position = position, Dropped = dropped };
+            if (!SoundLibrary.IsLoaded || !m_WarnedNotLoaded.Add(cue))
+                return;
+            Debug.LogWarning($"[Sound] '{cue.name}' (played by {(source != null ? source.name : "?")}) isn't loaded. " +
+                             "Make the cue Addressable so it loads at startup.", cue);
+        }
+
+        private void Record(SoundCue cue, Object source, Vector2 position, float time, DropReason dropped)
+        {
+            m_History[m_HistoryNext] = new PlayRecord { Cue = cue, PlayedBy = source, Time = time, Position = position, Reason = dropped };
             m_HistoryNext = (m_HistoryNext + 1) % HistoryLength;
             if (m_HistoryCount < HistoryLength)
                 m_HistoryCount++;

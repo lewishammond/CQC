@@ -13,13 +13,19 @@ MonoBehaviour:
   m_Name: FlagScored
   m_EditorClassIdentifier: CQC.Game.Audio::CQC.Game.Audio.SoundCue
   notes: A team scored a capture. MatchAudio.FlagCaptured.
-  clips:
-  - {fileID: 8300000, guid: 0257d1b531652a9419f832ca866a8238, type: 3}
+  clipReferences:
+  - m_AssetGUID: 0257d1b531652a9419f832ca866a8238
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
   mixerGroup: {fileID: -358386969123679124, guid: 49fb3a452f306294891ca901a7df9676, type: 2}
   loudness: 0.55
   loudnessVariety: 0.1
   pitch: 1
   pitchVariety: 0.05
+  maxLength: 0
+  fadeOutTime: 0.5
   heardEverywhere: 1
   fullLoudnessDistance: 1
   silentDistance: 25

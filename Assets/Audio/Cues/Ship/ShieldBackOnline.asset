@@ -13,13 +13,19 @@ MonoBehaviour:
   m_Name: ShieldBackOnline
   m_EditorClassIdentifier: CQC.Game.Audio::CQC.Game.Audio.SoundCue
   notes: Shield recharged. ShipAudio.ShieldBackOnline.
-  clips:
-  - {fileID: 8300000, guid: 4a9e9b1bf0a034042971427961629df6, type: 3}
+  clipReferences:
+  - m_AssetGUID: 4a9e9b1bf0a034042971427961629df6
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
   mixerGroup: {fileID: -2887981095492515404, guid: 49fb3a452f306294891ca901a7df9676, type: 2}
   loudness: 0.5
   loudnessVariety: 0.1
   pitch: 1
   pitchVariety: 0.05
+  maxLength: 0
+  fadeOutTime: 0.5
   heardEverywhere: 0
   fullLoudnessDistance: 1
   silentDistance: 25

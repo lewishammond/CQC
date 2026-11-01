@@ -13,15 +13,29 @@ MonoBehaviour:
   m_Name: ShipHullHit
   m_EditorClassIdentifier: CQC.Game.Audio::CQC.Game.Audio.SoundCue
   notes: Hull takes damage. ShipAudio.HullHit.
-  clips:
-  - {fileID: 8300000, guid: 9fa152092060b924d8225cfe026a3a14, type: 3}
-  - {fileID: 8300000, guid: 171b3b18c586c44418fb9a81369c9233, type: 3}
-  - {fileID: 8300000, guid: fbb65ff9eddce3e4b812f5433c5f1862, type: 3}
+  clipReferences:
+  - m_AssetGUID: 9fa152092060b924d8225cfe026a3a14
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 171b3b18c586c44418fb9a81369c9233
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: fbb65ff9eddce3e4b812f5433c5f1862
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
   mixerGroup: {fileID: -1299592046171467409, guid: 49fb3a452f306294891ca901a7df9676, type: 2}
   loudness: 0.7
   loudnessVariety: 0.1
   pitch: 1
   pitchVariety: 0.06
+  maxLength: 0
+  fadeOutTime: 0.5
   heardEverywhere: 0
   fullLoudnessDistance: 1
   silentDistance: 25

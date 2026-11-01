@@ -3,7 +3,9 @@
   "rootNamespace": "CQC.Game.Audio.Tests",
   "references": [
     "CQC.Game.Audio",
-    "CQC.Game.Audio.Editor"
+    "CQC.Game.Audio.Editor",
+    "Unity.Addressables",
+    "Unity.Addressables.Editor"
   ],
   "includePlatforms": [
     "Editor"

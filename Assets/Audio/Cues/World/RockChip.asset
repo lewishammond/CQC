@@ -13,15 +13,29 @@ MonoBehaviour:
   m_Name: RockChip
   m_EditorClassIdentifier: CQC.Game.Audio::CQC.Game.Audio.SoundCue
   notes: Pixels chipped off a rock. DestructionAudio.Chip on rocks.
-  clips:
-  - {fileID: 8300000, guid: 426c0463673372346965c8433a8c3eb8, type: 3}
-  - {fileID: 8300000, guid: 2520f198d75f5fb419012706a2b90894, type: 3}
-  - {fileID: 8300000, guid: 36eb49e57d0ad164e904c33355a41390, type: 3}
+  clipReferences:
+  - m_AssetGUID: 426c0463673372346965c8433a8c3eb8
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 2520f198d75f5fb419012706a2b90894
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 36eb49e57d0ad164e904c33355a41390
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
   mixerGroup: {fileID: -846823063711370898, guid: 49fb3a452f306294891ca901a7df9676, type: 2}
   loudness: 0.3
   loudnessVariety: 0.1
   pitch: 1
   pitchVariety: 0.15
+  maxLength: 0
+  fadeOutTime: 0.5
   heardEverywhere: 0
   fullLoudnessDistance: 1
   silentDistance: 25

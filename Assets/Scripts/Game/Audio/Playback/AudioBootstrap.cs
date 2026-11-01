@@ -34,13 +34,17 @@ namespace CQC.Game.Audio
             audio.AddComponent<AudioListener>();
             audio.AddComponent<SplitScreenAudioSystem>().IsPersistent = true;
             audio.AddComponent<SoundPlayer>();
+            audio.AddComponent<SoundLoadGate>();
             audio.SetActive(true);
-            LoadGlobalHooks(audio.transform);
+            SoundLibrary.StartLoading();
+            _ = LoadGlobalHooksAsync(audio.transform);
         }
 
-        private static void LoadGlobalHooks(Transform parent)
+        private static async Awaitable LoadGlobalHooksAsync(Transform parent)
         {
-            if (parent.Find(GlobalAudioKey) != null)
+            // The global hooks play menu/match cues as soon as they exist, so they only arrive once every sound is loaded.
+            await SoundLibrary.WaitUntilLoadedAsync();
+            if (parent == null || parent.Find(GlobalAudioKey) != null)
                 return;
             var locations = Addressables.LoadResourceLocationsAsync(GlobalAudioKey);
             locations.Completed += located =>

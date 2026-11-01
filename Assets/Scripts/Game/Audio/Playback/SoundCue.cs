@@ -1,5 +1,10 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AddressableAssets;
 using UnityEngine.Audio;
+using UnityEngine.ResourceManagement.AsyncOperations;
+using Random = UnityEngine.Random;
 
 namespace CQC.Game.Audio
 {
@@ -7,6 +12,7 @@ namespace CQC.Game.Audio
     /// One kind of sound ("ship engine", "bullet hit", "menu move"). Hooks ask the
     /// <see cref="ISoundPlayer"/> to play a cue; the cue decides which clip, how loud,
     /// how it pans across split screens and how many may overlap.
+    /// Clips are Addressable references, loaded for every Addressable cue by <see cref="SoundLibrary"/> at startup.
     /// </summary>
     [CreateAssetMenu(menuName = "CQC/Audio/Sound Cue", fileName = "SoundCue")]
     public sealed class SoundCue : ScriptableObject
@@ -16,7 +22,8 @@ namespace CQC.Game.Audio
 
         [Header("What plays")]
         [Tooltip("One is picked at random each time. An Audio Random Container also works as a single entry.")]
-        [SerializeField] private AudioResource[] clips = new AudioResource[0];
+        [SerializeField] private AssetReferenceT<AudioResource>[] clipReferences = new AssetReferenceT<AudioResource>[0];
+
         [SerializeField] private AudioMixerGroup mixerGroup;
 
         [Header("How it sounds")]
@@ -70,14 +77,102 @@ namespace CQC.Game.Audio
         public float MaxLength => maxLength;
         public float FadeOutTime => fadeOutTime;
         public float Responsiveness => responsiveness;
-        public bool HasClips => clips != null && clips.Length > 0;
+        public bool HasClips => clipReferences != null && clipReferences.Length > 0;
 
+        // Runtime-only: the loaded clips, stamped with the SoundLibrary session that loaded them so stale data
+        // from a previous Play Mode session (domain reload off) is never used.
+        [NonSerialized] private AudioResource[] m_Loaded;
+        [NonSerialized] private int m_LoadedSession;
+
+        /// <summary>True once every clip is loaded and its audio data is ready to play.</summary>
+        public bool IsLoaded => m_Loaded != null && m_LoadedSession == SoundLibrary.Session;
+
+        /// <summary>Loaded and at least one clip actually loaded (a broken reference loads as nothing).</summary>
+        public bool HasLoadedClips => IsLoaded && m_Loaded.Length > 0;
+
+        /// <summary>A random loaded clip, or null if the cue isn't loaded yet.</summary>
         public AudioResource PickClip()
+        {
+            if (!IsLoaded || m_Loaded.Length == 0)
+                return null;
+            return m_Loaded[m_Loaded.Length == 1 ? 0 : Random.Range(0, m_Loaded.Length)];
+        }
+
+        /// <summary>
+        /// Loads every clip reference and waits until the audio data is decoded. Handles are added to
+        /// <paramref name="handles"/> so the library can keep them alive for the session.
+        /// </summary>
+        internal async Awaitable LoadClipsAsync(int session, List<AsyncOperationHandle> handles)
+        {
+            var references = clipReferences ?? Array.Empty<AssetReferenceT<AudioResource>>();
+            var pending = new AsyncOperationHandle<AudioResource>[references.Length];
+            for (var index = 0; index < references.Length; index++)
+            {
+                if (references[index] == null || !references[index].RuntimeKeyIsValid())
+                {
+                    Debug.LogWarning($"[Sound] Cue '{name}' has an empty or invalid clip slot {index}.", this);
+                    continue;
+                }
+
+                pending[index] = Addressables.LoadAssetAsync<AudioResource>(references[index].RuntimeKey);
+                handles.Add(pending[index]);
+            }
+
+            var loaded = new List<AudioResource>(references.Length);
+            foreach (var handle in pending)
+            {
+                if (!handle.IsValid())
+                    continue;
+                while (!handle.IsDone)
+                    await Awaitable.NextFrameAsync();
+                if (handle.Status != AsyncOperationStatus.Succeeded || handle.Result == null)
+                {
+                    Debug.LogWarning($"[Sound] Cue '{name}' could not load a clip: {handle.OperationException?.Message}", this);
+                    continue;
+                }
+
+                if (handle.Result is AudioClip clip)
+                    await LoadAudioDataAsync(clip);
+                loaded.Add(handle.Result);
+            }
+
+            m_Loaded = loaded.ToArray();
+            m_LoadedSession = session;
+        }
+
+        private async Awaitable LoadAudioDataAsync(AudioClip clip)
+        {
+            // Streaming clips read from disk while playing; there is nothing to preload.
+            if (clip.loadType == AudioClipLoadType.Streaming)
+                return;
+            if (clip.loadState == AudioDataLoadState.Unloaded)
+                clip.LoadAudioData();
+            while (clip.loadState == AudioDataLoadState.Loading)
+                await Awaitable.NextFrameAsync();
+            if (clip.loadState == AudioDataLoadState.Failed)
+                Debug.LogWarning($"[Sound] Cue '{name}': audio data for '{clip.name}' failed to load.", this);
+        }
+
+        /// <summary>Tests: treat these runtime-made clips as this cue's loaded clips.</summary>
+        internal void SetLoadedClipsForTests(params AudioResource[] clips)
+        {
+            clipReferences = new AssetReferenceT<AudioResource>[clips.Length];
+            for (var index = 0; index < clips.Length; index++)
+                clipReferences[index] = new AssetReferenceT<AudioResource>(string.Empty);
+            m_Loaded = clips;
+            m_LoadedSession = SoundLibrary.Session;
+        }
+
+#if UNITY_EDITOR
+        /// <summary>Editor preview: a random clip straight from the project, loaded or not.</summary>
+        public AudioResource PickEditorClip()
         {
             if (!HasClips)
                 return null;
-            return clips[clips.Length == 1 ? 0 : Random.Range(0, clips.Length)];
+            var reference = clipReferences[clipReferences.Length == 1 ? 0 : Random.Range(0, clipReferences.Length)];
+            return reference?.editorAsset;
         }
+#endif
 
         public float PickLoudness(float scale) =>
             Mathf.Clamp01(loudness * scale * (1f - Random.Range(0f, loudnessVariety)));

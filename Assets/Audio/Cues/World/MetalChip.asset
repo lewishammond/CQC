@@ -13,15 +13,29 @@ MonoBehaviour:
   m_Name: MetalChip
   m_EditorClassIdentifier: CQC.Game.Audio::CQC.Game.Audio.SoundCue
   notes: Pixels chipped off metal. DestructionAudio.Chip on metal props.
-  clips:
-  - {fileID: 8300000, guid: 2a02cce202c1da64b86e93fef4505fa0, type: 3}
-  - {fileID: 8300000, guid: bdef61bc608985e4498aac81403ba72e, type: 3}
-  - {fileID: 8300000, guid: 01e2498f81f9e5c46a6cff753f5fa3e6, type: 3}
+  clipReferences:
+  - m_AssetGUID: 2a02cce202c1da64b86e93fef4505fa0
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: bdef61bc608985e4498aac81403ba72e
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 01e2498f81f9e5c46a6cff753f5fa3e6
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
   mixerGroup: {fileID: -846823063711370898, guid: 49fb3a452f306294891ca901a7df9676, type: 2}
   loudness: 0.3
   loudnessVariety: 0.1
   pitch: 1
   pitchVariety: 0.15
+  maxLength: 0
+  fadeOutTime: 0.5
   heardEverywhere: 0
   fullLoudnessDistance: 1
   silentDistance: 25

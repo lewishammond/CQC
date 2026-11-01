@@ -13,15 +13,29 @@ MonoBehaviour:
   m_Name: ShipDeath
   m_EditorClassIdentifier: CQC.Game.Audio::CQC.Game.Audio.SoundCue
   notes: Ship explodes. ShipAudio.Death.
-  clips:
-  - {fileID: 8300000, guid: 3df3abf3d8b2e8442a3ea5692ead0a87, type: 3}
-  - {fileID: 8300000, guid: 8637f74cc11f48f48b8629a8428f07dd, type: 3}
-  - {fileID: 8300000, guid: 60a383e98ed28814ba7a2327ee894049, type: 3}
+  clipReferences:
+  - m_AssetGUID: 3df3abf3d8b2e8442a3ea5692ead0a87
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 8637f74cc11f48f48b8629a8428f07dd
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 60a383e98ed28814ba7a2327ee894049
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
   mixerGroup: {fileID: -846823063711370898, guid: 49fb3a452f306294891ca901a7df9676, type: 2}
   loudness: 0.9
   loudnessVariety: 0.1
   pitch: 1
   pitchVariety: 0.05
+  maxLength: 0
+  fadeOutTime: 0.5
   heardEverywhere: 0
   fullLoudnessDistance: 1
   silentDistance: 45

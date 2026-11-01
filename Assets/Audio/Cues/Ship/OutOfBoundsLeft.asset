@@ -13,13 +13,19 @@ MonoBehaviour:
   m_Name: OutOfBoundsLeft
   m_EditorClassIdentifier: CQC.Game.Audio::CQC.Game.Audio.SoundCue
   notes: Ship crosses the arena edge. ShipAudio.OutOfBoundsLeft.
-  clips:
-  - {fileID: 8300000, guid: df7cd6aa33ee3d2429c6d7ee8906992b, type: 3}
+  clipReferences:
+  - m_AssetGUID: df7cd6aa33ee3d2429c6d7ee8906992b
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
   mixerGroup: {fileID: -2887981095492515404, guid: 49fb3a452f306294891ca901a7df9676, type: 2}
   loudness: 0.5
   loudnessVariety: 0.1
   pitch: 1
   pitchVariety: 0.05
+  maxLength: 0
+  fadeOutTime: 0.5
   heardEverywhere: 0
   fullLoudnessDistance: 1
   silentDistance: 30

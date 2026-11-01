@@ -13,16 +13,34 @@ MonoBehaviour:
   m_Name: ShipBump
   m_EditorClassIdentifier: CQC.Game.Audio::CQC.Game.Audio.SoundCue
   notes: Ship hits a wall, rock or ship; louder when faster. ShipAudio.Collision.
-  clips:
-  - {fileID: 8300000, guid: bbb1b0636ee50e44493c3c68c1cd5839, type: 3}
-  - {fileID: 8300000, guid: 01fcea9349b9dc5498d934deb22233c2, type: 3}
-  - {fileID: 8300000, guid: 8e870bd5cc031cf49b0003e300f4a379, type: 3}
-  - {fileID: 8300000, guid: 7db6428f40670d946a15eb0b4e56e349, type: 3}
+  clipReferences:
+  - m_AssetGUID: bbb1b0636ee50e44493c3c68c1cd5839
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 01fcea9349b9dc5498d934deb22233c2
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 8e870bd5cc031cf49b0003e300f4a379
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 7db6428f40670d946a15eb0b4e56e349
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
   mixerGroup: {fileID: -1299592046171467409, guid: 49fb3a452f306294891ca901a7df9676, type: 2}
   loudness: 0.8
   loudnessVariety: 0.1
   pitch: 1
   pitchVariety: 0.06
+  maxLength: 0
+  fadeOutTime: 0.5
   heardEverywhere: 0
   fullLoudnessDistance: 1
   silentDistance: 25

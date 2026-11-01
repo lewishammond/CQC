@@ -13,8 +13,12 @@ MonoBehaviour:
   m_Name: PlayerJoined
   m_EditorClassIdentifier: CQC.Game.Audio::CQC.Game.Audio.SoundCue
   notes: A player joins in the join menu. PlayerJoinAudio.Joined.
-  clips:
-  - {fileID: 8300000, guid: 2cd31a12ed4465f449b1bc8616e453e0, type: 3}
+  clipReferences:
+  - m_AssetGUID: 2cd31a12ed4465f449b1bc8616e453e0
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
   mixerGroup: {fileID: -358386969123679124, guid: 49fb3a452f306294891ca901a7df9676, type: 2}
   loudness: 0.6
   loudnessVariety: 0.1

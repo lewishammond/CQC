@@ -13,14 +13,24 @@ MonoBehaviour:
   m_Name: RockBroken
   m_EditorClassIdentifier: CQC.Game.Audio::CQC.Game.Audio.SoundCue
   notes: A rock shatters. BreakableAudio.Broken on rocks.
-  clips:
-  - {fileID: 8300000, guid: f6fc1c62c9fafa946b1473afeb452d17, type: 3}
-  - {fileID: 8300000, guid: 1ef0989bd25f5d04f9c4245e45cd2813, type: 3}
+  clipReferences:
+  - m_AssetGUID: f6fc1c62c9fafa946b1473afeb452d17
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 1ef0989bd25f5d04f9c4245e45cd2813
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
   mixerGroup: {fileID: -846823063711370898, guid: 49fb3a452f306294891ca901a7df9676, type: 2}
   loudness: 0.65
   loudnessVariety: 0.1
   pitch: 1
   pitchVariety: 0.1
+  maxLength: 0
+  fadeOutTime: 0.5
   heardEverywhere: 0
   fullLoudnessDistance: 1
   silentDistance: 40

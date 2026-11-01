@@ -1,0 +1,6048 @@
+fileFormatVersion: 2
+guid: 6166dbccc2c10904280fe889f81b4ca3
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 6879384022722711795
+    second: ControllerGlyphsTMP_GenericGamepad_0
+  - first:
+      213: 6183876261525617799
+    second: ControllerGlyphsTMP_GenericGamepad_1
+  - first:
+      213: -8418871458929903812
+    second: ControllerGlyphsTMP_GenericGamepad_2
+  - first:
+      213: -3527789056041196098
+    second: ControllerGlyphsTMP_GenericGamepad_3
+  - first:
+      213: -825926116531541985
+    second: ControllerGlyphsTMP_GenericGamepad_4
+  - first:
+      213: -5875644644073080110
+    second: ControllerGlyphsTMP_GenericGamepad_5
+  - first:
+      213: 7702150562898370810
+    second: ControllerGlyphsTMP_GenericGamepad_6
+  - first:
+      213: -9102624774067299069
+    second: ControllerGlyphsTMP_GenericGamepad_7
+  - first:
+      213: 3093686773743820174
+    second: ControllerGlyphsTMP_GenericGamepad_8
+  - first:
+      213: 1420463501515435765
+    second: ControllerGlyphsTMP_GenericGamepad_9
+  - first:
+      213: -6876579943057129660
+    second: ControllerGlyphsTMP_GenericGamepad_10
+  - first:
+      213: 315817829819642687
+    second: ControllerGlyphsTMP_GenericGamepad_11
+  - first:
+      213: 5354050171807811756
+    second: ControllerGlyphsTMP_GenericGamepad_12
+  - first:
+      213: 2786170399627512274
+    second: ControllerGlyphsTMP_GenericGamepad_13
+  - first:
+      213: 9160910234397301869
+    second: ControllerGlyphsTMP_GenericGamepad_14
+  - first:
+      213: 2922751487485435958
+    second: ControllerGlyphsTMP_GenericGamepad_15
+  - first:
+      213: 4502410886058776326
+    second: ControllerGlyphsTMP_GenericGamepad_16
+  - first:
+      213: 3432486577474792527
+    second: ControllerGlyphsTMP_GenericGamepad_17
+  - first:
+      213: 8816229515072904535
+    second: ControllerGlyphsTMP_GenericGamepad_18
+  - first:
+      213: 6255145974490184016
+    second: ControllerGlyphsTMP_GenericGamepad_19
+  - first:
+      213: -3967463815626062315
+    second: ControllerGlyphsTMP_GenericGamepad_20
+  - first:
+      213: -461719402732910838
+    second: ControllerGlyphsTMP_GenericGamepad_21
+  - first:
+      213: 6249334861384473692
+    second: ControllerGlyphsTMP_GenericGamepad_22
+  - first:
+      213: 1235464625855868325
+    second: ControllerGlyphsTMP_GenericGamepad_23
+  - first:
+      213: -5359313749809495798
+    second: ControllerGlyphsTMP_GenericGamepad_24
+  - first:
+      213: 399171627688810152
+    second: ControllerGlyphsTMP_GenericGamepad_25
+  - first:
+      213: -5003340859804058765
+    second: ControllerGlyphsTMP_GenericGamepad_26
+  - first:
+      213: 2243014621125444470
+    second: ControllerGlyphsTMP_GenericGamepad_27
+  - first:
+      213: 7408718975244795377
+    second: ControllerGlyphsTMP_GenericGamepad_28
+  - first:
+      213: -1000336021127044391
+    second: ControllerGlyphsTMP_GenericGamepad_29
+  - first:
+      213: 5830143769008740103
+    second: ControllerGlyphsTMP_GenericGamepad_30
+  - first:
+      213: 3972074828051693246
+    second: ControllerGlyphsTMP_GenericGamepad_31
+  - first:
+      213: 1500946441183368564
+    second: ControllerGlyphsTMP_GenericGamepad_32
+  - first:
+      213: -7062354938805870625
+    second: ControllerGlyphsTMP_GenericGamepad_33
+  - first:
+      213: 314318123494127812
+    second: ControllerGlyphsTMP_GenericGamepad_34
+  - first:
+      213: -1619309222326823064
+    second: ControllerGlyphsTMP_GenericGamepad_35
+  - first:
+      213: 2621601940068523332
+    second: ControllerGlyphsTMP_GenericGamepad_36
+  - first:
+      213: 6818223027321812609
+    second: ControllerGlyphsTMP_GenericGamepad_37
+  - first:
+      213: -4325840892329085074
+    second: ControllerGlyphsTMP_GenericGamepad_38
+  - first:
+      213: -3605991140757810004
+    second: ControllerGlyphsTMP_GenericGamepad_39
+  - first:
+      213: 6082479527355846183
+    second: ControllerGlyphsTMP_GenericGamepad_40
+  - first:
+      213: -1595489426693514253
+    second: ControllerGlyphsTMP_GenericGamepad_41
+  - first:
+      213: -3070639633896009913
+    second: ControllerGlyphsTMP_GenericGamepad_42
+  - first:
+      213: -1480978260504709417
+    second: ControllerGlyphsTMP_GenericGamepad_43
+  - first:
+      213: 6796262528729587966
+    second: ControllerGlyphsTMP_GenericGamepad_44
+  - first:
+      213: 5053487505240230613
+    second: ControllerGlyphsTMP_GenericGamepad_45
+  - first:
+      213: -3780758290556066276
+    second: ControllerGlyphsTMP_GenericGamepad_46
+  - first:
+      213: -3235128356779169670
+    second: ControllerGlyphsTMP_GenericGamepad_47
+  - first:
+      213: 4167038018453156165
+    second: ControllerGlyphsTMP_GenericGamepad_48
+  - first:
+      213: -570432385521153619
+    second: ControllerGlyphsTMP_GenericGamepad_49
+  - first:
+      213: -4004252940589647170
+    second: ControllerGlyphsTMP_GenericGamepad_50
+  - first:
+      213: -130435938496227369
+    second: ControllerGlyphsTMP_GenericGamepad_51
+  - first:
+      213: 38779722119966884
+    second: ControllerGlyphsTMP_GenericGamepad_52
+  - first:
+      213: -4525542189611080329
+    second: ControllerGlyphsTMP_GenericGamepad_53
+  - first:
+      213: -4403135994368584992
+    second: ControllerGlyphsTMP_GenericGamepad_54
+  - first:
+      213: 2945414484032336771
+    second: ControllerGlyphsTMP_GenericGamepad_55
+  - first:
+      213: 7714256814122484914
+    second: ControllerGlyphsTMP_GenericGamepad_56
+  - first:
+      213: -7982410586498373572
+    second: ControllerGlyphsTMP_GenericGamepad_57
+  - first:
+      213: 7006584485795655777
+    second: ControllerGlyphsTMP_GenericGamepad_58
+  - first:
+      213: 3151416439933903243
+    second: ControllerGlyphsTMP_GenericGamepad_59
+  - first:
+      213: -2407080032178860533
+    second: ControllerGlyphsTMP_GenericGamepad_60
+  - first:
+      213: 5317646102312155864
+    second: ControllerGlyphsTMP_GenericGamepad_61
+  - first:
+      213: -8446773348567911562
+    second: ControllerGlyphsTMP_GenericGamepad_62
+  - first:
+      213: -1353213684416735470
+    second: ControllerGlyphsTMP_GenericGamepad_63
+  - first:
+      213: 5355536531309550270
+    second: ControllerGlyphsTMP_GenericGamepad_64
+  - first:
+      213: -3132796834079492330
+    second: ControllerGlyphsTMP_GenericGamepad_65
+  - first:
+      213: 9130965216740610478
+    second: ControllerGlyphsTMP_GenericGamepad_66
+  - first:
+      213: -1977591975789921296
+    second: ControllerGlyphsTMP_GenericGamepad_67
+  - first:
+      213: -8625807059350438993
+    second: ControllerGlyphsTMP_GenericGamepad_68
+  - first:
+      213: -6033861156157423889
+    second: ControllerGlyphsTMP_GenericGamepad_69
+  - first:
+      213: 8395142609149257759
+    second: ControllerGlyphsTMP_GenericGamepad_70
+  - first:
+      213: -3864955658709194184
+    second: ControllerGlyphsTMP_GenericGamepad_71
+  - first:
+      213: 1649035536638614042
+    second: ControllerGlyphsTMP_GenericGamepad_72
+  - first:
+      213: -2785744581952028560
+    second: ControllerGlyphsTMP_GenericGamepad_73
+  - first:
+      213: 2077656353031510947
+    second: ControllerGlyphsTMP_GenericGamepad_74
+  - first:
+      213: -4571122626765861207
+    second: ControllerGlyphsTMP_GenericGamepad_75
+  - first:
+      213: -4183629726831126319
+    second: ControllerGlyphsTMP_GenericGamepad_76
+  - first:
+      213: -2488255814538397098
+    second: ControllerGlyphsTMP_GenericGamepad_77
+  - first:
+      213: -9042186282809647756
+    second: ControllerGlyphsTMP_GenericGamepad_78
+  - first:
+      213: -4996683744956100192
+    second: ControllerGlyphsTMP_GenericGamepad_79
+  - first:
+      213: 6419081608546949515
+    second: ControllerGlyphsTMP_GenericGamepad_80
+  - first:
+      213: -1730409133408814013
+    second: ControllerGlyphsTMP_GenericGamepad_81
+  - first:
+      213: 3399315267767233358
+    second: ControllerGlyphsTMP_GenericGamepad_82
+  - first:
+      213: -4036689081302195443
+    second: ControllerGlyphsTMP_GenericGamepad_83
+  - first:
+      213: 7127093578071465556
+    second: ControllerGlyphsTMP_GenericGamepad_84
+  - first:
+      213: -956389123400395431
+    second: ControllerGlyphsTMP_GenericGamepad_85
+  - first:
+      213: -4062527428406800191
+    second: ControllerGlyphsTMP_GenericGamepad_86
+  - first:
+      213: 4616953145800314818
+    second: ControllerGlyphsTMP_GenericGamepad_87
+  - first:
+      213: -2466341205106706678
+    second: ControllerGlyphsTMP_GenericGamepad_88
+  - first:
+      213: 1757564218299132191
+    second: ControllerGlyphsTMP_GenericGamepad_89
+  - first:
+      213: 270162212558156985
+    second: ControllerGlyphsTMP_GenericGamepad_90
+  - first:
+      213: 6263372716537455169
+    second: ControllerGlyphsTMP_GenericGamepad_91
+  - first:
+      213: -3694195043433098886
+    second: ControllerGlyphsTMP_GenericGamepad_92
+  - first:
+      213: -7059820358951222985
+    second: ControllerGlyphsTMP_GenericGamepad_93
+  - first:
+      213: -4277552871656431338
+    second: ControllerGlyphsTMP_GenericGamepad_94
+  - first:
+      213: -753019784048638702
+    second: ControllerGlyphsTMP_GenericGamepad_95
+  - first:
+      213: -6129064348791709086
+    second: ControllerGlyphsTMP_GenericGamepad_96
+  - first:
+      213: -8558913242979126544
+    second: ControllerGlyphsTMP_GenericGamepad_97
+  - first:
+      213: 5160808123576644628
+    second: ControllerGlyphsTMP_GenericGamepad_98
+  - first:
+      213: -7458061225801509266
+    second: ControllerGlyphsTMP_GenericGamepad_99
+  - first:
+      213: 1570085494021484410
+    second: ControllerGlyphsTMP_GenericGamepad_100
+  - first:
+      213: 317990372998809508
+    second: ControllerGlyphsTMP_GenericGamepad_101
+  - first:
+      213: 1722491120623656920
+    second: ControllerGlyphsTMP_GenericGamepad_102
+  - first:
+      213: 2610228399273219374
+    second: ControllerGlyphsTMP_GenericGamepad_103
+  - first:
+      213: 6524050780897333075
+    second: ControllerGlyphsTMP_GenericGamepad_104
+  - first:
+      213: -3032119440414613089
+    second: ControllerGlyphsTMP_GenericGamepad_105
+  - first:
+      213: -2397989582690098789
+    second: ControllerGlyphsTMP_GenericGamepad_106
+  - first:
+      213: 6453374322419709356
+    second: ControllerGlyphsTMP_GenericGamepad_107
+  - first:
+      213: -1487044310211612172
+    second: ControllerGlyphsTMP_GenericGamepad_108
+  - first:
+      213: 1829848598770497388
+    second: ControllerGlyphsTMP_GenericGamepad_109
+  - first:
+      213: 80120155420691970
+    second: ControllerGlyphsTMP_GenericGamepad_110
+  - first:
+      213: 3377566104265122589
+    second: ControllerGlyphsTMP_GenericGamepad_111
+  - first:
+      213: -7171443270422282506
+    second: ControllerGlyphsTMP_GenericGamepad_112
+  - first:
+      213: 6136541381750155376
+    second: ControllerGlyphsTMP_GenericGamepad_113
+  - first:
+      213: 4398767626426892690
+    second: ControllerGlyphsTMP_GenericGamepad_114
+  - first:
+      213: -3147653769618881240
+    second: ControllerGlyphsTMP_GenericGamepad_115
+  - first:
+      213: -4330158643032432028
+    second: ControllerGlyphsTMP_GenericGamepad_116
+  - first:
+      213: 709447619516926473
+    second: ControllerGlyphsTMP_GenericGamepad_117
+  - first:
+      213: 7232118112426938242
+    second: ControllerGlyphsTMP_GenericGamepad_118
+  - first:
+      213: -3583281385844304298
+    second: ControllerGlyphsTMP_GenericGamepad_119
+  - first:
+      213: 4009965769575878969
+    second: ControllerGlyphsTMP_GenericGamepad_120
+  - first:
+      213: 2427322993863854074
+    second: ControllerGlyphsTMP_GenericGamepad_121
+  - first:
+      213: -2278127465193897779
+    second: ControllerGlyphsTMP_GenericGamepad_122
+  - first:
+      213: 1595896733977246334
+    second: ControllerGlyphsTMP_GenericGamepad_123
+  - first:
+      213: -8122237981584541148
+    second: ControllerGlyphsTMP_GenericGamepad_124
+  - first:
+      213: -3539901615334518030
+    second: ControllerGlyphsTMP_GenericGamepad_125
+  - first:
+      213: -5208691073140253537
+    second: ControllerGlyphsTMP_GenericGamepad_126
+  - first:
+      213: 2654296890047054084
+    second: ControllerGlyphsTMP_GenericGamepad_127
+  - first:
+      213: -5948456034921102575
+    second: ControllerGlyphsTMP_GenericGamepad_128
+  - first:
+      213: -4908775089497313718
+    second: ControllerGlyphsTMP_GenericGamepad_129
+  - first:
+      213: 2305047537638423762
+    second: ControllerGlyphsTMP_GenericGamepad_130
+  - first:
+      213: 9122285119393774528
+    second: ControllerGlyphsTMP_GenericGamepad_131
+  - first:
+      213: 332208209585224228
+    second: ControllerGlyphsTMP_GenericGamepad_132
+  - first:
+      213: 119581926597204365
+    second: ControllerGlyphsTMP_GenericGamepad_133
+  - first:
+      213: 6617507364341562522
+    second: ControllerGlyphsTMP_GenericGamepad_134
+  - first:
+      213: 5072237777552519572
+    second: ControllerGlyphsTMP_GenericGamepad_135
+  - first:
+      213: 1545288962174756108
+    second: ControllerGlyphsTMP_GenericGamepad_136
+  - first:
+      213: 6616724125331223386
+    second: ControllerGlyphsTMP_GenericGamepad_137
+  - first:
+      213: -3314382758315024724
+    second: ControllerGlyphsTMP_GenericGamepad_138
+  - first:
+      213: 2371300416679713543
+    second: ControllerGlyphsTMP_GenericGamepad_139
+  - first:
+      213: -2383592776056320033
+    second: ControllerGlyphsTMP_GenericGamepad_140
+  - first:
+      213: -7308640214863998655
+    second: ControllerGlyphsTMP_GenericGamepad_141
+  - first:
+      213: -4017462976734292383
+    second: ControllerGlyphsTMP_GenericGamepad_142
+  - first:
+      213: -5897620858687037759
+    second: ControllerGlyphsTMP_GenericGamepad_143
+  - first:
+      213: 4191381151792076475
+    second: ControllerGlyphsTMP_GenericGamepad_144
+  - first:
+      213: 2797602386522899694
+    second: ControllerGlyphsTMP_GenericGamepad_145
+  - first:
+      213: -3931604375845312976
+    second: ControllerGlyphsTMP_GenericGamepad_146
+  - first:
+      213: -6761769625850658427
+    second: ControllerGlyphsTMP_GenericGamepad_147
+  - first:
+      213: -2736947855556165142
+    second: ControllerGlyphsTMP_GenericGamepad_148
+  - first:
+      213: -2714142817642935308
+    second: ControllerGlyphsTMP_GenericGamepad_149
+  - first:
+      213: -4540734540623520989
+    second: ControllerGlyphsTMP_GenericGamepad_150
+  - first:
+      213: -2949753126114448872
+    second: ControllerGlyphsTMP_GenericGamepad_151
+  - first:
+      213: -387391563936509415
+    second: ControllerGlyphsTMP_GenericGamepad_152
+  - first:
+      213: 2880097218480629550
+    second: ControllerGlyphsTMP_GenericGamepad_153
+  - first:
+      213: -8054742745431672700
+    second: ControllerGlyphsTMP_GenericGamepad_154
+  - first:
+      213: -229056177096983060
+    second: ControllerGlyphsTMP_GenericGamepad_155
+  - first:
+      213: 2051271690214172855
+    second: ControllerGlyphsTMP_GenericGamepad_156
+  - first:
+      213: 8888501827771949502
+    second: ControllerGlyphsTMP_GenericGamepad_157
+  - first:
+      213: -2851758066076624034
+    second: ControllerGlyphsTMP_GenericGamepad_158
+  - first:
+      213: -3961670261682758127
+    second: ControllerGlyphsTMP_GenericGamepad_159
+  - first:
+      213: -7463526845901840420
+    second: ControllerGlyphsTMP_GenericGamepad_160
+  - first:
+      213: -5015410328899846887
+    second: ControllerGlyphsTMP_GenericGamepad_161
+  - first:
+      213: 6333555796371122651
+    second: ControllerGlyphsTMP_GenericGamepad_162
+  - first:
+      213: 3162075703763785616
+    second: ControllerGlyphsTMP_GenericGamepad_163
+  - first:
+      213: -2666841004078024285
+    second: ControllerGlyphsTMP_GenericGamepad_164
+  - first:
+      213: 1830216035954194098
+    second: ControllerGlyphsTMP_GenericGamepad_165
+  - first:
+      213: -4146812175282493259
+    second: ControllerGlyphsTMP_GenericGamepad_166
+  - first:
+      213: -3095595991400750031
+    second: ControllerGlyphsTMP_GenericGamepad_167
+  - first:
+      213: -1214475695575013960
+    second: ControllerGlyphsTMP_GenericGamepad_168
+  - first:
+      213: 4318290686415882645
+    second: ControllerGlyphsTMP_GenericGamepad_169
+  - first:
+      213: 373143918033718617
+    second: ControllerGlyphsTMP_GenericGamepad_170
+  - first:
+      213: -5482838999703202303
+    second: ControllerGlyphsTMP_GenericGamepad_171
+  - first:
+      213: 1176447456146220790
+    second: ControllerGlyphsTMP_GenericGamepad_172
+  - first:
+      213: -1310721732320086073
+    second: ControllerGlyphsTMP_GenericGamepad_173
+  - first:
+      213: 1209133065559298601
+    second: ControllerGlyphsTMP_GenericGamepad_174
+  - first:
+      213: 6149664878133149668
+    second: ControllerGlyphsTMP_GenericGamepad_175
+  - first:
+      213: -9127332668620604943
+    second: ControllerGlyphsTMP_GenericGamepad_176
+  - first:
+      213: 2324539866343662591
+    second: ControllerGlyphsTMP_GenericGamepad_177
+  - first:
+      213: 9085630043915328907
+    second: ControllerGlyphsTMP_GenericGamepad_178
+  - first:
+      213: 1873912057611554177
+    second: ControllerGlyphsTMP_GenericGamepad_179
+  - first:
+      213: 6866720599885890900
+    second: ControllerGlyphsTMP_GenericGamepad_180
+  - first:
+      213: 1953523106398253999
+    second: ControllerGlyphsTMP_GenericGamepad_181
+  - first:
+      213: -6172158174259261258
+    second: ControllerGlyphsTMP_GenericGamepad_182
+  - first:
+      213: 7786222770729989514
+    second: ControllerGlyphsTMP_GenericGamepad_183
+  - first:
+      213: 582754949942087053
+    second: ControllerGlyphsTMP_GenericGamepad_184
+  - first:
+      213: 6645077304722865369
+    second: ControllerGlyphsTMP_GenericGamepad_185
+  - first:
+      213: -2198593772186969935
+    second: ControllerGlyphsTMP_GenericGamepad_186
+  - first:
+      213: 5467260826091374738
+    second: ControllerGlyphsTMP_GenericGamepad_187
+  - first:
+      213: -2273865963119578682
+    second: ControllerGlyphsTMP_GenericGamepad_188
+  - first:
+      213: 796624264654894988
+    second: ControllerGlyphsTMP_GenericGamepad_189
+  - first:
+      213: 789421531047065982
+    second: ControllerGlyphsTMP_GenericGamepad_190
+  - first:
+      213: 8096346108458377015
+    second: ControllerGlyphsTMP_GenericGamepad_191
+  - first:
+      213: -7557180334425725449
+    second: ControllerGlyphsTMP_GenericGamepad_192
+  - first:
+      213: -3377446870578343002
+    second: ControllerGlyphsTMP_GenericGamepad_193
+  - first:
+      213: 2492926447895463475
+    second: ControllerGlyphsTMP_GenericGamepad_194
+  - first:
+      213: 3257979769576374628
+    second: ControllerGlyphsTMP_GenericGamepad_195
+  - first:
+      213: 1569955657571773421
+    second: ControllerGlyphsTMP_GenericGamepad_196
+  - first:
+      213: -6282004099813582383
+    second: ControllerGlyphsTMP_GenericGamepad_197
+  - first:
+      213: 635083782522182399
+    second: ControllerGlyphsTMP_GenericGamepad_198
+  - first:
+      213: -6565084227905121474
+    second: ControllerGlyphsTMP_GenericGamepad_199
+  - first:
+      213: 9084636343646789197
+    second: ControllerGlyphsTMP_GenericGamepad_200
+  - first:
+      213: -6097200806922340479
+    second: ControllerGlyphsTMP_GenericGamepad_201
+  - first:
+      213: -1462599820525020512
+    second: ControllerGlyphsTMP_GenericGamepad_202
+  - first:
+      213: 3328121261977848402
+    second: ControllerGlyphsTMP_GenericGamepad_203
+  - first:
+      213: -1525678801342773459
+    second: ControllerGlyphsTMP_GenericGamepad_204
+  - first:
+      213: -5074531837395848917
+    second: ControllerGlyphsTMP_GenericGamepad_205
+  - first:
+      213: -4480610864556747564
+    second: ControllerGlyphsTMP_GenericGamepad_206
+  - first:
+      213: 6959815340151126454
+    second: ControllerGlyphsTMP_GenericGamepad_207
+  - first:
+      213: 7321525553125599887
+    second: ControllerGlyphsTMP_GenericGamepad_208
+  - first:
+      213: -6389426079637618344
+    second: ControllerGlyphsTMP_GenericGamepad_209
+  - first:
+      213: 6398484815547777794
+    second: ControllerGlyphsTMP_GenericGamepad_210
+  - first:
+      213: 6166311208687759377
+    second: ControllerGlyphsTMP_GenericGamepad_211
+  - first:
+      213: 37176646462079375
+    second: ControllerGlyphsTMP_GenericGamepad_212
+  - first:
+      213: 2926599916594152404
+    second: ControllerGlyphsTMP_GenericGamepad_213
+  - first:
+      213: -4299631165061108602
+    second: ControllerGlyphsTMP_GenericGamepad_214
+  - first:
+      213: -4734091033313429537
+    second: ControllerGlyphsTMP_GenericGamepad_215
+  - first:
+      213: -3366756342136291600
+    second: ControllerGlyphsTMP_GenericGamepad_216
+  - first:
+      213: -1809567709538819997
+    second: ControllerGlyphsTMP_GenericGamepad_217
+  - first:
+      213: -2911051090184864365
+    second: ControllerGlyphsTMP_GenericGamepad_218
+  - first:
+      213: 956268490866818189
+    second: ControllerGlyphsTMP_GenericGamepad_219
+  - first:
+      213: 776742686766853330
+    second: ControllerGlyphsTMP_GenericGamepad_220
+  - first:
+      213: -2103715009485255525
+    second: ControllerGlyphsTMP_GenericGamepad_221
+  - first:
+      213: 6839496792262353618
+    second: ControllerGlyphsTMP_GenericGamepad_222
+  - first:
+      213: -6597359292330030232
+    second: ControllerGlyphsTMP_GenericGamepad_223
+  - first:
+      213: 6136712190070473395
+    second: ControllerGlyphsTMP_GenericGamepad_224
+  - first:
+      213: -848679756422078152
+    second: ControllerGlyphsTMP_GenericGamepad_225
+  - first:
+      213: 1440534990278190256
+    second: ControllerGlyphsTMP_GenericGamepad_226
+  - first:
+      213: 5198959553437706166
+    second: ControllerGlyphsTMP_GenericGamepad_227
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 1
+    enableMipMap: 1
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 2
+    aniso: 4
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 0
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 0
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 0
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 2066
+        width: 38
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3f092e3f15b787f50800000000000000
+      internalID: 6879384022722711795
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_1
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 2107
+        width: 50
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 78c743f32ba81d550800000000000000
+      internalID: 6183876261525617799
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_2
+      rect:
+        serializedVersion: 2
+        x: 39
+        y: 2015
+        width: 79
+        height: 96
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c37fec063092a2b80800000000000000
+      internalID: -8418871458929903812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_3
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1961
+        width: 51
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb567286b86ca0fc0800000000000000
+      internalID: -3527789056041196098
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_4
+      rect:
+        serializedVersion: 2
+        x: 33
+        y: 1871
+        width: 90
+        height: 96
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f186b6da298b984f0800000000000000
+      internalID: -825926116531541985
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_5
+      rect:
+        serializedVersion: 2
+        x: 137
+        y: 1951
+        width: 38
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2daf893a354857ea0800000000000000
+      internalID: -5875644644073080110
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_6
+      rect:
+        serializedVersion: 2
+        x: 166
+        y: 1871
+        width: 86
+        height: 92
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af0e124112983ea60800000000000000
+      internalID: 7702150562898370810
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_7
+      rect:
+        serializedVersion: 2
+        x: 266
+        y: 1952
+        width: 37
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30d5c0aeefafca180800000000000000
+      internalID: -9102624774067299069
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_8
+      rect:
+        serializedVersion: 2
+        x: 395
+        y: 1951
+        width: 38
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e8d135bcabbfeea20800000000000000
+      internalID: 3093686773743820174
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_9
+      rect:
+        serializedVersion: 2
+        x: 531
+        y: 1952
+        width: 38
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5fe2c38570086b310800000000000000
+      internalID: 1420463501515435765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_10
+      rect:
+        serializedVersion: 2
+        x: 667
+        y: 1924
+        width: 77
+        height: 77
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 44ff088b9fa7190a0800000000000000
+      internalID: -6876579943057129660
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_11
+      rect:
+        serializedVersion: 2
+        x: 690
+        y: 1871
+        width: 98
+        height: 96
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f33722894a2026400800000000000000
+      internalID: 315817829819642687
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_12
+      rect:
+        serializedVersion: 2
+        x: 802
+        y: 1905
+        width: 100
+        height: 96
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca84938a3486d4a40800000000000000
+      internalID: 5354050171807811756
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_13
+      rect:
+        serializedVersion: 2
+        x: 937
+        y: 1914
+        width: 88
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d9818977377aa620800000000000000
+      internalID: 2786170399627512274
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_14
+      rect:
+        serializedVersion: 2
+        x: 963
+        y: 1871
+        width: 95
+        height: 94
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d6cdd745257122f70800000000000000
+      internalID: 9160910234397301869
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_15
+      rect:
+        serializedVersion: 2
+        x: 1072
+        y: 1927
+        width: 71
+        height: 74
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 63060521ef2bf8820800000000000000
+      internalID: 2922751487485435958
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_16
+      rect:
+        serializedVersion: 2
+        x: 1088
+        y: 1871
+        width: 97
+        height: 104
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 607926898d6cb7e30800000000000000
+      internalID: 4502410886058776326
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_17
+      rect:
+        serializedVersion: 2
+        x: 1199
+        y: 1907
+        width: 100
+        height: 94
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f4c6eaa2b54a2af20800000000000000
+      internalID: 3432486577474792527
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_18
+      rect:
+        serializedVersion: 2
+        x: 1226
+        y: 1871
+        width: 88
+        height: 94
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 75d1c38980a895a70800000000000000
+      internalID: 8816229515072904535
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_19
+      rect:
+        serializedVersion: 2
+        x: 1328
+        y: 1915
+        width: 87
+        height: 86
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 059b3b36f1ebec650800000000000000
+      internalID: 6255145974490184016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_20
+      rect:
+        serializedVersion: 2
+        x: 1347
+        y: 1871
+        width: 94
+        height: 101
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 51684622eacb0f8c0800000000000000
+      internalID: -3967463815626062315
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_21
+      rect:
+        serializedVersion: 2
+        x: 1455
+        y: 1921
+        width: 40
+        height: 51
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a07033646a4a799f0800000000000000
+      internalID: -461719402732910838
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_22
+      rect:
+        serializedVersion: 2
+        x: 1484
+        y: 1962
+        width: 51
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c5c594f22f81ab650800000000000000
+      internalID: 6249334861384473692
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_23
+      rect:
+        serializedVersion: 2
+        x: 266
+        y: 1894
+        width: 37
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5ad23bc0880452110800000000000000
+      internalID: 1235464625855868325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_24
+      rect:
+        serializedVersion: 2
+        x: 298
+        y: 1871
+        width: 83
+        height: 90
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a010db61a84ef95b0800000000000000
+      internalID: -5359313749809495798
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_25
+      rect:
+        serializedVersion: 2
+        x: 431
+        y: 1871
+        width: 86
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8a65ec00b742a8500800000000000000
+      internalID: 399171627688810152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_26
+      rect:
+        serializedVersion: 2
+        x: 531
+        y: 1893
+        width: 38
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 37b7e213fff809ab0800000000000000
+      internalID: -5003340859804058765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_27
+      rect:
+        serializedVersion: 2
+        x: 569
+        y: 1871
+        width: 84
+        height: 84
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6738036f9e9c02f10800000000000000
+      internalID: 2243014621125444470
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_28
+      rect:
+        serializedVersion: 2
+        x: 835
+        y: 1871
+        width: 88
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1fd7928a7ae01d660800000000000000
+      internalID: 7408718975244795377
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_29
+      rect:
+        serializedVersion: 2
+        x: 1496
+        y: 1871
+        width: 78
+        height: 89
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d2e1b450b71e12f0800000000000000
+      internalID: -1000336021127044391
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_30
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1727
+        width: 113
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 70719355ed4d8e050800000000000000
+      internalID: 5830143769008740103
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_31
+      rect:
+        serializedVersion: 2
+        x: 127
+        y: 1796
+        width: 91
+        height: 61
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ebeba4bd205af1730800000000000000
+      internalID: 3972074828051693246
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_32
+      rect:
+        serializedVersion: 2
+        x: 269
+        y: 1792
+        width: 80
+        height: 65
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4751f9df5de64d410800000000000000
+      internalID: 1500946441183368564
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_33
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 1807
+        width: 38
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fdf10c2e9997dfd90800000000000000
+      internalID: -7062354938805870625
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_34
+      rect:
+        serializedVersion: 2
+        x: 544
+        y: 1817
+        width: 52
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4c8b5510baeac5400800000000000000
+      internalID: 314318123494127812
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_35
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 1727
+        width: 90
+        height: 90
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86712bd77de0789e0800000000000000
+      internalID: -1619309222326823064
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_36
+      rect:
+        serializedVersion: 2
+        x: 606
+        y: 1817
+        width: 53
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 44d524c131dc16420800000000000000
+      internalID: 2621601940068523332
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_37
+      rect:
+        serializedVersion: 2
+        x: 682
+        y: 1817
+        width: 53
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 186b7e608b13f9e50800000000000000
+      internalID: 6818223027321812609
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_38
+      rect:
+        serializedVersion: 2
+        x: 723
+        y: 1727
+        width: 90
+        height: 90
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e67bdd1b0a687f3c0800000000000000
+      internalID: -4325840892329085074
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_39
+      rect:
+        serializedVersion: 2
+        x: 827
+        y: 1767
+        width: 90
+        height: 90
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca4dcefa922f4fdc0800000000000000
+      internalID: -3605991140757810004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_40
+      rect:
+        serializedVersion: 2
+        x: 966
+        y: 1817
+        width: 52
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 72e81ad57ee496450800000000000000
+      internalID: 6082479527355846183
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_41
+      rect:
+        serializedVersion: 2
+        x: 1007
+        y: 1727
+        width: 90
+        height: 90
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3fb9a07d1deabd9e0800000000000000
+      internalID: -1595489426693514253
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_42
+      rect:
+        serializedVersion: 2
+        x: 1111
+        y: 1807
+        width: 38
+        height: 50
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74f846c9585e265d0800000000000000
+      internalID: -3070639633896009913
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_43
+      rect:
+        serializedVersion: 2
+        x: 1140
+        y: 1727
+        width: 86
+        height: 92
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d67a8e5e12827be0800000000000000
+      internalID: -1480978260504709417
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_44
+      rect:
+        serializedVersion: 2
+        x: 1240
+        y: 1817
+        width: 52
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ef0a93103cc215e50800000000000000
+      internalID: 6796262528729587966
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_45
+      rect:
+        serializedVersion: 2
+        x: 1268
+        y: 1727
+        width: 89
+        height: 96
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5da08ba8c18912640800000000000000
+      internalID: 5053487505240230613
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_46
+      rect:
+        serializedVersion: 2
+        x: 1302
+        y: 1817
+        width: 52
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c16eac5bd5c088bc0800000000000000
+      internalID: -3780758290556066276
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_47
+      rect:
+        serializedVersion: 2
+        x: 1371
+        y: 1817
+        width: 52
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a78626366e38a13d0800000000000000
+      internalID: -3235128356779169670
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_48
+      rect:
+        serializedVersion: 2
+        x: 1405
+        y: 1727
+        width: 90
+        height: 96
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 541b277fffa44d930800000000000000
+      internalID: 4167038018453156165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_49
+      rect:
+        serializedVersion: 2
+        x: 1509
+        y: 1768
+        width: 84
+        height: 89
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da902a484ca6518f0800000000000000
+      internalID: -570432385521153619
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_50
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 1727
+        width: 88
+        height: 87
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eba375d7a290e68c0800000000000000
+      internalID: -4004252940589647170
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_51
+      rect:
+        serializedVersion: 2
+        x: 308
+        y: 1727
+        width: 86
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7d7dcfb7439903ef0800000000000000
+      internalID: -130435938496227369
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_52
+      rect:
+        serializedVersion: 2
+        x: 444
+        y: 1727
+        width: 86
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a0f279a3f5c98000800000000000000
+      internalID: 38779722119966884
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_53
+      rect:
+        serializedVersion: 2
+        x: 873
+        y: 1727
+        width: 79
+        height: 78
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 775203c1b5b0231c0800000000000000
+      internalID: -4525542189611080329
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_54
+      rect:
+        serializedVersion: 2
+        x: 1549
+        y: 1727
+        width: 79
+        height: 84
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e29ce5542be4e2c0800000000000000
+      internalID: -4403135994368584992
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_55
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1583
+        width: 129
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 383b9052ed630e820800000000000000
+      internalID: 2945414484032336771
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_56
+      rect:
+        serializedVersion: 2
+        x: 143
+        y: 1641
+        width: 29
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2b448e753bb8e0b60800000000000000
+      internalID: 7714256814122484914
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_57
+      rect:
+        serializedVersion: 2
+        x: 170
+        y: 1683
+        width: 103
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c38627c3dd7c83190800000000000000
+      internalID: -7982410586498373572
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_58
+      rect:
+        serializedVersion: 2
+        x: 177
+        y: 1633
+        width: 89
+        height: 62
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 160fc94a7736c3160800000000000000
+      internalID: 7006584485795655777
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_59
+      rect:
+        serializedVersion: 2
+        x: 271
+        y: 1641
+        width: 29
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8126912e841cbb20800000000000000
+      internalID: 3151416439933903243
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_60
+      rect:
+        serializedVersion: 2
+        x: 314
+        y: 1641
+        width: 29
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b0e0b08c675589ed0800000000000000
+      internalID: -2407080032178860533
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_61
+      rect:
+        serializedVersion: 2
+        x: 330
+        y: 1583
+        width: 127
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8da7e89b4f21cc940800000000000000
+      internalID: 5317646102312155864
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_62
+      rect:
+        serializedVersion: 2
+        x: 471
+        y: 1583
+        width: 120
+        height: 117
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6737f54746807ca80800000000000000
+      internalID: -8446773348567911562
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_63
+      rect:
+        serializedVersion: 2
+        x: 510
+        y: 1686
+        width: 42
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 217942bd25b683de0800000000000000
+      internalID: -1353213684416735470
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_64
+      rect:
+        serializedVersion: 2
+        x: 605
+        y: 1583
+        width: 127
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eba5552b910b25a40800000000000000
+      internalID: 5355536531309550270
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_65
+      rect:
+        serializedVersion: 2
+        x: 719
+        y: 1641
+        width: 29
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 617393fa0e11684d0800000000000000
+      internalID: -3132796834079492330
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_66
+      rect:
+        serializedVersion: 2
+        x: 762
+        y: 1583
+        width: 116
+        height: 111
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea195489c74b7be70800000000000000
+      internalID: 9130965216740610478
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_67
+      rect:
+        serializedVersion: 2
+        x: 800
+        y: 1687
+        width: 40
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0fbf064639e2e84e0800000000000000
+      internalID: -1977591975789921296
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_68
+      rect:
+        serializedVersion: 2
+        x: 892
+        y: 1583
+        width: 116
+        height: 111
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fab3c565e2afa4880800000000000000
+      internalID: -8625807059350438993
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_69
+      rect:
+        serializedVersion: 2
+        x: 930
+        y: 1687
+        width: 40
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fee753b4f3b634ca0800000000000000
+      internalID: -6033861156157423889
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_70
+      rect:
+        serializedVersion: 2
+        x: 1064
+        y: 1684
+        width: 46
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f18661149b9818470800000000000000
+      internalID: 8395142609149257759
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_71
+      rect:
+        serializedVersion: 2
+        x: 1166
+        y: 1583
+        width: 131
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 83aa00a4e4bec5ac0800000000000000
+      internalID: -3864955658709194184
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_72
+      rect:
+        serializedVersion: 2
+        x: 1311
+        y: 1583
+        width: 121
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a1a1757651d82e610800000000000000
+      internalID: 1649035536638614042
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_73
+      rect:
+        serializedVersion: 2
+        x: 1446
+        y: 1583
+        width: 142
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 070c7cdef0c0759d0800000000000000
+      internalID: -2785744581952028560
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_74
+      rect:
+        serializedVersion: 2
+        x: 159
+        y: 1583
+        width: 125
+        height: 57
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3abd6c7f17155dc10800000000000000
+      internalID: 2077656353031510947
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_75
+      rect:
+        serializedVersion: 2
+        x: 1022
+        y: 1583
+        width: 130
+        height: 88
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9aeced6903c1090c0800000000000000
+      internalID: -4571122626765861207
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_76
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1439
+        width: 129
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d85774ede2c0f5c0800000000000000
+      internalID: -4183629726831126319
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_77
+      rect:
+        serializedVersion: 2
+        x: 143
+        y: 1439
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 65a73202580f77dd0800000000000000
+      internalID: -2488255814538397098
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_78
+      rect:
+        serializedVersion: 2
+        x: 287
+        y: 1439
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 47d983cbb73b38280800000000000000
+      internalID: -9042186282809647756
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_79
+      rect:
+        serializedVersion: 2
+        x: 431
+        y: 1439
+        width: 84
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a15ce68b9638aab0800000000000000
+      internalID: -4996683744956100192
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_80
+      rect:
+        serializedVersion: 2
+        x: 437
+        y: 1468
+        width: 72
+        height: 101
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b891fa596b8251950800000000000000
+      internalID: 6419081608546949515
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_81
+      rect:
+        serializedVersion: 2
+        x: 529
+        y: 1485
+        width: 32
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 34c731faf0a5cf7e0800000000000000
+      internalID: -1730409133408814013
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_82
+      rect:
+        serializedVersion: 2
+        x: 558
+        y: 1439
+        width: 84
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e4be3d6c93bcc2f20800000000000000
+      internalID: 3399315267767233358
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_83
+      rect:
+        serializedVersion: 2
+        x: 564
+        y: 1468
+        width: 72
+        height: 101
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d03e848faaccaf7c0800000000000000
+      internalID: -4036689081302195443
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_84
+      rect:
+        serializedVersion: 2
+        x: 639
+        y: 1485
+        width: 32
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 45edae929d588e260800000000000000
+      internalID: 7127093578071465556
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_85
+      rect:
+        serializedVersion: 2
+        x: 685
+        y: 1470
+        width: 73
+        height: 99
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9551ca0d8293ab2f0800000000000000
+      internalID: -956389123400395431
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_86
+      rect:
+        serializedVersion: 2
+        x: 705
+        y: 1439
+        width: 84
+        height: 60
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c0188bf3d00f97c0800000000000000
+      internalID: -4062527428406800191
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_87
+      rect:
+        serializedVersion: 2
+        x: 803
+        y: 1439
+        width: 84
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2cfcc08ac66b21040800000000000000
+      internalID: 4616953145800314818
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_88
+      rect:
+        serializedVersion: 2
+        x: 809
+        y: 1468
+        width: 72
+        height: 101
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a07b4bebdbbc5cdd0800000000000000
+      internalID: -2466341205106706678
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_89
+      rect:
+        serializedVersion: 2
+        x: 901
+        y: 1485
+        width: 32
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f1928a5385f146810800000000000000
+      internalID: 1757564218299132191
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_90
+      rect:
+        serializedVersion: 2
+        x: 930
+        y: 1439
+        width: 84
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b43347d91fcfb300800000000000000
+      internalID: 270162212558156985
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_91
+      rect:
+        serializedVersion: 2
+        x: 936
+        y: 1468
+        width: 72
+        height: 101
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 142a6190d48fbe650800000000000000
+      internalID: 6263372716537455169
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_92
+      rect:
+        serializedVersion: 2
+        x: 1011
+        y: 1485
+        width: 32
+        height: 38
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a7159214e259bbcc0800000000000000
+      internalID: -3694195043433098886
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_93
+      rect:
+        serializedVersion: 2
+        x: 1057
+        y: 1470
+        width: 73
+        height: 99
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 73144aeb9ca760e90800000000000000
+      internalID: -7059820358951222985
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_94
+      rect:
+        serializedVersion: 2
+        x: 1077
+        y: 1439
+        width: 84
+        height: 60
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 61167f0a35413a4c0800000000000000
+      internalID: -4277552871656431338
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_95
+      rect:
+        serializedVersion: 2
+        x: 1175
+        y: 1439
+        width: 84
+        height: 60
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 21580fefe7cbc85f0800000000000000
+      internalID: -753019784048638702
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_96
+      rect:
+        serializedVersion: 2
+        x: 1207
+        y: 1470
+        width: 72
+        height: 99
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26262cca27031faa0800000000000000
+      internalID: -6129064348791709086
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_97
+      rect:
+        serializedVersion: 2
+        x: 1293
+        y: 1439
+        width: 84
+        height: 60
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f2b7d8a0c1a83980800000000000000
+      internalID: -8558913242979126544
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_98
+      rect:
+        serializedVersion: 2
+        x: 1325
+        y: 1470
+        width: 72
+        height: 99
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4147cbf25afde9740800000000000000
+      internalID: 5160808123576644628
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_99
+      rect:
+        serializedVersion: 2
+        x: 1411
+        y: 1439
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e669cf264d4af7890800000000000000
+      internalID: -7458061225801509266
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_100
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1295
+        width: 103
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a7fe42a20701ac510800000000000000
+      internalID: 1570085494021484410
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_101
+      rect:
+        serializedVersion: 2
+        x: 30
+        y: 1340
+        width: 71
+        height: 85
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4a786983f8ab96400800000000000000
+      internalID: 317990372998809508
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_102
+      rect:
+        serializedVersion: 2
+        x: 117
+        y: 1295
+        width: 153
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8df998d4c8487e710800000000000000
+      internalID: 1722491120623656920
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_103
+      rect:
+        serializedVersion: 2
+        x: 284
+        y: 1295
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e25115946e4693420800000000000000
+      internalID: 2610228399273219374
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_104
+      rect:
+        serializedVersion: 2
+        x: 428
+        y: 1295
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 35fcefb8e951a8a50800000000000000
+      internalID: 6524050780897333075
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_105
+      rect:
+        serializedVersion: 2
+        x: 572
+        y: 1295
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f91e78d0f6fbbe5d0800000000000000
+      internalID: -3032119440414613089
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_106
+      rect:
+        serializedVersion: 2
+        x: 716
+        y: 1295
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b916bacfd21a8bed0800000000000000
+      internalID: -2397989582690098789
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_107
+      rect:
+        serializedVersion: 2
+        x: 860
+        y: 1295
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca5347a31cdfe8950800000000000000
+      internalID: 6453374322419709356
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_108
+      rect:
+        serializedVersion: 2
+        x: 1004
+        y: 1295
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4f1329c1415fc5be0800000000000000
+      internalID: -1487044310211612172
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_109
+      rect:
+        serializedVersion: 2
+        x: 1148
+        y: 1295
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c67367a0b9de46910800000000000000
+      internalID: 1829848598770497388
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_110
+      rect:
+        serializedVersion: 2
+        x: 1292
+        y: 1295
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 20e033b5bd4ac1100800000000000000
+      internalID: 80120155420691970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_111
+      rect:
+        serializedVersion: 2
+        x: 1436
+        y: 1295
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d136f1a0a768fde20800000000000000
+      internalID: 3377566104265122589
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_112
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1151
+        width: 129
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6fe3d9b675ae97c90800000000000000
+      internalID: -7171443270422282506
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_113
+      rect:
+        serializedVersion: 2
+        x: 143
+        y: 1151
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 078e3b8bfdf592550800000000000000
+      internalID: 6136541381750155376
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_114
+      rect:
+        serializedVersion: 2
+        x: 287
+        y: 1151
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 291c9aeb9df8b0d30800000000000000
+      internalID: 4398767626426892690
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_115
+      rect:
+        serializedVersion: 2
+        x: 431
+        y: 1151
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82582f1d2994154d0800000000000000
+      internalID: -3147653769618881240
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_116
+      rect:
+        serializedVersion: 2
+        x: 575
+        y: 1151
+        width: 156
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 462e6f408af28e3c0800000000000000
+      internalID: -4330158643032432028
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_117
+      rect:
+        serializedVersion: 2
+        x: 745
+        y: 1151
+        width: 150
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 90a8d04e9d678d900800000000000000
+      internalID: 709447619516926473
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_118
+      rect:
+        serializedVersion: 2
+        x: 909
+        y: 1151
+        width: 153
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28f40e81b15ad5460800000000000000
+      internalID: 7232118112426938242
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_119
+      rect:
+        serializedVersion: 2
+        x: 1076
+        y: 1151
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6561b7a8090a54ec0800000000000000
+      internalID: -3583281385844304298
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_120
+      rect:
+        serializedVersion: 2
+        x: 1220
+        y: 1151
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 931db092f9246a730800000000000000
+      internalID: 4009965769575878969
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_121
+      rect:
+        serializedVersion: 2
+        x: 1364
+        y: 1151
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af7846407659fa120800000000000000
+      internalID: 2427322993863854074
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_122
+      rect:
+        serializedVersion: 2
+        x: 1508
+        y: 1151
+        width: 96
+        height: 81
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc08e04f3277260e0800000000000000
+      internalID: -2278127465193897779
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_123
+      rect:
+        serializedVersion: 2
+        x: 1537
+        y: 1202
+        width: 65
+        height: 79
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e7a7be6cf93c52610800000000000000
+      internalID: 1595896733977246334
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_124
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1007
+        width: 107
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 42ab776d693084f80800000000000000
+      internalID: -8122237981584541148
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_125
+      rect:
+        serializedVersion: 2
+        x: 121
+        y: 1007
+        width: 100
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f2972e6c3ebfdec0800000000000000
+      internalID: -3539901615334518030
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_126
+      rect:
+        serializedVersion: 2
+        x: 235
+        y: 1007
+        width: 108
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f9c1ab8d01307b7b0800000000000000
+      internalID: -5208691073140253537
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_127
+      rect:
+        serializedVersion: 2
+        x: 357
+        y: 1007
+        width: 100
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 401cdab55f4f5d420800000000000000
+      internalID: 2654296890047054084
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_128
+      rect:
+        serializedVersion: 2
+        x: 471
+        y: 1007
+        width: 108
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 113cf74a0c6d27da0800000000000000
+      internalID: -5948456034921102575
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_129
+      rect:
+        serializedVersion: 2
+        x: 593
+        y: 1007
+        width: 100
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a4ee93c501780ebb0800000000000000
+      internalID: -4908775089497313718
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_130
+      rect:
+        serializedVersion: 2
+        x: 707
+        y: 1007
+        width: 108
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2dcb357d58c2dff10800000000000000
+      internalID: 2305047537638423762
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_131
+      rect:
+        serializedVersion: 2
+        x: 829
+        y: 1007
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0cb3c41fbfdd89e70800000000000000
+      internalID: 9122285119393774528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_132
+      rect:
+        serializedVersion: 2
+        x: 973
+        y: 1007
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 42abbc34b9d3c9400800000000000000
+      internalID: 332208209585224228
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_133
+      rect:
+        serializedVersion: 2
+        x: 1117
+        y: 1007
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d891260f027d8a100800000000000000
+      internalID: 119581926597204365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_134
+      rect:
+        serializedVersion: 2
+        x: 1261
+        y: 1007
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9c3c1603eb16db50800000000000000
+      internalID: 6617507364341562522
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_135
+      rect:
+        serializedVersion: 2
+        x: 1405
+        y: 1007
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 491b5538265346640800000000000000
+      internalID: 5072237777552519572
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_136
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 863
+        width: 129
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c0522c1bf18f17510800000000000000
+      internalID: 1545288962174756108
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_137
+      rect:
+        serializedVersion: 2
+        x: 143
+        y: 863
+        width: 107
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a53ff1bf88353db50800000000000000
+      internalID: 6616724125331223386
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_138
+      rect:
+        serializedVersion: 2
+        x: 264
+        y: 863
+        width: 113
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cae14f01172f002d0800000000000000
+      internalID: -3314382758315024724
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_139
+      rect:
+        serializedVersion: 2
+        x: 391
+        y: 863
+        width: 55
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 70b1eef4a2d88e020800000000000000
+      internalID: 2371300416679713543
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_140
+      rect:
+        serializedVersion: 2
+        x: 460
+        y: 863
+        width: 74
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fdfc9fdbff6cbeed0800000000000000
+      internalID: -2383592776056320033
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_141
+      rect:
+        serializedVersion: 2
+        x: 548
+        y: 863
+        width: 92
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 14195e9827e729a90800000000000000
+      internalID: -7308640214863998655
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_142
+      rect:
+        serializedVersion: 2
+        x: 654
+        y: 863
+        width: 102
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 166187545ba1f38c0800000000000000
+      internalID: -4017462976734292383
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_143
+      rect:
+        serializedVersion: 2
+        x: 770
+        y: 863
+        width: 92
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1ce56027311772ea0800000000000000
+      internalID: -5897620858687037759
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_144
+      rect:
+        serializedVersion: 2
+        x: 876
+        y: 863
+        width: 102
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb695de53f6ca2a30800000000000000
+      internalID: 4191381151792076475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_145
+      rect:
+        serializedVersion: 2
+        x: 992
+        y: 863
+        width: 92
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee48b775c8413d620800000000000000
+      internalID: 2797602386522899694
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_146
+      rect:
+        serializedVersion: 2
+        x: 1098
+        y: 863
+        width: 102
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0366e5496a22079c0800000000000000
+      internalID: -3931604375845312976
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_147
+      rect:
+        serializedVersion: 2
+        x: 1214
+        y: 863
+        width: 100
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5814526c95e5922a0800000000000000
+      internalID: -6761769625850658427
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_148
+      rect:
+        serializedVersion: 2
+        x: 1328
+        y: 863
+        width: 108
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ae1cec42d68640ad0800000000000000
+      internalID: -2736947855556165142
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_149
+      rect:
+        serializedVersion: 2
+        x: 1450
+        y: 863
+        width: 100
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4fb07bccc7d655ad0800000000000000
+      internalID: -2714142817642935308
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_150
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 719
+        width: 129
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 32bd9ce3ef11cf0c0800000000000000
+      internalID: -4540734540623520989
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_151
+      rect:
+        serializedVersion: 2
+        x: 143
+        y: 719
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 81aa9d6092f5017d0800000000000000
+      internalID: -2949753126114448872
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_152
+      rect:
+        serializedVersion: 2
+        x: 287
+        y: 719
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 912d492dc65bf9af0800000000000000
+      internalID: -387391563936509415
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_153
+      rect:
+        serializedVersion: 2
+        x: 431
+        y: 816
+        width: 93
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e27e02a292928f720800000000000000
+      internalID: 2880097218480629550
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_154
+      rect:
+        serializedVersion: 2
+        x: 570
+        y: 824
+        width: 66
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 488f36d162ec73090800000000000000
+      internalID: -8054742745431672700
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_155
+      rect:
+        serializedVersion: 2
+        x: 682
+        y: 719
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ced768ade9a32dcf0800000000000000
+      internalID: -229056177096983060
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_156
+      rect:
+        serializedVersion: 2
+        x: 826
+        y: 719
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b8e701fbb4977c10800000000000000
+      internalID: 2051271690214172855
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_157
+      rect:
+        serializedVersion: 2
+        x: 970
+        y: 719
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb1e1cda15d4a5b70800000000000000
+      internalID: 8888501827771949502
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_158
+      rect:
+        serializedVersion: 2
+        x: 1114
+        y: 719
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e5bd52ee5258c68d0800000000000000
+      internalID: -2851758066076624034
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_159
+      rect:
+        serializedVersion: 2
+        x: 1258
+        y: 719
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 11e9b2703e15509c0800000000000000
+      internalID: -3961670261682758127
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_160
+      rect:
+        serializedVersion: 2
+        x: 1402
+        y: 719
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cdfdd6a80e93c6890800000000000000
+      internalID: -7463526845901840420
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_161
+      rect:
+        serializedVersion: 2
+        x: 431
+        y: 719
+        width: 93
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91d791fe0eea56ab0800000000000000
+      internalID: -5015410328899846887
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_162
+      rect:
+        serializedVersion: 2
+        x: 538
+        y: 751
+        width: 25
+        height: 66
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd921dfa07f45e750800000000000000
+      internalID: 6333555796371122651
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_163
+      rect:
+        serializedVersion: 2
+        x: 644
+        y: 751
+        width: 24
+        height: 66
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 097dbb36913f1eb20800000000000000
+      internalID: 3162075703763785616
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_164
+      rect:
+        serializedVersion: 2
+        x: 570
+        y: 719
+        width: 66
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3a9bb7f7c3a7dfad0800000000000000
+      internalID: -2666841004078024285
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_165
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 575
+        width: 129
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2b6f54da9cb366910800000000000000
+      internalID: 1830216035954194098
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_166
+      rect:
+        serializedVersion: 2
+        x: 143
+        y: 575
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5b8a50e1c409376c0800000000000000
+      internalID: -4146812175282493259
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_167
+      rect:
+        serializedVersion: 2
+        x: 287
+        y: 575
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1346f64d8db3a05d0800000000000000
+      internalID: -3095595991400750031
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_168
+      rect:
+        serializedVersion: 2
+        x: 431
+        y: 575
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b5e7e81ac0552fe0800000000000000
+      internalID: -1214475695575013960
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_169
+      rect:
+        serializedVersion: 2
+        x: 575
+        y: 575
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59942b00086adeb30800000000000000
+      internalID: 4318290686415882645
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_170
+      rect:
+        serializedVersion: 2
+        x: 719
+        y: 575
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 95d4f7c9a6cad2500800000000000000
+      internalID: 373143918033718617
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_171
+      rect:
+        serializedVersion: 2
+        x: 863
+        y: 575
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1065806aafa09e3b0800000000000000
+      internalID: -5482838999703202303
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_172
+      rect:
+        serializedVersion: 2
+        x: 1007
+        y: 575
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6f6e1807ab4935010800000000000000
+      internalID: 1176447456146220790
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_173
+      rect:
+        serializedVersion: 2
+        x: 1151
+        y: 575
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c73da967816fcde0800000000000000
+      internalID: -1310721732320086073
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_174
+      rect:
+        serializedVersion: 2
+        x: 1295
+        y: 575
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 92257daed14b7c010800000000000000
+      internalID: 1209133065559298601
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_175
+      rect:
+        serializedVersion: 2
+        x: 1439
+        y: 575
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4ef72d4df9ff75550800000000000000
+      internalID: 6149664878133149668
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_176
+      rect:
+        serializedVersion: 2
+        x: 191
+        y: 431
+        width: 95
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f9fc0ceb43355180800000000000000
+      internalID: -9127332668620604943
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_177
+      rect:
+        serializedVersion: 2
+        x: 470
+        y: 431
+        width: 95
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ff3e5a741bc624020800000000000000
+      internalID: 2324539866343662591
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_178
+      rect:
+        serializedVersion: 2
+        x: 579
+        y: 431
+        width: 95
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8d90302364a61e70800000000000000
+      internalID: 9085630043915328907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_179
+      rect:
+        serializedVersion: 2
+        x: 688
+        y: 431
+        width: 95
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18d02468619710a10800000000000000
+      internalID: 1873912057611554177
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_180
+      rect:
+        serializedVersion: 2
+        x: 989
+        y: 527
+        width: 46
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4554e00110e7b4f50800000000000000
+      internalID: 6866720599885890900
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_181
+      rect:
+        serializedVersion: 2
+        x: 1049
+        y: 431
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fa3b2614aee4c1b10800000000000000
+      internalID: 1953523106398253999
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_182
+      rect:
+        serializedVersion: 2
+        x: 1193
+        y: 431
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6b0d0cd87d6185aa0800000000000000
+      internalID: -6172158174259261258
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_183
+      rect:
+        serializedVersion: 2
+        x: 1337
+        y: 431
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a853b675b583e0c60800000000000000
+      internalID: 7786222770729989514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_184
+      rect:
+        serializedVersion: 2
+        x: 1481
+        y: 431
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8d06661a8c561800800000000000000
+      internalID: 582754949942087053
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_185
+      rect:
+        serializedVersion: 2
+        x: 989
+        y: 431
+        width: 46
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9dc340df99e083c50800000000000000
+      internalID: 6645077304722865369
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_186
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 287
+        width: 114
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1b8d863ec960d71e0800000000000000
+      internalID: -2198593772186969935
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_187
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 287
+        width: 92
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 298c59921cc9fdb40800000000000000
+      internalID: 5467260826091374738
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_188
+      rect:
+        serializedVersion: 2
+        x: 234
+        y: 287
+        width: 149
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6c1f76934fa9170e0800000000000000
+      internalID: -2273865963119578682
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_189
+      rect:
+        serializedVersion: 2
+        x: 397
+        y: 287
+        width: 309
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c87363a4c8d2e0b00800000000000000
+      internalID: 796624264654894988
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_190
+      rect:
+        serializedVersion: 2
+        x: 720
+        y: 287
+        width: 155
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e79fa1033b694fa00800000000000000
+      internalID: 789421531047065982
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_191
+      rect:
+        serializedVersion: 2
+        x: 889
+        y: 287
+        width: 134
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 73f174da3effb5070800000000000000
+      internalID: 8096346108458377015
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_192
+      rect:
+        serializedVersion: 2
+        x: 1079
+        y: 383
+        width: 46
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f5acf686808f1790800000000000000
+      internalID: -7557180334425725449
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_193
+      rect:
+        serializedVersion: 2
+        x: 1181
+        y: 375
+        width: 42
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a35c6737f5e021d0800000000000000
+      internalID: -3377446870578343002
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_194
+      rect:
+        serializedVersion: 2
+        x: 1269
+        y: 375
+        width: 42
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3364cf17567a89220800000000000000
+      internalID: 2492926447895463475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_195
+      rect:
+        serializedVersion: 2
+        x: 1325
+        y: 375
+        width: 42
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4614203c65ba63d20800000000000000
+      internalID: 3257979769576374628
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_196
+      rect:
+        serializedVersion: 2
+        x: 1557
+        y: 375
+        width: 42
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: deb2ea24a5a99c510800000000000000
+      internalID: 1569955657571773421
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_197
+      rect:
+        serializedVersion: 2
+        x: 1037
+        y: 329
+        width: 34
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1d950110e86d1d8a0800000000000000
+      internalID: -6282004099813582383
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_198
+      rect:
+        serializedVersion: 2
+        x: 1133
+        y: 329
+        width: 34
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ffa98dbd55540d800800000000000000
+      internalID: 635083782522182399
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_199
+      rect:
+        serializedVersion: 2
+        x: 1181
+        y: 287
+        width: 42
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e3312339da224e4a0800000000000000
+      internalID: -6565084227905121474
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_200
+      rect:
+        serializedVersion: 2
+        x: 1269
+        y: 287
+        width: 42
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d4e9ba04f9c131e70800000000000000
+      internalID: 9084636343646789197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_201
+      rect:
+        serializedVersion: 2
+        x: 1413
+        y: 287
+        width: 42
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1873b23ab24626ba0800000000000000
+      internalID: -6097200806922340479
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_202
+      rect:
+        serializedVersion: 2
+        x: 1469
+        y: 287
+        width: 42
+        height: 42
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0aa5e01663dc3bbe0800000000000000
+      internalID: -1462599820525020512
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_203
+      rect:
+        serializedVersion: 2
+        x: 1079
+        y: 287
+        width: 46
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 25a4d9597acdf2e20800000000000000
+      internalID: 3328121261977848402
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_204
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 143
+        width: 164
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d27ce9ca633b3dae0800000000000000
+      internalID: -1525678801342773459
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_205
+      rect:
+        serializedVersion: 2
+        x: 178
+        y: 143
+        width: 187
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b213c9e0e24a399b0800000000000000
+      internalID: -5074531837395848917
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_206
+      rect:
+        serializedVersion: 2
+        x: 379
+        y: 143
+        width: 175
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d4d651782ca1d1c0800000000000000
+      internalID: -4480610864556747564
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_207
+      rect:
+        serializedVersion: 2
+        x: 568
+        y: 143
+        width: 130
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6b9b50c5d2b369060800000000000000
+      internalID: 6959815340151126454
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_208
+      rect:
+        serializedVersion: 2
+        x: 712
+        y: 143
+        width: 172
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f8a2fff03b84b9560800000000000000
+      internalID: 7321525553125599887
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_209
+      rect:
+        serializedVersion: 2
+        x: 898
+        y: 143
+        width: 105
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 851459c45d23457a0800000000000000
+      internalID: -6389426079637618344
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_210
+      rect:
+        serializedVersion: 2
+        x: 1017
+        y: 143
+        width: 92
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 203c4730a0cfbc850800000000000000
+      internalID: 6398484815547777794
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_211
+      rect:
+        serializedVersion: 2
+        x: 1123
+        y: 143
+        width: 149
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 110f750bf53239550800000000000000
+      internalID: 6166311208687759377
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_212
+      rect:
+        serializedVersion: 2
+        x: 1286
+        y: 143
+        width: 208
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f81005686f3148000800000000000000
+      internalID: 37176646462079375
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_213
+      rect:
+        serializedVersion: 2
+        x: 1508
+        y: 143
+        width: 147
+        height: 130
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d3484c4e1f5d9820800000000000000
+      internalID: 2926599916594152404
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_214
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 18
+        width: 156
+        height: 111
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 68c655d5c34a454c0800000000000000
+      internalID: -4299631165061108602
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_215
+      rect:
+        serializedVersion: 2
+        x: 170
+        y: 18
+        width: 157
+        height: 111
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fd7bdf899412d4eb0800000000000000
+      internalID: -4734091033313429537
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_216
+      rect:
+        serializedVersion: 2
+        x: 341
+        y: 18
+        width: 157
+        height: 111
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0fe3ca5d1f0e641d0800000000000000
+      internalID: -3366756342136291600
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_217
+      rect:
+        serializedVersion: 2
+        x: 553
+        y: 102
+        width: 61
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 360ebe371cf13e6e0800000000000000
+      internalID: -1809567709538819997
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_218
+      rect:
+        serializedVersion: 2
+        x: 567
+        y: 92
+        width: 32
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 39d7486f47ed997d0800000000000000
+      internalID: -2911051090184864365
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_219
+      rect:
+        serializedVersion: 2
+        x: 668
+        y: 0
+        width: 164
+        height: 113
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8cf30c3029554d00800000000000000
+      internalID: 956268490866818189
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_220
+      rect:
+        serializedVersion: 2
+        x: 731
+        y: 106
+        width: 37
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2dcee96bb5b87ca00800000000000000
+      internalID: 776742686766853330
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_221
+      rect:
+        serializedVersion: 2
+        x: 1020
+        y: 0
+        width: 188
+        height: 129
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b9c49f6485a1ec2e0800000000000000
+      internalID: -2103715009485255525
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_222
+      rect:
+        serializedVersion: 2
+        x: 1222
+        y: 0
+        width: 165
+        height: 129
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d2a8396816caee50800000000000000
+      internalID: 6839496792262353618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_223
+      rect:
+        serializedVersion: 2
+        x: 1401
+        y: 0
+        width: 165
+        height: 129
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86bcb0d8da87174a0800000000000000
+      internalID: -6597359292330030232
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_224
+      rect:
+        serializedVersion: 2
+        x: 74
+        y: 0
+        width: 75
+        height: 54
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3b2c5f1293bf92550800000000000000
+      internalID: 6136712190070473395
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_225
+      rect:
+        serializedVersion: 2
+        x: 245
+        y: 0
+        width: 75
+        height: 54
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 831a56e0242e834f0800000000000000
+      internalID: -848679756422078152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_226
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 0
+        width: 75
+        height: 54
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0b46d0ef0fecdf310800000000000000
+      internalID: 1440534990278190256
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: ControllerGlyphsTMP_GenericGamepad_227
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 0
+        width: 142
+        height: 97
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6b727482b2a662840800000000000000
+      internalID: 5198959553437706166
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      ControllerGlyphsTMP_GenericGamepad_0: 6879384022722711795
+      ControllerGlyphsTMP_GenericGamepad_1: 6183876261525617799
+      ControllerGlyphsTMP_GenericGamepad_10: -6876579943057129660
+      ControllerGlyphsTMP_GenericGamepad_100: 1570085494021484410
+      ControllerGlyphsTMP_GenericGamepad_101: 317990372998809508
+      ControllerGlyphsTMP_GenericGamepad_102: 1722491120623656920
+      ControllerGlyphsTMP_GenericGamepad_103: 2610228399273219374
+      ControllerGlyphsTMP_GenericGamepad_104: 6524050780897333075
+      ControllerGlyphsTMP_GenericGamepad_105: -3032119440414613089
+      ControllerGlyphsTMP_GenericGamepad_106: -2397989582690098789
+      ControllerGlyphsTMP_GenericGamepad_107: 6453374322419709356
+      ControllerGlyphsTMP_GenericGamepad_108: -1487044310211612172
+      ControllerGlyphsTMP_GenericGamepad_109: 1829848598770497388
+      ControllerGlyphsTMP_GenericGamepad_11: 315817829819642687
+      ControllerGlyphsTMP_GenericGamepad_110: 80120155420691970
+      ControllerGlyphsTMP_GenericGamepad_111: 3377566104265122589
+      ControllerGlyphsTMP_GenericGamepad_112: -7171443270422282506
+      ControllerGlyphsTMP_GenericGamepad_113: 6136541381750155376
+      ControllerGlyphsTMP_GenericGamepad_114: 4398767626426892690
+      ControllerGlyphsTMP_GenericGamepad_115: -3147653769618881240
+      ControllerGlyphsTMP_GenericGamepad_116: -4330158643032432028
+      ControllerGlyphsTMP_GenericGamepad_117: 709447619516926473
+      ControllerGlyphsTMP_GenericGamepad_118: 7232118112426938242
+      ControllerGlyphsTMP_GenericGamepad_119: -3583281385844304298
+      ControllerGlyphsTMP_GenericGamepad_12: 5354050171807811756
+      ControllerGlyphsTMP_GenericGamepad_120: 4009965769575878969
+      ControllerGlyphsTMP_GenericGamepad_121: 2427322993863854074
+      ControllerGlyphsTMP_GenericGamepad_122: -2278127465193897779
+      ControllerGlyphsTMP_GenericGamepad_123: 1595896733977246334
+      ControllerGlyphsTMP_GenericGamepad_124: -8122237981584541148
+      ControllerGlyphsTMP_GenericGamepad_125: -3539901615334518030
+      ControllerGlyphsTMP_GenericGamepad_126: -5208691073140253537
+      ControllerGlyphsTMP_GenericGamepad_127: 2654296890047054084
+      ControllerGlyphsTMP_GenericGamepad_128: -5948456034921102575
+      ControllerGlyphsTMP_GenericGamepad_129: -4908775089497313718
+      ControllerGlyphsTMP_GenericGamepad_13: 2786170399627512274
+      ControllerGlyphsTMP_GenericGamepad_130: 2305047537638423762
+      ControllerGlyphsTMP_GenericGamepad_131: 9122285119393774528
+      ControllerGlyphsTMP_GenericGamepad_132: 332208209585224228
+      ControllerGlyphsTMP_GenericGamepad_133: 119581926597204365
+      ControllerGlyphsTMP_GenericGamepad_134: 6617507364341562522
+      ControllerGlyphsTMP_GenericGamepad_135: 5072237777552519572
+      ControllerGlyphsTMP_GenericGamepad_136: 1545288962174756108
+      ControllerGlyphsTMP_GenericGamepad_137: 6616724125331223386
+      ControllerGlyphsTMP_GenericGamepad_138: -3314382758315024724
+      ControllerGlyphsTMP_GenericGamepad_139: 2371300416679713543
+      ControllerGlyphsTMP_GenericGamepad_14: 9160910234397301869
+      ControllerGlyphsTMP_GenericGamepad_140: -2383592776056320033
+      ControllerGlyphsTMP_GenericGamepad_141: -7308640214863998655
+      ControllerGlyphsTMP_GenericGamepad_142: -4017462976734292383
+      ControllerGlyphsTMP_GenericGamepad_143: -5897620858687037759
+      ControllerGlyphsTMP_GenericGamepad_144: 4191381151792076475
+      ControllerGlyphsTMP_GenericGamepad_145: 2797602386522899694
+      ControllerGlyphsTMP_GenericGamepad_146: -3931604375845312976
+      ControllerGlyphsTMP_GenericGamepad_147: -6761769625850658427
+      ControllerGlyphsTMP_GenericGamepad_148: -2736947855556165142
+      ControllerGlyphsTMP_GenericGamepad_149: -2714142817642935308
+      ControllerGlyphsTMP_GenericGamepad_15: 2922751487485435958
+      ControllerGlyphsTMP_GenericGamepad_150: -4540734540623520989
+      ControllerGlyphsTMP_GenericGamepad_151: -2949753126114448872
+      ControllerGlyphsTMP_GenericGamepad_152: -387391563936509415
+      ControllerGlyphsTMP_GenericGamepad_153: 2880097218480629550
+      ControllerGlyphsTMP_GenericGamepad_154: -8054742745431672700
+      ControllerGlyphsTMP_GenericGamepad_155: -229056177096983060
+      ControllerGlyphsTMP_GenericGamepad_156: 2051271690214172855
+      ControllerGlyphsTMP_GenericGamepad_157: 8888501827771949502
+      ControllerGlyphsTMP_GenericGamepad_158: -2851758066076624034
+      ControllerGlyphsTMP_GenericGamepad_159: -3961670261682758127
+      ControllerGlyphsTMP_GenericGamepad_16: 4502410886058776326
+      ControllerGlyphsTMP_GenericGamepad_160: -7463526845901840420
+      ControllerGlyphsTMP_GenericGamepad_161: -5015410328899846887
+      ControllerGlyphsTMP_GenericGamepad_162: 6333555796371122651
+      ControllerGlyphsTMP_GenericGamepad_163: 3162075703763785616
+      ControllerGlyphsTMP_GenericGamepad_164: -2666841004078024285
+      ControllerGlyphsTMP_GenericGamepad_165: 1830216035954194098
+      ControllerGlyphsTMP_GenericGamepad_166: -4146812175282493259
+      ControllerGlyphsTMP_GenericGamepad_167: -3095595991400750031
+      ControllerGlyphsTMP_GenericGamepad_168: -1214475695575013960
+      ControllerGlyphsTMP_GenericGamepad_169: 4318290686415882645
+      ControllerGlyphsTMP_GenericGamepad_17: 3432486577474792527
+      ControllerGlyphsTMP_GenericGamepad_170: 373143918033718617
+      ControllerGlyphsTMP_GenericGamepad_171: -5482838999703202303
+      ControllerGlyphsTMP_GenericGamepad_172: 1176447456146220790
+      ControllerGlyphsTMP_GenericGamepad_173: -1310721732320086073
+      ControllerGlyphsTMP_GenericGamepad_174: 1209133065559298601
+      ControllerGlyphsTMP_GenericGamepad_175: 6149664878133149668
+      ControllerGlyphsTMP_GenericGamepad_176: -9127332668620604943
+      ControllerGlyphsTMP_GenericGamepad_177: 2324539866343662591
+      ControllerGlyphsTMP_GenericGamepad_178: 9085630043915328907
+      ControllerGlyphsTMP_GenericGamepad_179: 1873912057611554177
+      ControllerGlyphsTMP_GenericGamepad_18: 8816229515072904535
+      ControllerGlyphsTMP_GenericGamepad_180: 6866720599885890900
+      ControllerGlyphsTMP_GenericGamepad_181: 1953523106398253999
+      ControllerGlyphsTMP_GenericGamepad_182: -6172158174259261258
+      ControllerGlyphsTMP_GenericGamepad_183: 7786222770729989514
+      ControllerGlyphsTMP_GenericGamepad_184: 582754949942087053
+      ControllerGlyphsTMP_GenericGamepad_185: 6645077304722865369
+      ControllerGlyphsTMP_GenericGamepad_186: -2198593772186969935
+      ControllerGlyphsTMP_GenericGamepad_187: 5467260826091374738
+      ControllerGlyphsTMP_GenericGamepad_188: -2273865963119578682
+      ControllerGlyphsTMP_GenericGamepad_189: 796624264654894988
+      ControllerGlyphsTMP_GenericGamepad_19: 6255145974490184016
+      ControllerGlyphsTMP_GenericGamepad_190: 789421531047065982
+      ControllerGlyphsTMP_GenericGamepad_191: 8096346108458377015
+      ControllerGlyphsTMP_GenericGamepad_192: -7557180334425725449
+      ControllerGlyphsTMP_GenericGamepad_193: -3377446870578343002
+      ControllerGlyphsTMP_GenericGamepad_194: 2492926447895463475
+      ControllerGlyphsTMP_GenericGamepad_195: 3257979769576374628
+      ControllerGlyphsTMP_GenericGamepad_196: 1569955657571773421
+      ControllerGlyphsTMP_GenericGamepad_197: -6282004099813582383
+      ControllerGlyphsTMP_GenericGamepad_198: 635083782522182399
+      ControllerGlyphsTMP_GenericGamepad_199: -6565084227905121474
+      ControllerGlyphsTMP_GenericGamepad_2: -8418871458929903812
+      ControllerGlyphsTMP_GenericGamepad_20: -3967463815626062315
+      ControllerGlyphsTMP_GenericGamepad_200: 9084636343646789197
+      ControllerGlyphsTMP_GenericGamepad_201: -6097200806922340479
+      ControllerGlyphsTMP_GenericGamepad_202: -1462599820525020512
+      ControllerGlyphsTMP_GenericGamepad_203: 3328121261977848402
+      ControllerGlyphsTMP_GenericGamepad_204: -1525678801342773459
+      ControllerGlyphsTMP_GenericGamepad_205: -5074531837395848917
+      ControllerGlyphsTMP_GenericGamepad_206: -4480610864556747564
+      ControllerGlyphsTMP_GenericGamepad_207: 6959815340151126454
+      ControllerGlyphsTMP_GenericGamepad_208: 7321525553125599887
+      ControllerGlyphsTMP_GenericGamepad_209: -6389426079637618344
+      ControllerGlyphsTMP_GenericGamepad_21: -461719402732910838
+      ControllerGlyphsTMP_GenericGamepad_210: 6398484815547777794
+      ControllerGlyphsTMP_GenericGamepad_211: 6166311208687759377
+      ControllerGlyphsTMP_GenericGamepad_212: 37176646462079375
+      ControllerGlyphsTMP_GenericGamepad_213: 2926599916594152404
+      ControllerGlyphsTMP_GenericGamepad_214: -4299631165061108602
+      ControllerGlyphsTMP_GenericGamepad_215: -4734091033313429537
+      ControllerGlyphsTMP_GenericGamepad_216: -3366756342136291600
+      ControllerGlyphsTMP_GenericGamepad_217: -1809567709538819997
+      ControllerGlyphsTMP_GenericGamepad_218: -2911051090184864365
+      ControllerGlyphsTMP_GenericGamepad_219: 956268490866818189
+      ControllerGlyphsTMP_GenericGamepad_22: 6249334861384473692
+      ControllerGlyphsTMP_GenericGamepad_220: 776742686766853330
+      ControllerGlyphsTMP_GenericGamepad_221: -2103715009485255525
+      ControllerGlyphsTMP_GenericGamepad_222: 6839496792262353618
+      ControllerGlyphsTMP_GenericGamepad_223: -6597359292330030232
+      ControllerGlyphsTMP_GenericGamepad_224: 6136712190070473395
+      ControllerGlyphsTMP_GenericGamepad_225: -848679756422078152
+      ControllerGlyphsTMP_GenericGamepad_226: 1440534990278190256
+      ControllerGlyphsTMP_GenericGamepad_227: 5198959553437706166
+      ControllerGlyphsTMP_GenericGamepad_23: 1235464625855868325
+      ControllerGlyphsTMP_GenericGamepad_24: -5359313749809495798
+      ControllerGlyphsTMP_GenericGamepad_25: 399171627688810152
+      ControllerGlyphsTMP_GenericGamepad_26: -5003340859804058765
+      ControllerGlyphsTMP_GenericGamepad_27: 2243014621125444470
+      ControllerGlyphsTMP_GenericGamepad_28: 7408718975244795377
+      ControllerGlyphsTMP_GenericGamepad_29: -1000336021127044391
+      ControllerGlyphsTMP_GenericGamepad_3: -3527789056041196098
+      ControllerGlyphsTMP_GenericGamepad_30: 5830143769008740103
+      ControllerGlyphsTMP_GenericGamepad_31: 3972074828051693246
+      ControllerGlyphsTMP_GenericGamepad_32: 1500946441183368564
+      ControllerGlyphsTMP_GenericGamepad_33: -7062354938805870625
+      ControllerGlyphsTMP_GenericGamepad_34: 314318123494127812
+      ControllerGlyphsTMP_GenericGamepad_35: -1619309222326823064
+      ControllerGlyphsTMP_GenericGamepad_36: 2621601940068523332
+      ControllerGlyphsTMP_GenericGamepad_37: 6818223027321812609
+      ControllerGlyphsTMP_GenericGamepad_38: -4325840892329085074
+      ControllerGlyphsTMP_GenericGamepad_39: -3605991140757810004
+      ControllerGlyphsTMP_GenericGamepad_4: -825926116531541985
+      ControllerGlyphsTMP_GenericGamepad_40: 6082479527355846183
+      ControllerGlyphsTMP_GenericGamepad_41: -1595489426693514253
+      ControllerGlyphsTMP_GenericGamepad_42: -3070639633896009913
+      ControllerGlyphsTMP_GenericGamepad_43: -1480978260504709417
+      ControllerGlyphsTMP_GenericGamepad_44: 6796262528729587966
+      ControllerGlyphsTMP_GenericGamepad_45: 5053487505240230613
+      ControllerGlyphsTMP_GenericGamepad_46: -3780758290556066276
+      ControllerGlyphsTMP_GenericGamepad_47: -3235128356779169670
+      ControllerGlyphsTMP_GenericGamepad_48: 4167038018453156165
+      ControllerGlyphsTMP_GenericGamepad_49: -570432385521153619
+      ControllerGlyphsTMP_GenericGamepad_5: -5875644644073080110
+      ControllerGlyphsTMP_GenericGamepad_50: -4004252940589647170
+      ControllerGlyphsTMP_GenericGamepad_51: -130435938496227369
+      ControllerGlyphsTMP_GenericGamepad_52: 38779722119966884
+      ControllerGlyphsTMP_GenericGamepad_53: -4525542189611080329
+      ControllerGlyphsTMP_GenericGamepad_54: -4403135994368584992
+      ControllerGlyphsTMP_GenericGamepad_55: 2945414484032336771
+      ControllerGlyphsTMP_GenericGamepad_56: 7714256814122484914
+      ControllerGlyphsTMP_GenericGamepad_57: -7982410586498373572
+      ControllerGlyphsTMP_GenericGamepad_58: 7006584485795655777
+      ControllerGlyphsTMP_GenericGamepad_59: 3151416439933903243
+      ControllerGlyphsTMP_GenericGamepad_6: 7702150562898370810
+      ControllerGlyphsTMP_GenericGamepad_60: -2407080032178860533
+      ControllerGlyphsTMP_GenericGamepad_61: 5317646102312155864
+      ControllerGlyphsTMP_GenericGamepad_62: -8446773348567911562
+      ControllerGlyphsTMP_GenericGamepad_63: -1353213684416735470
+      ControllerGlyphsTMP_GenericGamepad_64: 5355536531309550270
+      ControllerGlyphsTMP_GenericGamepad_65: -3132796834079492330
+      ControllerGlyphsTMP_GenericGamepad_66: 9130965216740610478
+      ControllerGlyphsTMP_GenericGamepad_67: -1977591975789921296
+      ControllerGlyphsTMP_GenericGamepad_68: -8625807059350438993
+      ControllerGlyphsTMP_GenericGamepad_69: -6033861156157423889
+      ControllerGlyphsTMP_GenericGamepad_7: -9102624774067299069
+      ControllerGlyphsTMP_GenericGamepad_70: 8395142609149257759
+      ControllerGlyphsTMP_GenericGamepad_71: -3864955658709194184
+      ControllerGlyphsTMP_GenericGamepad_72: 1649035536638614042
+      ControllerGlyphsTMP_GenericGamepad_73: -2785744581952028560
+      ControllerGlyphsTMP_GenericGamepad_74: 2077656353031510947
+      ControllerGlyphsTMP_GenericGamepad_75: -4571122626765861207
+      ControllerGlyphsTMP_GenericGamepad_76: -4183629726831126319
+      ControllerGlyphsTMP_GenericGamepad_77: -2488255814538397098
+      ControllerGlyphsTMP_GenericGamepad_78: -9042186282809647756
+      ControllerGlyphsTMP_GenericGamepad_79: -4996683744956100192
+      ControllerGlyphsTMP_GenericGamepad_8: 3093686773743820174
+      ControllerGlyphsTMP_GenericGamepad_80: 6419081608546949515
+      ControllerGlyphsTMP_GenericGamepad_81: -1730409133408814013
+      ControllerGlyphsTMP_GenericGamepad_82: 3399315267767233358
+      ControllerGlyphsTMP_GenericGamepad_83: -4036689081302195443
+      ControllerGlyphsTMP_GenericGamepad_84: 7127093578071465556
+      ControllerGlyphsTMP_GenericGamepad_85: -956389123400395431
+      ControllerGlyphsTMP_GenericGamepad_86: -4062527428406800191
+      ControllerGlyphsTMP_GenericGamepad_87: 4616953145800314818
+      ControllerGlyphsTMP_GenericGamepad_88: -2466341205106706678
+      ControllerGlyphsTMP_GenericGamepad_89: 1757564218299132191
+      ControllerGlyphsTMP_GenericGamepad_9: 1420463501515435765
+      ControllerGlyphsTMP_GenericGamepad_90: 270162212558156985
+      ControllerGlyphsTMP_GenericGamepad_91: 6263372716537455169
+      ControllerGlyphsTMP_GenericGamepad_92: -3694195043433098886
+      ControllerGlyphsTMP_GenericGamepad_93: -7059820358951222985
+      ControllerGlyphsTMP_GenericGamepad_94: -4277552871656431338
+      ControllerGlyphsTMP_GenericGamepad_95: -753019784048638702
+      ControllerGlyphsTMP_GenericGamepad_96: -6129064348791709086
+      ControllerGlyphsTMP_GenericGamepad_97: -8558913242979126544
+      ControllerGlyphsTMP_GenericGamepad_98: 5160808123576644628
+      ControllerGlyphsTMP_GenericGamepad_99: -7458061225801509266
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 21037, guid: 0000000000000000e000000000000000, type: 0}

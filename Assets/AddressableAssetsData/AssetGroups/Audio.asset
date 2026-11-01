@@ -1,0 +1,796 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Audio
+  m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
+  m_GroupName: Audio
+  m_GUID: 93dda1b9545a3df45a7eda0e13bcacd9
+  m_SerializeEntries:
+  - m_GUID: 010cd641c18039e4589f35f4f98bfa14
+    m_Address: Assets/Audio/SoundPack/Soundlogos/Military01.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 01e2498f81f9e5c46a6cff753f5fa3e6
+    m_Address: Assets/Audio/SoundPack/Impacts/Things22.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 01fcea9349b9dc5498d934deb22233c2
+    m_Address: Assets/Audio/SoundPack/Impacts/Things64.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0257d1b531652a9419f832ca866a8238
+    m_Address: Assets/Audio/SoundPack/Soundlogos/PositiveWelcome05.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 039dfbda1b6204409aeb52ea32a3aef0
+    m_Address: Assets/3rdParty/Feel/NiceVibrations/HapticSamples/Weapons/ScifiGunshot1.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0c5c26d83f1226141ae12ba15a8eb9d9
+    m_Address: Assets/Audio/SoundPack/Interface/WhooshSFX02.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0e1eed85744bc0340a365ee54d1db699
+    m_Address: Assets/Audio/Cues/UI/PlayerJoined.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0e66f688b4e4bdd43ae4cbe0404c59bc
+    m_Address: Assets/Audio/Cues/UI/MenuBack.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 10267fe3a7e73f64c952c9ff87d294cb
+    m_Address: Assets/Audio/SoundPack/Impacts/Things30.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 10cd7d5992a6e5f4abd1b770123c1a2a
+    m_Address: Assets/Audio/Cues/Match/ResultsPlaceChange.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1115dc3ba46028e4aacc518f112aed01
+    m_Address: Assets/Audio/SoundPack/SpaceshipSounds/Bootup01.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 145d5d9a74d3eeb4bbaedeb80ecb7fca
+    m_Address: Assets/Audio/Cues/UI/PlayerReady.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 148eede86623a3747b6bc8a431c8cc3b
+    m_Address: Assets/Audio/Cues/UI/MatchTimeLastTick.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 151e808d8dca2204ca218b2170bfaca6
+    m_Address: Assets/Audio/SoundPack/Interface/ClickSFX03.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 15ce980edc26b864f80e7c22e50f11cf
+    m_Address: Assets/Audio/Cues/Match/MatchEnded.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 15faa4f5c5b2f1b448366b4521560ce3
+    m_Address: Assets/Audio/Cues/Match/ResultsPoints.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 171b3b18c586c44418fb9a81369c9233
+    m_Address: Assets/Audio/SoundPack/Impacts/Things61.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 17f8f0f6c6d9888489ba0f0d7763c2ab
+    m_Address: Assets/Audio/Cues/Ship/ShipEngineSupport.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 195afcaa3dbc44249882c3568a725d43
+    m_Address: Assets/Audio/Cues/Weapons/WeaponShot.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 198f4f3eca5de6a4cb85e093715629af
+    m_Address: Assets/Audio/Cues/Weapons/BulletHitShipOrProp.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1b312d08c2d56dc4b802d0eea0c07e5d
+    m_Address: Assets/Audio/Cues/World/MetalBroken.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1ccb1de89d4b5ab4097f023ca11aaf4e
+    m_Address: Assets/Audio/Cues/Ship/OutOfBoundsTick.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1db83374a4f988f46a3a4ad56e894514
+    m_Address: Assets/Audio/Cues/PowerUps/PowerUpReady.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1ef0989bd25f5d04f9c4245e45cd2813
+    m_Address: Assets/Audio/SoundPack/Explosions/SplitterExplosions02.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 22100bdbd1b816f4285803a0c4c6f7a5
+    m_Address: Assets/Audio/SoundPack/Interface/ClickSFX02.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2520f198d75f5fb419012706a2b90894
+    m_Address: Assets/Audio/SoundPack/Impacts/Stone02.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 270795d2c6349d348a31277a621bdcd9
+    m_Address: Assets/Audio/Cues/UI/CallsignLetter.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 280c6b7e9302a7048a8a96be085601cd
+    m_Address: Assets/Audio/SoundPack/Interface/ClickSFX20.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2a02cce202c1da64b86e93fef4505fa0
+    m_Address: Assets/Audio/SoundPack/Impacts/Things20.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2cd31a12ed4465f449b1bc8616e453e0
+    m_Address: Assets/Audio/SoundPack/Interface/MusicalyClickSFX27.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2d519482f11be5940a4a2b2368d15811
+    m_Address: Assets/Audio/SoundPack/SpaceshipSounds/BeepSounds110.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 30268b3e1dd1923458796d2dbcc1f777
+    m_Address: Assets/Audio/Cues/PowerUps/PowerUpCollected.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 318168342f3bedb419b5331a0836a0d1
+    m_Address: Assets/Audio/SoundPack/Explosions/Smallexplosion01.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 31a2bfe40086c2d47b8d5861102a3279
+    m_Address: Assets/Audio/SoundPack/SpaceshipSounds/HighTech10.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 33d1867000df8874baa013bf361cd276
+    m_Address: Assets/Audio/SoundPack/Interface/swoosh12.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 342cc0ff02e4a1c478ba1f09b7491901
+    m_Address: Assets/Audio/Cues/Flag/FlagDropped.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 36eb49e57d0ad164e904c33355a41390
+    m_Address: Assets/Audio/SoundPack/Impacts/Stone03.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 376a072dc4909084c8162d24045e6d3d
+    m_Address: Assets/Audio/SoundPack/Alarms/AlarmLoop01.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 38e197b2d74a08847877ad7fc894b0ac
+    m_Address: Assets/Audio/Cues/Ship/ShipHullHit.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3b9b00364f8daff4ab3b2db089ed46b0
+    m_Address: Assets/Audio/SoundPack/Impacts/Crash02.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3df3abf3d8b2e8442a3ea5692ead0a87
+    m_Address: Assets/Audio/SoundPack/Explosions/ExplosionWithDebris01.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 402ded2039a60e540aaaef05dcd25f57
+    m_Address: Assets/Audio/Cues/World/RockSevered.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4076d30c4d2a211499bc3a98c48bcea4
+    m_Address: Assets/Audio/SoundPack/Impacts/FuturisticImpacts01.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 41d3c3261b8ae154c88f087bda06c85f
+    m_Address: Assets/Audio/Cues/PowerUps/PowerUpEnded.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 426c0463673372346965c8433a8c3eb8
+    m_Address: Assets/Audio/SoundPack/Impacts/Stone01.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 47bd9e3c6be34634d9d47530df377955
+    m_Address: Assets/Audio/Cues/World/RockChip.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 499b4c603a97eed488ad22f6a50664de
+    m_Address: Assets/Audio/Cues/Ship/ShipDeath.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4a9e9b1bf0a034042971427961629df6
+    m_Address: Assets/Audio/SoundPack/SpaceshipSounds/BeepSounds249.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4b3948a24b8e13c4b80d868124581818
+    m_Address: Assets/Audio/SoundPack/Interface/ClickSFX09.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4f54e49c2cf067b428387fb6477deb4a
+    m_Address: Assets/Audio/SoundPack/Interface/no01.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 51bd6ae50d6581643a77d25c00fbe8bb
+    m_Address: Assets/Audio/Cues/Ship/RespawnWarning.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5466f877c552bd941a9ff23d9c2dcefb
+    m_Address: Assets/Audio/Cues/World/ExplosionSmall.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 573c1dc338e295a41abeba622e26c7df
+    m_Address: Assets/Audio/SoundPack/SpaceshipSounds/HighTech20.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 58ea84a3289d3584899f4b9706dc440f
+    m_Address: Assets/Audio/SoundPack/Interface/OKSound16.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5a7dece7d58cf05408e41c0e98ef1e30
+    m_Address: Assets/Audio/Cues/Flag/FlagPickedUp.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5aa7b858b91b3ba47883872f90a60f2f
+    m_Address: Assets/Audio/Cues/UI/MatchTimeTick.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 60a383e98ed28814ba7a2327ee894049
+    m_Address: Assets/Audio/SoundPack/Explosions/ExplosionWithDebris04.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6323590c7a4243d409325204ed1699f8
+    m_Address: Assets/Audio/SoundPack/Explosions/Smallexplosion04.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 64fb6e3b9b7cfe3429030a77308abc34
+    m_Address: Assets/Audio/SoundPack/Explosions/BigExplosion12.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 66ba44d8e75f9f14c83226653b0caaa1
+    m_Address: Assets/Audio/Cues/Flag/FlagCarriedLoop.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 69ce5efeac8721a4ba8b7eceaa141d43
+    m_Address: Assets/Audio/SoundPack/SpaceshipSounds/BeepSounds01.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6d23b79fc6d38f04b85101bec0643a75
+    m_Address: Assets/Audio/Cues/Flag/FlagCaptured.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6ebb33cf15476b247916720557464ff7
+    m_Address: Assets/Audio/SoundPack/Impacts/Things10.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 72d6c76c52485894a80739a735c6c413
+    m_Address: Assets/Audio/Cues/Ambience/SpaceAmbience.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7317c01848b378848965ede5d92a4bd5
+    m_Address: Assets/Audio/SoundPack/Explosions/Smallexplosion03.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 75bf306c91e25e447bd832f063fa4c94
+    m_Address: Assets/Audio/Cues/PowerUps/PowerUpStarted.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 79d3069bd22a9c14a861bd1fadcbf71b
+    m_Address: Assets/Audio/SoundPack/ShipEngineSFX/engine01_loop.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7a112cc7268d7704a8755271b679e9d8
+    m_Address: Assets/Audio/Cues/World/MetalChip.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7b8a787d490795d4bbf31805d203d8c4
+    m_Address: Assets/Audio/SoundPack/SpaceshipSounds/HighTech30.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7bab302fc34d3e04faa15d95d3deb55e
+    m_Address: Assets/Audio/Cues/Weapons/WeaponRecharged.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7db6428f40670d946a15eb0b4e56e349
+    m_Address: Assets/Audio/SoundPack/Impacts/Things66.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7eb2294d60266a946a873275ae5da778
+    m_Address: Assets/Audio/SoundPack/Explosions/MetallicExplosion01.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7ff90ffbc962a33469ade19de5be6ca6
+    m_Address: Assets/Audio/SoundPack/Explosions/Smallexplosion02.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 800dcc7657052484db8a4328233e9995
+    m_Address: Assets/Audio/SoundPack/SpaceshipSounds/BeepSounds113.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8206188772668d84fa9fd1b986fba6fe
+    m_Address: Assets/Audio/Cues/UI/MenuMove.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 839d9b766750f574c98cefddefec09ed
+    m_Address: Assets/Audio/SoundPack/Explosions/MetallicExplosion02.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8637f74cc11f48f48b8629a8428f07dd
+    m_Address: Assets/Audio/SoundPack/Explosions/ExplosionWithDebris03.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 886226bd0d7f9324bb3c4f41a5bd5c21
+    m_Address: Assets/Audio/Cues/Match/IntroGo.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8e719f17072369a42968333fccf2825a
+    m_Address: Assets/Audio/Cues/Ship/OutOfBoundsReturned.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8e870bd5cc031cf49b0003e300f4a379
+    m_Address: Assets/Audio/SoundPack/Impacts/Things65.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8f4be3a8d78dd1040ace1feb5ce68135
+    m_Address: Assets/Audio/Cues/World/RockBroken.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 912814b57d63187448376ed4b92ff206
+    m_Address: Assets/Audio/SoundPack/SpaceshipSounds/Servo48.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 916598ae720b8764d968334b9f8e0f76
+    m_Address: Assets/Audio/Cues/Ship/OutOfBoundsFinalTick.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 91786d7afc7d430498ef86d8155392c7
+    m_Address: Assets/Audio/SoundPack/Soundlogos/PositiveWelcome02.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 92f4a279f1aec7c4eac915e1357ffe09
+    m_Address: Assets/Audio/Cues/Match/ResultsRow.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 97352331f7f773d47990d65e04b090e6
+    m_Address: Assets/Audio/SoundPack/Interface/MusicalyClickSFX01.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9c619f18c7f157548ba35f95418f0088
+    m_Address: Assets/Audio/Cues/Ship/LowHealthAlarm.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9e11241f31717f6479bf276557204b16
+    m_Address: Assets/Audio/Cues/UI/MenuStep.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9fa152092060b924d8225cfe026a3a14
+    m_Address: Assets/Audio/SoundPack/Impacts/Things60.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a3846bbffa018ca4fb8a5eac998a0d50
+    m_Address: Assets/Audio/Cues/UI/MenuConfirm.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a386940381ce3fd4483280c44a24221b
+    m_Address: Assets/Audio/SoundPack/SpaceshipSounds/Servo10.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a43b4c63e1420a44f9cbc31d61d8f886
+    m_Address: Assets/Audio/SoundPack/Impacts/Collapse01.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a454598543bfa9546a328949041b7555
+    m_Address: Assets/Audio/SoundPack/SpaceshipSounds/MechanicSound43.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a473bde121b5f1944b0ba70fd2895593
+    m_Address: Assets/Audio/SoundPack/Interface/WhooshSFX10.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a830174eef708204594cfd8fd92b9341
+    m_Address: Assets/Audio/SoundPack/Interface/ElectricalSFX19.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a8d29629803146c4eacc4edb3193e2e1
+    m_Address: Assets/Audio/Cues/PowerUps/PowerUpRefreshed.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ac90a60dac709d14a8031615ef260ed0
+    m_Address: Assets/Audio/Cues/Match/IntroTagLand.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: adb24518d159048ca9cb62d63113784f
+    m_Address: Assets/3rdParty/Feel/NiceVibrations/HapticSamples/ApplicationUX/Beep1.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ae6555b64ae2e6b46b446badbd82ee44
+    m_Address: Assets/Audio/SoundPack/SpaceshipSounds/Electronic16.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: affe227aad101a74ba9f635b8f534e68
+    m_Address: Assets/Audio/SoundPack/SpaceshipSounds/ElectronicSoundsLoop01.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b286fe2ed9e5c8747b57b43d13ec32a5
+    m_Address: Assets/Audio/Cues/Ship/ShipDeathBurst.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b6351e318425158478c40cb81539d194
+    m_Address: Assets/Audio/Cues/World/MetalSevered.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b826a0039d197f94396a2504265af38e
+    m_Address: Assets/Audio/SoundPack/Interface/ClickSFX05.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bbb1b0636ee50e44493c3c68c1cd5839
+    m_Address: Assets/Audio/SoundPack/Impacts/Things63.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bcdc8e7e7cfe71049a92bd8148e85e71
+    m_Address: Assets/Audio/Cues/Ship/ShieldHit.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: bdef61bc608985e4498aac81403ba72e
+    m_Address: Assets/Audio/SoundPack/Impacts/Things21.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c0a14ffc135fb5842bb8b1d08fc43343
+    m_Address: Assets/Audio/Cues/Flag/FlagReturned.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c0cb6ed1492436d4f8304caf70a4c4a2
+    m_Address: Assets/Audio/Cues/Ship/ShipHullHitCritical.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c0df9507085dc7b4bb835daad4495c80
+    m_Address: Assets/Audio/SoundPack/Explosions/BigExplosion05.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c9a18efd52eaed149bb71b70186ed771
+    m_Address: Assets/Audio/SoundPack/Explosions/MetallicExplosion18.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: cb4b0b3806c090e4a969f46d431f049a
+    m_Address: Assets/Audio/Cues/Match/ResultsDrumrollStep.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: cc556734e74acf546aa1b3bb5c0ddaa6
+    m_Address: Assets/Audio/SoundPack/Impacts/Collapse02.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d0af91cfcffa1bc4eb44d722766d8043
+    m_Address: Assets/Audio/Cues/Ship/ShieldBroken.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d1608960abf9dca4d85a5b8737664d72
+    m_Address: Assets/Audio/Cues/Ship/ShipEngineMain.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d1eb3e7021de4974f94a57b20e38e9d6
+    m_Address: Assets/Audio/Cues/Weapons/WeaponEmpty.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d51857d2ee2451c4cb91b0fb3ebb2392
+    m_Address: Assets/Audio/Cues/UI/CallsignCursor.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d53742647ca429c4b912f03e57fc378c
+    m_Address: Assets/Audio/SoundPack/Interface/ok05.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d962c66145c815a48a7e151f7886439b
+    m_Address: Assets/Audio/Cues/UI/PlayerUnready.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: deaf71fe3214c78458c643eaff7b7af4
+    m_Address: Assets/Audio/SoundPack/Impacts/Crash01.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: df7cd6aa33ee3d2429c6d7ee8906992b
+    m_Address: Assets/Audio/SoundPack/Alarms/alarm01.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e0be6e8e493eac244b2552d1681afec6
+    m_Address: Assets/Audio/Cues/Weapons/BulletHitRock.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e2503e2fa8bdf5a42b0582b11ae52022
+    m_Address: Assets/Audio/Cues/Ship/ShipBump.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e60521bce2104db4d9f492ca4d8572a5
+    m_Address: Assets/Audio/Cues/Match/FlagScored.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e6301cc9805ff86449169d145696284d
+    m_Address: Assets/Audio/Cues/Flag/FlagRespawned.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e8a5bc94c14317949ae504576439673d
+    m_Address: Assets/Audio/SoundPack/Explosions/BigExplosion08.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e9bc823359d2d5d47b6e094b4628def9
+    m_Address: Assets/Audio/Cues/Match/ResultsClimax.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ebf4609aed0dc4d82ad954bb603461fd
+    m_Address: Assets/3rdParty/Feel/NiceVibrations/HapticSamples/ApplicationUX/Beep3.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ec0eb84afa12e1347972770b881c72f5
+    m_Address: Assets/Audio/Cues/Ship/ShieldBackOnline.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ec5abdd63e626e64fab3033a7d9a62f5
+    m_Address: Assets/Audio/Cues/Ship/OutOfBoundsLeft.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: eec6d9cdcc2389c4a895d5acac3cbda7
+    m_Address: Assets/Audio/SoundPack/Interface/ClickSFX04.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ef13184de2b7b824495d00fe184058b2
+    m_Address: Assets/Audio/Cues/Match/IntroCountdownBeat.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f35b2ec86c5c85a41b393ef786cd84d7
+    m_Address: GlobalAudio
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f3795bdcbc0644d47a4f98325c672816
+    m_Address: Assets/Audio/Cues/Match/IntroCardSlam.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f681be2f80a20a34b9cb14ab9bf25c48
+    m_Address: Assets/Audio/SoundPack/Soundlogos/Military05.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f6fc1c62c9fafa946b1473afeb452d17
+    m_Address: Assets/Audio/SoundPack/Explosions/SplitterExplosions01.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f743f3ee1504a3d4d8838b9f586ac69e
+    m_Address: Assets/Audio/SoundPack/ShipEngineSFX/JetTurbine01.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f784430f04bcb0b449f5e2369843cc67
+    m_Address: Assets/Audio/SoundPack/Explosions/Explosion32.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: fb0ef40c779c52b4cba34133831492dd
+    m_Address: Assets/Audio/SoundPack/SpaceAmbience/SpaceAmbient01.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: fb836dd2e18dff1488e3d16fb2ff90ba
+    m_Address: Assets/Audio/Cues/Ship/RespawnArrive.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: fba434fbc0f3358459e3b8071f19c4d4
+    m_Address: Assets/Audio/SoundPack/Impacts/CinematicImpacts20.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: fbb65ff9eddce3e4b812f5433c5f1862
+    m_Address: Assets/Audio/SoundPack/Impacts/Things62.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: 46cea95a34da0354c9b80c9cfc04692a, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 2f79ec988547985479bbdf4dc2450113, type: 2}
+    - {fileID: 11400000, guid: f6b17e39ee111464bb00a6daf2f31e5d, type: 2}
+    m_SchemaDisplayOrder:
+    - Audio_ContentUpdateGroupSchema
+    - Audio_ContentDirectoryGroupSchema
+  m_IncludeInBuild: 1
+  m_IncludeInBuildMigrated: 1
