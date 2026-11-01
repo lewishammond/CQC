@@ -109,6 +109,10 @@ namespace CQC.Game.Ship
         private uint m_RandomSeed;
 
         public float Throttle => m_TargetThrottle;
+        /// <summary>Throttle after smoothing: what the flame (and anything mirroring it) shows. 0-1.</summary>
+        public float DisplayedThrottle => m_DisplayedThrottle;
+        /// <summary>True while the engine is enabled and drawing a flame.</summary>
+        public bool IsRunning => isActiveAndEnabled;
         public EngineRole Role => role;
         public bool FiresForMovement => fireForMovement;
         public bool FiresForRotation => fireForRotation;

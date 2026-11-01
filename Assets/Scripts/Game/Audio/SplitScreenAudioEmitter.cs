@@ -57,6 +57,19 @@ namespace CQC.Game.Audio
             ProcessAudioBuffer(data, channels);
         }
 
+        /// <summary>Applies per-cue spatial settings at runtime (used by pooled sound voices).</summary>
+        public void Configure(float fullLoudnessDistance, float silentDistance, float width, AnimationCurve fade)
+        {
+            minDistance = Mathf.Max(0f, fullLoudnessDistance);
+            maxDistance = Mathf.Max(minDistance + 0.01f, silentDistance);
+            stereoWidth = Mathf.Max(0.01f, width);
+            if (fade != null && fade != attenuation)
+            {
+                attenuation = fade;
+                BakeRolloff();
+            }
+        }
+
         internal SplitScreenAudioEmitterData CreateSnapshot(int rolloffOffset)
         {
             var position = transform.position;

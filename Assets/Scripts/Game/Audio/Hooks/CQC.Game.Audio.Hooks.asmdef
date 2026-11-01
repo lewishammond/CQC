@@ -1,0 +1,17 @@
+{
+  "name": "CQC.Game.Audio.Hooks",
+  "rootNamespace": "CQC.Game.Audio.Hooks",
+  "references": [
+    "CQC.Game.Audio",
+    "CQC.Game.Ship"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

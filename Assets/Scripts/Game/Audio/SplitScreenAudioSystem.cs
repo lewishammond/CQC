@@ -3,11 +3,14 @@ using Unity.Collections;
 using Unity.Jobs;
 using Unity.Mathematics;
 using Unity.Profiling;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace CQC.Game.Audio
 {
+    // Statics are reset by hand in ResetRegistry (SubsystemRegistration).
+    [NoAutoStaticsCleanup]
     [DisallowMultipleComponent]
     public sealed class SplitScreenAudioSystem : MonoBehaviour
     {
@@ -67,7 +70,6 @@ namespace CQC.Game.Audio
         private void LateUpdate()
         {
             RemoveInvalidRegistrations();
-            DisableAdditionalAudioListeners();
 
             using (s_SnapshotMarker.Auto())
             {
@@ -147,7 +149,7 @@ namespace CQC.Game.Audio
             if (outputListener == null)
                 return;
 
-            foreach (var listener in FindObjectsByType<AudioListener>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            foreach (var listener in FindObjectsByType<AudioListener>(FindObjectsInactive.Include))
             {
                 if (listener == null || listener == outputListener || !listener.enabled)
                     continue;
@@ -170,8 +172,19 @@ namespace CQC.Game.Audio
 
         private void RemoveInvalidRegistrations()
         {
-            s_Listeners.RemoveAll(listener => listener == null || !listener.isActiveAndEnabled);
-            s_Emitters.RemoveAll(emitter => emitter == null || !emitter.isActiveAndEnabled);
+            for (var index = s_Listeners.Count - 1; index >= 0; index--)
+            {
+                var listener = s_Listeners[index];
+                if (listener == null || !listener.isActiveAndEnabled)
+                    s_Listeners.RemoveAt(index);
+            }
+
+            for (var index = s_Emitters.Count - 1; index >= 0; index--)
+            {
+                var emitter = s_Emitters[index];
+                if (emitter == null || !emitter.isActiveAndEnabled)
+                    s_Emitters.RemoveAt(index);
+            }
         }
 
         private void EnsureCapacity(int listenerCount, int emitterCount)
