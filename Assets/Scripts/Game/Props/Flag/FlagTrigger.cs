@@ -54,8 +54,23 @@ namespace CQC.Game.Props.CTF
             definition.contactEvents = !isTrigger;
             area.definition = definition;
             area.ApplyDefinition();
+            ForgetOverlaps();
+        }
 
-            // Changing mode can drop shapes without end events, so report every ship as gone and start clean.
+        /// <summary>Whether the flag has a collider at all. Without one it can't be touched or hit (hidden while respawning).</summary>
+        public bool IsCollidable => area != null && area.enabled;
+
+        /// <summary>Turns the flag's collider on or off. Off removes its shapes, so nothing can touch or hit it.</summary>
+        public void SetCollidable(bool collidable) {
+            if (area.enabled == collidable)
+                return;
+            area.enabled = collidable;
+            ForgetOverlaps();
+        }
+
+        // Changing mode or removing the shapes can drop them without end events, so report every ship as gone and
+        // start clean.
+        private void ForgetOverlaps() {
             m_Leaving.Clear();
             m_Leaving.AddRange(m_Overlaps.Keys);
             m_Overlaps.Clear();

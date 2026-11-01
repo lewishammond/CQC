@@ -6,7 +6,12 @@
         "GUID:546aa8e398a6ec84e9f32fc41688bbc2",
         "CQC.Game.Ship",
         "CQC.Game.Props.CTF.Presentation",
-        "GUID:a7f33816f7938cb429a9f02bfa27a87f"
+        "GUID:a7f33816f7938cb429a9f02bfa27a87f",
+        "CQC.Game.Palette",
+        "CQC.Game.Levels",
+        "CQC.Game.Maps",
+        "CQC.Game.GameModes.MatchContext",
+        "CQC.Game.Utils.Singleton"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
