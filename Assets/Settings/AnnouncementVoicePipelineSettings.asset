@@ -18,7 +18,7 @@ MonoBehaviour:
   rawFolder: Assets/Audio/AnnouncementPipeline/Raw
   outputFolder: Assets/Audio/AnnouncementPipeline/Staging
   announcementLibraryFolder: Assets/Audio/Announcements
-  selectedPreset: {fileID: 11400000, guid: ca435201834f0e94783102ccb77be758, type: 2}
+  selectedPreset: {fileID: 0}
   robotVoiceEnabled: 1
   robotPitchHz: 82
   robotFormantShift: 1.09
@@ -53,7 +53,7 @@ MonoBehaviour:
   syntheticCharacterVersion: 3
   recordingDevice: Microphone (Arctis Nova 7 Gen 2)
   recordingIdentifier: deathmatch
-  recordingTake: 0
+  recordingTake: 1
   recordingMaxSeconds: 8
   addConvertedToAddressables: 1
   addressablesGroupName: Announcements

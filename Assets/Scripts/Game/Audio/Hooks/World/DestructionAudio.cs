@@ -35,7 +35,16 @@ namespace CQC.Game.Audio.Hooks
             m_Object.Severed -= OnSevered;
         }
 
-        private void OnChipped(DestructionObject _) => Sound.Player.Play(chip, (Vector2)m_Object.transform.position, this);
-        private void OnSevered(DestructionObject _) => Sound.Player.Play(severed, (Vector2)m_Object.transform.position, this);
+        private void OnChipped(DestructionObject _)
+        {
+            if (chip != null)
+                Sound.Player.Play(chip, (Vector2)m_Object.transform.position, this);
+        }
+
+        private void OnSevered(DestructionObject _)
+        {
+            if (severed != null)
+                Sound.Player.Play(severed, (Vector2)m_Object.transform.position, this);
+        }
     }
 }

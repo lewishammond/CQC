@@ -14,7 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Addressables.Editor::UnityEditor.AddressableAssets.Settings.AddressableAssetGroup
   m_GroupName: Announcements
   m_GUID: a6642dbea708fa943a2a0a41a39caa78
-  m_SerializeEntries: []
+  m_SerializeEntries:
+  - m_GUID: 5d2b62ad85a59e84f9beaac1c3575b63
+    m_Address: Announcements/deathmatch_0
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: 46cea95a34da0354c9b80c9cfc04692a, type: 2}
   m_SchemaSet:

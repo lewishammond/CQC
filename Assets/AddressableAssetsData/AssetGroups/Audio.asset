@@ -242,12 +242,6 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 402ded2039a60e540aaaef05dcd25f57
-    m_Address: Assets/Audio/Cues/World/RockSevered.asset
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - SoundCue
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4076d30c4d2a211499bc3a98c48bcea4
     m_Address: Assets/Audio/SoundPack/Impacts/FuturisticImpacts01.wav
     m_ReadOnly: 0
@@ -272,6 +266,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 499b4c603a97eed488ad22f6a50664de
     m_Address: Assets/Audio/Cues/Ship/ShipDeath.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4a7049acc22e1e441943849abd9516c6
+    m_Address: Assets/Audio/Cues/Announcements/Gamemodes/DeathmatchIntro.asset
     m_ReadOnly: 0
     m_SerializedLabels:
     - SoundCue
@@ -460,12 +460,6 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 8f4be3a8d78dd1040ace1feb5ce68135
-    m_Address: Assets/Audio/Cues/World/RockBroken.asset
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - SoundCue
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 90ebb3bf8e6946840b4f728b0d2a2e18
     m_Address: Assets/Audio/SoundPack/Impacts/Crash03.wav
     m_ReadOnly: 0
@@ -575,12 +569,6 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b286fe2ed9e5c8747b57b43d13ec32a5
     m_Address: Assets/Audio/Cues/Ship/ShipDeathBurst.asset
-    m_ReadOnly: 0
-    m_SerializedLabels:
-    - SoundCue
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: b6351e318425158478c40cb81539d194
-    m_Address: Assets/Audio/Cues/World/MetalSevered.asset
     m_ReadOnly: 0
     m_SerializedLabels:
     - SoundCue

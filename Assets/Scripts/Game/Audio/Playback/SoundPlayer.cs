@@ -116,6 +116,15 @@ namespace CQC.Game.Audio
                 voice.Begin(cue, position, null, source, false, cue.PickLoudness(loudnessScale), cue.PickPitch(pitchScale), 0f);
         }
 
+        public SoundLoop PlayTracked(SoundCue cue, Vector2 position, Object source, float loudnessScale = 1f, float pitchScale = 1f)
+        {
+            var voice = Claim(cue, source, position);
+            if (voice == null)
+                return default;
+            var generation = voice.Begin(cue, position, null, source, false, cue.PickLoudness(loudnessScale), cue.PickPitch(pitchScale), 0f);
+            return new SoundLoop(voice, generation);
+        }
+
         public void Play(SoundCue cue, Transform follow, Object source, float loudnessScale = 1f, float pitchScale = 1f)
         {
             if (follow == null)
@@ -255,6 +264,7 @@ namespace CQC.Game.Audio
         [NoAutoStaticsCleanup] internal static readonly NullSoundPlayer Instance = new();
         public void Play(SoundCue cue, Vector2 position, Object source, float loudnessScale = 1f, float pitchScale = 1f) { }
         public void Play(SoundCue cue, Transform follow, Object source, float loudnessScale = 1f, float pitchScale = 1f) { }
+        public SoundLoop PlayTracked(SoundCue cue, Vector2 position, Object source, float loudnessScale = 1f, float pitchScale = 1f) => default;
         public SoundLoop StartLoop(SoundCue cue, Transform follow, Object source, float input01 = 0f) => default;
     }
 }

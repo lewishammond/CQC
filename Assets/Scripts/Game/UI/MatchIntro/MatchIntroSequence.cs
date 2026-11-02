@@ -28,6 +28,8 @@ namespace CQC.Game.UI.MatchIntro
         public IReadOnlyList<MatchIntroShip> Ships;
         public MatchIntroRule Rule;
         public string ModeName;
+        /// <summary>The mode's description asset, so listeners (e.g. audio) can tell modes apart.</summary>
+        public UnityEngine.Object ModeAsset;
         public string Objective;
         public Color ThemeColor;
         /// <summary>The mode's menu icon, shown on the mode card.</summary>
@@ -45,6 +47,8 @@ namespace CQC.Game.UI.MatchIntro
         TagLand,
         CountdownBeat,
         Go,
+        /// <summary>The 3-2-1 begins; <see cref="MatchIntroSequence.CountdownSeconds"/> is how long until GO.</summary>
+        CountdownStart,
     }
 
     /// <summary>
@@ -90,6 +94,12 @@ namespace CQC.Game.UI.MatchIntro
         private float m_ArenaDim;
 
         public bool IsPlaying { get; private set; }
+
+        /// <summary>The mode being introduced (its description asset), or null.</summary>
+        public UnityEngine.Object ModeAsset => m_Request?.ModeAsset;
+
+        /// <summary>Seconds from the countdown starting to GO. Valid from <see cref="MatchIntroBeat.CountdownStart"/>.</summary>
+        public float CountdownSeconds { get; private set; }
 
         public MatchIntroJuice Juice
         {
@@ -178,6 +188,8 @@ namespace CQC.Game.UI.MatchIntro
 
                 await WaitUntilAsync(next, cancellationToken);
                 m_Overlay.ShowCountdown();
+                CountdownSeconds = quarter * 2f + rule.CountdownBeats * j.beat * j.beatsPerCount;
+                Beat?.Invoke(MatchIntroBeat.CountdownStart);
                 m_TagDrawer.SetPresence(1f, j.partIn);
                 next += quarter * 2f;
 

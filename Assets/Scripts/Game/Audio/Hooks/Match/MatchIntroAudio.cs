@@ -1,3 +1,4 @@
+using CQC.Game.GameModes;
 using CQC.Game.UI.MatchIntro;
 using UnityEngine;
 
@@ -9,6 +10,7 @@ namespace CQC.Game.Audio.Hooks
     /// </summary>
     public sealed class MatchIntroAudio : MonoBehaviour
     {
+        [Tooltip("Default intro music when the mode card slams in (a game mode description can override it). Fades out across the countdown, silent by GO.")]
         [SerializeField] private SoundCue cardSlam;
         [Tooltip("A ship's name tag lands. Plays once per ship.")]
         [SerializeField] private SoundCue tagLand;
@@ -17,6 +19,7 @@ namespace CQC.Game.Audio.Hooks
         [SerializeField] private SoundCue go;
 
         private MatchIntroSequence m_Intro;
+        private SoundLoop m_Music;
 
         private void OnEnable() => MatchIntroSequence.Started += OnStarted;
 
@@ -38,13 +41,33 @@ namespace CQC.Game.Audio.Hooks
             if (m_Intro != null)
                 m_Intro.Beat -= OnBeat;
             m_Intro = null;
+            m_Music.Stop(0.3f);
+            m_Music = default;
         }
+
 
         private void OnBeat(MatchIntroBeat beat)
         {
+            if (beat == MatchIntroBeat.CardSlam)
+            {
+                m_Music.Stop(0.3f);
+                var mode = m_Intro != null ? m_Intro.ModeAsset as GameModeDescription : null;
+                var music = mode != null && mode.IntroMusic != null ? mode.IntroMusic : cardSlam;
+                m_Music = Sound.Player.PlayTracked(music, Vector2.zero, this);
+                if (mode != null)
+                    Sound.Player.Play(mode.AnnouncerLine, Vector2.zero, this);
+                return;
+            }
+            if (beat == MatchIntroBeat.CountdownStart)
+            {
+                m_Music.Stop(Mathf.Max(0.05f, m_Intro.CountdownSeconds));
+                return;
+            }
+            if (beat == MatchIntroBeat.Go)
+                m_Music.Stop(0.05f);
+
             var cue = beat switch
             {
-                MatchIntroBeat.CardSlam => cardSlam,
                 MatchIntroBeat.TagLand => tagLand,
                 MatchIntroBeat.CountdownBeat => countdownBeat,
                 MatchIntroBeat.Go => go,

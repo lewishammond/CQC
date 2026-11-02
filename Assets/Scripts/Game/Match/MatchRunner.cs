@@ -147,6 +147,7 @@ namespace CQC.Game.Match
                 Ships = ships,
                 Rule = m_GameMode.IntroRule,
                 ModeName = info.Description?.Name,
+                ModeAsset = info.Description as UnityEngine.Object,
                 Objective = info.Description?.WinCondition,
                 ThemeColor = info.Description?.ThemeColor ?? UI.Palette.Superficial35Palette.Cyan,
                 ModeIcon = info.Description?.Icon,

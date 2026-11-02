@@ -14,6 +14,9 @@ namespace CQC.Game.Audio
         /// <summary>Fire-and-forget that rides along with a moving object.</summary>
         void Play(SoundCue cue, Transform follow, Object source, float loudnessScale = 1f, float pitchScale = 1f);
 
+        /// <summary>Fire-and-forget that returns a handle, so it can be faded out early with <see cref="SoundLoop.Stop"/>.</summary>
+        SoundLoop PlayTracked(SoundCue cue, Vector2 position, Object source, float loudnessScale = 1f, float pitchScale = 1f);
+
         /// <summary>Start a looping sound driven by a 0-1 input (throttle, charge...).</summary>
         SoundLoop StartLoop(SoundCue cue, Transform follow, Object source, float input01 = 0f);
     }

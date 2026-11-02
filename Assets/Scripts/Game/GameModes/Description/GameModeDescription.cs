@@ -35,6 +35,11 @@ namespace CQC.Game.GameModes
         public string Description => descriptionText.Resolve();
         public string ExtendedDescription => extendedDescriptionText.Resolve();
         public string ShortName => shortNameText.Resolve();
+        [field: Header("Match intro audio")]
+        [field: SerializeField, Tooltip("Intro music when the mode card slams in; fades out across the countdown. Empty uses the default on GlobalAudio's MatchIntroAudio.")]
+        public CQC.Game.Audio.SoundCue IntroMusic { get; private set; }
+        [field: SerializeField, Tooltip("Announcer voice line played when the mode name is shown. Empty for none.")]
+        public CQC.Game.Audio.SoundCue AnnouncerLine { get; private set; }
         [field: SerializeField, Tooltip("Tints the menu background while this mode is highlighted.")]
         public Color ThemeColor { get; private set; } = Superficial35Palette.Cyan;
 

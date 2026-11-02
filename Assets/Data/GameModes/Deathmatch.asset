@@ -51,8 +51,9 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
+  <IntroMusic>k__BackingField: {fileID: 11400000, guid: f3795bdcbc0644d47a4f98325c672816, type: 2}
+  <AnnouncerLine>k__BackingField: {fileID: 11400000, guid: 4a7049acc22e1e441943849abd9516c6, type: 2}
   <ThemeColor>k__BackingField: {r: 0.7411765, g: 0.28235295, b: 0.26666668, a: 1}
-  <ModeFlags>k__BackingField: 0
   <UIMode>k__BackingField: 0
   <MinPlayers>k__BackingField: 2
   <MaxPlayers>k__BackingField: 4
@@ -121,6 +122,7 @@ MonoBehaviour:
     selectedVariantIndices: 0000000001000000i
   - map: {fileID: 11400000, guid: 568c45c0dd58cb1409b046cd0f83359a, type: 2}
     selectedVariantIndices: 00000000i
+  requiredMarkerRoles: 
   references:
     version: 2
     RefIds: []

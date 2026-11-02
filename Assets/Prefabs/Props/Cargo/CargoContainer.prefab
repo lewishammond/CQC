@@ -347,7 +347,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.Audio.Hooks::CQC.Game.Audio.Hooks.DestructionAudio
   chip: {fileID: 11400000, guid: 7a112cc7268d7704a8755271b679e9d8, type: 2}
-  severed: {fileID: 11400000, guid: b6351e318425158478c40cb81539d194, type: 2}
+  severed: {fileID: 0}
 --- !u!114 &8758872398264640568
 MonoBehaviour:
   m_ObjectHideFlags: 0
