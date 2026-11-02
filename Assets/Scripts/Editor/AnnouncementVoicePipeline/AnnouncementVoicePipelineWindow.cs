@@ -58,6 +58,10 @@ public sealed class AnnouncementVoicePipelineWindow : EditorWindow
     private string outputFolder;
     private string rawFolder;
     private string announcementLibraryFolder;
+    private bool robotVoiceEnabled;
+    private float robotPitchHz;
+    private float robotFormantShift;
+    private float robotMetalAmount;
     private float pitchSemitones;
     private float highPassHz;
     private float lowPassHz;
@@ -292,6 +296,10 @@ public sealed class AnnouncementVoicePipelineWindow : EditorWindow
         silenceThresholdDb = preset.silenceThresholdDb;
         silencePaddingMs = preset.silencePaddingMs;
         silenceEndDurationMs = preset.silenceEndDurationMs;
+        robotVoiceEnabled = preset.robotVoiceEnabled;
+        robotPitchHz = preset.robotPitchHz;
+        robotFormantShift = preset.robotFormantShift;
+        robotMetalAmount = preset.robotMetalAmount;
         pitchSemitones = preset.pitchSemitones;
         highPassHz = preset.highPassHz;
         lowPassHz = preset.lowPassHz;
@@ -340,6 +348,10 @@ public sealed class AnnouncementVoicePipelineWindow : EditorWindow
         preset.silenceThresholdDb = silenceThresholdDb;
         preset.silencePaddingMs = silencePaddingMs;
         preset.silenceEndDurationMs = silenceEndDurationMs;
+        preset.robotVoiceEnabled = robotVoiceEnabled;
+        preset.robotPitchHz = robotPitchHz;
+        preset.robotFormantShift = robotFormantShift;
+        preset.robotMetalAmount = robotMetalAmount;
         preset.pitchSemitones = pitchSemitones;
         preset.highPassHz = highPassHz;
         preset.lowPassHz = lowPassHz;
@@ -464,7 +476,17 @@ public sealed class AnnouncementVoicePipelineWindow : EditorWindow
             EditorGUILayout.LabelField("Each take has its own manual Keep range below. The processor never removes silence automatically.", EditorStyles.wordWrappedMiniLabel);
 
             EditorGUILayout.Space(3);
-            pitchSemitones = EditorGUILayout.Slider(new GUIContent("Pitch shift", "Raises pitch while preserving the clip duration."), pitchSemitones, 0f, 12f);
+            EditorGUILayout.LabelField("Robot voice", EditorStyles.boldLabel);
+            robotVoiceEnabled = EditorGUILayout.Toggle(new GUIContent("Robotise", "Replaces the speaker's own pitch with a steady mechanical drone, so it no longer sounds like a pitched human voice."), robotVoiceEnabled);
+            using (new EditorGUI.DisabledScope(!robotVoiceEnabled))
+            {
+                robotPitchHz = EditorGUILayout.Slider(new GUIContent("Robot pitch (Hz)", "Pitch of the drone. Lower is deeper; around 90 Hz is a deep announcer."), robotPitchHz, 60f, 300f);
+                robotFormantShift = EditorGUILayout.Slider(new GUIContent("Body size", "Below 1 sounds like a bigger machine, above 1 a smaller one. Moving away from 1 hides the speaker's own voice."), robotFormantShift, 0.75f, 1.35f);
+                robotMetalAmount = EditorGUILayout.Slider(new GUIContent("Metal", "Short metallic comb, like a voice inside a chassis."), robotMetalAmount, 0f, 0.95f);
+            }
+
+            EditorGUILayout.Space(3);
+            pitchSemitones = EditorGUILayout.Slider(new GUIContent("Pitch shift", "Raises or lowers pitch (semitones) while preserving the clip duration."), pitchSemitones, -12f, 12f);
             highPassHz = EditorGUILayout.Slider("High-pass", highPassHz, 40f, 500f);
             lowPassHz = EditorGUILayout.Slider("Low-pass", lowPassHz, 2000f, 12000f);
             lowMidBodyGainDb = EditorGUILayout.Slider(new GUIContent("Low-mid body", "Restores warmth around 250 Hz to avoid an overly nasal PA sound."), lowMidBodyGainDb, 0f, 6f);
@@ -2034,6 +2056,25 @@ public sealed class AnnouncementVoicePipelineWindow : EditorWindow
             filters.Add($"deesser=i={FormatFloat(deEssAmount)}:m={FormatFloat(maximumReduction)}:f={FormatFloat(deEssFocus)}:s=o");
         }
 
+        if (robotVoiceEnabled)
+        {
+            // Body size: shift the vocal resonances (formants) to disguise the speaker.
+            if (Mathf.Abs(robotFormantShift - 1f) > 0.001f)
+            {
+                filters.Add($"rubberband=pitch={FormatFloat(robotFormantShift)}:formant=shifted:pitchq=quality");
+            }
+
+            // Robotisation: zero the phase of every FFT frame. The speaker's pitch disappears and the frame
+            // hop becomes the new pitch (hop = sample rate / pitch), leaving the words intelligible.
+            const int robotWindow = 2048;
+            var hop = Mathf.Clamp(Mathf.RoundToInt(48000f / Mathf.Max(1f, robotPitchHz)), 64, robotWindow - 64);
+            filters.Add("aresample=48000");
+            filters.Add($"afftfilt=real='hypot(re,im)':imag='0':win_size={robotWindow}:overlap={FormatFloat(1f - hop / (float)robotWindow)}");
+
+            // Announcer EQ: chest, less boxiness, presence.
+            filters.Add("lowshelf=f=120:g=4,equalizer=f=350:t=q:w=1:g=-2,equalizer=f=2500:t=q:w=1:g=3");
+        }
+
         filters.AddRange(new[]
         {
             $"asetrate={FormatFloat(48000f * pitchRatio)}",
@@ -2047,6 +2088,11 @@ public sealed class AnnouncementVoicePipelineWindow : EditorWindow
         if (lowMidBodyGainDb >= 0.01f)
         {
             filters.Add($"equalizer=f=250:t=q:w=1.2:g={FormatFloat(lowMidBodyGainDb)}");
+        }
+
+        if (robotVoiceEnabled && robotMetalAmount >= 0.01f)
+        {
+            filters.Add($"flanger=delay=0.6:depth=0:regen={FormatFloat(robotMetalAmount * 100f)}:width=60:speed=0.1");
         }
 
         if (syntheticCarrierHz >= 20f && syntheticCarrierDepth >= 0.001f)
@@ -2072,6 +2118,11 @@ public sealed class AnnouncementVoicePipelineWindow : EditorWindow
             filters.Add($"aecho=0.8:1:{FormatFloat(paReflectionMs)}:{FormatFloat(paReflectionGain)}");
         }
 
+        if (robotVoiceEnabled)
+        {
+            filters.Add("loudnorm=I=-16:TP=-1.5:LRA=7");
+        }
+
         filters.Add($"volume={FormatFloat(outputGainDb)}dB");
         filters.Add("alimiter=limit=0.95");
         return string.Join(",", filters);
@@ -2082,7 +2133,7 @@ public sealed class AnnouncementVoicePipelineWindow : EditorWindow
         return $"1. Noise Reduction: {noiseReductionDb:0} dB reduction using a quiet room-tone selection.\n" +
                $"2. De-ess: amount {deEssAmount * 100f:0}%, focus {deEssFocus * 100f:0}%.\n" +
                "3. Use the per-take Keep range in this window to trim only the start/end you choose.\n" +
-               $"4. Pitch and Tempo: Change Pitch by +{pitchSemitones:0.0} semitones (leave tempo unchanged).\n" +
+               $"4. Pitch and Tempo: Change Pitch by {pitchSemitones:+0.0;-0.0} semitones (leave tempo unchanged).\n" +
                $"5. Filter Curve EQ: high-pass around {highPassHz:0} Hz, add {lowMidBodyGainDb:0.0} dB around 250 Hz for body, then roll off above {lowPassHz:0} Hz.\n" +
                $"6. Compressor: threshold {compressorThresholdDb:0} dB, ratio {compressorRatio:0.0}:1, attack 5 ms, release 80 ms.\n" +
                $"7. Synthetic carrier/ring modulation: {syntheticCarrierHz:0} Hz, depth {syntheticCarrierDepth * 100f:0}%.\n" +
@@ -2456,6 +2507,10 @@ public sealed class AnnouncementVoicePipelineWindow : EditorWindow
         rawFolder = settings.rawFolder;
         announcementLibraryFolder = settings.announcementLibraryFolder;
         selectedPreset = settings.selectedPreset;
+        robotVoiceEnabled = settings.robotVoiceEnabled;
+        robotPitchHz = settings.robotPitchHz;
+        robotFormantShift = settings.robotFormantShift;
+        robotMetalAmount = settings.robotMetalAmount;
         pitchSemitones = settings.pitchSemitones;
         highPassHz = settings.highPassHz;
         lowPassHz = settings.lowPassHz;
@@ -2503,6 +2558,10 @@ public sealed class AnnouncementVoicePipelineWindow : EditorWindow
         settings.rawFolder = rawFolder;
         settings.announcementLibraryFolder = announcementLibraryFolder;
         settings.selectedPreset = selectedPreset;
+        settings.robotVoiceEnabled = robotVoiceEnabled;
+        settings.robotPitchHz = robotPitchHz;
+        settings.robotFormantShift = robotFormantShift;
+        settings.robotMetalAmount = robotMetalAmount;
         settings.pitchSemitones = pitchSemitones;
         settings.highPassHz = highPassHz;
         settings.lowPassHz = lowPassHz;

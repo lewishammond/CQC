@@ -2979,6 +2979,8 @@ MonoBehaviour:
   shieldBroken: {fileID: 11400000, guid: d0af91cfcffa1bc4eb44d722766d8043, type: 2}
   shieldBackOnline: {fileID: 11400000, guid: ec0eb84afa12e1347972770b881c72f5, type: 2}
   collision: {fileID: 11400000, guid: e2503e2fa8bdf5a42b0582b11ae52022, type: 2}
+  collisionHard: {fileID: 11400000, guid: 5c1e7a90b3d44f6e8a2d19f07b6c3e42, type: 2}
+  hardBumpThreshold: 0.5
   quietestBumpSpeed: 1.5
   loudestBumpSpeed: 12
   lowHealthLoop: {fileID: 11400000, guid: 9c619f18c7f157548ba35f95418f0088, type: 2}

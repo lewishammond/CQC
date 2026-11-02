@@ -18,17 +18,21 @@ MonoBehaviour:
   rawFolder: Assets/Audio/AnnouncementPipeline/Raw
   outputFolder: Assets/Audio/AnnouncementPipeline/Staging
   announcementLibraryFolder: Assets/Audio/Announcements
-  selectedPreset: {fileID: 0}
-  pitchSemitones: 6.64
-  highPassHz: 160.2
-  lowPassHz: 3093
-  compressorThresholdDb: -26
-  compressorRatio: 1.692
+  selectedPreset: {fileID: 11400000, guid: ca435201834f0e94783102ccb77be758, type: 2}
+  robotVoiceEnabled: 1
+  robotPitchHz: 82
+  robotFormantShift: 1.09
+  robotMetalAmount: 0.7
+  pitchSemitones: 0
+  highPassHz: 60
+  lowPassHz: 12000
+  compressorThresholdDb: -24
+  compressorRatio: 4
   tremoloHz: 60
-  tremoloDepth: 0.7358
-  paReflectionMs: 90.2
+  tremoloDepth: 0
+  paReflectionMs: 28
   paReflectionGain: 0.25
-  outputGainDb: 12
+  outputGainDb: 0
   noiseSuppressionEnabled: 1
   noiseReductionDb: 6
   deEssAmount: 0.35
@@ -37,18 +41,18 @@ MonoBehaviour:
   silenceThresholdDb: -68.68
   silencePaddingMs: 12
   silenceEndDurationMs: 1500
-  lowMidBodyGainDb: 4.34
+  lowMidBodyGainDb: 0
   silenceTrimSafetyVersion: 1
   voiceTimbreVersion: 1
-  syntheticCarrierHz: 154.4
-  syntheticCarrierDepth: 0.0529
-  bitCrusherMix: 0.3698
-  bitCrusherBits: 1
-  bitCrusherSamples: 10
-  spectralShiftHz: -321.5
+  syntheticCarrierHz: 50
+  syntheticCarrierDepth: 0
+  bitCrusherMix: 0
+  bitCrusherBits: 10
+  bitCrusherSamples: 2
+  spectralShiftHz: 0
   syntheticCharacterVersion: 3
   recordingDevice: Microphone (Arctis Nova 7 Gen 2)
-  recordingIdentifier: TheBlueTeamhavetakenthelead
+  recordingIdentifier: deathmatch
   recordingTake: 0
   recordingMaxSeconds: 8
   addConvertedToAddressables: 1

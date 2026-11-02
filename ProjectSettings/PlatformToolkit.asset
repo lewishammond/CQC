@@ -23,5 +23,7 @@ MonoBehaviour:
   StoredAchievements:
     items: []
   StoredSettings:
-    implementationKeys: []
-    implementationDataValues: []
+    implementationKeys:
+    - Unity.Steam
+    implementationDataValues:
+    - '{"attributes":[],"m_AppId":480,"m_SteamAppIdFileCreation":0,"m_RestartAppIfNecessary":true}'

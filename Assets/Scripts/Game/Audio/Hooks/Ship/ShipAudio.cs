@@ -25,8 +25,12 @@ namespace CQC.Game.Audio.Hooks
         [SerializeField] private SoundCue shieldBackOnline;
 
         [Header("Bumps")]
-        [Tooltip("Hitting a wall, rock or another ship. Louder the faster the hit.")]
+        [Tooltip("Light hit on a wall, rock or another ship. Louder the faster the hit.")]
         [SerializeField] private SoundCue collision;
+        [Tooltip("Hard hit (strength at or above Hard Bump Threshold). Leave empty to use the light cue for every hit.")]
+        [SerializeField] private SoundCue collisionHard;
+        [Tooltip("Where light hits become hard hits: 0 = slowest audible bump, 1 = Loudest Bump Speed.")]
+        [SerializeField, Range(0f, 1f)] private float hardBumpThreshold = 0.5f;
         [Tooltip("Hits slower than this are silent.")]
         [SerializeField, Min(0f)] private float quietestBumpSpeed = 1.5f;
         [Tooltip("Hits this fast or faster play at full loudness.")]
@@ -204,7 +208,14 @@ namespace CQC.Game.Audio.Hooks
             if (impact.Speed < quietestBumpSpeed)
                 return;
             var strength = Mathf.InverseLerp(quietestBumpSpeed, loudestBumpSpeed, impact.Speed);
-            Sound.Player.Play(collision, impact.Point, this, Mathf.Lerp(0.3f, 1f, strength), Mathf.Lerp(1.1f, 0.9f, strength));
+            if (collisionHard != null && strength >= hardBumpThreshold)
+            {
+                var hardStrength = Mathf.InverseLerp(hardBumpThreshold, 1f, strength);
+                Sound.Player.Play(collisionHard, impact.Point, this, Mathf.Lerp(0.6f, 1f, hardStrength), Mathf.Lerp(1.05f, 0.9f, hardStrength));
+                return;
+            }
+            var lightStrength = hardBumpThreshold > 0f ? Mathf.Clamp01(strength / hardBumpThreshold) : 1f;
+            Sound.Player.Play(collision, impact.Point, this, Mathf.Lerp(0.3f, 1f, lightStrength), Mathf.Lerp(1.05f, 0.95f, lightStrength));
         }
 
         private void OnDied(ShipLifecycle _, ShipDamage __)

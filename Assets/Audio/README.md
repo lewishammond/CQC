@@ -82,7 +82,7 @@ Empty slots are silent. Current hooks:
 | Hook | Lives on | Slots |
 |---|---|---|
 | `EngineAudio` | each `Engine` on a ship | Loop (follows throttle), Ignite, Cut Off, Silent Below |
-| `ShipAudio` | ship root | Hull Hit (+Critical), Shield Hit / Broken / Back Online, Collision (scaled by speed), Low Health Loop, Out Of Bounds Left / Tick / Final Tick / Returned, Death, Death Burst, Respawn Warning / Arrive |
+| `ShipAudio` | ship root | Hull Hit (+Critical), Shield Hit / Broken / Back Online, Collision light + Collision Hard (scaled by speed; Hard Bump Threshold picks which), Low Health Loop, Out Of Bounds Left / Tick / Final Tick / Returned, Death, Death Burst, Respawn Warning / Arrive |
 | `WeaponAudio` | ship root | Shot, Empty, Recharged, Hit Damageable, Hit Other, Fizzle |
 | `PowerUpAudio` | ship root | Default Started / Refreshed / Ended, plus a row per power-up effect (own cues + a loop while active) |
 | `ProjectileSounds` | **bullet prefab** | Hit Damageable, Hit Other, Fizzle — overrides the firing weapon's cue for this bullet only |
@@ -201,8 +201,18 @@ Pick a group on every cue:
 | Announcer | voice lines |
 
 Every SFX group (Ship included) sends to the shared **Reverb** group so all world sounds sit in the same
-space. Effects (reverb sends, SFX compressor, music ducking, master limiter) are on the groups;
-open **Window → Audio → Audio Mixer** to tweak. Exposed volumes for settings menus:
+space. That shared space is what makes the sounds feel like one game, so keep the sends roughly even
+(about −10 to −12 dB). Open **Window → Audio → Audio Mixer** to tweak. What each effect does:
+
+| Group | Effects | Why |
+|---|---|---|
+| Reverb | Highpass 250 Hz → Lowpass 5 kHz → SFX Reverb (2.8 s, dark, 60 ms pre-delay) → Chorus | One dark, slowly shimmering "space" tail shared by every world sound. The pre-delay keeps hits crisp. |
+| SFX | Lowpass 12 kHz → Compressor (−14 dB, 30 ms attack) → Send to Music duck | Evens out the top end of samples from different libraries; light constant compression makes everything "breathe" together. |
+| Announcer | Highpass 80 Hz → Lowpass 7 kHz → ParamEQ chest (110 Hz) → ParamEQ presence (2.6 kHz) → Distortion 0.3 → Compressor → light Chorus → SFX Reverb (1.9 s arena, no pre-delay) → Sends to three ducks | Epic robot PA. The robot character is baked by the Announcement Voice Pipeline's **Robot voice** section (robotised 82 Hz drone, body size 1.09, metal 0.7). The ducks pull Music and World (ambience) down heavily and the rest of SFX lightly while the announcer speaks. Tune it in `Scenes/Devs/RadioCommsTest` (plays pipeline recordings through this group; tick **Edit in Play Mode** in the mixer). |
+| Music | Duck Volume | Dips under SFX and the announcer. |
+| Master | Distortion 0.2 → Compressor (limiter) | Light saturation for warmth. Above ~0.3 it turns harsh. |
+
+Exposed volumes for settings menus:
 `MasterVolume`, `MusicVolume`, `SfxVolume`, `UiVolume`, `AnnouncerVolume`. Player sliders are applied **on top of**
 the value you set on these parameters in the mixer (slider 1 = your balanced value, lower = quieter), so balance
 the mix freely in the mixer.

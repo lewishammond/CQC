@@ -4,12 +4,12 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
-using CQC.Game.AI.Utility.Debugging;
 using CQC.Game.AI.Utility.Definitions;
 using CQC.Game.AI.Utility.Nodes;
 using CQC.Game.AI.Utility.Runtime;
 using Object = UnityEngine.Object;
 #if CQC_DEBUG_AI_DECISIONS
+using CQC.Game.AI.Utility.Debugging;
 #endif
 
 namespace CQC.Game.AI.Utility.PlayModeTests

@@ -73,6 +73,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1338dac3a3adce548b90f17aa97afcea
+    m_Address: Assets/Audio/SoundPack/Impacts/Crash04.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 145d5d9a74d3eeb4bbaedeb80ecb7fca
     m_Address: Assets/Audio/Cues/UI/PlayerReady.asset
     m_ReadOnly: 0
@@ -320,6 +325,12 @@ MonoBehaviour:
     m_SerializedLabels:
     - SoundCue
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5c1e7a90b3d44f6e8a2d19f07b6c3e42
+    m_Address: Assets/Audio/Cues/Ship/ShipBumpHard.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 60a383e98ed28814ba7a2327ee894049
     m_Address: Assets/Audio/SoundPack/Explosions/ExplosionWithDebris04.wav
     m_ReadOnly: 0
@@ -454,6 +465,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels:
     - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 90ebb3bf8e6946840b4f728b0d2a2e18
+    m_Address: Assets/Audio/SoundPack/Impacts/Crash03.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 912814b57d63187448376ed4b92ff206
     m_Address: Assets/Audio/SoundPack/SpaceshipSounds/Servo48.wav
@@ -604,6 +620,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c0df9507085dc7b4bb835daad4495c80
     m_Address: Assets/Audio/SoundPack/Explosions/BigExplosion05.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c41349b56aa31384db8d3224477900af
+    m_Address: Assets/Audio/SoundPack/Impacts/Stone04.wav
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

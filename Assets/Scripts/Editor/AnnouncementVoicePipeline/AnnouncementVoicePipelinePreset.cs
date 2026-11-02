@@ -31,6 +31,10 @@ public sealed class AnnouncementVoicePipelinePreset : ScriptableObject
     public int silenceEndDurationMs = 1500;
 
     [Header("Voice and synthetic texture")]
+    public bool robotVoiceEnabled = true;
+    public float robotPitchHz = 90f;
+    public float robotFormantShift = 1.09f;
+    public float robotMetalAmount = 0.7f;
     public float pitchSemitones = 1.5f;
     public float highPassHz = 85f;
     public float lowPassHz = 6500f;
