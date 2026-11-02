@@ -1,0 +1,81 @@
+{
+	"Version": 2,
+	"GUID": "0f596e",
+	"ProfileName": "Playtest",
+	"Data": [
+		{
+			"enabled": true,
+			"guid": "e00f8",
+			"sources": [
+				{
+					"enabled": true,
+					"DoNotCache": true,
+					"duplicateFileHandling": "Error",
+					"subFolderPath": null,
+					"sourceType": "Wireframe.BuildProfileSource",
+					"source": {
+						"CleanBuild": false,
+						"BuildProfile": "f079e32e71777e2438ed93a7936bcf04"
+					}
+				}
+			],
+			"allModifiers": [
+				{
+					"enabled": true,
+					"modifierType": "Wireframe.ExcludeFoldersModifier",
+					"modifier": {
+						"ExcludedUploadStep": "DeleteFromCache",
+						"regexes": [
+							{
+								"Enabled": true,
+								"Regex": ".*DoNotShip",
+								"Recursive": true,
+								"SearchAllDirectories": false
+							},
+							{
+								"Enabled": true,
+								"Regex": ".*ButDontShipItWithYourGame",
+								"Recursive": true,
+								"SearchAllDirectories": false
+							}
+						]
+					}
+				},
+				{
+					"enabled": true,
+					"modifierType": "Wireframe.ExcludeFilesModifier",
+					"modifier": {
+						"ExcludedUploadStep": "DoNotCopyFromSource",
+						"regexes": [
+							{
+								"Enabled": true,
+								"Regex": ".pdb",
+								"Recursive": true,
+								"SearchAllDirectories": true
+							}
+						]
+					}
+				}
+			],
+			"destinations": [
+				{
+					"enabled": true,
+					"destinationType": "Wireframe.SteamUploadDestination",
+					"destination": {
+						"m_createAppFile": true,
+						"m_appFileName": "",
+						"m_appFileOverwriteDesc": true,
+						"configID": 1,
+						"depotIDs": [
+							1
+						],
+						"branchID": 2,
+						"m_descriptionFormat": "{taskDescription}"
+					}
+				}
+			],
+			"actions": []
+		}
+	],
+	"Actions": []
+}

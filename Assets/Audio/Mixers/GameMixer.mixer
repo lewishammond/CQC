@@ -109,6 +109,28 @@ AudioMixerEffectController:
   m_SendTarget: {fileID: 0}
   m_EnableWetMix: 0
   m_Bypass: 0
+--- !u!244 &-5937702046629357207
+AudioMixerEffectController:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_EffectID: 099911712a2b12143902eb9f034082f3
+  m_EffectName: Pitch Shifter
+  m_MixLevel: fd6d3bcc286f43547bf23f3ddbfc780f
+  m_Parameters:
+  - m_ParameterName: Pitch
+    m_GUID: 038623cd63d6c474abdfb1cb3638443c
+  - m_ParameterName: FFT size
+    m_GUID: 101a64965f3d74d4b96fdc853e3c1b91
+  - m_ParameterName: Overlap
+    m_GUID: 677ccb0ab826fcd40b2451390697803c
+  - m_ParameterName: Max channels
+    m_GUID: 4b6c752023475e049836a59c8e532f5b
+  m_SendTarget: {fileID: 0}
+  m_EnableWetMix: 0
+  m_Bypass: 0
 --- !u!243 &-5695007418463577546
 AudioMixerGroupController:
   m_ObjectHideFlags: 0
@@ -564,7 +586,7 @@ AudioMixerSnapshotController:
     3e54d207f35778141af03b39d4977c5b: 5000
     25b6f907cb20938428becfecf5d98ee8: -45
     d92ec05726743ff4fb1ce25d90c10242: 0
-    f8ce00b71126fc0448615b4f233dec88: -6.5566154
+    f8ce00b71126fc0448615b4f233dec88: -24.900742
     5677e5b7671c3ac42b6eb56ba98c514b: -11
     ad6cab387462ad64ebc3c08de17d7ac4: 0.249
     7a590f38610c2f74a9c6f1d7b2df3235: -10
@@ -585,7 +607,7 @@ AudioMixerSnapshotController:
     4eff0fcbedb6b0f47860827613985089: 100
     877f7edb05b7b41438c5db0eaf80fbb0: 0
     27d7272c6b9ebd64b96c101d073826b4: 600
-    51793a5ca423d0d4fa2c0b2ea9e481f5: -8.8
+    51793a5ca423d0d4fa2c0b2ea9e481f5: -0.15877855
     b829208c825d5ee4f95bacac25cc141b: 60
     53b8f3acee3f52145bb884c1adb74203: 0
     58bcf7ec25aac934aa018aaa1fc6ef41: -9.332112
@@ -593,6 +615,7 @@ AudioMixerSnapshotController:
     729c5f3dd533e5e4c93b080f58fb611f: -11.7
     7a7d725de34eef74692557279c19fe8d: 12000
     0cc9597dc1814f447b42d708db808a24: 0.3
+    038623cd63d6c474abdfb1cb3638443c: 0.85
     766a0e2e5307d554c937476b1a4c119a: 0.06
     1cce643eae179b34e991a6b9c4f35c03: 0.1
     e3ead68f19373504585755255e49dc8a: 300
@@ -626,6 +649,7 @@ AudioMixerGroupController:
   - {fileID: 6029285368173290177}
   - {fileID: -115998169888774219}
   - {fileID: -3661214029325357328}
+  - {fileID: -5937702046629357207}
   m_UserColorIndex: 0
   m_Mute: 0
   m_Solo: 0

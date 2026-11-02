@@ -1,0 +1,44 @@
+{
+    "Configs": [
+        {
+            "ID": 1,
+            "Name": "Sector Skirmish",
+            "App": {
+                "appid": 3788910,
+                "desc": "",
+                "buildoutput": "..\\output\\",
+                "contentroot": "..\\content\\",
+                "setlive": "dev-testing",
+                "preview": false,
+                "local": "",
+                "depots": {}
+            },
+            "Depots": [
+                {
+                    "ID": 1,
+                    "Name": "Void Hesit Content",
+                    "Depot": {
+                        "DepotID": 3788911,
+                        "FileMapping": {
+                            "LocalPath": "",
+                            "DepotPath": "",
+                            "recursive": false
+                        },
+                        "FileExclusion": ""
+                    }
+                }
+            ],
+            "ConfigBranches": [
+                {
+                    "id": 1,
+                    "name": "none"
+                },
+                {
+                    "id": 2,
+                    "name": "dev-testing"
+                }
+            ],
+            "Branches": []
+        }
+    ]
+}
