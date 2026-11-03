@@ -28,15 +28,26 @@ namespace CQC.Game.AI.Utility.Runtime
         private readonly UtilitySchedule m_Schedule;
         private int m_Stamp;
 
+        private readonly List<Utility> m_MergedUtilities = new();
+        private readonly List<BrainDefinition> m_MergedBrains = new();
+        private readonly List<UtilityGraphAsset> m_UtilitySources = new();
+
         public UtilityBrainSet(UtilityGraphAsset graph, IUtilityAgent agent, UtilitySchedule schedule = null, int salt = 0)
+            : this(graph, null, agent, schedule, salt) { }
+
+        /// <param name="layer">Optional mode layer merged into <paramref name="graph"/> (see <see cref="UtilityGraphLayering"/>).</param>
+        public UtilityBrainSet(UtilityGraphAsset graph, UtilityGraphAsset layer, IUtilityAgent agent,
+            UtilitySchedule schedule = null, int salt = 0)
         {
             Graph = graph ? graph : throw new ArgumentNullException(nameof(graph));
+            Layer = layer;
             Agent = agent;
             m_Schedule = schedule ?? new UtilitySchedule();
             Random = new Random(m_Schedule.CreateSeed(salt));
             Difficulty = agent?.Difficulty;
-            IReadOnlyList<Utility> utilities = graph.GetUtilities(Difficulty);
-            IReadOnlyList<BrainDefinition> brains = graph.GetBrains(Difficulty);
+            UtilityGraphLayering.Merge(graph, layer, Difficulty, m_MergedUtilities, m_MergedBrains, m_UtilitySources);
+            IReadOnlyList<Utility> utilities = m_MergedUtilities;
+            IReadOnlyList<BrainDefinition> brains = m_MergedBrains;
 
             int utilityCount = utilities.Count;
             m_Utilities = new Utility[utilityCount];
@@ -63,8 +74,17 @@ namespace CQC.Game.AI.Utility.Runtime
 
         }
 
+        /// <summary>The core graph.</summary>
         public UtilityGraphAsset Graph { get; }
+
+        /// <summary>The mode layer merged into <see cref="Graph"/>, or null.</summary>
+        public UtilityGraphAsset Layer { get; }
+
         public IUtilityAgent Agent { get; }
+
+        /// <summary>The graph utility <paramref name="index"/> came from (core or layer), for debug tools.</summary>
+        public UtilityGraphAsset GetUtilitySource(int index)
+            => index >= 0 && index < m_UtilitySources.Count ? m_UtilitySources[index] : Graph;
 
         /// <summary>The difficulty whose copy of the graph is running. Null = Default.</summary>
         public UtilityDifficulty Difficulty { get; private set; }
@@ -86,10 +106,11 @@ namespace CQC.Game.AI.Utility.Runtime
             if (difficulty == Difficulty)
                 return;
             Difficulty = difficulty;
-            IReadOnlyList<Utility> utilities = Graph.GetUtilities(difficulty);
+            UtilityGraphLayering.Merge(Graph, Layer, difficulty, m_MergedUtilities, m_MergedBrains, m_UtilitySources);
+            IReadOnlyList<Utility> utilities = m_MergedUtilities;
             for (int i = 0; i < m_Utilities.Length && i < utilities.Count; i++)
                 m_Utilities[i] = utilities[i];
-            IReadOnlyList<BrainDefinition> brains = Graph.GetBrains(difficulty);
+            IReadOnlyList<BrainDefinition> brains = m_MergedBrains;
             for (int i = 0; i < m_Brains.Length && i < brains.Count; i++)
             {
                 m_Brains[i].SetDefinition(brains[i]);

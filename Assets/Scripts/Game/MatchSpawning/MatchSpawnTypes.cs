@@ -36,11 +36,18 @@ namespace CQC.Game.MatchSpawning
         /// <summary>The bot's team in team modes; <see cref="TeamId.None"/> otherwise.</summary>
         public readonly TeamId Team;
 
-        public BotRequest(string name, int difficultyLevel, TeamId team = TeamId.None)
+        /// <summary>
+        /// The game mode's AI layer (a <c>UtilityGraphAsset</c>) merged into the bot's core brain; null for none. Typed
+        /// loosely so spawning doesn't reference the AI.
+        /// </summary>
+        public readonly ScriptableObject BrainLayer;
+
+        public BotRequest(string name, int difficultyLevel, TeamId team = TeamId.None, ScriptableObject brainLayer = null)
         {
             Name = name;
             DifficultyLevel = difficultyLevel;
             Team = team;
+            BrainLayer = brainLayer;
         }
     }
 

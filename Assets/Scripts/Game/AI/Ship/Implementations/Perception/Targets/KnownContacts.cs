@@ -9,11 +9,14 @@ using Object = UnityEngine.Object;
 namespace CQC.Game.AI.Ship.Implementations
 {
     /// <summary>Lists the ships this AI knows about, for a utility's For Each.</summary>
-    [Serializable, UtilityTargetSource("Ship/Perception/Known Contacts", "Every ship this AI currently knows about.")]
+    [Serializable, UtilityTargetSource("Ship/Perception/Known Contacts", "Every ship this AI currently knows about (hostile only unless Include Teammates).")]
     public sealed class KnownContacts : IUtilityTargetSource
     {
         [Tooltip("Only list contacts seen on the latest scan, not ones remembered.")]
         public bool VisibleOnly;
+
+        [Tooltip("Also list ships on this AI's team (team modes). Off = hostile ships only.")]
+        public bool IncludeTeammates;
 
         public void GetTargets(IUtilityBrain brain, List<Object> targets)
         {
@@ -24,8 +27,12 @@ namespace CQC.Game.AI.Ship.Implementations
             IReadOnlyList<ShipContact> contacts = perception.Contacts;
             for (int i = 0; i < contacts.Count; i++)
             {
-                if (!VisibleOnly || contacts[i].IsVisible)
-                    targets.Add(contacts[i].Source);
+                ShipContact contact = contacts[i];
+                if (VisibleOnly && !contact.IsVisible)
+                    continue;
+                if (!IncludeTeammates && contact.IsTeammate)
+                    continue;
+                targets.Add(contact.Source);
             }
         }
     }

@@ -156,11 +156,74 @@ namespace CQC.Game.AI.Utility.Editor.Generated
         public override string RuntimeTooltip => "Distance from us to the nearest wall.";
     }
 
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Modes/CTF", UtilityAIGraphStyles.ValueIcon, "Distance To Own Base")]
+    public sealed class Value_CQC_Game_AI_Ship_Modes_DistanceToOwnBase : ValueNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Modes.DistanceToOwnBase, CQC.Game.AI.Ship.Modes";
+        public override string RuntimeTooltip => "How far we are from our base.";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Modes/CTF", UtilityAIGraphStyles.ValueIcon, "Dropped Flag Return Time Left")]
+    public sealed class Value_CQC_Game_AI_Ship_Modes_DroppedFlagReturnTimeLeft : ValueNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Modes.DroppedFlagReturnTimeLeft, CQC.Game.AI.Ship.Modes";
+        public override string RuntimeTooltip => "Seconds until the dropped flag goes home by itself.";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Modes/CTF", UtilityAIGraphStyles.ValueIcon, "Enemy Carrier Distance To Capture")]
+    public sealed class Value_CQC_Game_AI_Ship_Modes_EnemyCarrierDistanceToCapture : ValueNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Modes.EnemyCarrierDistanceToCapture, CQC.Game.AI.Ship.Modes";
+        public override string RuntimeTooltip => "How far the enemy towing our flag is from scoring it. Small = urgent.";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Modes/CTF", UtilityAIGraphStyles.ValueIcon, "Hostiles Near Own Base")]
+    public sealed class Value_CQC_Game_AI_Ship_Modes_HostilesNearOwnBase : ValueNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Modes.HostilesNearOwnBase, CQC.Game.AI.Ship.Modes";
+        public override string RuntimeTooltip => "How many enemy ships we know of near our base.";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Modes/Match", UtilityAIGraphStyles.ValueIcon, "Match Urgency")]
+    public sealed class Value_CQC_Game_AI_Ship_Modes_MatchUrgency : ValueNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Modes.MatchUrgency, CQC.Game.AI.Ship.Modes";
+        public override string RuntimeTooltip => "0 = calm, 1 = all-in: late in the match and behind on score.";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Modes/CTF", UtilityAIGraphStyles.ValueIcon, "Own Flag Distance From Base")]
+    public sealed class Value_CQC_Game_AI_Ship_Modes_OwnFlagDistanceFromBase : ValueNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Modes.OwnFlagDistanceFromBase, CQC.Game.AI.Ship.Modes";
+        public override string RuntimeTooltip => "How far our flag has been taken from our base.";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Modes/Match", UtilityAIGraphStyles.ValueIcon, "Score Deficit")]
+    public sealed class Value_CQC_Game_AI_Ship_Modes_ScoreDeficit : ValueNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Modes.ScoreDeficit, CQC.Game.AI.Ship.Modes";
+        public override string RuntimeTooltip => "0 = level or ahead, 1 = far behind the leader.";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Modes/Match", UtilityAIGraphStyles.ValueIcon, "Seconds Left")]
+    public sealed class Value_CQC_Game_AI_Ship_Modes_SecondsLeft : ValueNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Modes.SecondsLeft, CQC.Game.AI.Ship.Modes";
+        public override string RuntimeTooltip => "Seconds left on the match clock.";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Modes", UtilityAIGraphStyles.PerTargetIcon, "Teammates Closer To Target")]
+    public sealed class Value_CQC_Game_AI_Ship_Modes_TeammatesCloserToTarget : ValueNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Modes.TeammatesCloserToTarget, CQC.Game.AI.Ship.Modes";
+        public override string RuntimeTooltip => "How many teammates are nearer the target than us. 0 = it's our job.";
+    }
+
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Preconditions/Ship/Perception", UtilityAIGraphStyles.PreconditionIcon, "Has Contact")]
     public sealed class Precondition_CQC_Game_AI_Ship_Implementations_HasContact : PreconditionNode
     {
         public override string RuntimeTypeName => "CQC.Game.AI.Ship.Implementations.HasContact, CQC.Game.AI.Ship.Implementations";
-        public override string RuntimeTooltip => "This AI knows about at least one ship.";
+        public override string RuntimeTooltip => "This AI knows about at least one (hostile, unless Include Teammates) ship.";
     }
 
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Preconditions/Ship/Move", UtilityAIGraphStyles.PreconditionIcon, "Move Stance Is")]
@@ -184,11 +247,102 @@ namespace CQC.Game.AI.Utility.Editor.Generated
         public override string RuntimeTooltip => "Our primary weapon can fire right now (shot spacing passed, charge for a shot).";
     }
 
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Preconditions/Modes/CTF", UtilityAIGraphStyles.PreconditionIcon, "Flag Phase Is")]
+    public sealed class Precondition_CQC_Game_AI_Ship_Modes_FlagPhaseIs : PreconditionNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Modes.FlagPhaseIs, CQC.Game.AI.Ship.Modes";
+        public override string RuntimeTooltip => "The chosen flag is at base / carried / dropped / respawning.";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Preconditions/Modes/CTF", UtilityAIGraphStyles.PreconditionIcon, "Flags In Play")]
+    public sealed class Precondition_CQC_Game_AI_Ship_Modes_FlagsInPlay : PreconditionNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Modes.FlagsInPlay, CQC.Game.AI.Ship.Modes";
+        public override string RuntimeTooltip => "The level has flag bases (a Capture the Flag match).";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Preconditions/Modes/CTF", UtilityAIGraphStyles.PreconditionIcon, "Is Carrying Flag")]
+    public sealed class Precondition_CQC_Game_AI_Ship_Modes_IsCarryingFlag : PreconditionNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Modes.IsCarryingFlag, CQC.Game.AI.Ship.Modes";
+        public override string RuntimeTooltip => "We are towing the enemy flag.";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Preconditions/Modes/Match", UtilityAIGraphStyles.PreconditionIcon, "Uses Teams")]
+    public sealed class Precondition_CQC_Game_AI_Ship_Modes_ModeUsesTeams : PreconditionNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Modes.ModeUsesTeams, CQC.Game.AI.Ship.Modes";
+        public override string RuntimeTooltip => "The match is a team mode.";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Preconditions/Modes/CTF", UtilityAIGraphStyles.PerTargetIcon, "Target Is Flag Carrier")]
+    public sealed class Precondition_CQC_Game_AI_Ship_Modes_TargetIsFlagCarrier : PreconditionNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Modes.TargetIsFlagCarrier, CQC.Game.AI.Ship.Modes";
+        public override string RuntimeTooltip => "The target is a ship towing a flag (or a towed flag).";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Preconditions/Modes/CTF", UtilityAIGraphStyles.PreconditionIcon, "Teammate Carrying Flag")]
+    public sealed class Precondition_CQC_Game_AI_Ship_Modes_TeammateCarryingFlag : PreconditionNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Modes.TeammateCarryingFlag, CQC.Game.AI.Ship.Modes";
+        public override string RuntimeTooltip => "A teammate is towing the enemy flag.";
+    }
+
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Targets/Ship/Perception", UtilityAIGraphStyles.TargetsIcon, "Known Contacts")]
     public sealed class Targets_CQC_Game_AI_Ship_Implementations_KnownContacts : TargetSourceNode
     {
         public override string RuntimeTypeName => "CQC.Game.AI.Ship.Implementations.KnownContacts, CQC.Game.AI.Ship.Implementations";
-        public override string RuntimeTooltip => "Every ship this AI currently knows about.";
+        public override string RuntimeTooltip => "Every ship this AI currently knows about (hostile only unless Include Teammates).";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Targets/Modes/CTF", UtilityAIGraphStyles.TargetsIcon, "Enemy Base")]
+    public sealed class Targets_CQC_Game_AI_Ship_Modes_EnemyBaseTarget : TargetSourceNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Modes.EnemyBaseTarget, CQC.Game.AI.Ship.Modes";
+        public override string RuntimeTooltip => "The enemy's flag base.";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Targets/Modes/CTF", UtilityAIGraphStyles.TargetsIcon, "Enemy Carrier")]
+    public sealed class Targets_CQC_Game_AI_Ship_Modes_EnemyCarrierTarget : TargetSourceNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Modes.EnemyCarrierTarget, CQC.Game.AI.Ship.Modes";
+        public override string RuntimeTooltip => "The enemy ship carrying our flag (or the flag it tows, when we can't see the ship).";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Targets/Modes/CTF", UtilityAIGraphStyles.TargetsIcon, "Enemy Flag")]
+    public sealed class Targets_CQC_Game_AI_Ship_Modes_EnemyFlagTarget : TargetSourceNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Modes.EnemyFlagTarget, CQC.Game.AI.Ship.Modes";
+        public override string RuntimeTooltip => "The enemy flag, while it is at its base or dropped (so it can be grabbed).";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Targets/Modes/CTF", UtilityAIGraphStyles.TargetsIcon, "Friendly Carrier")]
+    public sealed class Targets_CQC_Game_AI_Ship_Modes_FriendlyCarrierTarget : TargetSourceNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Modes.FriendlyCarrierTarget, CQC.Game.AI.Ship.Modes";
+        public override string RuntimeTooltip => "The enemy flag while a teammate is towing it (escort it home).";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Targets/Modes/CTF", UtilityAIGraphStyles.TargetsIcon, "Own Base")]
+    public sealed class Targets_CQC_Game_AI_Ship_Modes_OwnBaseTarget : TargetSourceNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Modes.OwnBaseTarget, CQC.Game.AI.Ship.Modes";
+        public override string RuntimeTooltip => "Our flag base (score here, defend here).";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Targets/Modes/CTF", UtilityAIGraphStyles.TargetsIcon, "Own Flag")]
+    public sealed class Targets_CQC_Game_AI_Ship_Modes_OwnFlagTarget : TargetSourceNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Modes.OwnFlagTarget, CQC.Game.AI.Ship.Modes";
+        public override string RuntimeTooltip => "Our flag, while it lies dropped in the arena (touch it to return it).";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Targets/Modes/Match", UtilityAIGraphStyles.TargetsIcon, "Score Leader")]
+    public sealed class Targets_CQC_Game_AI_Ship_Modes_ScoreLeaderTarget : TargetSourceNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Modes.ScoreLeaderTarget, CQC.Game.AI.Ship.Modes";
+        public override string RuntimeTooltip => "The known enemy ship on the leading side (not ours).";
     }
 
 }

@@ -1,0 +1,423 @@
+using System.Collections.Generic;
+using CQC.Game.Arena;
+using CQC.Game.Physics;
+using Unity.Collections;
+using Unity.Jobs;
+using Unity.Mathematics;
+using Unity.Scripting.LifecycleManagement;
+using Unity.U2D.Physics;
+using UnityEngine;
+
+namespace CQC.Game.AI.Ship.Navigation
+{
+    /// <summary>
+    /// The AI's map of the level and its job scheduler. Everything heavy runs on workers:
+    /// <list type="bullet">
+    /// <item>Clearance grid: static/kinematic shapes are sampled into a grid (a physics-reading job between
+    /// <see cref="PhysicsStepper2D.ScheduleReads"/> and <see cref="PhysicsStepper2D.BeforeSimulate"/>), then a distance
+    /// transform job turns it into clearance, completed the next frame. Rebuilt when the arena appears or an obstacle
+    /// changes (<see cref="ObstacleChanges"/>), at most once a second.</item>
+    /// <item>Paths: requests queue up during the fixed step, are scheduled in LateUpdate and land the next frame.</item>
+    /// <item>Probes: every pilot's hull circle casts are batched into one job per fixed step; results land for the next
+    /// step.</item>
+    /// </list>
+    /// </summary>
+    [AutoStaticsCleanup]
+    public static partial class NavWorld
+    {
+        private const int k_MaxPathsPerFrame = 8;
+        private const int k_MaxCells = 200 * 200;
+        private const float k_MinCellSize = 0.8f;
+        private const float k_RebuildInterval = 1f;
+        private const float k_ArenaSearchInterval = 1f;
+
+        private sealed class GridBuffers
+        {
+            public float2 Origin;
+            public float CellSize;
+            public int Width;
+            public int Height;
+            public NativeArray<byte> Solid;
+            public NativeArray<float> Clearance;
+            public JobHandle Readers;
+
+            public NavGridView View => new(Origin, CellSize, Width, Height, Clearance);
+
+            public void Dispose()
+            {
+                Readers.Complete();
+                if (Solid.IsCreated) Solid.Dispose();
+                if (Clearance.IsCreated) Clearance.Dispose();
+            }
+        }
+
+        private sealed class RunningPath
+        {
+            public NavPathRequest Request;
+            public NativeList<float2> Result;
+            public JobHandle Handle;
+            public int Frame;
+        }
+
+        // Disposed and nulled by DisposeAll (after their jobs complete), not by the auto cleanup.
+        [NoAutoStaticsCleanup] private static GridBuffers s_Current;
+        [NoAutoStaticsCleanup] private static GridBuffers s_Building;
+        [NoAutoStaticsCleanup] private static JobHandle s_OccupancyHandle;
+        private static bool s_OccupancyRunning;
+        [NoAutoStaticsCleanup] private static JobHandle s_ClearanceHandle;
+        private static bool s_ClearanceRunning;
+        private static int s_ClearanceFrame;
+
+        private static ArenaBounds s_Arena;
+        private static float s_ArenaRadius;
+        private static float s_NextArenaSearch;
+        private static bool s_RebuildWanted;
+        private static float s_NextRebuild;
+        private static int s_SettleRebuilds;
+
+        private static readonly List<NavPathRequest> s_QueuedPaths = new();
+        private static readonly List<RunningPath> s_RunningPaths = new();
+        private static readonly Stack<RunningPath> s_PathPool = new();
+
+        private static readonly List<NavProbeSet> s_Submitted = new();
+        private static readonly List<NavProbeSet> s_Casting = new();
+        [NoAutoStaticsCleanup] private static NativeArray<NavProbe> s_Probes;
+        [NoAutoStaticsCleanup] private static NativeArray<float> s_Free;
+        [NoAutoStaticsCleanup] private static JobHandle s_ProbeHandle;
+        private static bool s_ProbesRunning;
+        private static int s_Step;
+
+        /// <summary>True once a clearance grid exists for the current arena.</summary>
+        public static bool HasGrid => s_Current != null;
+
+        /// <summary>The current clearance grid (check <see cref="HasGrid"/>). Safe to read on the main thread.</summary>
+        public static NavGridView Grid => s_Current != null ? s_Current.View : default;
+
+        /// <summary>Game time the current grid was finished (for debug).</summary>
+        public static float GridTime { get; private set; }
+
+        /// <summary>Queues a path plan; replaces any earlier pending ask for the same request.</summary>
+        public static void RequestPath(NavPathRequest request, Vector2 from, Vector2 to, float requiredClearance, float graceDistance)
+        {
+            if (request == null)
+                return;
+            request.Start = from;
+            request.RequestedGoal = to;
+            request.Required = requiredClearance;
+            request.Grace = graceDistance;
+            if (!request.IsPending)
+            {
+                request.IsPending = true;
+                s_QueuedPaths.Add(request);
+            }
+        }
+
+        /// <summary>Asks for <paramref name="set"/>'s probes to be cast in the next fixed step. Call once per step.</summary>
+        public static void SubmitProbes(NavProbeSet set)
+        {
+            if (set == null || set.SubmittedStep == s_Step)
+                return;
+            set.SubmittedStep = s_Step;
+            s_Submitted.Add(set);
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void Install()
+        {
+            PhysicsStepper2D.ScheduleReads += OnScheduleReads;
+            PhysicsStepper2D.BeforeSimulate += OnBeforeSimulate;
+            ObstacleChanges.Changed += OnObstacleChanged;
+            var driver = new GameObject(nameof(NavWorld)) { hideFlags = HideFlags.HideInHierarchy };
+            Object.DontDestroyOnLoad(driver);
+            driver.AddComponent<NavWorldDriver>();
+        }
+
+        [OnExitingPlayMode]
+        private static void DisposeAll()
+        {
+            CompletePaths(force: true);
+            s_OccupancyHandle.Complete();
+            s_ClearanceHandle.Complete();
+            s_ProbeHandle.Complete();
+            s_Current?.Dispose();
+            s_Building?.Dispose();
+            s_Current = null;
+            s_Building = null;
+            while (s_PathPool.Count > 0)
+            {
+                RunningPath pooled = s_PathPool.Pop();
+                if (pooled.Result.IsCreated)
+                    pooled.Result.Dispose();
+            }
+            if (s_Probes.IsCreated) s_Probes.Dispose();
+            if (s_Free.IsCreated) s_Free.Dispose();
+            s_Probes = default;
+            s_Free = default;
+            s_ProbesRunning = false;
+            s_OccupancyRunning = false;
+            s_ClearanceRunning = false;
+        }
+
+        private static void OnObstacleChanged(Bounds area)
+        {
+            if (s_Current != null)
+                s_RebuildWanted = true;
+        }
+
+        // Start of the fixed update: physics-reading jobs go out now and come back in BeforeSimulate.
+        private static void OnScheduleReads()
+        {
+            s_Step++;
+            CompletePaths(force: false);
+            WatchArena();
+            if (s_RebuildWanted && !s_OccupancyRunning && !s_ClearanceRunning && Time.time >= s_NextRebuild && s_Arena != null)
+                StartOccupancy();
+            ScheduleProbes();
+        }
+
+        // End of the fixed update, before the world steps: finish the physics readers.
+        private static void OnBeforeSimulate()
+        {
+            if (s_OccupancyRunning)
+            {
+                s_OccupancyRunning = false;
+                s_OccupancyHandle.Complete();
+                s_ClearanceHandle = new NavClearanceJob
+                {
+                    CellSize = s_Building.CellSize,
+                    Width = s_Building.Width,
+                    Height = s_Building.Height,
+                    Solid = s_Building.Solid,
+                    Clearance = s_Building.Clearance,
+                }.Schedule();
+                s_ClearanceRunning = true;
+                s_ClearanceFrame = Time.frameCount;
+            }
+
+            if (s_ProbesRunning)
+            {
+                s_ProbesRunning = false;
+                s_ProbeHandle.Complete();
+                for (int s = 0; s < s_Casting.Count; s++)
+                {
+                    NavProbeSet set = s_Casting[s];
+                    for (int i = 0; i < set.Directions.Length; i++)
+                        set.Free[i] = s_Free[set.Offset + i];
+                    set.HasResults = true;
+                }
+                s_Casting.Clear();
+            }
+        }
+
+        internal static void OnUpdate()
+        {
+            CompletePaths(force: false);
+            if (s_ClearanceRunning && Time.frameCount > s_ClearanceFrame)
+                FinishGrid();
+        }
+
+        internal static void OnLateUpdate()
+        {
+            if (s_Current == null)
+                return;
+            int scheduled = 0;
+            while (s_QueuedPaths.Count > 0 && scheduled < k_MaxPathsPerFrame)
+            {
+                NavPathRequest request = s_QueuedPaths[0];
+                s_QueuedPaths.RemoveAt(0);
+                RunningPath running = s_PathPool.Count > 0 ? s_PathPool.Pop() : new RunningPath();
+                if (!running.Result.IsCreated)
+                    running.Result = new NativeList<float2>(32, Allocator.Persistent);
+                running.Request = request;
+                running.Frame = Time.frameCount;
+                running.Handle = new NavPathJob
+                {
+                    Grid = s_Current.View,
+                    Start = request.Start,
+                    Goal = request.RequestedGoal,
+                    Required = request.Required,
+                    TightCost = 0.75f,
+                    GraceDistance = request.Grace,
+                    MaxExpansions = 20000,
+                    Waypoints = running.Result,
+                }.Schedule();
+                s_Current.Readers = JobHandle.CombineDependencies(s_Current.Readers, running.Handle);
+                s_RunningPaths.Add(running);
+                scheduled++;
+            }
+            if (scheduled > 0)
+                JobHandle.ScheduleBatchedJobs();
+        }
+
+        private static void CompletePaths(bool force)
+        {
+            for (int i = s_RunningPaths.Count - 1; i >= 0; i--)
+            {
+                RunningPath running = s_RunningPaths[i];
+                if (!force && Time.frameCount <= running.Frame)
+                    continue;
+                running.Handle.Complete();
+                NavPathRequest request = running.Request;
+                request.Waypoints.Clear();
+                for (int w = 0; w < running.Result.Length; w++)
+                    request.Waypoints.Add(running.Result[w]);
+                request.Goal = request.RequestedGoal;
+                request.CompletedTime = Time.time;
+                request.Version++;
+                request.IsPending = false;
+                running.Request = null;
+                s_RunningPaths.RemoveAt(i);
+                s_PathPool.Push(running);
+            }
+        }
+
+        private static void WatchArena()
+        {
+            if (s_Arena == null)
+            {
+                if (s_Current != null)
+                {
+                    // The level went away: drop its grid.
+                    CompletePaths(force: true);
+                    s_Current.Dispose();
+                    s_Current = null;
+                }
+                if (Time.time < s_NextArenaSearch)
+                    return;
+                s_NextArenaSearch = Time.time + k_ArenaSearchInterval;
+                s_Arena = Object.FindAnyObjectByType<ArenaBounds>();
+                if (s_Arena != null)
+                {
+                    s_ArenaRadius = s_Arena.Radius;
+                    s_RebuildWanted = true;
+                    s_NextRebuild = 0f;
+                    // Props stream in after the arena: rebuild a couple more times while the level settles.
+                    s_SettleRebuilds = 3;
+                }
+                return;
+            }
+
+            // Arenas grow with the player count at match start.
+            if (!Mathf.Approximately(s_Arena.Radius, s_ArenaRadius))
+            {
+                s_ArenaRadius = s_Arena.Radius;
+                s_RebuildWanted = true;
+            }
+        }
+
+        private static void StartOccupancy()
+        {
+            s_RebuildWanted = s_SettleRebuilds > 0;
+            if (s_SettleRebuilds > 0)
+                s_SettleRebuilds--;
+            s_NextRebuild = Time.time + (s_RebuildWanted ? 2f : k_RebuildInterval);
+
+            float radius = s_Arena.Radius;
+            float2 centre = (Vector2)s_Arena.Center;
+            float cellSize = Mathf.Max(k_MinCellSize, radius * 2f / Mathf.Sqrt(k_MaxCells));
+            int size = Mathf.CeilToInt(radius * 2f / cellSize) + 2;
+
+            s_Building?.Dispose();
+            s_Building = new GridBuffers
+            {
+                Origin = centre - size * cellSize * 0.5f,
+                CellSize = cellSize,
+                Width = size,
+                Height = size,
+                Solid = new NativeArray<byte>(size * size, Allocator.Persistent),
+                Clearance = new NativeArray<float>(size * size, Allocator.Persistent),
+            };
+
+            s_OccupancyHandle = new NavOccupancyJob
+            {
+                World = PhysicsStepper2D.World,
+                Filter = PhysicsQuery.QueryFilter.defaultFilter,
+                Origin = s_Building.Origin,
+                CellSize = cellSize,
+                Width = size,
+                ArenaCentre = centre,
+                ArenaRadius = radius,
+                Solid = s_Building.Solid,
+            }.Schedule(size * size, 64);
+            s_OccupancyRunning = true;
+        }
+
+        private static void FinishGrid()
+        {
+            s_ClearanceRunning = false;
+            s_ClearanceHandle.Complete();
+            if (s_Current != null)
+            {
+                // Paths still reading the old grid must land before it goes.
+                CompletePaths(force: true);
+                s_Current.Dispose();
+            }
+            s_Current = s_Building;
+            s_Building = null;
+            GridTime = Time.time;
+        }
+
+        private static void ScheduleProbes()
+        {
+            int total = 0;
+            for (int s = 0; s < s_Submitted.Count; s++)
+                total += s_Submitted[s].Directions.Length;
+            if (total == 0)
+            {
+                s_Submitted.Clear();
+                return;
+            }
+
+            if (!s_Probes.IsCreated || s_Probes.Length < total)
+            {
+                if (s_Probes.IsCreated) s_Probes.Dispose();
+                if (s_Free.IsCreated) s_Free.Dispose();
+                int capacity = Mathf.NextPowerOfTwo(total);
+                s_Probes = new NativeArray<NavProbe>(capacity, Allocator.Persistent);
+                s_Free = new NativeArray<float>(capacity, Allocator.Persistent);
+            }
+
+            int offset = 0;
+            for (int s = 0; s < s_Submitted.Count; s++)
+            {
+                NavProbeSet set = s_Submitted[s];
+                set.Offset = offset;
+                for (int i = 0; i < set.Directions.Length; i++)
+                {
+                    Vector2 direction = set.Directions[i];
+                    set.SampledDirections[i] = direction;
+                    s_Probes[offset + i] = new NavProbe
+                    {
+                        Origin = set.Origin,
+                        Translation = direction,
+                        Radius = set.Radius,
+                        IgnoreA = set.IgnoreA,
+                        IgnoreB = set.IgnoreB,
+                    };
+                }
+                offset += set.Directions.Length;
+                s_Casting.Add(set);
+            }
+            s_Submitted.Clear();
+
+            s_ProbeHandle = new NavProbeJob
+            {
+                World = PhysicsStepper2D.World,
+                Filter = PhysicsQuery.QueryFilter.defaultFilter,
+                Probes = s_Probes.GetSubArray(0, total),
+                Free = s_Free.GetSubArray(0, total),
+            }.Schedule(total, 8);
+            s_ProbesRunning = true;
+        }
+    }
+
+    /// <summary>Gives <see cref="NavWorld"/> its per-frame hooks.</summary>
+    [DefaultExecutionOrder(-10000)]
+    [AddComponentMenu("")]
+    internal sealed class NavWorldDriver : MonoBehaviour
+    {
+        private void Update() => NavWorld.OnUpdate();
+
+        private void LateUpdate() => NavWorld.OnLateUpdate();
+    }
+}

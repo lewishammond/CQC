@@ -35,17 +35,19 @@ namespace CQC.Game.AI.Ship
 
         public ShipPilotProfile Profile => profile;
 
-        private void Awake()
+        private void Awake() => Build();
+
+        // Also called from Build: a bot installer can call SetProfile on an inactive ship, before Awake has run.
+        private void FindShipParts()
         {
-            m_Agent = GetComponent<UtilityAgent>();
+            if (m_Agent == null)
+                m_Agent = GetComponent<UtilityAgent>();
             if (movement == null)
                 movement = FindOnShip<ShipMovement>();
             if (controller == null)
                 controller = FindOnShip<ShipController>();
             if (shooting == null)
                 shooting = FindOnShip<ShipShooting>();
-
-            Build();
         }
 
         private T FindOnShip<T>() where T : Component
@@ -66,6 +68,7 @@ namespace CQC.Game.AI.Ship
         {
             m_Pilot = null;
             m_Controls = ShipControls.None;
+            FindShipParts();
 
             // Optional: something on this object that decides channels instead of the brains (tuning tools). Looked up
             // on every build, so one added after this component is picked up by the next SetProfile.
@@ -88,7 +91,9 @@ namespace CQC.Game.AI.Ship
             IShipArmament armament = shooting != null ? shooting : null;
             // Optional: with a ShipPerception beside the agent, the pilot only knows what its sensors have seen.
             TryGetComponent(out IShipContactSource contacts);
-            m_Pilot = new ShipPilot(profile, gameObject, movement, movement, armament, pilotSeed, contacts);
+            // Optional: something that says how much risk to take (late-match desperation).
+            TryGetComponent(out IShipBoldnessSource boldness);
+            m_Pilot = new ShipPilot(profile, gameObject, movement, movement, armament, pilotSeed, contacts, boldness);
         }
 
         private void OnEnable()

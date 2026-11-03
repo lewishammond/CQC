@@ -10,7 +10,11 @@
         "GUID:ad63dfa8aa5c0484b804e2f56206bf82",
         "GUID:546aa8e398a6ec84e9f32fc41688bbc2",
         "CQC.Game.Utils.Timers",
-        "CQC.Game.Lifecycle"
+        "CQC.Game.Lifecycle",
+        "CQC.Game.Teams",
+        "CQC.Game.Arena",
+        "Unity.Burst",
+        "Unity.Collections"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

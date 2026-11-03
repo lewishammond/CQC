@@ -38,6 +38,8 @@ namespace CQC.Game.AI.Ship.Implementations
             Vector2 escape = (push.normalized + travel * keepMomentum).normalized;
             float urgency = Mathf.Clamp01(push.magnitude);
             move.Fly(escape * (ctx.Kinematics.TopSpeed * urgency), urgency);
+            // Already an escape: navigation must not second-guess it.
+            move.Direct = true;
         }
     }
 }

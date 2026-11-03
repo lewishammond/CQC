@@ -1,4 +1,5 @@
 using CQC.Game.Ship;
+using CQC.Game.Teams;
 using Unity.U2D.Physics;
 
 namespace CQC.Game.AI.Ship
@@ -18,6 +19,9 @@ namespace CQC.Game.AI.Ship
             IsVisible = false;
             FirstSeenTime = 0f;
             LastSeenTime = 0f;
+            Team = TeamId.None;
+            IsTeammate = false;
+            GuessAheadSeconds = 0f;
         }
 
         /// <summary>The object a Targets node lists for it; matched against <c>brain.Target</c>.</summary>
@@ -40,5 +44,31 @@ namespace CQC.Game.AI.Ship
 
         /// <summary>Game time it was last seen.</summary>
         public float LastSeenTime;
+
+        /// <summary>Its team in team modes; <see cref="TeamId.None"/> otherwise.</summary>
+        public TeamId Team;
+
+        /// <summary>True when it is on this AI's team (never in free-for-all).</summary>
+        public bool IsTeammate;
+
+        /// <summary>How many seconds past <see cref="LastSeenTime"/> the pilot keeps guessing where it went.</summary>
+        public float GuessAheadSeconds;
+
+        /// <summary>
+        /// Where it probably is at <paramref name="time"/>: <see cref="LastSeen"/> carried along its last velocity for up
+        /// to <see cref="GuessAheadSeconds"/>, then left there (people remember which way you went, not your exact path).
+        /// </summary>
+        public ShipSnapshot EstimateAt(float time)
+        {
+            ShipSnapshot estimate = LastSeen;
+            if (!estimate.IsValid)
+                return estimate;
+            float guess = UnityEngine.Mathf.Clamp(time - LastSeenTime, 0f, GuessAheadSeconds);
+            estimate.Position += estimate.Velocity * guess;
+            estimate.HeadingDegrees += estimate.AngularVelocity * guess;
+            estimate.AngularVelocity = 0f;
+            estimate.Time = LastSeen.Time + guess;
+            return estimate;
+        }
     }
 }

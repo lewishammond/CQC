@@ -22,6 +22,9 @@ namespace CQC.Game.Destruction
             destructionArea.enabled = colliderPathRanges.Length > 0;
             if (wasEnabled && destructionArea.enabled)
                 destructionArea.ApplyGeometry();
+
+            // Let baked solid-space users (AI navigation) know this obstacle changed shape.
+            CQC.Game.Physics.ObstacleChanges.Raise(new Bounds(transform.position, transform.lossyScale * 2f));
         }
 
         private bool IsOwnArea(PhysicsArea area)

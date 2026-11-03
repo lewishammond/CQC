@@ -1,5 +1,7 @@
 using CQC.Game.AI.Utility.Curves;
+using CQC.Game.Physics;
 using CQC.Game.Ship;
+using CQC.Game.Teams;
 using Unity.U2D.Physics;
 using UnityEngine;
 
@@ -42,6 +44,9 @@ namespace CQC.Game.AI.Ship.Implementations
         [Tooltip("Self-hit risk (0..1) we still fire through at almost no health. Low = won't risk it at all.")]
         [SerializeField, Range(0f, 1f)] private float riskLimitAtNoHealth = 0.05f;
 
+        [Tooltip("How far full boldness (late and behind) raises the self-hit risk limit toward 1.")]
+        [SerializeField, Range(0f, 1f)] private float boldRiskShare = 0.6f;
+
         protected override void Enter(in ShipPilotContext ctx, State state)
         {
             state.Health = ctx.Owner != null ? ctx.Owner.GetComponentInParent<ShipHealth>() : null;
@@ -59,7 +64,7 @@ namespace CQC.Game.AI.Ship.Implementations
                 return;
             }
 
-            if (WouldHitUs(in ctx, state, armament))
+            if (WouldHitUs(in ctx, state, armament) || WouldHitTeammate(in ctx, state, armament))
             {
                 trigger.Hold();
                 return;
@@ -82,7 +87,23 @@ namespace CQC.Game.AI.Ship.Implementations
                 return false;
 
             float health = state.Health != null ? state.Health.Normalized : 1f;
-            return risk > Mathf.Lerp(riskLimitAtNoHealth, riskLimitAtFullHealth, health);
+            float limit = Mathf.Lerp(riskLimitAtNoHealth, riskLimitAtFullHealth, health);
+            // Desperate pilots (late and behind) accept more risk of catching their own shots.
+            limit = Mathf.Lerp(limit, 1f, ctx.Boldness * boldRiskShare);
+            return risk > limit;
+        }
+
+        /// <summary>With friendly fire on, holds when a teammate is the first thing on the line to the target.</summary>
+        private static bool WouldHitTeammate(in ShipPilotContext ctx, State state, IShipArmament armament)
+        {
+            if (!FriendlyFire.Enabled || ctx.Owner == null)
+                return false;
+            if (!PhysicsUtils.TryRaycastBetween(PhysicsStepper2D.World, armament.PrimaryMuzzlePosition,
+                    ctx.Target.Perceived.Position, state.OwnBody, default, PhysicsQuery.QueryFilter.defaultFilter,
+                    out PhysicsQuery.WorldCastResult hit))
+                return false;
+            Transform hitTransform = hit.shape.body.transformObject;
+            return hitTransform != null && ShipTeam.AreTeammates(ctx.Owner, hitTransform.gameObject);
         }
     }
 }

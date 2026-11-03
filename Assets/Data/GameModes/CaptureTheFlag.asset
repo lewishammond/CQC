@@ -51,6 +51,8 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
+  <IntroMusic>k__BackingField: {fileID: 0}
+  <AnnouncerLine>k__BackingField: {fileID: 0}
   <ThemeColor>k__BackingField: {r: 0.21176471, g: 0.47058824, b: 0.70980394, a: 1}
   <UIMode>k__BackingField: 0
   <MinPlayers>k__BackingField: 2
@@ -110,9 +112,10 @@ MonoBehaviour:
   matchHudPrefabs:
   - {fileID: 2313891424331695555, guid: 6aed380722e4d7e40b9a3770298b350b, type: 3}
   playerHudPrefabs: []
+  botBrainLayer: {fileID: -7448829376150066833, guid: 59c4d4bf2e140714db492b9009c60e4f, type: 3}
   <InRelease>k__BackingField: 4
   allowedMaps: []
-  requiredMarkerRoles: 02000000
+  requiredMarkerRoles: 02000000i
   references:
     version: 2
     RefIds: []

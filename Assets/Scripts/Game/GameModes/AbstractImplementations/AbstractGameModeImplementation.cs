@@ -14,7 +14,10 @@ namespace CQC.Game.GameModes
 
         [SerializeField, Tooltip("How the default respawn weighs threats when picking where a dead ship comes back.")]
         private SafestSpawnerSettings respawnPoints = new();
-        
+
+        [SerializeField, Tooltip("Adds the AI pilot to this mode's bots. Empty leaves bots spawned but idle.")]
+        private BotPilotInstallerAsset botPilotInstaller;
+
         protected const string EditorMenuLocation = "CQC/Game Mode/Implementations/";
         private bool m_IsRuntimeInstance;
         private bool m_IsMatchStarted;
@@ -34,10 +37,10 @@ namespace CQC.Game.GameModes
             => new DefaultMatchSpawnBehaviour(CreateBotPilotInstaller());
 
         /// <summary>
-        /// Override to make this mode's bots fly: add their pilot components and apply the bot's difficulty. Null leaves
+        /// Override to make this mode's bots fly differently. The default uses the Bot Pilot Installer asset; null leaves
         /// bots spawned but idle.
         /// </summary>
-        protected virtual IBotPilotInstaller CreateBotPilotInstaller() => null;
+        protected virtual IBotPilotInstaller CreateBotPilotInstaller() => botPilotInstaller != null ? botPilotInstaller : null;
 
         /// <summary>Respawn wait when the mode has no <see cref="IRespawnTimeRule"/>.</summary>
         public const float DefaultRespawnSeconds = 3f;

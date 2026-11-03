@@ -37,9 +37,13 @@ namespace CQC.Game.AI.Ship
         [Tooltip("Run in order on the translator's output (aim wander, sloppy sticks, trigger discipline).")]
         [SerializeField] private ShipHumaniser[] humanisers = Array.Empty<ShipHumaniser>();
 
+        [Tooltip("Path planning and live obstacle avoidance applied to every Move behaviour's intent.")]
+        [SerializeField] private global::CQC.Game.AI.Ship.Navigation.ShipNavigationSettings navigation = new();
+
         public ShipPerceptionFilter[] Perception => perception;
         public ShipIntentTranslator[] Translators => translators;
         public ShipHumaniser[] Humanisers => humanisers;
+        public global::CQC.Game.AI.Ship.Navigation.ShipNavigationSettings Navigation => navigation;
 
         public ChannelBinding GetBinding(ShipChannel channel) => channel switch
         {

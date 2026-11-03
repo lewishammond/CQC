@@ -389,7 +389,8 @@ namespace CQC.Game.AI.Utility.Editor.Authoring
                 GraphValues.Read(node.GetInputPortByName(BrainNode.MomentumPort), 0.1f),
                 GraphValues.Read(node.GetInputPortByName(BrainNode.MinimumScorePort), 0.01f),
                 GraphValues.Read(node.GetInputPortByName(BrainNode.TickIntervalPort), 0f),
-                variety) { NodeId = node.ID };
+                variety,
+                GraphValues.Read(node.GetInputPortByName(BrainNode.LayerMergePort), BrainMergeMode.Add)) { NodeId = node.ID };
         }
 
         private static bool IsOutputWired(INode node)

@@ -13,7 +13,7 @@ namespace CQC.Game.AI.Ship
         internal ShipPilotContext(GameObject owner, in ShipSnapshot self, IPerceivedTarget target,
             IShipKinematics kinematics, IShipArmament armament, UtilityDifficulty difficulty, float skill,
             PilotRandom random, float time, float deltaTime, in ShipIntent intent, in BrainDecision decision,
-            ShipChannel channel)
+            ShipChannel channel, float boldness = 0f)
         {
             Owner = owner;
             Self = self;
@@ -28,6 +28,7 @@ namespace CQC.Game.AI.Ship
             Intent = intent;
             Decision = decision;
             Channel = channel;
+            Boldness = boldness;
         }
 
         /// <summary>The AI ship's GameObject.</summary>
@@ -80,5 +81,11 @@ namespace CQC.Game.AI.Ship
 
         /// <summary>In a behaviour or filter: its channel. Elsewhere: meaningless.</summary>
         public ShipChannel Channel { get; }
+
+        /// <summary>
+        /// How much risk to take, 0 = normal care, 1 = all-in (late in a match and behind). From the ship's
+        /// <see cref="IShipBoldnessSource"/>; 0 without one. Shrink safety margins and vetoes with it.
+        /// </summary>
+        public float Boldness { get; }
     }
 }

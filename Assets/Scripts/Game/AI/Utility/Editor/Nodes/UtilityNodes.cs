@@ -355,6 +355,7 @@ namespace CQC.Game.AI.Utility.Editor.Nodes
         public const string MinimumScorePort = "Minimum Score";
         public const string TickIntervalPort = "Tick Interval";
         public const string VarietyPort = "Variety";
+        public const string LayerMergePort = "Layer Merge";
 
         protected override void OnDefinePorts(IPortDefinitionContext context)
         {
@@ -372,6 +373,10 @@ namespace CQC.Game.AI.Utility.Editor.Nodes
             context.AddInputPort<float>(VarietyPort).WithDefaultValue(0f)
                 .WithTooltip("0 = always the best option. 0.1 = any option within 10% of the best may be picked at random, " +
                              "so agents look less robotic. 0..1.").Build();
+            context.AddInputPort<BrainMergeMode>(LayerMergePort).WithDefaultValue(BrainMergeMode.Add)
+                .WithTooltip("Only matters when this graph is a game-mode layer. Add = these options compete with the core " +
+                             "brain's. Replace = the core brain's options are dropped for this mode. The core brain's other " +
+                             "settings (Momentum, Tick Interval…) always win.").Build();
         }
 
         /// <summary>Titles the node after its Brain Id ("Movement Brain") so several brains are easy to tell apart.</summary>

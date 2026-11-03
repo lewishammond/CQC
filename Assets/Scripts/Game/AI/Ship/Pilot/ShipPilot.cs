@@ -54,6 +54,8 @@ namespace CQC.Game.AI.Ship
         private readonly Dictionary<Object, ITrackable> m_Resolved = new();
         private readonly HashSet<UtilityActionId> m_Warned = new();
         private readonly IShipContactSource m_Contacts;
+        private readonly IShipBoldnessSource m_Boldness;
+        private readonly Navigation.ShipNavigator m_Navigator;
 
         private ShipSnapshot m_Self;
         private ShipIntent m_Intent;
@@ -64,8 +66,9 @@ namespace CQC.Game.AI.Ship
         private float m_DeltaTime;
 
         public ShipPilot(ShipPilotProfile profile, GameObject owner, ITrackable self, IShipKinematics kinematics,
-            IShipArmament armament, uint seed, IShipContactSource contacts = null)
+            IShipArmament armament, uint seed, IShipContactSource contacts = null, IShipBoldnessSource boldness = null)
         {
+            m_Boldness = boldness;
             m_Profile = profile;
             m_Owner = owner;
             m_SelfTrackable = self;
@@ -82,6 +85,9 @@ namespace CQC.Game.AI.Ship
                     channel.FilterStates[f] = filters[f] != null ? filters[f].CreateStateObject() : null;
                 m_Channels[i] = channel;
             }
+
+            if (profile.Navigation != null && profile.Navigation.enabled)
+                m_Navigator = new Navigation.ShipNavigator(profile.Navigation);
 
             ShipIntentTranslator[] translators = profile.Translators ?? System.Array.Empty<ShipIntentTranslator>();
             m_TranslatorStates = new object[translators.Length];
@@ -102,6 +108,12 @@ namespace CQC.Game.AI.Ship
         public ShipIntent Intent => m_Intent;
         public ShipControls Translated => m_Translated;
         public ShipControls Controls => m_Controls;
+
+        /// <summary>The pilot's navigation (path following, live avoidance), or null when the profile turns it off.</summary>
+        public Navigation.ShipNavigator Navigator => m_Navigator;
+
+        /// <summary>The boldness every stage sees this tick (0 without an <see cref="IShipBoldnessSource"/>).</summary>
+        public float Boldness => m_Boldness != null ? Mathf.Clamp01(m_Boldness.Boldness) : 0f;
 
         /// <summary>
         /// When set, every stage sees this skill (0..1) instead of the difficulty's. For tuning tools; null = use the
@@ -164,7 +176,16 @@ namespace CQC.Game.AI.Ship
             m_Intent = default;
 
             for (int i = 0; i < k_ChannelCount; i++)
+            {
                 TickChannel(m_Channels[i]);
+                // Route the move before Facing runs, so "face travel direction" faces where the ship really goes.
+                if (i == (int)ShipChannel.Move && m_Navigator != null)
+                {
+                    Channel move = m_Channels[i];
+                    ShipPilotContext moveContext = CreateContext(move.CurrentTarget, move.Decision, ShipChannel.Move);
+                    m_Navigator.Route(in moveContext, ref m_Intent.Move);
+                }
+            }
 
             ShipPilotContext context = CreateContext(PrimaryTarget(), BrainDecision.None, ShipChannel.Move);
             var controls = ShipControls.None;
@@ -241,17 +262,19 @@ namespace CQC.Game.AI.Ship
 
         /// <summary>
         /// What the pilot knows about <paramref name="source"/> before any filter: the live state with no contact source;
-        /// otherwise live while visible, last seen while remembered, and invalid when it isn't a contact.
+        /// otherwise live while visible, a short guess on from where it was last seen while remembered, and invalid when it
+        /// isn't a contact.
         /// </summary>
         private ShipSnapshot Sense(Object source, ITrackable trackable)
         {
-            if (m_Contacts == null || IgnoreSensors)
+            // Objectives (flags, bases) are public knowledge; only ships have to be seen.
+            if (m_Contacts == null || IgnoreSensors || trackable is IPublicTrackable)
                 return ShipSnapshot.Capture(trackable, m_Time);
 
             if (!m_Contacts.TryGet(source, out ShipContact contact))
                 return default;
 
-            return contact.IsVisible ? ShipSnapshot.Capture(trackable, m_Time) : contact.LastSeen;
+            return contact.IsVisible ? ShipSnapshot.Capture(trackable, m_Time) : contact.EstimateAt(m_Time);
         }
 
         private void TickChannel(Channel slot)
@@ -363,7 +386,7 @@ namespace CQC.Game.AI.Ship
 
         private ShipPilotContext CreateContext(IPerceivedTarget target, in BrainDecision decision, ShipChannel channel) =>
             new(m_Owner, in m_Self, target, Kinematics, Armament, m_Difficulty, Skill, Random, m_Time,
-                m_DeltaTime, in m_Intent, in decision, channel);
+                m_DeltaTime, in m_Intent, in decision, channel, Boldness);
 
         private ITrackable Resolve(Object target)
         {

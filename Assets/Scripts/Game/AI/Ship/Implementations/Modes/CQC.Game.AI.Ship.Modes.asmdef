@@ -1,0 +1,33 @@
+{
+    "name": "CQC.Game.AI.Ship.Modes",
+    "rootNamespace": "CQC.Game.AI.Ship.Modes",
+    "references": [
+        "CQC.Game.AI.Ship",
+        "CQC.Game.AI.Ship.Implementations",
+        "CQC.Game.AI.Utility",
+        "CQC.Game.AI.Utility.Difficulty",
+        "CQC.Game.AI.Utility.Curves",
+        "CQC.Game.Ship",
+        "CQC.Game.Teams",
+        "CQC.Game.Player",
+        "CQC.Game.Props.CTF",
+        "CQC.Game.GameModes",
+        "CQC.Game.GameModes.Implementations",
+        "CQC.Game.GameModes.MatchContext",
+        "CQC.Game.GameModes.Rules",
+        "CQC.Game.GameModes.Modes.Rules",
+        "CQC.Game.Match",
+        "CQC.Game.MatchSpawning",
+        "CQC.Game.Utils.Singleton",
+        "Unity.Mathematics"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

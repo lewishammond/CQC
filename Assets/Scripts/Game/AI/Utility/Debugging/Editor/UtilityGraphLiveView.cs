@@ -191,7 +191,11 @@ namespace CQC.Game.AI.Utility.Debugging.Editor
         private void SetFill(INode node, float score)
         {
             NodeReference reference = m_Context.GetNodeReference(node.ID);
-            reference.FillAmount = Mathf.Clamp01(score) * 100f;
+            try {
+                reference.FillAmount = Mathf.Clamp01(score) * 100f;
+            } catch (System.ArgumentException) {
+                // The node has no fill-capable view (not built yet, folded away, or the open graph is out of date).
+            }
         }
 
         private static string Format(float value) => value.ToString("0.##");

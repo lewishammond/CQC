@@ -34,7 +34,7 @@ namespace CQC.Game.AI.Ship.Implementations
             switch (move.Mode)
             {
                 case MoveMode.AtVelocity:
-                    return StickForVelocity(in ctx, move.Velocity);
+                    return StickForVelocity(in ctx, Limit(move.Velocity, move.SpeedLimit));
 
                 case MoveMode.ToPoint:
                     if (TryGetArrivalVelocity(in ctx, in move, out Vector2 wanted))
@@ -57,6 +57,9 @@ namespace CQC.Game.AI.Ship.Implementations
             float distanceLeft = distance - move.ArriveRadius;
             if (distanceLeft <= arrivedSlack)
                 return false;
+            // A waypoint on a longer path: brake for the end of the path, not for this point.
+            if (move.BrakeDistance > distanceLeft)
+                distanceLeft = move.BrakeDistance;
 
             IShipKinematics kinematics = ctx.Kinematics;
             float cruiseSpeed = kinematics.TopSpeed * Mathf.Lerp(lazySpeed, 1f, move.Urgency);
@@ -67,9 +70,15 @@ namespace CQC.Game.AI.Ship.Implementations
             float braking = kinematics.TopSpeed / Mathf.Max(0.05f, kinematics.StopTime) * brakingMargin;
             float stoppableSpeed = Mathf.Sqrt(2f * braking * distanceLeft);
 
-            wanted = toPoint / distance * Mathf.Min(cruiseSpeed, stoppableSpeed);
+            float speed = Mathf.Min(cruiseSpeed, stoppableSpeed);
+            if (move.SpeedLimit > 0f)
+                speed = Mathf.Min(speed, move.SpeedLimit);
+            wanted = toPoint / distance * speed;
             return true;
         }
+
+        private static Vector2 Limit(Vector2 velocity, float speedLimit)
+            => speedLimit > 0f ? Vector2.ClampMagnitude(velocity, speedLimit) : velocity;
 
         /// <summary>
         /// With flight assist the stick asks for a velocity: the ship settles at stick × top speed, less when thrusting

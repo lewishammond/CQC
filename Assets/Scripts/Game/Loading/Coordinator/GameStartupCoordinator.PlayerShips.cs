@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using CQC.Game.GameModes;
 using CQC.Game.MatchSpawning;
 using CQC.Game.Localization;
 using CQC.Game.Ship;
@@ -87,11 +88,12 @@ namespace CQC.Game.Loading
 
                 var bots = new List<BotRequest>();
                 var botList = loadingParams.Bots.Bots;
+                var brainLayer = (loadingParams.GameModeDescription as GameModeDescription)?.BotBrainLayerAsset;
                 for (int i = 0; i < botList.Count; i++)
                 {
                     var bot = botList[i];
                     var team = teamBased ? loadingParams.Bots.BotTeamOf(i, players.Count) : TeamId.None;
-                    bots.Add(new BotRequest(bot.Name, (int)bot.Difficulty, team));
+                    bots.Add(new BotRequest(bot.Name, (int)bot.Difficulty, team, brainLayer));
                 }
 
                 return new MatchSpawnRequest

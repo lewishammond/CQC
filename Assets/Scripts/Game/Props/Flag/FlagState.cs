@@ -77,6 +77,9 @@ namespace CQC.Game.Props.CTF
         /// <summary>Where the flag sits when it is home, in world space.</summary>
         public Vector2 BasePosition => m_BasePosition;
 
+        /// <summary>Seconds until a dropped flag returns to its base on its own; 0 unless <see cref="FlagPhase.Dropped"/>.</summary>
+        public float ReturnSecondsLeft => m_Phase == FlagPhase.Dropped ? Mathf.Max(0f, returnTime - m_DropTimer) : 0f;
+
         /// <summary>Raised after the phase changes.</summary>
         public event Action<FlagPhase> PhaseChanged;
 

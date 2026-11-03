@@ -417,6 +417,9 @@ namespace CQC.Game.Fracture
             if (m_HasBroken || !m_IsPrepared)
                 return false;
 
+            // Let baked solid-space users (AI navigation) know this obstacle is going away.
+            CQC.Game.Physics.ObstacleChanges.Raise(new Bounds(transform.position, transform.lossyScale * 2f));
+
             m_HasBroken = true;
             var worldEffectPositions = new Vector3[m_PreparedLocalEffectPositions.Length];
             for (int i = 0; i < worldEffectPositions.Length; i++)

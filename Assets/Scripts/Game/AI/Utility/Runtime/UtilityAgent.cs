@@ -19,6 +19,8 @@ namespace CQC.Game.AI.Utility.Runtime
         private static readonly List<UtilityAgent> s_Active = new();
 
         [SerializeField] private UtilityGraphAsset graph;
+        [SerializeField, Tooltip("Optional mode layer (e.g. Capture the Flag) merged into the graph's brains. Usually set by the bot installer from the game mode.")]
+        private UtilityGraphAsset layer;
         [SerializeField] private UtilitySchedule schedule = new();
         [SerializeField, Tooltip("Picks the graph's By Difficulty values. Empty = Default. Can change during play.")]
         private UtilityDifficulty difficulty;
@@ -37,6 +39,7 @@ namespace CQC.Game.AI.Utility.Runtime
         public event Action<IUtilityBrain, BrainDecision> DecisionChanged;
 
         public UtilityGraphAsset Graph => graph;
+        public UtilityGraphAsset Layer => layer;
         public UtilitySchedule Schedule => schedule;
         public UtilityBrainSet BrainSet => m_BrainSet;
         public GameObject Owner => gameObject;
@@ -67,9 +70,13 @@ namespace CQC.Game.AI.Utility.Runtime
         private void Update() => m_BrainSet?.Tick(Time.time, Time.frameCount);
 
         /// <summary>Swaps the graph at runtime; brains restart with fresh state.</summary>
-        public void SetGraph(UtilityGraphAsset newGraph)
+        public void SetGraph(UtilityGraphAsset newGraph) => SetGraphs(newGraph, null);
+
+        /// <summary>Swaps the core graph and mode layer at runtime; brains restart with fresh state.</summary>
+        public void SetGraphs(UtilityGraphAsset core, UtilityGraphAsset modeLayer)
         {
-            graph = newGraph;
+            graph = core;
+            layer = modeLayer;
             Build();
             if (m_Started)
                 m_BrainSet?.Start(Time.time);
@@ -101,7 +108,7 @@ namespace CQC.Game.AI.Utility.Runtime
             if (m_BrainSet != null)
                 m_BrainSet.DecisionChanged -= OnBrainDecisionChanged;
 
-            m_BrainSet = graph != null ? new UtilityBrainSet(graph, this, schedule, GetEntityId().GetHashCode()) : null;
+            m_BrainSet = graph != null ? new UtilityBrainSet(graph, layer, this, schedule, GetEntityId().GetHashCode()) : null;
             if (m_BrainSet == null)
                 return;
 

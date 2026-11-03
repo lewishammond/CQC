@@ -63,9 +63,12 @@ namespace CQC.Game.Weapons
             SetChargeModifiers(rechargeMultiplier, costMultiplier);
         }
 
-        private void Start()
+        // OnEnable, not Start: deactivating the ship stops the coroutine, so a ship switched off before the pool
+        // loaded (bots are installed and toggled during spawn) must start waiting again when it comes back.
+        private void OnEnable()
         {
-            StartCoroutine(WaitForPool());
+            if (!m_IsPoolReady)
+                StartCoroutine(WaitForPool());
         }
 
         private System.Collections.IEnumerator WaitForPool()

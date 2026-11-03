@@ -19,12 +19,15 @@ namespace CQC.Game.AI.Utility.Definitions
         [SerializeField, Min(0f)] private float tickInterval;
         [Tooltip("0 always picks the best option. 0.1 picks at random between options within 10% of the best.")]
         [SerializeField, Range(0f, 1f)] private float variety;
+        [Tooltip("Only used when this graph is a mode layer: Add puts these options next to the core brain's; Replace drops the core brain's options.")]
+        [SerializeField] private BrainMergeMode layerMerge;
         [SerializeField, HideInInspector] private Hash128 nodeId;
 
         public BrainDefinition() { }
 
         public BrainDefinition(UtilityBrainId id, IEnumerable<int> options, float momentum = 0.1f,
-            float minimumScore = 0.01f, float tickInterval = 0f, float variety = 0f)
+            float minimumScore = 0.01f, float tickInterval = 0f, float variety = 0f,
+            BrainMergeMode layerMerge = BrainMergeMode.Add)
         {
             this.id = id;
             if (options != null)
@@ -33,7 +36,15 @@ namespace CQC.Game.AI.Utility.Definitions
             this.minimumScore = minimumScore;
             this.tickInterval = tickInterval;
             this.variety = Mathf.Clamp01(variety);
+            this.layerMerge = layerMerge;
         }
+
+        /// <summary>How this brain combines with the core graph's brain of the same id when this graph is a layer.</summary>
+        public BrainMergeMode LayerMerge => layerMerge;
+
+        /// <summary>Copy with the same settings and different options; used when merging layers.</summary>
+        public BrainDefinition WithOptions(IEnumerable<int> newOptions)
+            => new(id, newOptions, momentum, minimumScore, tickInterval, variety, layerMerge) { nodeId = nodeId };
 
         public UtilityBrainId Id => id;
         public IReadOnlyList<int> Options => options;

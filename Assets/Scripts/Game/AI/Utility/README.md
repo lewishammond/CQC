@@ -296,6 +296,21 @@ When the same few nodes appear over and over (say Health, Enemy Distance and a M
 
 When the graph is compiled, the subgraph is unpacked, so it costs nothing at runtime. The graph warns about a subgraph output or input with nothing wired to it. Live scores aren't drawn inside subgraphs yet.
 
+## Game-mode layers: one core brain, extras per mode
+
+A bot runs one **core graph** (`Assets/Data/AI/Graphs/ShipCore.utilityai`) plus an optional **mode layer**
+(`Assets/Data/AI/Graphs/Modes/<Mode>.utilityai`), set on the mode's `GameModeDescription` (**Bots > Bot Brain Layer**).
+The bot installer passes it to `UtilityAgent.SetGraphs(core, layer)`; `UtilityGraphLayering.Merge` combines them once
+per build/difficulty change:
+
+- The layer's utilities are appended after the core's.
+- A layer Brain node with the same Brain Id as a core brain adds its options to it (**Layer Merge = Add**, default)
+  or swaps the core options out (**Replace**). The core brain's Momentum, Tick Interval etc. always win.
+- A brain only in the layer is added whole.
+
+So a mode layer is just a graph with Brain nodes (usually only `MovementBrain`) and the mode's utilities. It can drag in
+value subgraphs from the core as usual. Implemented: Capture the Flag and Deathmatch.
+
 ## Multiple brains
 
 All brains on one agent run **side by side**, and each picks its own winner, so Movement can strafe while Shoot fires.

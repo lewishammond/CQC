@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using CQC.Game.Physics;
 using CQC.Game.Ship;
+using CQC.Game.Teams;
 using CQC.Game.Utils.Timers;
 using CQC.Game.AI.Utility.Difficulty;
 using CQC.Game.AI.Utility.Runtime;
@@ -23,7 +24,10 @@ namespace CQC.Game.AI.Ship
         [SerializeField] private ByDifficulty<float> m_RefreshInterval = new(1 / 15f);
 
         [Tooltip("Seconds a contact is remembered after it was last seen.")]
-        [SerializeField] private ByDifficulty<float> m_MemoryDuration = new(5f);
+        [SerializeField] private ByDifficulty<float> m_MemoryDuration = new(12f);
+
+        [Tooltip("Seconds past the last sighting the pilot keeps carrying a lost contact along its last velocity.")]
+        [SerializeField] private ByDifficulty<float> m_GuessAheadSeconds = new(1.5f);
 
         [Tooltip("Ways of noticing ships. A ship is seen when any of them sees it.")]
         [FormerlySerializedAs("sensors")]
@@ -41,6 +45,16 @@ namespace CQC.Game.AI.Ship
 
         /// <summary>The sensors this AI notices ships with (for debug drawing).</summary>
         public IReadOnlyList<ShipSensor> Sensors => m_Sensors;
+
+        /// <summary>Replaces the sensors, e.g. when a bot installer adds this component at runtime.</summary>
+        public void SetSensors(ShipSensor[] sensors) => m_Sensors = sensors ?? System.Array.Empty<ShipSensor>();
+
+        /// <summary>Replaces how long contacts are remembered and guessed ahead (bot installer).</summary>
+        public void SetMemory(ByDifficulty<float> memoryDuration, ByDifficulty<float> guessAheadSeconds)
+        {
+            m_MemoryDuration = memoryDuration;
+            m_GuessAheadSeconds = guessAheadSeconds;
+        }
 
         /// <summary>The contact for <paramref name="source"/>, if this AI knows about it.</summary>
         public bool TryGet(Object source, out ShipContact contact)
@@ -85,6 +99,7 @@ namespace CQC.Game.AI.Ship
                 m_OwnerBody = PhysicsUtils.BodyOf(m_Self as Object);
 
             UtilityDifficulty difficulty = Difficulty;
+            float guessAhead = m_GuessAheadSeconds.Get(difficulty);
             IReadOnlyList<ShipMovement> ships = ShipRegistry.All;
             for (int i = 0; i < ships.Count; i++)
             {
@@ -108,12 +123,19 @@ namespace CQC.Game.AI.Ship
                     if (!seen)
                         continue;
 
-                    m_Contacts.Add(new ShipContact(ship, ship, body) { FirstSeenTime = time });
+                    TeamId team = ShipTeam.Of(ship.gameObject);
+                    m_Contacts.Add(new ShipContact(ship, ship, body)
+                    {
+                        FirstSeenTime = time,
+                        Team = team,
+                        IsTeammate = TeamIds.AreTeammates(ShipTeam.Of(gameObject), team),
+                    });
                     index = m_Contacts.Count - 1;
                 }
 
                 ShipContact contact = m_Contacts[index];
                 contact.IsVisible = seen;
+                contact.GuessAheadSeconds = guessAhead;
                 if (seen)
                 {
                     contact.LastSeen = state;

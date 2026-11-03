@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using CQC.Game.AI.Utility.Definitions;
 using CQC.Game.Animation;
 using CQC.Game.Localization;
 using CQC.Game.Maps;
@@ -78,6 +79,17 @@ namespace CQC.Game.GameModes
         private GameObject[] playerHudPrefabs = Array.Empty<GameObject>();
         public IReadOnlyList<GameObject> MatchHudPrefabs => matchHudPrefabs;
         public IReadOnlyList<GameObject> PlayerHudPrefabs => playerHudPrefabs;
+
+        [Header("Bots")]
+        [SerializeField, Tooltip("AI layer merged into every bot's core brain for this mode (e.g. flag running for Capture the Flag). " +
+                                 "Brains in it add options to the core brain of the same id, or replace them when set to Replace. Empty = core brain only.")]
+        private UtilityGraphAsset botBrainLayer;
+
+        /// <summary>The mode's AI layer for bots, merged into their core brain; null for none.</summary>
+        public UtilityGraphAsset BotBrainLayer => botBrainLayer;
+
+        /// <summary><see cref="BotBrainLayer"/> for code that doesn't reference the AI assemblies (bot spawning).</summary>
+        public ScriptableObject BotBrainLayerAsset => botBrainLayer != null ? botBrainLayer : null;
 
         [field: Header("Release Type")]
         [field: SerializeField]

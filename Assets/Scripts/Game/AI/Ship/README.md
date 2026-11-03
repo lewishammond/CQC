@@ -99,18 +99,47 @@ Use these instead of re-deriving the maths in each behaviour:
 ## What's implemented
 
 - **Translators**: `ArriveTranslator` (move stick only): cruise → brake in time to stop at the arrive radius → settle, correcting sideways slide and allowing for strafe/reverse efficiency. `AimTranslator` (aim stick + trigger): aims along the Facing intent; while the wanted direction keeps sweeping round, it aims ahead by the nose's turn lag; inside the facing tolerance it holds the nose still. It pulls the trigger only while the nose is within the Trigger behaviour's `MaxAimError`, widened at low skill (spray).
-- **Move behaviours** (all in `TestUtil.utilityai`): Chase, Intercept, Hold Range, Strafe, Flank, Flee, Ram, Dodge, Search Last Known, Avoid Walls, Wander. `WallDistance` value feeds Avoid Walls. Each Move asset has a **stance** (`MoveStance`: Attack, Evade, Travel) so other brains can react to what movement is for without knowing each behaviour.
+- **Move behaviours** (all in `Graphs/ShipCore.utilityai`): Chase, Intercept, Hold Range, Strafe, Flank, Flee, Ram, Dodge, Search Last Known, Avoid Walls, Wander. `WallDistance` value feeds Avoid Walls. Each Move asset has a **stance** (`MoveStance`: Attack, Evade, Travel) so other brains can react to what movement is for without knowing each behaviour.
 - **Facing behaviours**: `FaceTargetLead` (Face Target): points the **barrel** at the firing solution on the Facing target; out of range or unarmed, it points straight at the target. Weaker pilots misjudge lead for a few seconds at a time (`leadErrorBySkill`). `FaceTravelDirection` (Face Travel): points where the Move intent wants to go (move point or wanted velocity), else along the drift.
-- **Facing brain** (`FacingBrain` in `TestUtil.utilityai`): *Aim: attacking* (stance Attack → Face Target, each visible contact, favouring targets in weapon range); *Aim: covering retreat* (stance Evade, target close and pointing at us → Face Target; weight By Difficulty: Easy 0.6, Default 1.3, Hard 1.6); *Face travel: fast* (not attacking, Move Urgency high); *Face travel: hard turn* (not attacking, Turn Needed high); *Face travel: wander* (stance Travel). The profile's facing fallback is Face Travel.
+- **Facing brain** (`FacingBrain` in `Graphs/ShipCore.utilityai`): *Aim: attacking* (stance Attack → Face Target, each visible contact, favouring targets in weapon range); *Aim: covering retreat* (stance Evade, target close and pointing at us → Face Target; weight By Difficulty: Easy 0.6, Default 1.3, Hard 1.6); *Face travel: fast* (not attacking, Move Urgency high); *Face travel: hard turn* (not attacking, Turn Needed high); *Face travel: wander* (stance Travel). The profile's facing fallback is Face Travel.
 - **Graph nodes**: `Move Stance Is` (precondition, with Not), `Move Urgency`, `Turn Needed`, `Distance In Weapon Range` (distance ÷ the weapon's real range).
 - **Humanisers**: move stick: `StickLatency`, `StickSpring` (lag + overshoot), `StickWander` (unsteady hand), `SloppyThrottle` (all-or-nothing push, favoured directions, attention lapses). Aim stick: `AimLatency` (late onto targets), `AimOvershoot` (big flicks swing past), `AimWander` (shots scatter; steadier when fine-tracking).
 - **Trigger behaviours**: `FireAtTarget`: fires on the Trigger target once the barrel is within the target's apparent size plus skill-scaled slack; every step it re-checks `SelfHitRisk` against the current Move intent and holds above a risk limit that tightens as health drops (`riskLimitAtFullHealth` → `riskLimitAtNoHealth`). `HoldFire`: releases the trigger (the profile's trigger fallback). Assets `FireAtTarget`, `ReturnFire` (looser aim) and `HoldFire` in `Assets/Data/AI/Actions/`.
-- **Shoot brain** (`ShootBrain` in `TestUtil.utilityai`): *Fire: at threat* (each visible contact, requires Weapon Ready; Hit Chance × Shot Damage × Threat × safety × charge × Is Channel Target (Facing)); *Fire: return fire* (weight 0.8; only targets whose shots are incoming, looser Hit Chance); *Hold fire* (weight 0.15 baseline, lets charge recover). Safety = `Max(Self Hit Risk falling, Own Health rising)`: at high health the risk barely matters, near death it decides. Charge = `Max(Weapon Charge, Hit Chance steep)`: low on charge, only near-certain shots.
+- **Shoot brain** (`ShootBrain` in `Graphs/ShipCore.utilityai`): *Fire: at threat* (each visible contact, requires Weapon Ready; Hit Chance × Shot Damage × Threat × safety × charge × Is Channel Target (Facing)); *Fire: return fire* (weight 0.8; only targets whose shots are incoming, looser Hit Chance); *Hold fire* (weight 0.15 baseline, lets charge recover). Safety = `Max(Self Hit Risk falling, Own Health rising)`: at high health the risk barely matters, near death it decides. Charge = `Max(Weapon Charge, Hit Chance steep)`: low on charge, only near-certain shots.
 - **Threat**: one `Max` of Damage From Target, Target Shots Incoming, Target Aim On Us and Distance In Weapon Range (each floored at 0.5 so it ranks targets rather than gating them). It feeds every target-scored Movement and Facing utility and Fire: at threat, so all brains favour the biggest threat; `Is Channel Target` (own channel) adds stickiness. Incoming Fire boosts Dodge Fire.
 - **Weapon / threat graph nodes**: `Hit Chance`, `Shot Damage` (share of the target's current health one hit takes, after damage-over-lifetime falloff, resistance and invulnerability), `Weapon Charge`, `Weapon Ready` (precondition: shot spacing passed + charge for a shot), `Self Hit Risk`, `Incoming Fire`, `Target Shots Incoming`, `Target Aim On Us`, `Damage From Target`, `Is Channel Target`.
 - **`ShipThreatMemory`** (`Perception/`, framework): on the same GameObject as `UtilityAgent`. Remembers recent damage per attacker (from `ShipHealth.Damaged`'s `Instigator`, fading with a `ByDifficulty` half-life) and caches other ships' `IShipArmament` / `ShipHealth` for threat nodes. Nodes fall back to a direct lookup without it, but Damage From Target then reads 0.
 - **Perception filter** `ReactionDelay`: sees the target as it was a moment ago.
 - Assets: `Assets/Data/AI/Pilot/` (profile, translator), `Humanisers/`, `Perception/`.
+
+## Navigation (`AI/Ship/Navigation`)
+
+Runs inside the pilot between the Move behaviour and the translators (`ShipNavigator`, settings on the profile's
+**Navigation** block). Behaviours keep calling `GoTo` / `Fly`; navigation makes them get there confidently:
+
+- `NavWorld` builds a **clearance grid** of the arena from static/kinematic shapes (a Burst job reading the physics
+  world between `PhysicsStepper2D.ScheduleReads` and `BeforeSimulate`, then a distance-transform job completed the next
+  frame). It rebuilds when `ObstacleChanges` fires (pixel destruction, fracture), at most once a second.
+- `GoTo` points with no clear straight line get an **A\* path** (Burst job, scheduled in LateUpdate, lands the next
+  frame) that blocks lanes narrower than hull + margin and only mildly prefers open space. The ship steers at the next
+  waypoint, brakes only for the path's end (`MoveIntent.BrakeDistance`) and slows for corners and tight lanes
+  (`MoveIntent.SpeedLimit`).
+- Every move is checked by **hull probes**: a fan of circle casts per ship, batched into one job per fixed step and
+  read the next step. Dynamic things (ships, loose asteroids, debris) are handled here.
+- Margin falls with skill and boldness. `MoveIntent.Direct = true` (Ram, Avoid Walls) skips all of it.
+
+## Game modes (`Implementations/Modes`, asmdef `CQC.Game.AI.Ship.Modes`)
+
+- `MatchState` (clock, score limit, scores; cached per frame) and `MatchUrgencySource` (per bot, 0..1 urgency that
+  builds late in the match and when behind). Urgency is the pilot's `ctx.Boldness` (`IShipBoldnessSource`) and the
+  graph's **Match Urgency** value.
+- CTF: `CtfIntel` (bases, flags, carriers), `FlagObjective` (flags/bases as `IPublicTrackable` targets, known without
+  seeing them), Targets/Preconditions/Values under **Modes/CTF**, Move behaviours Escort Carrier, Defend Base, Hold With
+  Flag, plus the generic Go To Objective.
+- Contacts carry their team; Known Contacts / Has Contact skip teammates unless **Include Teammates**. Fire At Target
+  holds when a teammate is in the line of fire and friendly fire is on.
+- Bots in real matches get their pilot from `ShipBotPilotInstaller` (`Assets/Data/AI/Bots`), assigned on each mode
+  implementation's **Bot Pilot Installer** field.
 
 ## Preview scene: `Assets/Scenes/Devs/AIBehaviourPreview.unity`
 

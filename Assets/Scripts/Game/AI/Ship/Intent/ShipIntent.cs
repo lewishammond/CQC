@@ -23,6 +23,24 @@ namespace CQC.Game.AI.Ship
         /// <summary>0 = drift there lazily, 1 = as fast as possible.</summary>
         public float Urgency;
 
+        /// <summary>
+        /// Most speed to fly at, in m/s; 0 = no limit. Set by navigation (corners, tight gaps, something ahead), not by
+        /// behaviours.
+        /// </summary>
+        public float SpeedLimit;
+
+        /// <summary>
+        /// Metres the ship has left to fly before it must stop; 0 = the distance to <see cref="Point"/>. Navigation sets it
+        /// when <see cref="Point"/> is a waypoint on the way, so the ship flies through it instead of braking.
+        /// </summary>
+        public float BrakeDistance;
+
+        /// <summary>
+        /// True = fly straight at the point or velocity, no path planning or obstacle avoidance (ramming, emergency
+        /// escapes). Set it after <see cref="GoTo"/> / <see cref="Fly"/>.
+        /// </summary>
+        public bool Direct;
+
         public bool IsSet => Mode != MoveMode.None;
 
         public void GoTo(Vector2 point, float urgency = 1f, float arriveRadius = 0f)

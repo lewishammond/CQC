@@ -19,6 +19,8 @@ namespace CQC.Game.AI.Ship.Implementations
 
             // Fly rather than GoTo: no slowing down on arrival.
             move.Fly(charge * ctx.Kinematics.TopSpeed, 1f);
+            // Ramming means hitting things: skip obstacle avoidance.
+            move.Direct = true;
         }
     }
 }

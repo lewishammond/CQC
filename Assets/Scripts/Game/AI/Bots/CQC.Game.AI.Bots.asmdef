@@ -1,0 +1,22 @@
+{
+    "name": "CQC.Game.AI.Bots",
+    "rootNamespace": "CQC.Game.AI.Bots",
+    "references": [
+        "CQC.Game.AI.Ship",
+        "CQC.Game.AI.Ship.Modes",
+        "CQC.Game.AI.Utility",
+        "CQC.Game.AI.Utility.Difficulty",
+        "CQC.Game.MatchSpawning",
+        "CQC.Game.Ship",
+        "CQC.Game.Teams"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

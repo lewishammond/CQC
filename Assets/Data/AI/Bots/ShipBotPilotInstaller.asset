@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8147dc41252a46459dad7e52c25dc16, type: 3}
+  m_Name: ShipBotPilotInstaller
+  m_EditorClassIdentifier: CQC.Game.AI.Bots::CQC.Game.AI.Bots.ShipBotPilotInstaller
+  coreBrain: {fileID: -7448829376150066833, guid: 5862e780056101b4d8d6ecbd3ab17fb3, type: 3}
+  profile: {fileID: 11400000, guid: fde61481cb3e67a4681e91d361a1995c, type: 2}
+  sensors:
+  - {fileID: 11400000, guid: 863f9a7f4173e434f8ab3402a2dffeb3, type: 2}
+  - {fileID: 11400000, guid: 9fbd119142174854faccd402172b0887, type: 2}
+  difficulties:
+  - {fileID: 11400000, guid: c4689c5409944e728044f539e268618f, type: 2}
+  - {fileID: 11400000, guid: c92cc3bc72f5439aa2b590f9e70e2f34, type: 2}
+  - {fileID: 11400000, guid: 564234628e464021be7432dc13c96682, type: 2}
