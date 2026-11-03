@@ -979,6 +979,30 @@ MonoBehaviour:
     m_Key: Rules.FlagRespawnCooldown
     m_Metadata:
       m_Items: []
+  - m_Id: 8479183320567808
+    m_Key: DeathScreen.KilledBy.OwnedBy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8479183362510848
+    m_Key: DeathScreen.KilledBy.SmokedBy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8479183362510849
+    m_Key: DeathScreen.KilledBy.GotYou
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8479183362510850
+    m_Key: DeathScreen.KilledBy.WreckedBy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8479183362510851
+    m_Key: DeathScreen.KilledBy.DeletedBy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8479183362510852
+    m_Key: DeathScreen.KilledBy.SentHome
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

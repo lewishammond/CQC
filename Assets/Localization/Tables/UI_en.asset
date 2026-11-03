@@ -935,6 +935,30 @@ MonoBehaviour:
     m_Localized: Flag Respawn Time
     m_Metadata:
       m_Items: []
+  - m_Id: 8479183320567808
+    m_Localized: Owned by {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8479183362510848
+    m_Localized: Smoked by {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8479183362510849
+    m_Localized: '{0} got you'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8479183362510850
+    m_Localized: Wrecked by {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8479183362510851
+    m_Localized: Deleted by {0}
+    m_Metadata:
+      m_Items: []
+  - m_Id: 8479183362510852
+    m_Localized: '{0} sent you home'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
