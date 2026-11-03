@@ -1,3 +1,4 @@
+using CQC.Game.DebugMenu;
 using System;
 using System.Collections.Generic;
 using CQC.Game.Menu.Transitions;
@@ -147,7 +148,7 @@ namespace CQC.Game.Menu.PlayerJoin
                 {
                     #if CQC_DEBUG_PLAYER_READY && EXT_DEBUG_ENABLE
                     extDebug.Notifications.DN.Notify(this,
-                        $"Leave suppressed for Player {player.PlayerID}: name selection UI is open.", 1f);
+                        $"Leave suppressed for Player {player.PlayerID}: name selection UI is open.", DebugNotify.Brief);
                     #endif
                     return;
                 }
@@ -158,7 +159,7 @@ namespace CQC.Game.Menu.PlayerJoin
                 {
                     #if CQC_DEBUG_PLAYER_READY && EXT_DEBUG_ENABLE
                     extDebug.Notifications.DN.Notify(this,
-                        $"Leave ignored for Player {player.PlayerID}: already consumed this frame.", 1f);
+                        $"Leave ignored for Player {player.PlayerID}: already consumed this frame.", DebugNotify.Brief);
                     #endif
                     return;
                 }
@@ -167,7 +168,7 @@ namespace CQC.Game.Menu.PlayerJoin
                 {
                     #if CQC_DEBUG_PLAYER_READY && EXT_DEBUG_ENABLE
                     extDebug.Notifications.DN.Notify(this,
-                        $"Leave un-readies Player {player.PlayerID} instead of removing them.", 1f);
+                        $"Leave un-readies Player {player.PlayerID} instead of removing them.", DebugNotify.Brief);
                     #endif
                     readyManager.SetReady(player, false);
                     return;
@@ -233,7 +234,7 @@ namespace CQC.Game.Menu.PlayerJoin
             m_PlayerDatabase.RemovePlayer(player);
 
             #if EXT_DEBUG_ENABLE
-            extDebug.Notifications.DN.Notify(this, $"Player {playerId} left.", 1f);
+            extDebug.Notifications.DN.Notify(this, $"Player {playerId} left.", DebugNotify.Brief);
             #endif
 
             player.InputUser.UnpairDevicesAndRemoveUser();

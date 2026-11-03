@@ -1,0 +1,19 @@
+{
+  "name": "CQC.Game.DebugMenu.Log",
+  "rootNamespace": "CQC.Game.DebugMenu",
+  "references": [
+    "CQC.Game.DebugMenu",
+    "GUID:a7f33816f7938cb429a9f02bfa27a87f"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "EXT_DEBUG_ENABLE"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

@@ -18,7 +18,7 @@ public static class PlayerCameraPreviewSceneCreator
     private const string PlayerCameraPrefabPath = "Assets/Prefabs/Camera/SplitscreenCamera.prefab";
     private const string CinemachineCameraPrefabPath = "Assets/Prefabs/Camera/PlayerCinemachineCamera.prefab";
 
-    [MenuItem("CQC/Camera/Create Player Camera Preview Scene")]
+    [MenuItem("CQC/Scene Builders/Player Camera Preview Scene")]
     public static void CreatePreviewScene()
     {
         var testLevel = EditorSceneManager.OpenScene(TestLevelPath, OpenSceneMode.Single);

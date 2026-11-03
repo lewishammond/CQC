@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 
+using Unity.Scripting.LifecycleManagement;
 using System;
 using UnityEngine;
 using UnityEditor;
@@ -7,9 +8,10 @@ using System.Collections.Generic;
 using System.Linq;
 using System.IO;
 
+[NoAutoStaticsCleanup] // Editor-only icon caches; the AutoStaticsCleanup generator emits invalid code for this class.
 public class EditorIcons : EditorWindow
 {
-    [MenuItem("CQC/Tools/Editor Icons %e", priority = 500)]
+    [MenuItem("CQC/Windows/Editor Icons %e", priority = 500)]
     public static void EditorIconsOpen()
     {
 #if UNITY_2018
@@ -325,7 +327,6 @@ public class EditorIcons : EditorWindow
     }
 
     static GUIContent iconSelected;
-    static GUIStyle iconBtnStyle = null;
     static List<GUIContent> iconContentListAll;
     static List<GUIContent> iconContentListSmall;
     static List<GUIContent> iconContentListBig;

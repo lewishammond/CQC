@@ -240,3 +240,128 @@
     border-left-width: 2px;
     border-left-color: #9FB2B5;
 }
+
+/* ---- Rework: tab bar, pages, cards, objective cards ---- */
+
+.le-tabbar {
+    flex-direction: row;
+    flex-shrink: 0;
+    background-color: #1B1A2B;
+    padding: 0 4px;
+}
+
+.le-bigtab {
+    flex-grow: 1;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    height: 34px;
+    margin: 0;
+    border-width: 0;
+    border-bottom-width: 3px;
+    border-bottom-color: rgba(0, 0, 0, 0);
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.le-bigtab:hover { background-color: #312836; }
+
+.le-bigtab--on {
+    border-bottom-color: #83DBCE;
+    background-color: #312836;
+}
+
+.le-bigtab-text {
+    font-size: 12px;
+    -unity-font-style: bold;
+    color: #C7E0E3;
+}
+
+.le-badge {
+    margin-left: 5px;
+    min-width: 16px;
+    padding: 0 4px;
+    border-radius: 8px;
+    font-size: 10px;
+    -unity-text-align: middle-center;
+    color: #1B1A2B;
+    background-color: #FFBC57;
+}
+
+.le-page {
+    padding: 4px 6px;
+}
+
+.le-card {
+    margin: 4px 0;
+    padding: 8px;
+    border-radius: 6px;
+    background-color: #312836;
+}
+
+.le-heading {
+    font-size: 12px;
+    -unity-font-style: bold;
+    color: #C7E0E3;
+    margin-bottom: 4px;
+    margin-top: 2px;
+}
+
+.le-pinned {
+    flex-shrink: 0;
+    padding: 6px 8px;
+    border-top-width: 2px;
+    border-top-color: #4FA7B8;
+    background-color: #1B1A2B;
+}
+
+.le-action {
+    flex-grow: 1;
+    min-height: 30px;
+    -unity-font-style: bold;
+}
+
+.le-playerchip {
+    width: 40px;
+    height: 28px;
+    margin: 2px;
+    border-bottom-width: 4px;
+    border-radius: 3px;
+    -unity-font-style: bold;
+}
+
+.le-playerchip--set { background-color: #1B1A2B; }
+
+.le-objective {
+    flex-direction: row;
+    align-items: stretch;
+    margin: 3px 0;
+    padding: 6px 6px 6px 0;
+    border-width: 2px;
+    border-radius: 5px;
+    border-color: rgba(0, 0, 0, 0);
+    background-color: #1B1A2B;
+}
+
+.le-objective--on { border-color: #83DBCE; }
+
+.le-objective-bar {
+    width: 6px;
+    margin-right: 8px;
+    border-radius: 3px;
+}
+
+.le-objective-title {
+    -unity-font-style: bold;
+    font-size: 12px;
+    color: #C7E0E3;
+}
+
+.le-objective-buttons {
+    justify-content: center;
+    min-width: 96px;
+}
+
+.le-status { font-size: 10px; color: #9FB2B5; margin-top: 2px; }
+.le-status--ok { color: #7AC259; }
+.le-status--need { color: #FFBC57; }

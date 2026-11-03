@@ -1,3 +1,4 @@
+using CQC.Game.DebugMenu;
 using System.Collections.Generic;
 using CQC.Game.Loading;
 using CQC.Game.Playlists;
@@ -98,7 +99,7 @@ namespace CQC.Game.Menu.PlayerJoin
             {
                 #if CQC_DEBUG_PLAYER_READY && EXT_DEBUG_ENABLE
                 extDebug.Notifications.DN.Notify(this,
-                    $"Player {player.PlayerID} tried to un-ready while all players are ready; ignored.", 1f);
+                    $"Player {player.PlayerID} tried to un-ready while all players are ready; ignored.", DebugNotify.Brief);
                 #endif
                 return;
             }
@@ -109,7 +110,7 @@ namespace CQC.Game.Menu.PlayerJoin
 
             #if CQC_DEBUG_PLAYER_READY && EXT_DEBUG_ENABLE
             extDebug.Notifications.DN.Notify(this,
-                $"Player {player.PlayerID} is now {(ready ? "READY" : "NOT READY")}. ({ReadyCount}/{m_PlayerDatabase?.PlayerCount ?? 0} ready)", 1f);
+                $"Player {player.PlayerID} is now {(ready ? "READY" : "NOT READY")}. ({ReadyCount}/{m_PlayerDatabase?.PlayerCount ?? 0} ready)", DebugNotify.Brief);
             #endif
 
             ReadyChanged?.Invoke(player, ready);
@@ -121,7 +122,7 @@ namespace CQC.Game.Menu.PlayerJoin
             if (ready && AllReady)
             {
                 #if CQC_DEBUG_PLAYER_READY && EXT_DEBUG_ENABLE
-                extDebug.Notifications.DN.Notify(this, "All players ready.", 2f);
+                extDebug.Notifications.DN.Notify(this, "All players ready.", DebugNotify.Standard);
                 #endif
                 OnEveryoneReady?.Invoke();
             }

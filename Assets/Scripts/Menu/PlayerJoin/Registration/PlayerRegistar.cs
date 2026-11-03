@@ -1,4 +1,5 @@
 ﻿using System;
+using CQC.Game.DebugMenu;
 using CQC.Game.Player.Names;
 using Game.Player;
 using UnityEngine;
@@ -47,7 +48,7 @@ namespace CQC.Game.Menu.PlayerJoin
 
                 #if EXT_DEBUG_ENABLE
                 extDebug.Notifications.DN.Notify(this,
-                    $"Player {player.PlayerID} joined using {e.Device.displayName}.", 1f);
+                    $"Player {player.PlayerID} joined using {e.Device.displayName}.", DebugNotify.Brief);
                 #endif
             }
             catch

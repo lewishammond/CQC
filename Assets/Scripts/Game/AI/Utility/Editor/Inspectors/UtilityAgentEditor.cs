@@ -25,7 +25,7 @@ namespace CQC.Game.AI.Utility.Editor.Inspectors
 
 #if CQC_DEBUG_AI_DECISIONS
             if (GUILayout.Button("Open Utility AI Debugger"))
-                EditorApplication.ExecuteMenuItem("Window/CQC/AI/Utility AI Debugger");
+                EditorApplication.ExecuteMenuItem("CQC/Windows/Utility AI Debugger");
 #else
             EditorGUILayout.HelpBox("Enable CQC_DEBUG_AI_DECISIONS on the Build Profile for the decision debugger.",
                 MessageType.None);

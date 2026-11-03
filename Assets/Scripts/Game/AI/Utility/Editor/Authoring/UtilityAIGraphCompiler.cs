@@ -1,3 +1,4 @@
+using Unity.Scripting.LifecycleManagement;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -92,6 +93,7 @@ namespace CQC.Game.AI.Utility.Editor.Authoring
             }
         }
 
+        [NoAutoStaticsCleanup] // Stateless no-op report.
         private sealed class SilentReport : IReport
         {
             public static readonly SilentReport Instance = new();

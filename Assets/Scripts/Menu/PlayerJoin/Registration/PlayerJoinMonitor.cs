@@ -1,3 +1,4 @@
+using CQC.Game.DebugMenu;
 using System;
 using System.Linq;
 using UnityEngine;
@@ -55,7 +56,7 @@ namespace CQC.Game.Menu.PlayerJoin
 #if CQC_DEBUG_PLAYER_UNPAIRED_DEVICE && EXT_DEBUG_ENABLE
             if (!control.device.noisy && !control.noisy && control.device is not Mouse) //Mouse is too noisy
             {
-                extDebug.Notifications.DN.Notify(this, $"Unused Supported Device {control.device.displayName}", 1f);
+                extDebug.Notifications.DN.Notify(this, $"Unused Supported Device {control.device.displayName}", DebugNotify.Brief);
             }
 #endif
             if (action.GetBindingIndexForControl(control) < 0)

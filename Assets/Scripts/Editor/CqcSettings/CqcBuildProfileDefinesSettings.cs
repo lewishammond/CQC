@@ -57,7 +57,7 @@ internal class CqcBuildProfileDefinesSettings : ScriptableObject
     }
 }
 
-[InitializeOnLoad, AutoStaticsCleanup]
+[InitializeOnLoad, NoAutoStaticsCleanup] // Static ctor is incompatible with AutoStaticsCleanup; no static state.
 internal static partial class CqcBuildProfileDefinesMenuInjector
 {
     static CqcBuildProfileDefinesMenuInjector()
@@ -73,7 +73,8 @@ internal static partial class CqcBuildProfileDefinesMenuInjector
 }
 
 [CustomEditor(typeof(CqcBuildProfileDefinesSettings))]
-internal sealed class CqcBuildProfileDefinesSettingsEditor : Editor
+[AutoStaticsCleanup]
+internal sealed partial class CqcBuildProfileDefinesSettingsEditor : Editor
 {
     private const string DefinePrefix = "CQC_";
     private static readonly Regex DefinePattern = new(@"\bCQC_[A-Za-z0-9_]+\b", RegexOptions.Compiled);

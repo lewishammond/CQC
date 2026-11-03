@@ -1,3 +1,4 @@
+using CQC.Game.DebugMenu;
 using System.Collections.Generic;
 using CQC.Game.GameModes;
 using CQC.Game.Loading;
@@ -127,7 +128,7 @@ namespace CQC.Game.Splitscreen
                 if (players != null)
                 {
 #if CQC_DEBUG_ALLOW_SPLITCAM_DEBUG && EXT_DEBUG_ENABLE
-                    extDebug.Notifications.DN.Notify($"Split-screen: associating HUD '{playerUi.name}' with player {players[playerIndex].PlayerID}.", 3f);
+                    extDebug.Notifications.DN.Notify($"{DebugNotify.SplitScreen}associating HUD '{playerUi.name}' with player {players[playerIndex].PlayerID}.", DebugNotify.Detail);
 #endif
                     if (playerUiRect is IPlayerJoinUISetup playerJoinUi)
                         playerJoinUi.Setup(cameras[playerIndex], players[playerIndex]);
@@ -162,7 +163,7 @@ namespace CQC.Game.Splitscreen
                 var playerUiRect = playerUiRoot.GetComponent<SplitscreenPlayerUI>();
                 playerUiRect ??= playerUiRoot.gameObject.AddComponent<DefaultSplitscreenPlayerUI>();
 #if CQC_DEBUG_ALLOW_SPLITCAM_DEBUG && EXT_DEBUG_ENABLE
-                extDebug.Notifications.DN.Notify($"Split-screen: updating HUD '{playerUiRoot.name}' for player {players[playerIndex].PlayerID}.", 3f);
+                extDebug.Notifications.DN.Notify($"{DebugNotify.SplitScreen}updating HUD '{playerUiRoot.name}' for player {players[playerIndex].PlayerID}.", DebugNotify.Detail);
 #endif
                 playerUiRect.SetPlayer(players[playerIndex]);
             }

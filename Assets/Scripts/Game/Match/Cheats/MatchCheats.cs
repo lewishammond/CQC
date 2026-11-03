@@ -1,3 +1,4 @@
+using CQC.Game.DebugMenu;
 using extDebug.Menu;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
@@ -18,7 +19,7 @@ namespace CQC.Game.Match.Cheats
         private static void Register()
         {
             s_EndMatchItem?.Parent?.Remove(s_EndMatchItem);
-            s_EndMatchItem = DM.Add("Match/End Match Now", _ =>
+            s_EndMatchItem = DM.Add(DebugMenuPaths.EndMatchNow, _ =>
             {
                 if (MatchRunner.TryGetInstance(out var runner))
                     runner.ForceEndMatch();

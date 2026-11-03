@@ -2,6 +2,7 @@
   "name": "CQC.Game.Menu.PlayerJoin.Registration",
   "rootNamespace": "CQC.Game.Menu.PlayerJoin",
   "references": [
+    "CQC.Game.DebugMenu",
     "GUID:75469ad4d38634e559750d17036d5f7c",
     "GUID:a7f33816f7938cb429a9f02bfa27a87f",
     "GUID:25cdce9f8c1a93447b84c837cd4fe03e",

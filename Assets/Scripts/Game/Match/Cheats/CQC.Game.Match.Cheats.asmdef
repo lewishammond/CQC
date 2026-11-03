@@ -2,6 +2,7 @@
     "name": "CQC.Game.Match.Cheats",
     "rootNamespace": "CQC.Game.Match.Cheats",
     "references": [
+    "CQC.Game.DebugMenu",
         "CQC.Game.Match",
         "CQC.Game.Utils.Singleton",
         "GUID:a7f33816f7938cb429a9f02bfa27a87f"

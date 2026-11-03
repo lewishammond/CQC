@@ -2,6 +2,7 @@
   "name": "CQC.Game.Ship",
   "rootNamespace": "CQC.Game.Ship",
   "references": [
+    "CQC.Game.DebugMenu",
     "CQC.Game.Teams",
     "GUID:75469ad4d38634e559750d17036d5f7c",
     "GUID:9caba87c82b50a14695c1d7653bfb220",

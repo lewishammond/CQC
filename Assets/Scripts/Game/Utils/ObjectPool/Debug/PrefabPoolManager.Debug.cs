@@ -1,4 +1,5 @@
 #if CQC_DEBUG_OBJECTPOOLS && EXT_DEBUG_ENABLE
+using CQC.Game.DebugMenu;
 using extDebug.Menu;
 
 namespace CQC.Game.Utils.ObjectPools
@@ -12,7 +13,7 @@ namespace CQC.Game.Utils.ObjectPools
             if (m_DebuggerRegistered)
                 return;
 
-            DM.Add("Object Pools", () => m_Pools.Values, BuildPoolDebugMenu, pool => pool.DisplayName);
+            DM.Add(DebugMenuPaths.ObjectPools, () => m_Pools.Values, BuildPoolDebugMenu, pool => pool.DisplayName);
             m_DebuggerRegistered = true;
         }
 

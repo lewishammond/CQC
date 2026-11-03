@@ -1,3 +1,4 @@
+using Unity.Scripting.LifecycleManagement;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -6,6 +7,7 @@ using UnityEngine;
 
 namespace CQC.Editor.Steamworks
 {
+    [NoAutoStaticsCleanup] // Immutable lookup data only.
     public sealed class SteamworksImportWindow : EditorWindow
     {
         private const string DefaultDestination = "Assets/Plugins/Steamworks";
@@ -40,7 +42,7 @@ namespace CQC.Editor.Steamworks
             new NativeLibrary("macOS", new[] { "redistributable_bin/osx/libsteam_api.dylib", "bin/osx/libsteam_api.dylib" }, "libsteam_api.bundle", "macOS/libsteam_api.dylib")
         };
 
-        [MenuItem("CQC/Tools/Steamworks/Import SDK", priority = 520)]
+        [MenuItem("CQC/Windows/Steamworks SDK Import", priority = 520)]
         public static void Open()
         {
             var window = GetWindow<SteamworksImportWindow>("Steamworks Import");

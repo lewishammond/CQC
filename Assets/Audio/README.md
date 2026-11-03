@@ -20,7 +20,7 @@ gameplay event ──► hook component (…Audio) ──► Sound Cue asset ─
 ## I want to change how something sounds
 
 1. **Find the cue.**
-   - Easiest: enter Play Mode, open **Window → CQC → Sound Monitor**, make the sound
+   - Easiest: enter Play Mode, open **CQC → Windows → Sound Monitor**, make the sound
      happen, click the cue name in the list. It's selected in the Project window.
    - Or search the Project window: cues are named after the action
      (`ShipEngineMain`, `BulletHitRock`, `ShipDeath`…) under `Assets/Audio/Cues/`.

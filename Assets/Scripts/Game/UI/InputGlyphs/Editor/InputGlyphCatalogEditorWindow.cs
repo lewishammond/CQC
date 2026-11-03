@@ -36,7 +36,7 @@ namespace CQC.Game.UI.InputGlyphs.Editor
 
         private string _lastAction;
 
-        [MenuItem("CQC/Tools/UI/Input Glyph Catalog", priority = 560)]
+        [MenuItem("CQC/Windows/Input Glyph Catalog", priority = 560)]
         public static void Open()
         {
             GetWindow<InputGlyphCatalogEditorWindow>(

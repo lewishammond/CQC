@@ -4,7 +4,7 @@ using UnityEngine;
 namespace CQC.Game.Audio.Editor
 {
     /// <summary>
-    /// Window → CQC → Sound Monitor. While playing, lists every sound that is playing now and
+    /// CQC → Windows → Sound Monitor. While playing, lists every sound that is playing now and
     /// the most recent plays, with who played them. Click a cue to select it, click the
     /// source to find the hook in the Hierarchy, and mute or solo cues to find what you hear.
     /// </summary>
@@ -14,7 +14,7 @@ namespace CQC.Game.Audio.Editor
         private bool m_ShowDropped = true;
         private string m_Filter = "";
 
-        [MenuItem("Window/CQC/Sound Monitor")]
+        [MenuItem("CQC/Windows/Sound Monitor")]
         private static void Open() => GetWindow<SoundMonitorWindow>("Sound Monitor");
 
         private void OnEnable() => EditorApplication.update += Repaint;

@@ -2,6 +2,7 @@
 
 using System.Collections;
 using System.Collections.Generic;
+using CQC.Game.DebugMenu;
 using CQC.Game.Physics;
 using extDebug.Menu;
 using UnityEngine;
@@ -14,34 +15,43 @@ namespace CQC.Game.Ship
 
         private readonly List<DMItem> m_DebugItems = new();
 
-        // One branch per live ship: hits land on a random side, as if it bounced off a wall.
+        // Ships/<name>: readouts at the top, damage tools under Damage/. Hits land on a random side, as if they bounced off a wall.
         partial void RegisterDebugMenu()
         {
-            string branch = $"Ship Damage/{transform.root.name} [{GetHashCode()}]/";
+            string branch = DebugMenuPaths.ShipBranch(transform.root.name, GetHashCode());
+            string damage = branch + DebugMenuPaths.ShipDamage;
             m_DebugItems.Add(DM.Add(branch + "Health", () => $"{Current:0} / {Max:0}{(IsDead ? " (dead)" : "")}"));
             m_DebugItems.Add(DM.Add(branch + "Shield", () => Shield.IsOnline ? $"{Shield.Charge:0} / {Shield.Max:0}" : $"rebooting {Shield.Charge01:P0}"));
-            m_DebugItems.Add(DM.Add(branch + "Small Hit (10%)", _ => DebugHitFraction(0.1f, false)));
-            m_DebugItems.Add(DM.Add(branch + "Big Hit (35%)", _ => DebugHitFraction(0.35f, false)));
-            m_DebugItems.Add(DM.Add(branch + "Combo (4 quick hits)", _ => StartCoroutine(DebugCombo())));
-            m_DebugItems.Add(DM.Add(branch + "Shot (shields first)", _ => DebugShot(Shield.Max * 0.3f)));
-            m_DebugItems.Add(DM.Add(branch + "Volley (6 quick shots)", _ => StartCoroutine(DebugVolley())));
-            m_DebugItems.Add(DM.Add(branch + "Break Shield", _ => DebugShot(Shield.Charge)));
-            m_DebugItems.Add(DM.Add(branch + "Critical Crash", _ => DebugHitFraction(1f, true)));
-            m_DebugItems.Add(DM.Add(branch + "Kill", _ => Kill(ImpactSource.Wall)));
-            m_DebugItems.Add(DM.Add(branch + "Heal To Full", _ => ResetHealth()));
+            m_DebugItems.Add(DM.Add(damage + "Small Hit (10%)", _ => DebugHitFraction(0.1f, false)));
+            m_DebugItems.Add(DM.Add(damage + "Big Hit (35%)", _ => DebugHitFraction(0.35f, false)));
+            m_DebugItems.Add(DM.Add(damage + "Combo (4 quick hits)", _ => StartCoroutine(DebugCombo())));
+            m_DebugItems.Add(DM.Add(damage + "Shot (shields first)", _ => DebugShot(Shield.Max * 0.3f)));
+            m_DebugItems.Add(DM.Add(damage + "Volley (6 quick shots)", _ => StartCoroutine(DebugVolley())));
+            m_DebugItems.Add(DM.Add(damage + "Break Shield", _ => DebugShot(Shield.Charge)));
+            m_DebugItems.Add(DM.Add(damage + "Critical Crash", _ => DebugHitFraction(1f, true)));
+            m_DebugItems.Add(DM.Add(damage + "Kill", _ => Kill(ImpactSource.Wall)));
+            m_DebugItems.Add(DM.Add(damage + "Heal To Full", _ => ResetHealth()));
         }
 
         partial void UnregisterDebugMenu()
         {
-            DMBranch shipBranch = null;
             foreach (DMItem item in m_DebugItems)
-            {
-                shipBranch = item.Parent;
-                shipBranch?.Remove(item);
-            }
-
-            shipBranch?.Parent?.Remove(shipBranch);
+                RemoveAndPrune(item);
             m_DebugItems.Clear();
+        }
+
+        // Removes the item, then any branch it leaves empty, so a removed ship doesn't leave a husk in the menu.
+        // Shared with ShipLifecycle's debug items, which sit in the same ship branch.
+        internal static void RemoveAndPrune(DMItem item)
+        {
+            DMBranch branch = item.Parent;
+            branch?.Remove(item);
+            while (branch != null && branch.ItemsCount == 0 && branch.Parent != null)
+            {
+                DMBranch parent = branch.Parent;
+                parent.Remove(branch);
+                branch = parent;
+            }
         }
 
         private IEnumerator DebugCombo()

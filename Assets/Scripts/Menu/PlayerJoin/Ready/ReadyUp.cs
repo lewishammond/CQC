@@ -1,3 +1,4 @@
+using CQC.Game.DebugMenu;
 using CQC.Game.Menu.PlayerJoin.NameSelection;
 using Game.Player;
 using UnityEngine;
@@ -68,7 +69,7 @@ namespace CQC.Game.Menu.PlayerJoin
                 return;
 
             #if CQC_DEBUG_PLAYER_READY && EXT_DEBUG_ENABLE
-            extDebug.Notifications.DN.Notify(this, $"Player {player.PlayerID} pressed Ready.", 1f);
+            extDebug.Notifications.DN.Notify(this, $"Player {player.PlayerID} pressed Ready.", DebugNotify.Brief);
             #endif
             readyManager.SetReady(player, true);
         }

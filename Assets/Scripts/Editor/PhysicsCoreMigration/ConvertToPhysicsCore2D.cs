@@ -27,7 +27,7 @@ namespace CQC.Editor.PhysicsCoreMigration
             }
         }
 
-        [MenuItem("CQC/Tools/Physics Core 2D/Convert Project Content", priority = 550)]
+        [MenuItem("CQC/Physics Core 2D/Convert Project Content", priority = 550)]
         public static void ConvertProjectContent()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())

@@ -1,3 +1,4 @@
+using Unity.Scripting.LifecycleManagement;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -17,6 +18,7 @@ using Debug = UnityEngine.Debug;
 /// voice conversion, cloud service, or network dependency. The optional transcription step only asks
 /// a user-configured local whisper.cpp executable for text used to suggest an asset name.
 /// </summary>
+[NoAutoStaticsCleanup] // Reflection handles resolved once from UnityEditor.AudioUtil.
 public sealed class AnnouncementVoicePipelineWindow : EditorWindow
 {
     private const string DefaultRawFolder = "Assets/Audio/AnnouncementPipeline/Raw";
@@ -118,7 +120,7 @@ public sealed class AnnouncementVoicePipelineWindow : EditorWindow
         "StopAllPreviewClips",
         BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
 
-    [MenuItem("CQC/Tools/Audio/Announcement Voice Pipeline", priority = 531)]
+    [MenuItem("CQC/Windows/Announcement Voice Pipeline", priority = 531)]
     private static void Open()
     {
         var window = GetWindow<AnnouncementVoicePipelineWindow>("Announcement Voice Pipeline");

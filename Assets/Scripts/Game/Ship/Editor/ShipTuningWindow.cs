@@ -66,7 +66,7 @@ namespace CQC.Game.Ship.Editor
         private int m_SeenReports;
         private readonly Dictionary<ShipMovementProfile, (string hash, ShipProfileAnalysis analysis)> m_Analyses = new();
 
-        [MenuItem("CQC/Ship Tuning/Ship Tuning Window", priority = 0)]
+        [MenuItem("CQC/Windows/Ship Tuning", priority = 0)]
         public static void Open()
         {
             var window = GetWindow<ShipTuningWindow>();

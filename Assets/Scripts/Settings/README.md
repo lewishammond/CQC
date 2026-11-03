@@ -13,7 +13,7 @@ public sealed class GameSettings
 }
 ```
 
-The Editor window is available at `CQC/Settings Editor`. It discovers settings classes automatically and edits `Assets/Settings/DefaultSettings.XML`, `DefaultSettings.Windows.XML`, or `DefaultSettings.SteamDeck.XML`.
+The Editor window is available at `CQC/Windows/Settings Editor`. It discovers settings classes automatically and edits `Assets/Settings/DefaultSettings.XML`, `DefaultSettings.Windows.XML`, or `DefaultSettings.SteamDeck.XML`.
 
 At runtime, construct `SettingsService<GameSettings>`, call `LoadAsync()` without awaiting it if startup should continue, and use `Get` or `GetSettings`. Reads return the caller's default (and warn) until loading completes. Runtime changes are written only by calling `SaveToDiskAsync()` or `SaveToDisk()`.
 

@@ -1,6 +1,7 @@
 #if CQC_DEBUG_ALLOW_FLAG_DEBUG && EXT_DEBUG_ENABLE
 
 using System.Collections.Generic;
+using CQC.Game.DebugMenu;
 using CQC.Game.Ship;
 using extDebug.Menu;
 using Unity.U2D.Physics;
@@ -15,7 +16,7 @@ namespace CQC.Game.Props.CTF
         private readonly List<DMItem> debugItems = new();
 
         partial void RegisterDebugMenu() {
-            string branch = $"CTF/{name} [{GetHashCode()}]/";
+            string branch = $"{DebugMenuPaths.CaptureTheFlag}{name} [{GetHashCode()}]/";
             debugItems.Add(DM.Add(branch + "Attach To P1", _ => DebugAttachToPlayerOne()));
             debugItems.Add(DM.Add(branch + "Drop Flag", _ => DebugDrop()));
         }

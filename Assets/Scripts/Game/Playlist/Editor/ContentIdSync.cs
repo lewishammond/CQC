@@ -33,7 +33,7 @@ namespace CQC.Game.Playlists.Editor
             };
         }
 
-        [MenuItem("CQC/Sync Content IDs", priority = -1)]
+        [MenuItem("CQC/Content/Sync Content IDs", priority = -1)]
         public static void SyncAll()
         {
             int changed = 0;

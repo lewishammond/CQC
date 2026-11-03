@@ -16,12 +16,22 @@ namespace CQC.Game.Levels.Editor
         Marker = 4,
     }
 
+    /// <summary>The window's pages: one thing on screen at a time.</summary>
+    public enum EditorTab
+    {
+        Props = 0,
+        Spawners = 1,
+        Objectives = 2,
+        Level = 3,
+    }
+
     /// <summary>What the Level Editor window has picked, shared with its Scene-view brush. Survives script reloads.</summary>
     internal sealed class LevelEditorState : ScriptableSingleton<LevelEditorState>
     {
         /// <summary>The prop prefab picked in the palette.</summary>
         public LevelProp selectedProp;
         public PropCategory? categoryFilter;
+        public EditorTab tab = EditorTab.Props;
         public BrushMode mode = BrushMode.Place;
 
         [Header("Place")]
@@ -45,7 +55,7 @@ namespace CQC.Game.Levels.Editor
         public bool placeRespawnPoints;
 
         [Header("Markers")]
-        public CQC.Game.Maps.LevelMarkerRole markerRole = CQC.Game.Maps.LevelMarkerRole.ObjectiveZone;
+        public CQC.Game.Maps.LevelMarkerRole markerRole = CQC.Game.Maps.LevelMarkerRole.FlagBase;
         public float markerRadius = 6f;
         [Tooltip("Flag Base markers: the team whose base it is (stored as the marker's index).")]
         public CQC.Game.Teams.TeamId markerTeam = CQC.Game.Teams.TeamId.A;

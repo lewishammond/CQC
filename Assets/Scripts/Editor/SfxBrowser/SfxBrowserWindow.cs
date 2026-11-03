@@ -44,7 +44,7 @@ namespace CQC.Editor.SfxBrowser {
         string playingPath;
         string status;
 
-        [MenuItem("CQC/Tools/Audio/SFX Browser", priority = 530)]
+        [MenuItem("CQC/Windows/SFX Browser", priority = 530)]
         static void Open() {
             var window = GetWindow<SfxBrowserWindow>();
             window.titleContent = new GUIContent("SFX Browser");

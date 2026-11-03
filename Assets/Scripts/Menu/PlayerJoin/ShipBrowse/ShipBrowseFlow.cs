@@ -1,3 +1,4 @@
+using CQC.Game.DebugMenu;
 using System;
 using CQC.Game.ShipDefinition;
 using Game.Player;
@@ -123,7 +124,7 @@ namespace CQC.Game.Menu.PlayerJoin.ShipBrowse
             var shipName = player.SelectedShip is ShipDefinition ship ? ship.DisplayName : "none";
             extDebug.Notifications.DN.Notify(this,
                 ready ? $"Player {player.PlayerID} locked in ship {shipName}." : $"Player {player.PlayerID} ship cleared.",
-                1f);
+                DebugNotify.Brief);
             #endif
         }
 

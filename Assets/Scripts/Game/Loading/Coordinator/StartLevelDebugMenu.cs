@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using CQC.Game.DebugMenu;
 using CQC.Game.GameModes;
 using CQC.Game.Maps;
 using extDebug.Menu;
@@ -93,7 +94,7 @@ namespace CQC.Game.Loading
 
         private void RegisterStatusItem()
         {
-            DM.Add("Start Level/Status", () => m_Status);
+            DM.Add(DebugMenuPaths.StartLevel + "Status", () => m_Status);
         }
 
         private void RegisterSelectionItems()
@@ -102,13 +103,13 @@ namespace CQC.Game.Loading
                 return;
 
             m_MenuRegistered = true;
-            DM.Add("Start Level/Game Mode", GetSelectedModeName, SetSelectedMode,
+            DM.Add(DebugMenuPaths.StartLevel + "Game Mode", GetSelectedModeName, SetSelectedMode,
                 m_GameModes.Select(GetModeName).ToArray());
-            DM.Add("Start Level/Map Variant", GetSelectedMapName, SetSelectedMap,
+            DM.Add(DebugMenuPaths.StartLevel + "Map Variant", GetSelectedMapName, SetSelectedMap,
                 m_MapVariants.Select(map => map.DisplayName).ToArray());
-            DM.Add("Start Level/Player Count", () => m_SelectedPlayerCount,
+            DM.Add(DebugMenuPaths.StartLevel + "Player Count", () => m_SelectedPlayerCount,
                 SetSelectedPlayerCount, GetPlayerCountVariants());
-            DM.Add("Start Level/Start", _ => StartSelectedLevel(), "Load the selected configuration");
+            DM.Add(DebugMenuPaths.StartLevel + "Start", _ => StartSelectedLevel(), "Load the selected configuration");
         }
 
         private string GetSelectedModeName()

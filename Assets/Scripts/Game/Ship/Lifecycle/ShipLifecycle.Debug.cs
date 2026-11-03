@@ -1,6 +1,7 @@
 #if CQC_DEBUG_ALLOW_SHIP_DAMAGE && EXT_DEBUG_ENABLE
 
 using System.Collections.Generic;
+using CQC.Game.DebugMenu;
 using extDebug.Menu;
 
 namespace CQC.Game.Ship
@@ -11,20 +12,20 @@ namespace CQC.Game.Ship
 
         private readonly List<DMItem> m_DebugItems = new();
 
-        // Sits beside ShipHealth's Kill item, so a ship can be killed and brought back from the same branch.
+        // Same ship branch as ShipHealth, under Lifecycle/: kill a ship there, then bring it back from the same place.
         partial void RegisterDebugMenu()
         {
             if (health == null)
                 return;
-            string branch = $"Ship Damage/{health.transform.root.name} [{health.GetHashCode()}]/";
-            m_DebugItems.Add(DM.Add(branch + "Respawn Here", _ =>
+            string branch = DebugMenuPaths.ShipBranch(health.transform.root.name, health.GetHashCode());
+            m_DebugItems.Add(DM.Add(branch + DebugMenuPaths.ShipLifecycle + "Respawn Here", _ =>
                 Respawn(transform.position, transform.eulerAngles.z, DebugProtectionSeconds)));
         }
 
         partial void UnregisterDebugMenu()
         {
             foreach (DMItem item in m_DebugItems)
-                item.Parent?.Remove(item);
+                ShipHealth.RemoveAndPrune(item);
             m_DebugItems.Clear();
         }
     }

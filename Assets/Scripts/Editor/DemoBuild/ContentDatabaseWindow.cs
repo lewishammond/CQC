@@ -63,7 +63,7 @@ namespace CQC.Editor.DemoBuild
         private VisualElement strippedBanner;
         private VisualElement leftPane;
 
-        [MenuItem("CQC/Content Databases", priority = -2)]
+        [MenuItem("CQC/Windows/Content Databases", priority = -2)]
         public static void Open()
         {
             var window = GetWindow<ContentDatabaseWindow>();

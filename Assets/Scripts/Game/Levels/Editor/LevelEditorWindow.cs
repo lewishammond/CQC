@@ -38,12 +38,16 @@ namespace CQC.Game.Levels.Editor
             Brush = 16,
             Selection = 32,
             Checks = 64,
-            Level = Header | Setup | PropType | Selection | Checks,
+            Spawners = 128,
+            Objectives = 256,
+            Level = Header | Setup | PropType | Selection | Checks | Spawners | Objectives,
             All = ~0,
         }
 
-        private VisualElement m_Header, m_Setup, m_PaletteBody, m_PropType, m_Brush, m_Selection, m_Level;
-        private readonly VisualElement[] m_Sections = new VisualElement[7];
+        private VisualElement m_Header, m_Setup, m_PaletteBody, m_PropType, m_Brush, m_Selection, m_Level, m_Spawners, m_Objectives;
+        private VisualElement m_TabBar;
+        private readonly VisualElement[] m_Pages = new VisualElement[4];
+        private readonly VisualElement[] m_Sections = new VisualElement[9];
         private IVisualElementScheduledItem m_PendingRefresh, m_PendingLivePreview;
         private Texture2D m_LivePreview;
         private Part m_Dirty;
@@ -52,7 +56,7 @@ namespace CQC.Game.Levels.Editor
 
         private static LevelEditorState State => LevelEditorState.instance;
 
-        [MenuItem("CQC/Level Editor", priority = 20)]
+        [MenuItem("CQC/Windows/Level Editor", priority = 20)]
         public static void Open()
         {
             var window = GetWindow<LevelEditorWindow>();
@@ -108,15 +112,33 @@ namespace CQC.Game.Levels.Editor
             m_Header.AddToClassList("le-header");
             rootVisualElement.Add(m_Header);
 
+            m_TabBar = new VisualElement();
+            m_TabBar.AddToClassList("le-tabbar");
+            rootVisualElement.Add(m_TabBar);
+
             var scroll = new ScrollView(ScrollViewMode.Vertical);
             scroll.AddToClassList("le-grow");
             rootVisualElement.Add(scroll);
-            m_Setup = Section(scroll, "Level Setup", true);
-            VisualElement palette = Section(scroll, "Props", true);
-            m_PropType = Section(scroll, "Selected Prop", true);
-            m_Brush = Section(scroll, "Brush", true);
-            m_Selection = Section(scroll, "Selected In Scene", true);
-            m_Level = Section(scroll, "Level Checks", true);
+            for (int i = 0; i < m_Pages.Length; i++)
+            {
+                m_Pages[i] = new VisualElement();
+                m_Pages[i].AddToClassList("le-page");
+                scroll.Add(m_Pages[i]);
+            }
+
+            // Props page: brush, palette, the picked prop's art.
+            m_Brush = Card(m_Pages[0]);
+            VisualElement palette = Card(m_Pages[0]);
+            m_PropType = Card(m_Pages[0]);
+            m_Spawners = Card(m_Pages[1]);
+            m_Objectives = Card(m_Pages[2]);
+            m_Setup = Card(m_Pages[3]);
+            m_Level = Card(m_Pages[3]);
+
+            // Pinned under the scroll: what the Scene view has selected.
+            m_Selection = new VisualElement();
+            m_Selection.AddToClassList("le-pinned");
+            rootVisualElement.Add(m_Selection);
 
             // The search box lives outside the rebuilt part of the palette so typing never loses focus.
             var search = new ToolbarSearchField { value = m_Search };
@@ -127,6 +149,7 @@ namespace CQC.Game.Levels.Editor
                 QueueRefresh(Part.Palette);
             });
             m_PaletteBody = new VisualElement();
+            palette.Add(Heading("Props"));
             palette.Add(search);
             palette.Add(m_PaletteBody);
 
@@ -137,6 +160,8 @@ namespace CQC.Game.Levels.Editor
             m_Sections[4] = m_Brush;
             m_Sections[5] = m_Selection;
             m_Sections[6] = m_Level;
+            m_Sections[7] = m_Spawners;
+            m_Sections[8] = m_Objectives;
 
             // A part skipped because it was being typed in rebuilds once focus leaves it.
             rootVisualElement.RegisterCallback<FocusOutEvent>(_ => QueueRefresh(Part.None));
@@ -144,12 +169,62 @@ namespace CQC.Game.Levels.Editor
             Refresh();
         }
 
-        private static VisualElement Section(VisualElement parent, string title, bool open)
+        private static VisualElement Card(VisualElement parent)
         {
-            var foldout = new Foldout { text = title, value = open, viewDataKey = "le-" + title };
-            foldout.AddToClassList("le-section");
-            parent.Add(foldout);
-            return foldout;
+            var card = new VisualElement();
+            card.AddToClassList("le-card");
+            parent.Add(card);
+            return card;
+        }
+
+        private static Label Heading(string text) => Label(text, "le-heading");
+
+        // Tab bar: one big button per page, with a live count/warning on the ones that need attention.
+        private void BuildTabs(LevelValidationReport report)
+        {
+            m_TabBar.Clear();
+            LevelRoot root = LevelEditorApi.CurrentLevel;
+            int spawnerIssues = report.Issues.Count(i => i.Severity >= LevelIssueSeverity.Warning && i.Message.Contains("spawner", StringComparison.OrdinalIgnoreCase));
+            int objectiveIssues = report.Issues.Count(i => i.Severity >= LevelIssueSeverity.Warning && (i.Message.Contains("marker", StringComparison.OrdinalIgnoreCase) || i.Message.Contains("flag", StringComparison.OrdinalIgnoreCase) || i.Message.Contains("zone", StringComparison.OrdinalIgnoreCase)));
+            int levelIssues = report.Count(LevelIssueSeverity.Error) + report.Count(LevelIssueSeverity.Warning) - spawnerIssues - objectiveIssues;
+            AddTab(EditorTab.Props, "Props", 0);
+            AddTab(EditorTab.Spawners, "Spawners", spawnerIssues);
+            AddTab(EditorTab.Objectives, "Objectives", objectiveIssues);
+            AddTab(EditorTab.Level, "Level", Mathf.Max(0, levelIssues), root == null);
+            for (int i = 0; i < m_Pages.Length; i++)
+                m_Pages[i].style.display = (int)State.tab == i ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
+        private void AddTab(EditorTab tab, string text, int issues, bool forceBadge = false)
+        {
+            var button = new Button(() => SelectTab(tab));
+            button.AddToClassList("le-bigtab");
+            if (State.tab == tab)
+                button.AddToClassList("le-bigtab--on");
+            button.Add(Label(text, "le-bigtab-text"));
+            if (issues > 0 || forceBadge)
+                button.Add(Label(forceBadge ? "!" : issues.ToString(), "le-badge"));
+            m_TabBar.Add(button);
+        }
+
+        private void SelectTab(EditorTab tab)
+        {
+            State.tab = tab;
+            switch (tab)
+            {
+                case EditorTab.Spawners:
+                    PropBrushTool.Activate(BrushMode.Spawner);
+                    break;
+                case EditorTab.Objectives:
+                    PropBrushTool.Activate(BrushMode.Marker);
+                    break;
+                case EditorTab.Props:
+                    if (State.mode is BrushMode.Spawner or BrushMode.Marker)
+                        State.mode = BrushMode.Place;
+                    break;
+            }
+
+            QueueRefresh();
         }
 
         private void QueueRefresh() => QueueRefresh(Part.All);
@@ -176,7 +251,15 @@ namespace CQC.Game.Levels.Editor
 
             LevelValidationReport report = (parts & (Part.Header | Part.Setup | Part.Checks)) != 0 ? LevelEditorApi.Validate() : null;
             if ((parts & Part.Header) != 0)
+            {
                 BuildHeader(report);
+                BuildTabs(report);
+            }
+
+            if ((parts & Part.Spawners) != 0)
+                BuildSpawners();
+            if ((parts & Part.Objectives) != 0)
+                BuildObjectives();
             if ((parts & Part.Setup) != 0)
                 BuildSetup();
             if ((parts & Part.Palette) != 0)
@@ -441,6 +524,7 @@ namespace CQC.Game.Levels.Editor
         private void BuildPropType()
         {
             m_PropType.Clear();
+            m_PropType.Add(Heading("Selected prop"));
             LevelProp prop = State.selectedProp;
             if (prop == null)
             {
@@ -511,15 +595,16 @@ namespace CQC.Game.Levels.Editor
         private void BuildBrush()
         {
             m_Brush.Clear();
+            m_Brush.Add(Heading("Brush"));
             var modes = Row();
-            foreach (BrushMode mode in Enum.GetValues(typeof(BrushMode)))
+            foreach (BrushMode mode in new[] { BrushMode.Place, BrushMode.Scatter, BrushMode.Erase })
             {
                 bool on = PropBrushTool.IsActive && State.mode == mode;
                 var button = new Button(() =>
                 {
                     PropBrushTool.Activate(mode);
                     QueueRefresh();
-                }) { text = mode == BrushMode.Marker ? "Zone" : mode.ToString() };
+                }) { text = mode.ToString() };
                 button.AddToClassList("le-mode");
                 if (on)
                     button.AddToClassList("le-mode--on");
@@ -537,37 +622,6 @@ namespace CQC.Game.Levels.Editor
                 if (State.selectedProp != null && State.selectedProp.UsesKeyColour)
                     m_Brush.Add(KeyColourRow(State.keyColour, c => State.keyColour = c));
                 m_Brush.Add(Label("Click to place · R rotate · F flip · [ ] change look (or the look of the prop under the cursor) · Esc to stop.", "le-note"));
-            }
-            else if (State.mode == BrushMode.Spawner)
-            {
-                var kinds = Row();
-                kinds.Add(KindButton("Starting (P1–P8)", !State.placeRespawnPoints, false));
-                kinds.Add(KindButton("Respawn Point", State.placeRespawnPoints, true));
-                m_Brush.Add(kinds);
-                m_Brush.Add(Label("Starting spawners: one per player, where the match begins. Respawn points: any number, extra places ships come back after dying (starting spawners are used too). " +
-                                  "Click to place, drag before releasing to aim (otherwise it faces the arena centre). The dotted box is one player's screen.", "le-note"));
-                m_Brush.Add(new Button(() => LevelEditorApi.LayOutSpawnersOnRing(4)) { text = "Replace with 4 on a Ring", tooltip = "Evenly spaced spawners facing the centre." });
-            }
-            else if (State.mode == BrushMode.Marker)
-            {
-                var role = new EnumField("Marker", State.markerRole);
-                role.RegisterValueChangedCallback(e =>
-                {
-                    State.markerRole = (LevelMarkerRole)e.newValue;
-                    BuildBrush(); // The Team field only shows for flag bases.
-                });
-                var size = new Slider("Radius", 1f, 40f) { value = State.markerRadius, showInputField = true };
-                size.RegisterValueChangedCallback(e => State.markerRadius = e.newValue);
-                m_Brush.Add(role);
-                if (State.markerRole == LevelMarkerRole.FlagBase)
-                {
-                    var team = new EnumField("Team", State.markerTeam) { tooltip = "The team whose base this is. Capture the Flag needs one base per team." };
-                    team.RegisterValueChangedCallback(e => State.markerTeam = (CQC.Game.Teams.TeamId)e.newValue);
-                    m_Brush.Add(team);
-                }
-                m_Brush.Add(size);
-                m_Brush.Add(Label("Click to place · Shift+scroll resizes. King of the Hill needs an Objective Zone; " +
-                                  "Capture the Flag needs a Flag Base for team A and one for team B (the radius is the capture area).", "le-note"));
             }
             else
             {
@@ -593,17 +647,184 @@ namespace CQC.Game.Levels.Editor
             }
         }
 
-        private Button KindButton(string text, bool on, bool respawnPoints)
+        // ------------------------------------------------------------------ Spawners page
+
+        private void BuildSpawners()
         {
-            var button = new Button(() =>
+            m_Spawners.Clear();
+            LevelRoot root = LevelEditorApi.CurrentLevel;
+            if (root == null)
             {
-                State.placeRespawnPoints = respawnPoints;
-                ActivateBrush(BrushMode.Spawner);
-            }) { text = text };
-            button.AddToClassList("le-mode");
+                m_Spawners.Add(NeedsLevel());
+                return;
+            }
+
+            MapVariant variant = LevelEditorApi.FindMapVariant(SceneManager.GetActiveScene().path);
+            int needed = variant != null && variant.Map != null ? variant.Map.MaxPlayers : 2;
+            var starts = new List<StartingSpawner>();
+            root.GetSpawners(starts);
+            var respawns = new List<ShipSpawner.ShipSpawner>();
+            root.GetRespawnPoints(respawns);
+
+            m_Spawners.Add(Heading("Player starts"));
+            m_Spawners.Add(Label($"Where each player's ship begins the match. One per player: {starts.Count} of {needed}.", "le-note"));
+            var chips = Row();
+            for (int id = 1; id <= Mathf.Max(needed, 1); id++)
+            {
+                StartingSpawner spawner = starts.Find(s => s.StartingId == id);
+                var chip = new Button(() =>
+                {
+                    if (spawner == null)
+                        return;
+                    Selection.activeGameObject = spawner.gameObject;
+                    SceneView.lastActiveSceneView?.FrameSelected();
+                }) { text = $"P{id}" };
+                chip.AddToClassList("le-playerchip");
+                chip.style.borderBottomColor = StartingSpawner.PlayerColour(id);
+                chip.SetEnabled(spawner != null);
+                if (spawner != null)
+                    chip.AddToClassList("le-playerchip--set");
+                chip.tooltip = spawner != null ? "Select and frame this spawner." : "Not placed yet.";
+                chips.Add(chip);
+            }
+
+            m_Spawners.Add(chips);
+            var startRow = Row();
+            startRow.Add(BigAction("Place Player Starts", "Click in the Scene view; drag before releasing to aim (default faces the centre).",
+                PropBrushTool.IsActive && State.mode == BrushMode.Spawner && !State.placeRespawnPoints, () =>
+                {
+                    State.placeRespawnPoints = false;
+                    ActivateBrush(BrushMode.Spawner);
+                }));
+            startRow.Add(new Button(() => LevelEditorApi.LayOutSpawnersOnRing(needed)) { text = $"{needed} on a Ring", tooltip = "Replace the starts with evenly spaced spawners facing the centre." });
+            m_Spawners.Add(startRow);
+
+            m_Spawners.Add(Heading("Respawn points"));
+            m_Spawners.Add(Label(respawns.Count == 0
+                ? "Optional extra places ships return after dying. None yet; starting spawners are used too."
+                : $"{respawns.Count} placed. Ships come back at these and at the player starts.", "le-note"));
+            var respawnRow = Row();
+            respawnRow.Add(BigAction("Place Respawn Points", "Click to place as many as you like; drag to aim.",
+                PropBrushTool.IsActive && State.mode == BrushMode.Spawner && State.placeRespawnPoints, () =>
+                {
+                    State.placeRespawnPoints = true;
+                    ActivateBrush(BrushMode.Spawner);
+                }));
+            m_Spawners.Add(respawnRow);
+            m_Spawners.Add(Label("Esc leaves the brush. The dotted box in the Scene view is one player's screen.", "le-note"));
+        }
+
+        // ------------------------------------------------------------------ Objectives page
+
+        private void BuildObjectives()
+        {
+            m_Objectives.Clear();
+            LevelRoot root = LevelEditorApi.CurrentLevel;
+            if (root == null)
+            {
+                m_Objectives.Add(NeedsLevel());
+                return;
+            }
+
+            MapVariant variant = LevelEditorApi.FindMapVariant(SceneManager.GetActiveScene().path);
+            var required = new HashSet<(LevelMarkerRole, int)>();
+            if (variant != null)
+            {
+                foreach (GameModeDescription mode in LevelEditorApi.ModesUsing(variant))
+                {
+                    foreach (LevelMarkerRole role in mode.RequiredMarkerRoles)
+                    {
+                        if (role == LevelMarkerRole.FlagBase)
+                        {
+                            required.Add((role, (int)CQC.Game.Teams.TeamId.A));
+                            required.Add((role, (int)CQC.Game.Teams.TeamId.B));
+                        }
+                        else
+                        {
+                            required.Add((role, 0));
+                        }
+                    }
+                }
+            }
+
+            var all = new List<LevelMarker>();
+            root.GetMarkers(all);
+
+            m_Objectives.Add(Heading("Capture the Flag"));
+            m_Objectives.Add(Label("Each team needs one base. Its flag spawns there at match start; the radius is the capture area.", "le-note"));
+            m_Objectives.Add(ObjectiveCard("Flag Base A", "Blue team", LevelMarkerRole.FlagBase, CQC.Game.Teams.TeamId.A, all, required));
+            m_Objectives.Add(ObjectiveCard("Flag Base B", "Red team", LevelMarkerRole.FlagBase, CQC.Game.Teams.TeamId.B, all, required));
+
+            var size = new Slider("Radius", 1f, 40f) { value = State.markerRadius, showInputField = true, tooltip = "Size of the next marker you place. Shift+scroll in the Scene view also resizes." };
+            size.RegisterValueChangedCallback(e => State.markerRadius = e.newValue);
+            m_Objectives.Add(size);
+            m_Objectives.Add(Label("Click in the Scene view to place · Shift+scroll resizes · Esc leaves the brush.", "le-note"));
+        }
+
+        private VisualElement ObjectiveCard(string title, string subtitle, LevelMarkerRole role, CQC.Game.Teams.TeamId team,
+            List<LevelMarker> all, HashSet<(LevelMarkerRole, int)> required)
+        {
+            int index = role == LevelMarkerRole.FlagBase ? (int)team : -1;
+            List<LevelMarker> placed = all.Where(m => m.Role == role && (index < 0 || m.Index == index)).ToList();
+            bool needed = required.Contains((role, Mathf.Max(index, 0)));
+            bool active = PropBrushTool.IsActive && State.mode == BrushMode.Marker && State.markerRole == role &&
+                          (role != LevelMarkerRole.FlagBase || State.markerTeam == team);
+
+            var card = new VisualElement();
+            card.AddToClassList("le-objective");
+            if (active)
+                card.AddToClassList("le-objective--on");
+            var bar = new VisualElement();
+            bar.AddToClassList("le-objective-bar");
+            bar.style.backgroundColor = LevelMarker.MarkerColour(role, Mathf.Max(index, 0));
+            card.Add(bar);
+
+            var body = new VisualElement();
+            body.AddToClassList("le-grow");
+            body.Add(Label(title, "le-objective-title"));
+            body.Add(Label(subtitle, "le-note"));
+            string status = placed.Count > 0 ? $"✓ {placed.Count} placed" : needed ? "• Needed by this map's modes" : "Not placed";
+            body.Add(Label(status, placed.Count > 0 ? "le-status le-status--ok" : needed ? "le-status le-status--need" : "le-status"));
+            card.Add(body);
+
+            var buttons = new VisualElement();
+            buttons.AddToClassList("le-objective-buttons");
+            buttons.Add(new Button(() =>
+            {
+                State.markerRole = role;
+                if (role == LevelMarkerRole.FlagBase)
+                    State.markerTeam = team;
+                ActivateBrush(BrushMode.Marker);
+                QueueRefresh(Part.Objectives);
+            }) { text = active ? "Placing…" : placed.Count > 0 ? "Place Another" : "Place" });
+            if (placed.Count > 0)
+            {
+                buttons.Add(new Button(() =>
+                {
+                    Selection.objects = placed.Select(m => (UnityEngine.Object)m.gameObject).ToArray();
+                    SceneView.lastActiveSceneView?.FrameSelected();
+                }) { text = "Select" });
+            }
+
+            card.Add(buttons);
+            return card;
+        }
+
+        private static Button BigAction(string text, string tooltip, bool on, Action action)
+        {
+            var button = new Button(action) { text = on ? text + " (active)" : text, tooltip = tooltip };
+            button.AddToClassList("le-action");
             if (on)
                 button.AddToClassList("le-mode--on");
             return button;
+        }
+
+        private static VisualElement NeedsLevel()
+        {
+            var box = Row();
+            box.Add(Label("This scene isn't a level yet.", "le-grow"));
+            box.Add(new Button(() => Selection.activeGameObject = LevelEditorApi.EnsureLevelRoot().gameObject) { text = "Make Level" });
+            return box;
         }
 
         private void AddFieldAtView()
@@ -625,11 +846,9 @@ namespace CQC.Game.Levels.Editor
         {
             m_Selection.Clear();
             LevelProp[] props = Selection.gameObjects.Select(g => g.GetComponent<LevelProp>()).Where(p => p != null && !PrefabUtility.IsPartOfPrefabAsset(p)).ToArray();
+            m_Selection.style.display = props.Length == 0 ? DisplayStyle.None : DisplayStyle.Flex;
             if (props.Length == 0)
-            {
-                m_Selection.Add(Label("Select placed props to change their look, flip or key colour.", "le-empty"));
                 return;
-            }
 
             LevelProp first = props[0];
             LevelProp prefab = LevelEditorApi.PrefabOf(first);
@@ -664,6 +883,7 @@ namespace CQC.Game.Levels.Editor
         private void BuildSetup()
         {
             m_Setup.Clear();
+            m_Setup.Add(Heading("Arena & map preview"));
             LevelRoot root = LevelEditorApi.CurrentLevel;
             if (root == null)
             {
@@ -692,43 +912,10 @@ namespace CQC.Game.Levels.Editor
                 m_Setup.Add(Step(false, "No arena: ships have no playable area.", ("Add Arena", () => LevelEditorApi.EnsureArena(40f))));
             }
 
-            var spawners = new List<StartingSpawner>();
-            root.GetSpawners(spawners);
-            int needed = variant != null && variant.Map != null ? variant.Map.MaxPlayers : 2;
-            m_Setup.Add(Step(spawners.Count >= needed, $"Starting spawners {spawners.Count} / {needed}",
-                ("Place", () =>
-                {
-                    State.placeRespawnPoints = false;
-                    ActivateBrush(BrushMode.Spawner);
-                }),
-                ($"{needed} on a Ring", () => LevelEditorApi.LayOutSpawnersOnRing(needed))));
-
-            var respawnPoints = new List<ShipSpawner.ShipSpawner>();
-            root.GetRespawnPoints(respawnPoints);
-            m_Setup.Add(Step(true, respawnPoints.Count == 0 ? "Respawn points: none (optional)" : $"Respawn points: {respawnPoints.Count}",
-                ("Place", () =>
-                {
-                    State.placeRespawnPoints = true;
-                    ActivateBrush(BrushMode.Spawner);
-                })));
-
             if (variant == null)
             {
                 m_Setup.Add(Step(false, "No Map Variant points at this scene, so menus can't pick it and modes can't ask for markers."));
                 return;
-            }
-
-            foreach (GameModeDescription mode in LevelEditorApi.ModesUsing(variant))
-            {
-                foreach (LevelMarkerRole role in mode.RequiredMarkerRoles)
-                {
-                    string roleName = ObjectNames.NicifyVariableName(role.ToString());
-                    m_Setup.Add(Step(root.FindMarker(role) != null, $"{roleName} for {mode.name}", (root.FindMarker(role) != null ? "Add Another" : "Place", () =>
-                    {
-                        State.markerRole = role;
-                        ActivateBrush(BrushMode.Marker);
-                    })));
-                }
             }
 
             BuildPreviewArea(root, variant);
@@ -876,6 +1063,7 @@ namespace CQC.Game.Levels.Editor
         private void BuildLevel(LevelValidationReport report)
         {
             m_Level.Clear();
+            m_Level.Add(Heading("Checks"));
             var maintenance = Row();
             maintenance.Add(new Button(() => LevelEditorApi.BakeAllStale()) { text = "Bake Stale", tooltip = "Re-bake every prop prefab whose art or settings changed." });
             m_Level.Add(maintenance);

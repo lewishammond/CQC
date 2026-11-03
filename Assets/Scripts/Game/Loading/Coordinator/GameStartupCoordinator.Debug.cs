@@ -1,3 +1,4 @@
+using CQC.Game.DebugMenu;
 using Eflatun.SceneReference;
 using CQC.Game.ShipDefinition;
 using Game.Player;
@@ -95,35 +96,35 @@ namespace CQC.Game.Loading
         partial void DebugPlayerCameraLookup(IPlayer player, CQC.Game.Splitscreen.SplitscreenCamera camera, bool foundCamera)
         {
             DN.Notify(foundCamera
-                ? $"Loading: found camera '{camera.name}' for player {player.PlayerID}."
-                : $"Loading: no camera found for player {player?.PlayerID}.", 3f);
+                ? $"{DebugNotify.Loading}found camera '{camera.name}' for player {player.PlayerID}."
+                : $"{DebugNotify.Loading}no camera found for player {player?.PlayerID}.", DebugNotify.Detail);
         }
 
         partial void DebugPlayerCameraSetupStarted(int playerCount)
         {
-            DN.Notify($"Loading: setting up split-screen cameras for {playerCount} player(s).", 3f);
+            DN.Notify($"{DebugNotify.Loading}setting up split-screen cameras for {playerCount} player(s).", DebugNotify.Detail);
         }
 
         partial void DebugPlayerCameraSetupCompleted(int cameraCount)
         {
-            DN.Notify($"Loading: registered {cameraCount} player-to-camera association(s).", 3f);
+            DN.Notify($"{DebugNotify.Loading}registered {cameraCount} player-to-camera association(s).", DebugNotify.Detail);
         }
 
         partial void DebugLoadingComplete()
         {
             DN.Kill(m_LoadingNotificationContext);
-            DN.Notify("Game loading complete", 3f);
+            DN.Notify("Game loading complete", DebugNotify.Detail);
         }
 
         partial void DebugLoadingFailed(string error)
         {
             DN.Kill(m_LoadingNotificationContext);
-            DN.Notify($"Game loading failed: {error}", 10f);
+            DN.Notify($"Game loading failed: {error}", DebugNotify.Warning);
         }
 
         private void NotifyLoading(string status)
         {
-            DN.Notify(m_LoadingNotificationContext, $"Loading: {status}", -1f);
+            DN.Notify(m_LoadingNotificationContext, $"{DebugNotify.Loading}{status}", DebugNotify.Persistent);
         }
 
         private static string GetLoaderName(IMustLoadBeforePlay loader)

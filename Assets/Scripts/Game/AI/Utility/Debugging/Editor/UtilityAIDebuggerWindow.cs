@@ -18,7 +18,7 @@ namespace CQC.Game.AI.Utility.Debugging.Editor
     /// </summary>
     public sealed class UtilityAIDebuggerWindow : EditorWindow
     {
-        public const string MenuPath = "Window/CQC/AI/Utility AI Debugger";
+        public const string MenuPath = "CQC/Windows/Utility AI Debugger";
 
         [SerializeField] private string agentName;
         [SerializeField] private bool followSelection = true;

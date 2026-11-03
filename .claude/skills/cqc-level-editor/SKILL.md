@@ -21,10 +21,13 @@ Level (LevelRoot)
 └─ Props      LevelProp (+ AsteroidField parents)
 ```
 
-Humans use **CQC ▸ Level Editor**: a **Level Setup** checklist at the top (level root, arena + radius field (uncapped),
-starting spawners n/needed, respawn points, markers each mode needs, map preview), the prop palette, the selected
-prop's art (looks, placeholder, height map, bake), a Scene-view brush (Place / Scatter / Erase / Spawner (click, drag
-to aim; Starting or Respawn Point) / Zone), the selected copies (look, flip, key colour), and checks. Starting
+Humans use **CQC ▸ Level Editor**, a tab bar with one page at a time (badges show check problems per tab):
+**Props** (brush Place / Scatter / Erase, palette, selected prop's art: looks, placeholder, height map, bake),
+**Spawners** (P1–P8 chips that select/frame, Place Player Starts, Place Respawn Points, ring layout; click to place,
+drag to aim), **Objectives** (cards for Flag Base A / Flag Base B (the only objectives that exist today) with placed status,
+"needed by this map's modes", Place / Select, shared radius slider), **Level** (arena radius, map preview, checks).
+The selected placed props (look, flip, key colour) show in a bar pinned at the bottom. Tab state is
+`LevelEditorState.tab` (`EditorTab`); the Spawners/Objectives tabs activate the `Spawner`/`Marker` brush modes. Starting
 spawners draw as player-coloured arrows (P1–P8); respawn points (plain `ShipSpawner`, any number,
 `LevelRoot.GetRespawnPoints`) as grey arrows. Respawns use both kinds.
 Agents use **`CQC.Game.Levels.Editor.LevelEditorApi`**: the window calls the same methods, so results match.

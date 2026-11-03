@@ -1,5 +1,6 @@
 #if CQC_DEBUG_ALLOW_SPLITCAM_DEBUG && EXT_DEBUG_ENABLE
 
+using CQC.Game.DebugMenu;
 using extDebug.Menu;
 using extDebug.Notifications;
 using UnityEngine;
@@ -26,7 +27,7 @@ namespace CQC.Game.Splitscreen
 
         partial void RegisterSplitScreenDebugMenu()
         {
-            DM.Add("Split Screen/Show Player Colours", () => m_ShowPlayerColors, SetShowPlayerColors);
+            DM.Add(DebugMenuPaths.SplitScreen + "Show Player Colours", () => m_ShowPlayerColors, SetShowPlayerColors);
         }
 
         partial void ApplySplitScreenDebugCameraAppearance(SplitscreenCamera camera, int playerIndex)
@@ -39,22 +40,22 @@ namespace CQC.Game.Splitscreen
 
         partial void DebugSplitScreenViewsConfigured(int playerCount)
         {
-            DN.Notify($"Split-screen: configuring {playerCount} player view(s).", 3f);
+            DN.Notify($"{DebugNotify.SplitScreen}configuring {playerCount} player view(s).", DebugNotify.Detail);
         }
 
         partial void DebugSplitScreenCameraAssociating(SplitscreenCamera camera, IPlayer player)
         {
-            DN.Notify($"Split-screen: associating camera '{camera.name}' with player {player.PlayerID}.", 3f);
+            DN.Notify($"{DebugNotify.SplitScreen}associating camera '{camera.name}' with player {player.PlayerID}.", DebugNotify.Detail);
         }
 
         partial void DebugSplitScreenCameraFound(SplitscreenCamera camera, IPlayer player)
         {
-            DN.Notify($"Split-screen: found camera '{camera.name}' for player {player.PlayerID}.", 3f);
+            DN.Notify($"{DebugNotify.SplitScreen}found camera '{camera.name}' for player {player.PlayerID}.", DebugNotify.Detail);
         }
 
         partial void DebugSplitScreenCameraMissing(IPlayer player)
         {
-            DN.Notify($"Split-screen: no camera found for player {player?.PlayerID}.", 3f);
+            DN.Notify($"{DebugNotify.SplitScreen}no camera found for player {player?.PlayerID}.", DebugNotify.Detail);
         }
 
         private void SetShowPlayerColors(bool showPlayerColors)
