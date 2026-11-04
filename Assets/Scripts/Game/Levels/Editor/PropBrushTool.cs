@@ -87,6 +87,11 @@ namespace CQC.Game.Levels.Editor
         private static void DoPlace(LevelEditorState state, Event current, Vector2 point)
         {
             LevelProp selected = state.selectedProp;
+            if (current.shift)
+            {
+                point = SnapToGrid(point);
+                DrawGrid(point);
+            }
             LevelRoot.DrawPlayerView(LevelEditorApi.CurrentLevel, point, 0.25f);
             if (selected == null)
                 return;
@@ -128,6 +133,32 @@ namespace CQC.Game.Levels.Editor
                 state.RollPlacement();
                 current.Use();
             }
+        }
+
+        /// <summary>Grid cell size (64 px) used when Shift is held while placing.</summary>
+        private const float GridPixels = 64f;
+
+        private static Vector2 SnapToGrid(Vector2 point)
+        {
+            const float cell = GridPixels / PropUnits.PixelsPerUnit;
+            return new Vector2(Mathf.Round(point.x / cell) * cell, Mathf.Round(point.y / cell) * cell);
+        }
+
+        // Faint 64 px grid lines around the snapped point so the snap is visible.
+        private static void DrawGrid(Vector2 snapped)
+        {
+            const float cell = GridPixels / PropUnits.PixelsPerUnit;
+            const int range = 6;
+            Handles.color = new Color(Superficial35Palette.Mist.r, Superficial35Palette.Mist.g, Superficial35Palette.Mist.b, 0.35f);
+            for (int i = -range; i <= range; i++)
+            {
+                float offset = i * cell;
+                Handles.DrawLine(new Vector3(snapped.x + offset, snapped.y - range * cell), new Vector3(snapped.x + offset, snapped.y + range * cell));
+                Handles.DrawLine(new Vector3(snapped.x - range * cell, snapped.y + offset), new Vector3(snapped.x + range * cell, snapped.y + offset));
+            }
+
+            Handles.color = Superficial35Palette.Mint;
+            Handles.DrawWireDisc(snapped, Vector3.forward, cell * 0.12f);
         }
 
         private void DoScatter(LevelEditorState state, Event current, Vector2 point)

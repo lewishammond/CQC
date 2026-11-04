@@ -1,5 +1,42 @@
 ScriptsOnlyBuild:
   usedScripts:
+    CQC.Game.AI.Bots.dll:
+    - CQC.Game.AI.Bots.ShipBotPilotInstaller
+    CQC.Game.AI.Ship.Implementations.dll:
+    - CQC.Game.AI.Ship.Implementations.AimLatency
+    - CQC.Game.AI.Ship.Implementations.AimOvershoot
+    - CQC.Game.AI.Ship.Implementations.AimTranslator
+    - CQC.Game.AI.Ship.Implementations.AimWander
+    - CQC.Game.AI.Ship.Implementations.ArriveTranslator
+    - CQC.Game.AI.Ship.Implementations.AvoidWalls
+    - CQC.Game.AI.Ship.Implementations.ChaseTarget
+    - CQC.Game.AI.Ship.Implementations.DodgeFire
+    - CQC.Game.AI.Ship.Implementations.FaceTargetLead
+    - CQC.Game.AI.Ship.Implementations.FaceTravelDirection
+    - CQC.Game.AI.Ship.Implementations.FireAtTarget
+    - CQC.Game.AI.Ship.Implementations.FlankTarget
+    - CQC.Game.AI.Ship.Implementations.FleeFromTarget
+    - CQC.Game.AI.Ship.Implementations.HoldFire
+    - CQC.Game.AI.Ship.Implementations.HoldRange
+    - CQC.Game.AI.Ship.Implementations.InterceptTarget
+    - CQC.Game.AI.Ship.Implementations.ProximitySensor
+    - CQC.Game.AI.Ship.Implementations.RamTarget
+    - CQC.Game.AI.Ship.Implementations.ReactionDelay
+    - CQC.Game.AI.Ship.Implementations.SearchLastKnown
+    - CQC.Game.AI.Ship.Implementations.SloppyThrottle
+    - CQC.Game.AI.Ship.Implementations.StickLatency
+    - CQC.Game.AI.Ship.Implementations.StickSpring
+    - CQC.Game.AI.Ship.Implementations.StickWander
+    - CQC.Game.AI.Ship.Implementations.StrafeTarget
+    - CQC.Game.AI.Ship.Implementations.ViewConeSensor
+    - CQC.Game.AI.Ship.Implementations.Wander
+    CQC.Game.AI.Ship.dll:
+    - CQC.Game.AI.Ship.ShipPilotProfile
+    CQC.Game.AI.Utility.Difficulty.dll:
+    - CQC.Game.AI.Utility.Difficulty.UtilityDifficulty
+    CQC.Game.AI.Utility.dll:
+    - CQC.Game.AI.Utility.Definitions.UtilityBrainId
+    - CQC.Game.AI.Utility.Definitions.UtilityGraphAsset
     CQC.Game.Animation.dll:
     - CQC.Game.Animation.SpriteAnimation
     CQC.Game.Arena.dll:
@@ -194,6 +231,50 @@ ScriptsOnlyBuild:
     UnityUIExtensions.dll:
     - UnityEngine.UI.Extensions.UIGridRenderer
   serializedClasses:
+    CQC.Game.AI.Ship:
+    - CQC.Game.AI.Ship.Navigation.ShipNavigationSettings
+    - CQC.Game.AI.Ship.ShipPilotProfile/ChannelBinding
+    CQC.Game.AI.Ship.Implementations:
+    - CQC.Game.AI.Ship.Implementations.DamageFromTarget
+    - CQC.Game.AI.Ship.Implementations.DistanceInWeaponRange
+    - CQC.Game.AI.Ship.Implementations.DistanceToTarget
+    - CQC.Game.AI.Ship.Implementations.EscapeMargin
+    - CQC.Game.AI.Ship.Implementations.HasContact
+    - CQC.Game.AI.Ship.Implementations.HeadingToUs
+    - CQC.Game.AI.Ship.Implementations.HitChance
+    - CQC.Game.AI.Ship.Implementations.IncomingFire
+    - CQC.Game.AI.Ship.Implementations.IsChannelTarget
+    - CQC.Game.AI.Ship.Implementations.KnownContacts
+    - CQC.Game.AI.Ship.Implementations.MoveStanceIs
+    - CQC.Game.AI.Ship.Implementations.MoveUrgency
+    - CQC.Game.AI.Ship.Implementations.OwnHealth
+    - CQC.Game.AI.Ship.Implementations.OwnWeaponCharge
+    - CQC.Game.AI.Ship.Implementations.RelativeSpeed
+    - CQC.Game.AI.Ship.Implementations.SecondsSinceSeen
+    - CQC.Game.AI.Ship.Implementations.SelfHitRisk
+    - CQC.Game.AI.Ship.Implementations.ShotDamage
+    - CQC.Game.AI.Ship.Implementations.TargetAimOnUs
+    - CQC.Game.AI.Ship.Implementations.TargetHealth
+    - CQC.Game.AI.Ship.Implementations.TargetShotsIncoming
+    - CQC.Game.AI.Ship.Implementations.TargetSpeed
+    - CQC.Game.AI.Ship.Implementations.TurnNeeded
+    - CQC.Game.AI.Ship.Implementations.WallDistance
+    - CQC.Game.AI.Ship.Implementations.WeaponReady
+    CQC.Game.AI.Ship.Modes:
+    - CQC.Game.AI.Ship.Modes.MatchUrgency
+    - CQC.Game.AI.Ship.Modes.ScoreDeficit
+    - CQC.Game.AI.Ship.Modes.ScoreLeaderTarget
+    CQC.Game.AI.Utility:
+    - CQC.Game.AI.Utility.Definitions.BrainDefinition
+    - CQC.Game.AI.Utility.Definitions.UtilityGraphAsset/DifficultyVariant
+    - CQC.Game.AI.Utility.GenericUtility
+    - CQC.Game.AI.Utility.Scoring.ScoreOperation
+    CQC.Game.AI.Utility.Curves:
+    - CQC.Game.AI.Utility.Curves.PointsResponseCurve
+    - CQC.Game.AI.Utility.Curves.ResponseCurve
+    - CQC.Game.AI.Utility.Curves.ShapedResponseCurve
+    CQC.Game.AI.Utility.Difficulty:
+    - CQC.Game.AI.Utility.Difficulty.ByDifficulty`1
     CQC.Game.Audio.Hooks:
     - CQC.Game.Audio.Hooks.PowerUpAudio/EffectSounds
     CQC.Game.Background:
@@ -338,6 +419,8 @@ ScriptsOnlyBuild:
     - UnityEngine.Vector3
     - UnityEngine.Vector3Int
     - UnityEngine.Vector4
+    UnityEngine.ManagedKernelModule:
+    - UnityEngine.Hash128
     UnityEngine.PhysicsCore2DModule:
     - Unity.U2D.Physics.CapsuleGeometry
     - Unity.U2D.Physics.CircleGeometry

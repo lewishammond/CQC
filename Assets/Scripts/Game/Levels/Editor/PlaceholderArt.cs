@@ -92,7 +92,7 @@ namespace CQC.Game.Levels.Editor
                 case PlaceholderShape.Ring:
                     return r <= 1f && r >= 0.55f;
                 case PlaceholderShape.Box:
-                    return Mathf.Abs(u) <= 0.96f && Mathf.Abs(v) <= 0.96f;
+                    return true; // fills the whole frame
                 case PlaceholderShape.Capsule:
                 {
                     // Rounded ends along the longer side, measured in pixels so the ends stay round at any aspect.

@@ -114,6 +114,9 @@ UnityEditor.SceneManagement.EditorSceneManager.SaveOpenScenes();
 return CQC.Game.Levels.Editor.LevelEditorApi.Describe();                 // text summary + validation
 ```
 
+Background sky: Level tab ▸ Background (theme picker, New Theme = copy of current into `Assets/Data/Backgrounds`, inline theme
+editor). API: `GetBackgroundTheme()`, `GetBackgroundThemes()`, `SetBackgroundTheme(theme)`, `CreateBackgroundTheme(name, basedOn?)`.
+
 Other calls: `GetProps(category?, search?)`, `FindProp(name)`, `GetLooks`, `PrefabOf(copy)`, `CreatePlaceholderProp`,
 `ImportArt(path)`, `ReplaceArt`, `MakeProp`, `Bake(prefab, force)`, `BakeAllStale()`, `SetHeightMap(prefab, round, bumps)`,
 `Scatter(prefabs, centre, radius, density, minShips, maxShips, seed)`, `EraseProps`, `PropAt`, `ChangeLook`, `SetFlip`,

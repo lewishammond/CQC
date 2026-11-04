@@ -105,6 +105,55 @@ namespace CQC.Game.Levels.Editor
         /// <summary>The active scene's level root, or null.</summary>
         public static LevelRoot CurrentLevel => FindLevelRoot(SceneManager.GetActiveScene());
 
+        public const string BackgroundThemeFolder = "Assets/Data/Backgrounds";
+
+        /// <summary>The sky theme the open level's background uses, or null.</summary>
+        public static CQC.Game.Background.SpaceBackgroundTheme GetBackgroundTheme() =>
+            CurrentLevel != null && CurrentLevel.Arena != null && CurrentLevel.Arena.Background != null
+                ? CurrentLevel.Arena.Background.Theme
+                : null;
+
+        /// <summary>Every sky theme asset in the project.</summary>
+        public static List<CQC.Game.Background.SpaceBackgroundTheme> GetBackgroundThemes() =>
+            AssetDatabase.FindAssets("t:SpaceBackgroundTheme")
+                .Select(guid => AssetDatabase.LoadAssetAtPath<CQC.Game.Background.SpaceBackgroundTheme>(AssetDatabase.GUIDToAssetPath(guid)))
+                .Where(theme => theme != null)
+                .OrderBy(theme => theme.name)
+                .ToList();
+
+        /// <summary>Points the open level's background at <paramref name="theme"/> (saved with the scene).</summary>
+        public static bool SetBackgroundTheme(CQC.Game.Background.SpaceBackgroundTheme theme)
+        {
+            LevelRoot root = CurrentLevel;
+            CQC.Game.Background.SpaceBackground background = root != null && root.Arena != null ? root.Arena.Background : null;
+            if (background == null)
+                return false;
+            var serialized = new SerializedObject(background);
+            serialized.FindProperty("theme").objectReferenceValue = theme;
+            serialized.ApplyModifiedProperties();
+            background.Theme = theme;
+            MarkDirty(background);
+            RaiseChanged();
+            return true;
+        }
+
+        /// <summary>
+        /// Creates a new sky theme asset in <see cref="BackgroundThemeFolder"/> as a copy of <paramref name="basedOn"/>
+        /// (or the defaults) and returns it. Does not assign it.
+        /// </summary>
+        public static CQC.Game.Background.SpaceBackgroundTheme CreateBackgroundTheme(string name, CQC.Game.Background.SpaceBackgroundTheme basedOn = null)
+        {
+            if (!AssetDatabase.IsValidFolder(BackgroundThemeFolder))
+                Directory.CreateDirectory(BackgroundThemeFolder);
+            string path = AssetDatabase.GenerateUniqueAssetPath($"{BackgroundThemeFolder}/{(string.IsNullOrWhiteSpace(name) ? "NewTheme" : name.Trim())}.asset");
+            var theme = ScriptableObject.CreateInstance<CQC.Game.Background.SpaceBackgroundTheme>();
+            if (basedOn != null)
+                EditorUtility.CopySerialized(basedOn, theme);
+            AssetDatabase.CreateAsset(theme, path);
+            AssetDatabase.SaveAssetIfDirty(theme);
+            return theme;
+        }
+
         /// <summary>Sets the arena radius, creating the arena (with its background) if the level has none.</summary>
         public static ArenaBounds EnsureArena(float radius)
         {

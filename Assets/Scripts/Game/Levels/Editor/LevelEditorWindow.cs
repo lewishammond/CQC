@@ -669,7 +669,9 @@ namespace CQC.Game.Levels.Editor
             m_Spawners.Add(Heading("Player starts"));
             m_Spawners.Add(Label($"Where each player's ship begins the match. One per player: {starts.Count} of {needed}.", "le-note"));
             var chips = Row();
-            for (int id = 1; id <= Mathf.Max(needed, 1); id++)
+            // Always offer P1-P8: the map's MaxPlayers is only the minimum to place, not a cap.
+            int chipCount = Mathf.Max(8, needed, starts.Count == 0 ? 0 : starts.Max(s => s.StartingId));
+            for (int id = 1; id <= chipCount; id++)
             {
                 StartingSpawner spawner = starts.Find(s => s.StartingId == id);
                 var chip = new Button(() =>
@@ -1063,6 +1065,7 @@ namespace CQC.Game.Levels.Editor
         private void BuildLevel(LevelValidationReport report)
         {
             m_Level.Clear();
+            BuildBackground();
             m_Level.Add(Heading("Checks"));
             var maintenance = Row();
             maintenance.Add(new Button(() => LevelEditorApi.BakeAllStale()) { text = "Bake Stale", tooltip = "Re-bake every prop prefab whose art or settings changed." });
@@ -1072,6 +1075,42 @@ namespace CQC.Game.Levels.Editor
                 m_Level.Add(Label("No problems found.", "le-empty"));
             foreach (LevelIssue issue in report.Issues.OrderByDescending(i => i.Severity))
                 m_Level.Add(IssueRow(issue));
+        }
+
+        // Sky theme for this level: pick an existing one, make a new one (copy of the current), edit it inline.
+        private void BuildBackground()
+        {
+            m_Level.Add(Heading("Background"));
+            var current = LevelEditorApi.GetBackgroundTheme();
+            var picker = new ObjectField("Theme") {
+                objectType = typeof(CQC.Game.Background.SpaceBackgroundTheme),
+                allowSceneObjects = false,
+                value = current,
+            };
+            picker.RegisterValueChangedCallback(change =>
+            {
+                LevelEditorApi.SetBackgroundTheme(change.newValue as CQC.Game.Background.SpaceBackgroundTheme);
+                QueueRefresh();
+            });
+            m_Level.Add(picker);
+
+            var row = Row();
+            var nameField = new TextField { value = "NewTheme" };
+            nameField.AddToClassList("le-grow");
+            row.Add(nameField);
+            row.Add(new Button(() =>
+            {
+                var created = LevelEditorApi.CreateBackgroundTheme(nameField.value, LevelEditorApi.GetBackgroundTheme());
+                LevelEditorApi.SetBackgroundTheme(created);
+                EditorGUIUtility.PingObject(created);
+                QueueRefresh();
+            }) { text = "New Theme", tooltip = "Creates a theme asset (a copy of the current one) and assigns it to this level." });
+            m_Level.Add(row);
+
+            if (current == null)
+                return;
+            var inspector = new InspectorElement(current);
+            m_Level.Add(inspector);
         }
 
         private static VisualElement IssueRow(LevelIssue issue)

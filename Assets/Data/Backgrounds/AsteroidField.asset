@@ -1,0 +1,99 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a68ccfe61210b04da225ce701505871, type: 3}
+  m_Name: AsteroidField
+  m_EditorClassIdentifier: CQC.Game.Background::CQC.Game.Background.SpaceBackgroundTheme
+  pixelSize: 0.08
+  seed: 27
+  featureScale: 2.5
+  dimming: 0.1
+  space:
+    deep: 18
+    haze: 17
+    hazeAmount: 0.4
+  nebula:
+    ramp0: 17
+    ramp1: 16
+    ramp2: 28
+    ramp3: 26
+    accent0: 4
+    accent1: 3
+    scale: 0.014
+    coverage: 0.42
+    warp: 3.2
+    rimLight: 2.5
+    dither: 0.8
+    accentAmount: 0.4
+    driftSpeed: 0.002
+    driftFps: 4
+    parallax: 0.08
+  band:
+    enabled: 1
+    glow: 17
+    core: 16
+    dust: 18
+    angle: -18
+    offset: 10
+    width: 90
+    dustAmount: 0.8
+    starDensity: 0.25
+    parallax: 0.03
+  galaxy:
+    enabled: 0
+    arms: 28
+    inner: 26
+    core: 1
+    position: {x: 150, y: 60}
+    radius: 22
+    tilt: 0.4
+    angle: 20
+    armWind: 2.6
+  midLayer:
+    far:
+      color: 28
+      litEdge: 26
+      amount: 0.35
+      scale: 0.009
+      parallax: 0.38
+    mid:
+      color: 4
+      litEdge: 3
+      amount: 0.38
+      scale: 0.007
+      parallax: 0.52
+    near:
+      color: 18
+      litEdge: 16
+      amount: 0.3
+      scale: 0.005
+      parallax: 0.7
+    asteroidsEnabled: 1
+    asteroidShadow: 18
+    asteroidBase: 28
+    asteroidLit: 26
+    asteroidDensity: 0.28
+    asteroidRadius: {x: 2, y: 8}
+    asteroidSpinFps: 1
+    asteroidParallax: 0.6
+  stars:
+    far: 28
+    mid: 25
+    tintA: 1
+    tintB: 24
+    hero: 34
+    farDensity: 0.15
+    midDensity: 0.25
+    heroDensity: 0.15
+    twinkleFps: 1.5
+    twinkleAmount: 0.1
+    heroBloom: 1.3
+    parallax: {x: 0.12, y: 0.2, z: 0.32}
