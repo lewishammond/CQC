@@ -10,7 +10,8 @@ namespace CQC.Game.AI.Ship.Editor
 {
     /// <summary>
     /// Scene view gizmos for a selected <see cref="ShipPerception"/>: each sensor's reach (cone, ring), and in Play Mode
-    /// every contact — visible ones joined to the ship, remembered ones at their last-seen spot with how stale they are.
+    /// every contact — visible ones joined to the ship, remembered ones at their last-seen spot with how stale they are — and
+    /// every bearing (off-screen arrow) as a line along its misjudged direction, longer when it feels nearer.
     /// </summary>
     [NoAutoStaticsCleanup] // Editor-only, immutable colours.
     internal static class ShipPerceptionGizmos
@@ -22,6 +23,11 @@ namespace CQC.Game.AI.Ship.Editor
         private static readonly Color s_VisibleColour = new(0.2f, 1f, 0.3f, 1f);
         private static readonly Color s_RememberedColour = new(1f, 0.65f, 0.1f, 1f);
         private static readonly Color s_TruthColour = new(1f, 1f, 1f, 0.45f);
+        private static readonly Color s_BearingColour = new(1f, 0.3f, 0.8f, 1f);
+        private static readonly Color s_TeamBearingColour = new(0.4f, 0.6f, 1f, 0.6f);
+
+        private const float k_BearingFarLength = 3f;
+        private const float k_BearingNearLength = 9f;
 
         [DrawGizmo(GizmoType.Selected | GizmoType.Active)]
         private static void Draw(ShipPerception component, GizmoType type)
@@ -43,7 +49,28 @@ namespace CQC.Game.AI.Ship.Editor
             }
 
             if (Application.isPlaying)
+            {
                 DrawContacts(component, self.Position);
+                DrawBearings(component, self.Position);
+            }
+        }
+
+        private static void DrawBearings(ShipPerception component, Vector2 self)
+        {
+            IReadOnlyList<ShipBearing> bearings = component.Bearings;
+            for (int i = 0; i < bearings.Count; i++)
+            {
+                ShipBearing bearing = bearings[i];
+                float length = Mathf.Lerp(k_BearingFarLength, k_BearingNearLength, bearing.Strength);
+                Vector2 tip = self + bearing.Direction * length;
+                Vector2 back = -bearing.Direction * 1.2f;
+                Vector2 side = new Vector2(-bearing.Direction.y, bearing.Direction.x) * 0.7f;
+
+                Gizmos.color = bearing.IsTeammate ? s_TeamBearingColour : s_BearingColour;
+                Gizmos.DrawLine(self, tip);
+                Gizmos.DrawLine(tip, tip + back + side);
+                Gizmos.DrawLine(tip, tip + back - side);
+            }
         }
 
         private static void DrawContacts(ShipPerception component, Vector2 self)

@@ -31,6 +31,9 @@ namespace CQC.Game.AI.Bots
         [SerializeField, Tooltip("Seconds a bot keeps carrying a lost ship along its last velocity (where it was heading).")]
         private ByDifficulty<float> guessAheadSeconds = new(1.5f);
 
+        [SerializeField, Tooltip("Rough directions to ships a bot can't see, like a player's off-screen arrows; bots head along them to find the fight.")]
+        private ShipBearingSettings bearings = new();
+
         [SerializeField, Tooltip("Difficulty per Bot Setup level: 0 Easy, 1 Normal, 2 Hard. Missing entries use the last one.")]
         private UtilityDifficulty[] difficulties = System.Array.Empty<UtilityDifficulty>();
 
@@ -46,6 +49,7 @@ namespace CQC.Game.AI.Bots
             ShipPerception perception = GetOrAdd<ShipPerception>(ship);
             perception.SetSensors(sensors);
             perception.SetMemory(memorySeconds, guessAheadSeconds);
+            perception.SetBearings(bearings);
             GetOrAdd<ShipThreatMemory>(ship);
             GetOrAdd<MatchUrgencySource>(ship);
             AIShipPilot pilot = GetOrAdd<AIShipPilot>(ship);

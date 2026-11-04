@@ -76,6 +76,10 @@ Brain decisions → Perception filters → Behaviours (Move → Facing → Trigg
    - `ByDifficulty<T>` (`AI/Utility`) = Default + per-difficulty overrides for asset/component tuning.
    - `TransformTrackable` (`CQC.Game.Ship`) makes non-ship test objects trackable; ships use `ShipMovement`.
    - Test rig: "AI Perception Test Cube" in `TestLevel` with `Graphs/ShipCore.utilityai` and `Assets/Data/AI/Sensors/`.
+   - **Bearings** (off-screen arrows): `ShipPerception.Bearings` (`ShipBearing`: misjudged unit Direction + coarse
+     Strength, no position) for every unseen ship, only while no enemy is visible; tuning `ShipBearingSettings`
+     (`ShipBearings` = pure maths). Separate from contacts: never a target. Used by `Has Bearing` / `Bearing Strength`
+     nodes and the `FollowBearing` Move (beats Wander, so bots head for the fight instead of roaming).
    - `ShipThreatMemory` (same GameObject as `UtilityAgent`): fading recent damage per attacker (from
      `ShipDamage.Instigator`) + cached `IShipArmament`/`ShipHealth` of other ships (`ShipThreatMemory.Find<T>` falls back
      to GetComponent), plus the cached `OwnBody`.

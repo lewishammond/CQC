@@ -33,7 +33,12 @@ namespace CQC.Game.AI.Ship
         [FormerlySerializedAs("sensors")]
         [SerializeField] private ShipSensor[] m_Sensors = System.Array.Empty<ShipSensor>();
 
+        [Header("Bearings (off-screen arrows)")]
+        [Tooltip("While no enemy is in sight, a rough direction to every other ship, like a player's off-screen arrows.")]
+        [SerializeField] private ShipBearingSettings m_Bearings = new();
+
         private readonly List<ShipContact> m_Contacts = new();
+        private readonly List<ShipBearing> m_BearingList = new();
         private readonly CountdownTimer m_RefreshTimer = new();
 
         private ITrackable m_Self;
@@ -42,6 +47,12 @@ namespace CQC.Game.AI.Ship
 
         /// <summary>Every known contact. Index it with a for loop; foreach through the interface allocates.</summary>
         public IReadOnlyList<ShipContact> Contacts => m_Contacts;
+
+        /// <summary>
+        /// Rough directions to the ships this AI can't see, only while no enemy is visible (like a player's off-screen
+        /// arrows). Index it with a for loop; foreach through the interface allocates.
+        /// </summary>
+        public IReadOnlyList<ShipBearing> Bearings => m_BearingList;
 
         /// <summary>The sensors this AI notices ships with (for debug drawing).</summary>
         public IReadOnlyList<ShipSensor> Sensors => m_Sensors;
@@ -54,6 +65,25 @@ namespace CQC.Game.AI.Ship
         {
             m_MemoryDuration = memoryDuration;
             m_GuessAheadSeconds = guessAheadSeconds;
+        }
+
+        /// <summary>Replaces how vague bearings are, or turns them off (bot installer).</summary>
+        public void SetBearings(ShipBearingSettings settings) => m_Bearings = settings ?? new ShipBearingSettings();
+
+        /// <summary>The strongest (nearest-feeling) bearing, hostile only unless <paramref name="includeTeammates"/>.</summary>
+        public bool TryGetStrongestBearing(bool includeTeammates, out ShipBearing bearing)
+        {
+            int best = -1;
+            for (int i = 0; i < m_BearingList.Count; i++)
+            {
+                if (!includeTeammates && m_BearingList[i].IsTeammate)
+                    continue;
+                if (best < 0 || m_BearingList[i].Strength > m_BearingList[best].Strength)
+                    best = i;
+            }
+
+            bearing = best >= 0 ? m_BearingList[best] : default;
+            return best >= 0;
         }
 
         /// <summary>The contact for <paramref name="source"/>, if this AI knows about it.</summary>
@@ -71,7 +101,11 @@ namespace CQC.Game.AI.Ship
             m_RefreshTimer.Start(RefreshInterval());
         }
 
-        private void OnDisable() => m_Contacts.Clear();
+        private void OnDisable()
+        {
+            m_Contacts.Clear();
+            m_BearingList.Clear();
+        }
 
         private void Update()
         {
@@ -146,6 +180,58 @@ namespace CQC.Game.AI.Ship
             }
 
             Forget(time);
+            RefreshBearings(in self, difficulty, time);
+        }
+
+        /// <summary>
+        /// Rebuilds the bearings: none while any enemy is visible (the arrows only help find the fight), otherwise one for
+        /// every other ship that isn't visible, misjudged by a slowly drifting error that shrinks as the ship gets nearer.
+        /// </summary>
+        private void RefreshBearings(in ShipSnapshot self, UtilityDifficulty difficulty, float time)
+        {
+            m_BearingList.Clear();
+            ShipBearingSettings settings = m_Bearings;
+            if (settings == null || !settings.Enabled || SeesEnemy())
+                return;
+
+            float maxError = settings.ErrorDegrees.Get(difficulty);
+            float drift = settings.DriftSeconds.Get(difficulty);
+            TeamId ownTeam = ShipTeam.Of(gameObject);
+            int observer = GetEntityId().GetHashCode();
+
+            IReadOnlyList<ShipMovement> ships = ShipRegistry.All;
+            for (int i = 0; i < ships.Count; i++)
+            {
+                ShipMovement ship = ships[i];
+                if (ship == null || ReferenceEquals(ship, m_Self) || !ship.isActiveAndEnabled || !ship.IsTrackable)
+                    continue;
+                if (TryGet(ship, out ShipContact contact) && contact.IsVisible)
+                    continue;
+
+                Vector2 offset = ship.Position - self.Position;
+                float distance = offset.magnitude;
+                if (distance <= Mathf.Epsilon)
+                    continue;
+
+                float strength = ShipBearings.Strength(distance, settings.NearDistance, settings.FarDistance, settings.StrengthSteps);
+                float seed = ShipBearings.Seed(observer, ship.GetEntityId().GetHashCode());
+                float error = ShipBearings.ErrorDegrees(seed, time, maxError, drift, strength, settings.NearErrorScale);
+                Vector2 direction = ShipBearings.Misjudge(offset / distance, error);
+
+                TeamId team = ShipTeam.Of(ship.gameObject);
+                m_BearingList.Add(new ShipBearing(ship, ship, direction, strength, team, TeamIds.AreTeammates(ownTeam, team)));
+            }
+        }
+
+        private bool SeesEnemy()
+        {
+            for (int i = 0; i < m_Contacts.Count; i++)
+            {
+                if (m_Contacts[i].IsVisible && !m_Contacts[i].IsTeammate)
+                    return true;
+            }
+
+            return false;
         }
 
         /// <summary>Drops contacts whose ship is gone, or that haven't been seen for longer than the memory lasts.</summary>

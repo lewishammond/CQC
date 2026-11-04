@@ -32,8 +32,16 @@ namespace CQC.Game.AI.Utility.Difficulty
         /// <summary>The value for <paramref name="difficulty"/>, or <see cref="Default"/> when it isn't overridden.</summary>
         public T Get(UtilityDifficulty difficulty)
         {
-            // TODO (you): look for difficulty in m_Overrides (may be null or empty) and return its Value.
             // Plain for loop, no LINQ: sensors call this on every check.
+            if (difficulty != null && m_Overrides != null)
+            {
+                for (int i = 0; i < m_Overrides.Length; i++)
+                {
+                    if (m_Overrides[i].Difficulty == difficulty)
+                        return m_Overrides[i].Value;
+                }
+            }
+
             return m_Default;
         }
     }

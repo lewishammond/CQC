@@ -9,6 +9,13 @@ using Unity.GraphToolkit.Editor;
 
 namespace CQC.Game.AI.Utility.Editor.Generated
 {
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Perception", UtilityAIGraphStyles.ValueIcon, "Bearing Strength")]
+    public sealed class Value_CQC_Game_AI_Ship_Implementations_BearingStrength : ValueNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Implementations.BearingStrength, CQC.Game.AI.Ship.Implementations";
+        public override string RuntimeTooltip => "How near the nearest-feeling unseen enemy feels (1 = near, 0 = far or none). Coarse, like an off-screen arrow's size.";
+    }
+
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Threat", UtilityAIGraphStyles.PerTargetIcon, "Damage From Target")]
     public sealed class Value_CQC_Game_AI_Ship_Implementations_DamageFromTarget : ValueNode
     {
@@ -217,6 +224,13 @@ namespace CQC.Game.AI.Utility.Editor.Generated
     {
         public override string RuntimeTypeName => "CQC.Game.AI.Ship.Modes.TeammatesCloserToTarget, CQC.Game.AI.Ship.Modes";
         public override string RuntimeTooltip => "How many teammates are nearer the target than us. 0 = it's our job.";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Preconditions/Ship/Perception", UtilityAIGraphStyles.PreconditionIcon, "Has Bearing")]
+    public sealed class Precondition_CQC_Game_AI_Ship_Implementations_HasBearing : PreconditionNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Implementations.HasBearing, CQC.Game.AI.Ship.Implementations";
+        public override string RuntimeTooltip => "This AI has a rough direction to a (hostile, unless Include Teammates) ship it can't see.";
     }
 
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Preconditions/Ship/Perception", UtilityAIGraphStyles.PreconditionIcon, "Has Contact")]
