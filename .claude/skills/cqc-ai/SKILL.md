@@ -119,6 +119,11 @@ Brain decisions → Perception filters → Behaviours (Move → Facing → Trigg
 - Navigation: `AI/Ship/Navigation` (`NavWorld` jobs: clearance grid, A*, batched hull probes; `ShipNavigator` in
   `ShipPilot` after the Move channel; settings on `ShipPilotProfile.Navigation`). `MoveIntent.SpeedLimit`,
   `BrakeDistance`, `Direct`. Physics-reading jobs only between `ScheduleReads` and `BeforeSimulate`.
+  Grid cells are Free/Hard/Soft (`NavCell`); small fixed rocks (`NavObstacles.IsSmall`, `smallObstacleRadius`) are Soft:
+  paths may cross them (`softCost`, flagged in `NavPathRequest.SoftLegs`) at `ShipNavigator.ToleratedImpactSpeed`
+  (from `ShipHealth.ImpactSpeedForDamage` × health-scaled `acceptableHitShare`). Full A\* (real expansions only), goal
+  snapping, bare-hull fallback, stuck recovery. Wall Distance defaults to Along Travel (velocity cast, ignores small
+  rocks) so Avoid Walls doesn't keep bots out of asteroid fields. Planner tests: `NavPlanningTests` via `NavPlanning.Plan`.
 - Statics with `[AutoStaticsCleanup]` must be `partial` (the generator adds a partial).
 
 ## Where code goes

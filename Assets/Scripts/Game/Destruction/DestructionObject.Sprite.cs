@@ -34,7 +34,8 @@ namespace CQC.Game.Destruction
             var texture = new Texture2D(
                 oldSprite.texture.width,
                 oldSprite.texture.height,
-                oldSprite.texture.graphicsFormat,
+                // The pixels are Color32, so the copy is always RGBA32 whatever the source imported as.
+                oldSprite.texture.isDataSRGB ? GraphicsFormat.R8G8B8A8_SRGB : GraphicsFormat.R8G8B8A8_UNorm,
                 TextureCreationFlags.DontUploadUponCreate)
             {
                 name = $"{oldSprite.texture.name} (Destructible)",

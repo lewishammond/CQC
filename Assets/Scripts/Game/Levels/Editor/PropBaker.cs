@@ -373,6 +373,14 @@ namespace CQC.Game.Levels.Editor
             settings.spriteMeshType = SpriteMeshType.FullRect;
             settings.spriteGenerateFallbackPhysicsOutline = true;
             importer.SetTextureSettings(settings);
+
+            // Always RGBA32: fully opaque art would otherwise import as RGB24, which pixel destruction can't read or
+            // recreate at runtime (it works in Color32).
+            importer.alphaSource = TextureImporterAlphaSource.FromInput;
+            // Set on the Default platform so every platform without its own override inherits it.
+            TextureImporterPlatformSettings platform = importer.GetDefaultPlatformTextureSettings();
+            platform.format = TextureImporterFormat.RGBA32;
+            importer.SetPlatformTextureSettings(platform);
         }
 
         /// <summary>The shared lit material for props, created on first use.</summary>

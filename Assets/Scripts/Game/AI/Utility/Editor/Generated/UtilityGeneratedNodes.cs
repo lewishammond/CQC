@@ -153,7 +153,7 @@ namespace CQC.Game.AI.Utility.Editor.Generated
     public sealed class Value_CQC_Game_AI_Ship_Implementations_WallDistance : ValueNode
     {
         public override string RuntimeTypeName => "CQC.Game.AI.Ship.Implementations.WallDistance, CQC.Game.AI.Ship.Implementations";
-        public override string RuntimeTooltip => "Distance from us to the nearest wall.";
+        public override string RuntimeTooltip => "Distance from us to the wall we would hit.";
     }
 
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Modes/CTF", UtilityAIGraphStyles.ValueIcon, "Distance To Own Base")]

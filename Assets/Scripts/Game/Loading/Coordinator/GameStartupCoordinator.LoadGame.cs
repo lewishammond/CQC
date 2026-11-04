@@ -16,6 +16,9 @@ namespace CQC.Game.Loading
         private CQC.Game.UI.MatchIntro.MatchIntroJuice matchIntroJuice;
         [SerializeField, Tooltip("Match-wide HUD every mode shares: the results screen played when the match ends.")]
         private GameObject matchResultsPrefab;
+        [SerializeField, Tooltip("Per-player HUD every mode shares: the death screen and respawn countdown. Don't also " +
+                                 "list it in a mode's player HUD prefabs.")]
+        private GameObject deathScreenPrefab;
 
         private async Awaitable LoadGameAsync(GameLoadingParams loadingParams)
         {
@@ -126,6 +129,7 @@ namespace CQC.Game.Loading
 
             // Per-player HUDs sit under the HUD roots, so the intro hides them until GO like the rest of the HUD.
             CQC.Game.UI.GameModeHud.GameModeHudSpawner.Spawn(runner, hudRootsByPlayer, levelScene);
+            CQC.Game.UI.GameModeHud.GameModeHudSpawner.SpawnPlayerHud(deathScreenPrefab, runner, hudRootsByPlayer);
             CQC.Game.UI.GameModeHud.GameModeHudSpawner.SpawnMatchHud(matchResultsPrefab, runner, levelScene);
         }
 

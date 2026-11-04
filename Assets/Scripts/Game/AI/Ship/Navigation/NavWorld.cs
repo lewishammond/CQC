@@ -39,15 +39,17 @@ namespace CQC.Game.AI.Ship.Navigation
             public int Height;
             public NativeArray<byte> Solid;
             public NativeArray<float> Clearance;
+            public NativeArray<float> HardClearance;
             public JobHandle Readers;
 
-            public NavGridView View => new(Origin, CellSize, Width, Height, Clearance);
+            public NavGridView View => new(Origin, CellSize, Width, Height, Clearance, HardClearance);
 
             public void Dispose()
             {
                 Readers.Complete();
                 if (Solid.IsCreated) Solid.Dispose();
                 if (Clearance.IsCreated) Clearance.Dispose();
+                if (HardClearance.IsCreated) HardClearance.Dispose();
             }
         }
 
@@ -55,6 +57,7 @@ namespace CQC.Game.AI.Ship.Navigation
         {
             public NavPathRequest Request;
             public NativeList<float2> Result;
+            public NativeList<byte> SoftLegs;
             public JobHandle Handle;
             public int Frame;
         }
@@ -83,6 +86,8 @@ namespace CQC.Game.AI.Ship.Navigation
         private static readonly List<NavProbeSet> s_Casting = new();
         [NoAutoStaticsCleanup] private static NativeArray<NavProbe> s_Probes;
         [NoAutoStaticsCleanup] private static NativeArray<float> s_Free;
+        [NoAutoStaticsCleanup] private static NativeArray<float> s_HardFree;
+        private static float s_SoftRadius;
         [NoAutoStaticsCleanup] private static JobHandle s_ProbeHandle;
         private static bool s_ProbesRunning;
         private static int s_Step;
@@ -96,8 +101,30 @@ namespace CQC.Game.AI.Ship.Navigation
         /// <summary>Game time the current grid was finished (for debug).</summary>
         public static float GridTime { get; private set; }
 
+        /// <summary>
+        /// Obstacles that fit within this radius (metres) are mapped as small rocks a ship may brush past. Set by the
+        /// pilots from their navigation settings; changing it rebuilds the grid.
+        /// </summary>
+        public static float SoftRadius
+        {
+            get => s_SoftRadius;
+            set
+            {
+                if (Mathf.Approximately(value, s_SoftRadius))
+                    return;
+                s_SoftRadius = value;
+                if (s_Current != null)
+                    s_RebuildWanted = true;
+            }
+        }
+
         /// <summary>Queues a path plan; replaces any earlier pending ask for the same request.</summary>
         public static void RequestPath(NavPathRequest request, Vector2 from, Vector2 to, float requiredClearance, float graceDistance)
+            => RequestPath(request, from, to, requiredClearance, graceDistance, NavPlanOptions.Default);
+
+        /// <summary>Queues a path plan with full options; replaces any earlier pending ask for the same request.</summary>
+        public static void RequestPath(NavPathRequest request, Vector2 from, Vector2 to, float requiredClearance, float graceDistance,
+            NavPlanOptions options)
         {
             if (request == null)
                 return;
@@ -105,6 +132,7 @@ namespace CQC.Game.AI.Ship.Navigation
             request.RequestedGoal = to;
             request.Required = requiredClearance;
             request.Grace = graceDistance;
+            request.Options = options;
             if (!request.IsPending)
             {
                 request.IsPending = true;
@@ -148,11 +176,15 @@ namespace CQC.Game.AI.Ship.Navigation
                 RunningPath pooled = s_PathPool.Pop();
                 if (pooled.Result.IsCreated)
                     pooled.Result.Dispose();
+                if (pooled.SoftLegs.IsCreated)
+                    pooled.SoftLegs.Dispose();
             }
             if (s_Probes.IsCreated) s_Probes.Dispose();
             if (s_Free.IsCreated) s_Free.Dispose();
+            if (s_HardFree.IsCreated) s_HardFree.Dispose();
             s_Probes = default;
             s_Free = default;
+            s_HardFree = default;
             s_ProbesRunning = false;
             s_OccupancyRunning = false;
             s_ClearanceRunning = false;
@@ -189,6 +221,7 @@ namespace CQC.Game.AI.Ship.Navigation
                     Height = s_Building.Height,
                     Solid = s_Building.Solid,
                     Clearance = s_Building.Clearance,
+                    HardClearance = s_Building.HardClearance,
                 }.Schedule();
                 s_ClearanceRunning = true;
                 s_ClearanceFrame = Time.frameCount;
@@ -202,7 +235,10 @@ namespace CQC.Game.AI.Ship.Navigation
                 {
                     NavProbeSet set = s_Casting[s];
                     for (int i = 0; i < set.Directions.Length; i++)
+                    {
                         set.Free[i] = s_Free[set.Offset + i];
+                        set.HardFree[i] = s_HardFree[set.Offset + i];
+                    }
                     set.HasResults = true;
                 }
                 s_Casting.Clear();
@@ -228,18 +264,27 @@ namespace CQC.Game.AI.Ship.Navigation
                 RunningPath running = s_PathPool.Count > 0 ? s_PathPool.Pop() : new RunningPath();
                 if (!running.Result.IsCreated)
                     running.Result = new NativeList<float2>(32, Allocator.Persistent);
+                if (!running.SoftLegs.IsCreated)
+                    running.SoftLegs = new NativeList<byte>(32, Allocator.Persistent);
                 running.Request = request;
                 running.Frame = Time.frameCount;
+                NavPlanOptions options = request.Options;
                 running.Handle = new NavPathJob
                 {
                     Grid = s_Current.View,
                     Start = request.Start,
                     Goal = request.RequestedGoal,
                     Required = request.Required,
-                    TightCost = 0.75f,
+                    MinRequired = options.MinRequired,
+                    TightCost = options.TightCost,
+                    AllowSoft = options.AllowSoft,
+                    SoftCost = options.SoftCost,
                     GraceDistance = request.Grace,
-                    MaxExpansions = 20000,
+                    SnapRadius = options.SnapRadius,
+                    // A full search: a capped one gives up on the face of a long wall and parks the ship there.
+                    MaxExpansions = s_Current.Width * s_Current.Height,
                     Waypoints = running.Result,
+                    SoftLegs = running.SoftLegs,
                 }.Schedule();
                 s_Current.Readers = JobHandle.CombineDependencies(s_Current.Readers, running.Handle);
                 s_RunningPaths.Add(running);
@@ -259,8 +304,12 @@ namespace CQC.Game.AI.Ship.Navigation
                 running.Handle.Complete();
                 NavPathRequest request = running.Request;
                 request.Waypoints.Clear();
+                request.SoftLegs.Clear();
                 for (int w = 0; w < running.Result.Length; w++)
+                {
                     request.Waypoints.Add(running.Result[w]);
+                    request.SoftLegs.Add(w < running.SoftLegs.Length && running.SoftLegs[w] != 0);
+                }
                 request.Goal = request.RequestedGoal;
                 request.CompletedTime = Time.time;
                 request.Version++;
@@ -326,6 +375,7 @@ namespace CQC.Game.AI.Ship.Navigation
                 Height = size,
                 Solid = new NativeArray<byte>(size * size, Allocator.Persistent),
                 Clearance = new NativeArray<float>(size * size, Allocator.Persistent),
+                HardClearance = new NativeArray<float>(size * size, Allocator.Persistent),
             };
 
             s_OccupancyHandle = new NavOccupancyJob
@@ -337,6 +387,7 @@ namespace CQC.Game.AI.Ship.Navigation
                 Width = size,
                 ArenaCentre = centre,
                 ArenaRadius = radius,
+                SoftRadius = s_SoftRadius,
                 Solid = s_Building.Solid,
             }.Schedule(size * size, 64);
             s_OccupancyRunning = true;
@@ -372,9 +423,11 @@ namespace CQC.Game.AI.Ship.Navigation
             {
                 if (s_Probes.IsCreated) s_Probes.Dispose();
                 if (s_Free.IsCreated) s_Free.Dispose();
+                if (s_HardFree.IsCreated) s_HardFree.Dispose();
                 int capacity = Mathf.NextPowerOfTwo(total);
                 s_Probes = new NativeArray<NavProbe>(capacity, Allocator.Persistent);
                 s_Free = new NativeArray<float>(capacity, Allocator.Persistent);
+                s_HardFree = new NativeArray<float>(capacity, Allocator.Persistent);
             }
 
             int offset = 0;
@@ -391,6 +444,7 @@ namespace CQC.Game.AI.Ship.Navigation
                         Origin = set.Origin,
                         Translation = direction,
                         Radius = set.Radius,
+                        SoftRadius = set.SoftRadius,
                         IgnoreA = set.IgnoreA,
                         IgnoreB = set.IgnoreB,
                     };
@@ -406,6 +460,7 @@ namespace CQC.Game.AI.Ship.Navigation
                 Filter = PhysicsQuery.QueryFilter.defaultFilter,
                 Probes = s_Probes.GetSubArray(0, total),
                 Free = s_Free.GetSubArray(0, total),
+                HardFree = s_HardFree.GetSubArray(0, total),
             }.Schedule(total, 8);
             s_ProbesRunning = true;
         }

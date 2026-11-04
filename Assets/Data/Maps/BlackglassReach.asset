@@ -22,7 +22,7 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  preview: {fileID: 0}
+  preview: {fileID: 21300000, guid: f4dcb2511fa9b6a499de61e9022639f6, type: 3}
   descriptionText:
     m_TableReference:
       m_TableCollectionName: GUID:8c7a98c843dd0414a8dbef08eca9893c
@@ -35,9 +35,9 @@ MonoBehaviour:
   variants:
   - {fileID: 11400000, guid: 8c4816ad322d8d3449efd5319ee55c0c, type: 2}
   inRelease: 4
-  themeColor: {r: 0.21176471, g: 0.47058824, b: 0.70980394, a: 1}
+  themeColor: {r: 0.70980394, g: 0.28568047, b: 0.2117647, a: 1}
   previewVideo: {fileID: 0}
-  size: 1
+  size: 2
   minPlayers: 2
   maxPlayers: 4
   tagsText:

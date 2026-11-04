@@ -147,6 +147,22 @@ namespace CQC.Game.Ship
             TakeDamage(ShipDamageModel.WeaponDamage(profile, rawDamage, source), source, critical: false, point, direction, instigator);
         }
 
+        /// <summary>
+        /// The wall-impact speed that would cost this ship <paramref name="damage"/> health (after resistance), never
+        /// reaching a one-hit kill. Infinity when walls deal no damage. For pilots deciding how hard they may brush past
+        /// a rock.
+        /// </summary>
+        public float ImpactSpeedForDamage(float damage)
+        {
+            if (profile == null)
+                return float.PositiveInfinity;
+            float raw = Mathf.Max(0f, damage) / Mathf.Max(0.01f, 1f - profile.damageResistance);
+            float speed = ShipDamageModel.SpeedForDamage(profile, raw);
+            if (profile.criticalWallDamage > 0f)
+                speed = Mathf.Min(speed, ShipDamageModel.SpeedForDamage(profile, profile.criticalWallDamage) * 0.95f);
+            return speed;
+        }
+
         /// <summary>Health plus shield charge a weapon hit of <paramref name="rawDamage"/> would cost right now: 0 while dead or
         /// invulnerable.</summary>
         public float PreviewDamage(float rawDamage, ImpactSource source)

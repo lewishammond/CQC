@@ -22,6 +22,8 @@ namespace CQC.Game.Props
         Other = 7,
         /// <summary>Scripted props ships use by touching them, e.g. a shield recharge pad.</summary>
         Pickup = 8,
+        /// <summary>Whole stations assembled from Station pieces. Hidden from the palette's "All" tab.</summary>
+        StationLayout = 9,
     }
 
     /// <summary>How a prop takes part in physics.</summary>

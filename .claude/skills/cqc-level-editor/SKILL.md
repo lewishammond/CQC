@@ -65,6 +65,14 @@ mirrored at runtime in `Awake`) and `keyColour`.
   `OnTouchStart/OnTouching/OnTouchEnd(Transform other)` within `TouchRadius` (0 = prop half-width), `OnHit(ImpactInfo)`,
   `OnCut()`; `TryUse()` gives a cooldown. Category `Pickup` starts with no body (fly-through) and a ring placeholder.
 
+### Stations
+- **Station** = single pieces (hub, core, truss, strut, habitat, habitat ring, solar panel, docking pad, cargo pod,
+  dish, tank; placeholders today) in `Assets/Prefabs/Props/Station/`.
+- **StationLayout** = whole stations in `Assets/Prefabs/Props/StationLayout/`: root is a piece instance (category
+  overridden to StationLayout) with nested piece instances as children (trusses sort 0, modules 1, root 2). Hidden
+  from the palette's "All" tab (`PropCategoryDefaults.HiddenFromAll`); both categories place upright and unflipped
+  (`IsStation`). Make new ones as normal prefabs; replacing a piece's art updates every layout.
+
 ### Adding art and placeholders (zero manual steps)
 - `CreatePlaceholderProp(name, category, spec?)` (window: **+ New Placeholder**) draws pixel art into
   `Assets/Art/Props/_Placeholders/<name>.png` and makes a prop prefab with the category's components.

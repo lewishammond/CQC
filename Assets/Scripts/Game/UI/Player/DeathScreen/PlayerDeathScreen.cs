@@ -10,7 +10,7 @@ using UnityEngine.UI;
 namespace CQC.Game.UI.Player
 {
     /// <summary>
-    /// The death screen in each player's split-screen HUD. Lives on DeathScreenPlayerHud.prefab, which the mode spawns
+    /// The death screen in each player's split-screen HUD. Lives on DeathScreenPlayerHud.prefab, which every mode spawns
     /// per player. <see cref="PlayerDeathScreenBase"/> works out when to call these; build the visuals here.
     /// PlayerColour is this player's colour; Viewer is the player. Try it in Assets/Scenes/Devs/DeathScreenDebug.unity.
     /// </summary>

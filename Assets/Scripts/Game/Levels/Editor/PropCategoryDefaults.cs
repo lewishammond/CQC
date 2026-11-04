@@ -21,7 +21,7 @@ namespace CQC.Game.Levels.Editor
             PropCategory.Satellite => PlaceholderColour.Steel,
             PropCategory.Cargo => PlaceholderColour.Cargo,
             PropCategory.Debris => PlaceholderColour.Rust,
-            PropCategory.Station => PlaceholderColour.Ice,
+            PropCategory.Station or PropCategory.StationLayout => PlaceholderColour.Ice,
             PropCategory.Pickup => PlaceholderColour.Signal,
             _ => PlaceholderColour.Moss,
         };
@@ -34,6 +34,7 @@ namespace CQC.Game.Levels.Editor
             {
                 case PropCategory.Gate:
                 case PropCategory.Station:
+                case PropCategory.StationLayout:
                     behaviour.body = PropBody.Static;
                     break;
                 case PropCategory.Satellite:
@@ -49,7 +50,14 @@ namespace CQC.Game.Levels.Editor
         }
 
         /// <summary>How much of a new prop's middle can never be shot away.</summary>
-        public static float IndestructibleCore(PropCategory category) => category == PropCategory.Station ? 0.5f : 0.2f;
+        public static float IndestructibleCore(PropCategory category) => IsStation(category) ? 0.5f : 0.2f;
+
+        /// <summary>Station pieces and whole station layouts: static, authored upright.</summary>
+        public static bool IsStation(PropCategory category) =>
+            category == PropCategory.Station || category == PropCategory.StationLayout;
+
+        /// <summary>Categories the palette's "All" tab leaves out; pick their own tab to see them.</summary>
+        public static bool HiddenFromAll(PropCategory category) => category == PropCategory.StationLayout;
 
         /// <summary>The placeholder drawing for a new prop of <paramref name="category"/>.</summary>
         public static PlaceholderSpec Placeholder(PropCategory category)
@@ -85,6 +93,7 @@ namespace CQC.Game.Levels.Editor
                     spec.sizeInShips = 0.5f;
                     break;
                 case PropCategory.Station:
+                case PropCategory.StationLayout:
                     spec.shape = PlaceholderShape.Ring;
                     spec.sizeInShips = 4f;
                     break;

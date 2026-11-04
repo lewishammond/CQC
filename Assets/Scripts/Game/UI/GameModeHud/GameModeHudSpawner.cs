@@ -59,6 +59,23 @@ namespace CQC.Game.UI.GameModeHud
             SpawnMatchHud(prefab, runner, events, scene);
         }
 
+        /// <summary>
+        /// Spawns one per-player HUD prefab under every player's HUD root, for HUDs every mode shares (such as the death
+        /// screen). Call after <see cref="MatchRunner.Begin"/>.
+        /// </summary>
+        public static void SpawnPlayerHud(GameObject prefab, MatchRunner runner,
+            IReadOnlyDictionary<IPlayer, Transform> playerHudRoots)
+        {
+            if (prefab == null || playerHudRoots == null || runner.Description == null || runner.GameMode?.Scoreboard == null)
+                return;
+            MatchContext.TryGetInstance(out var events);
+            foreach (var (player, root) in playerHudRoots)
+            {
+                if (root != null)
+                    SpawnPlayerHud(prefab, runner, events, player, root);
+            }
+        }
+
         private static void SpawnMatchHud(GameObject prefab, MatchRunner runner, MatchContext events, Scene scene)
         {
             var matchHud = Object.Instantiate(prefab);

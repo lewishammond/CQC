@@ -5,8 +5,9 @@ using UnityEngine;
 namespace CQC.Game.AI.Ship.Editor
 {
     /// <summary>
-    /// Scene view gizmos for a selected AI pilot: where it wants to go and face, its perceived vs real target, and the
-    /// clean vs humanised sticks.
+    /// Scene view gizmos for a selected AI pilot: where it wants to go and face, its perceived vs real target, the
+    /// clean vs humanised sticks, and its navigation path (legs through small rocks in orange, a red ring while stuck,
+    /// and the brushing speed as a label).
     /// </summary>
     internal static class AIShipPilotGizmos
     {
@@ -42,6 +43,7 @@ namespace CQC.Game.AI.Ship.Editor
                 Gizmos.DrawLine(self, self + (Vector3)(facing.normalized * k_StickLength * 1.5f));
             }
 
+            DrawNavigation(pilot.Navigator, self);
             DrawTarget(pilot.GetTarget(ShipChannel.Move));
             DrawTarget(pilot.GetTarget(ShipChannel.Facing));
 
@@ -53,6 +55,37 @@ namespace CQC.Game.AI.Ship.Editor
             Gizmos.DrawLine(self, self + (Vector3)(pilot.Controls.Aim * k_StickLength));
             Gizmos.color = Superficial35Palette.Orange;
             Gizmos.DrawLine(self, self + (Vector3)(pilot.Controls.Move * k_StickLength));
+        }
+
+        private static void DrawNavigation(Navigation.ShipNavigator navigator, Vector3 self)
+        {
+            if (navigator == null)
+                return;
+
+            if (navigator.IsFollowingPath)
+            {
+                var waypoints = navigator.Path.Waypoints;
+                var softLegs = navigator.Path.SoftLegs;
+                Vector3 previous = self;
+                for (int i = navigator.WaypointIndex; i < waypoints.Count; i++)
+                {
+                    bool soft = i < softLegs.Count && softLegs[i];
+                    Gizmos.color = soft ? Superficial35Palette.Orange : Superficial35Palette.Mint;
+                    Vector3 next = waypoints[i];
+                    Gizmos.DrawLine(previous, next);
+                    Gizmos.DrawWireSphere(next, k_MarkerRadius * 0.5f);
+                    previous = next;
+                }
+            }
+
+            if (navigator.IsStuck)
+            {
+                Gizmos.color = Superficial35Palette.Red;
+                Gizmos.DrawWireSphere(self, 1.5f);
+            }
+
+            if (navigator.BrushingAllowed)
+                Handles.Label(self + Vector3.down * 1.2f, $"brush {navigator.ToleratedImpactSpeed:0.0} m/s");
         }
 
         private static void DrawTarget(IPerceivedTarget target)

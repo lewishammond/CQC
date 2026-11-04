@@ -1,4 +1,6 @@
+using CQC.Game.AI.Ship.Navigation;
 using CQC.Game.Physics;
+using Unity.Collections;
 using Unity.U2D.Physics;
 using UnityEngine;
 
@@ -26,6 +28,36 @@ namespace CQC.Game.AI.Ship.Implementations
             bool hit = PhysicsUtils.TryRaycastBetween(PhysicsStepper2D.World, from, from + direction * length,
                 ownBody, default, PhysicsQuery.QueryFilter.defaultFilter, out PhysicsQuery.WorldCastResult result);
             return hit ? result.fraction * length : length;
+        }
+
+        /// <summary>
+        /// How far a hull of <paramref name="radius"/> can travel along <paramref name="direction"/> before hitting
+        /// something, up to <paramref name="length"/>. Small fixed rocks (see <see cref="NavObstacles.IsSmall"/>) within
+        /// <paramref name="ignoreSmallerThan"/> don't count, since navigation brushes past those on purpose.
+        /// </summary>
+        public static float ClearAlongTravel(Vector2 from, Vector2 direction, float radius, float length, float ignoreSmallerThan,
+            PhysicsBody ownBody)
+        {
+            if (length <= 1e-3f || direction.sqrMagnitude < 1e-6f)
+                return length;
+            CircleGeometry hull = CircleGeometry.Create(radius, from);
+            NativeArray<PhysicsQuery.WorldCastResult> hits = PhysicsStepper2D.World.CastGeometry(hull, direction.normalized * length,
+                PhysicsQuery.QueryFilter.defaultFilter, PhysicsQuery.WorldCastMode.AllSorted, Allocator.Temp);
+            float clear = length;
+            for (int i = 0; i < hits.Length; i++)
+            {
+                PhysicsShape shape = hits[i].shape;
+                if (!shape.isValid || shape.isTrigger)
+                    continue;
+                PhysicsBody body = shape.body;
+                if (body == ownBody || NavObstacles.IsSmall(body, ignoreSmallerThan))
+                    continue;
+                clear = hits[i].fraction * length;
+                break;
+            }
+            if (hits.IsCreated)
+                hits.Dispose();
+            return clear;
         }
 
         /// <summary>

@@ -32,8 +32,10 @@ namespace CQC.Game.Match.Debug
         private SceneReference levelScene;
 
         [Header("Match")]
-        [SerializeField, Tooltip("The mode the match plays; its per-player HUD prefabs include the death screen.")]
+        [SerializeField, Tooltip("The mode the match plays.")]
         private GameModeDescription mode;
+        [SerializeField, Tooltip("The death screen every mode shares (DeathScreenPlayerHud.prefab), spawned per player.")]
+        private GameObject deathScreenPrefab;
         [SerializeField] private AbstractGameModeImplementation modeImplementation;
         [SerializeField, Range(1, 4)] private int playerCount = 2;
         [SerializeField] private GameObject shipPrefab;
@@ -135,6 +137,7 @@ namespace CQC.Game.Match.Debug
                 HudRoots = hudRoots,
             });
             GameModeHudSpawner.Spawn(m_Runner, hudRootsByPlayer, level);
+            GameModeHudSpawner.SpawnPlayerHud(deathScreenPrefab, m_Runner, hudRootsByPlayer);
         }
 
         private void SpawnShips(Scene level, MatchContext context, Dictionary<IPlayer, GameObject> shipsByPlayer)

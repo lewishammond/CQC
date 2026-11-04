@@ -135,6 +135,7 @@ ScriptsOnlyBuild:
     - CQC.Game.Ship.ShipStatModifiers
     - CQC.Game.Ship.SpeedLinesOcclusion
     CQC.Game.ShipSpawner.dll:
+    - CQC.Game.ShipSpawner.ShipSpawner
     - CQC.Game.ShipSpawner.StartingSpawner
     CQC.Game.Splitscreen.dll:
     - CQC.Game.Splitscreen.DefaultSplitscreenPlayerUI
@@ -149,9 +150,6 @@ ScriptsOnlyBuild:
     CQC.Game.UI.DamageNumbers.dll:
     - CQC.Game.UI.DamageNumbers.DamageNumberDrawer
     - CQC.Game.UI.DamageNumbers.DamageNumberJuice
-    CQC.Game.UI.Player.DeathScreen.dll:
-    - CQC.Game.UI.Player.DeathScreenVhsWarp
-    - CQC.Game.UI.Player.PlayerDeathScreen
     CQC.Game.UI.Player.Health.dll:
     - CQC.Game.UI.Player.Health.HealthUI
     CQC.Game.UI.Player.Hud.dll:
@@ -308,8 +306,6 @@ ScriptsOnlyBuild:
     - CQC.Game.MatchSpawning.SafestSpawnerSettings
     CQC.Game.Physics:
     - CQC.Game.Physics.ImpactUnityEvent
-    CQC.Game.PostFx:
-    - CQC.Game.PostFx.VhsWarpSettings
     CQC.Game.PowerUps:
     - CQC.Game.PowerUps.StatBuffEffect/Modifier
     CQC.Game.Props.CTF.Presentation:
@@ -458,5 +454,5 @@ ScriptsOnlyBuild:
   scriptHashData: []
   platform: 19
   scenePathNames: []
-  nativeClasses: 000000001200000082000000530000007de237150f010000d500000015000000020000007200000008000000800000001c0000001b00000048000000040000000100000019000000d4000000a7dd287c89fa5f0430000000e0000000de000000df0000008531b47a8531c47a7300000031000000e10000001400000051000000b40000000900000003000000680000009d000000c40000001700000021000000400000003800000054000000f300000011010000f1000000f0000000f5000000100100002b0000000201000059000000i
+  nativeClasses: 000000001200000082000000530000007de237150f010000d50000001c0000001b000000150000000200000072000000080000008000000048000000040000000100000019000000d4000000a7dd287c89fa5f0430000000e0000000de000000df0000008531b47a8531c47a73000000310000001400000051000000b40000000900000003000000680000009d000000c4000000e1000000170000002100000054000000f300000011010000f1000000f0000000f5000000100100002b0000000201000059000000i
   playerPath: 

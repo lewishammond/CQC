@@ -113,8 +113,10 @@ MonoBehaviour:
   - {fileID: 2313891424331695555, guid: 6aed380722e4d7e40b9a3770298b350b, type: 3}
   playerHudPrefabs: []
   botBrainLayer: {fileID: -7448829376150066833, guid: 59c4d4bf2e140714db492b9009c60e4f, type: 3}
-  <InRelease>k__BackingField: 4
-  allowedMaps: []
+  <InRelease>k__BackingField: -1
+  allowedMaps:
+  - map: {fileID: 11400000, guid: c076af4b0e593ab47ba501561418f8c6, type: 2}
+    selectedVariantIndices: 00000000i
   requiredMarkerRoles: 02000000i
   references:
     version: 2

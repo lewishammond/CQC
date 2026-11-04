@@ -334,6 +334,7 @@ namespace CQC.Game.Levels.Editor
             var grid = new VisualElement();
             grid.AddToClassList("le-grid");
             List<LevelProp> props = LevelEditorApi.GetProps(State.categoryFilter, m_Search)
+                .Where(p => State.categoryFilter != null || !PropCategoryDefaults.HiddenFromAll(p.Category))
                 .GroupBy(LevelEditorApi.LookGroup).Select(g => g.First()).ToList();
             foreach (LevelProp prop in props)
                 grid.Add(Tile(prop));

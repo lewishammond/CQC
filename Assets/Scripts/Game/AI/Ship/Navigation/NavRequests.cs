@@ -13,6 +13,9 @@ namespace CQC.Game.AI.Ship.Navigation
         /// <summary>The latest planned path, from the ship's position at request time to the goal (or as close as it gets).</summary>
         public readonly List<Vector2> Waypoints = new(32);
 
+        /// <summary>One per waypoint: true when the leg to it crosses small rocks (fly it slowly enough for a small hit).</summary>
+        public readonly List<bool> SoftLegs = new(32);
+
         /// <summary>True between asking and the result landing.</summary>
         public bool IsPending { get; internal set; }
 
@@ -29,6 +32,7 @@ namespace CQC.Game.AI.Ship.Navigation
         internal Vector2 RequestedGoal;
         internal float Required;
         internal float Grace;
+        internal NavPlanOptions Options;
     }
 
     /// <summary>
@@ -43,10 +47,13 @@ namespace CQC.Game.AI.Ship.Navigation
             Directions = new Vector2[count];
             SampledDirections = new Vector2[count];
             Free = new float[count];
+            HardFree = new float[count];
         }
 
         public Vector2 Origin;
         public float Radius;
+        /// <summary>Obstacles that fit within this radius count as small (see <see cref="NavObstacles.IsSmall"/>); 0 = none.</summary>
+        public float SoftRadius;
         public PhysicsBody IgnoreA;
         public PhysicsBody IgnoreB;
 
@@ -58,6 +65,9 @@ namespace CQC.Game.AI.Ship.Navigation
 
         /// <summary>Free fraction (0..1) of each sampled probe; 1 = nothing in the way.</summary>
         public readonly float[] Free;
+
+        /// <summary>Free fraction (0..1) of each sampled probe up to the first obstacle that isn't small.</summary>
+        public readonly float[] HardFree;
 
         /// <summary>True once results have landed at least once.</summary>
         public bool HasResults { get; internal set; }

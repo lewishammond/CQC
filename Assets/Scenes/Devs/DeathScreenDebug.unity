@@ -158,6 +158,7 @@ MonoBehaviour:
     asset: {fileID: 102900000, guid: 8c9cfa26abfee488c85f1582747f6a02, type: 3}
     guid: 8c9cfa26abfee488c85f1582747f6a02
   mode: {fileID: 11400000, guid: ea86915ef498c4549bdf4d4c33f327a5, type: 2}
+  deathScreenPrefab: {fileID: 2559095689381133909, guid: a72ede1e90b018346abd3ced1da2ec4a, type: 3}
   modeImplementation: {fileID: 11400000, guid: 3939a8d9777d7d445aa5f10a7a423f64, type: 2}
   playerCount: 2
   shipPrefab: {fileID: 8810542678088090448, guid: 8503a3a1488150242a769ea59ab9208c, type: 3}
@@ -166,6 +167,10 @@ MonoBehaviour:
   - ACE
   - ZAP
   - MAX
+  skipIntro: 1
+  killOnStart: 1
+  firstKillDelay: 1
+  repeatAfterRespawn: 2
   respawnSeconds: 3
   oneLife: 0
 --- !u!4 &1672390666

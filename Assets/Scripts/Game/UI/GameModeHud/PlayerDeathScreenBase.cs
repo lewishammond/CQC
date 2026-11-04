@@ -29,7 +29,8 @@ namespace CQC.Game.UI.GameModeHud
     /// Drives a death screen in one player's HUD. Listens for the viewer's ship dying and coming back and calls
     /// <see cref="OnShowDeathScreen"/>, <see cref="OnCountdownSecond"/> each whole second, then <see cref="OnHideDeathScreen"/>.
     /// An instant respawn shows nothing; a ship that won't respawn shows with no countdown and stays up.
-    /// Subclass it and put the visuals in the overrides; place it in a mode's per-player HUD prefab.
+    /// Subclass it and put the visuals in the overrides. Every mode gets DeathScreenPlayerHud.prefab automatically (the
+    /// loading coordinator spawns it per player), so don't add it to a mode's player HUD prefabs.
     /// </summary>
     public abstract class PlayerDeathScreenBase : GameModeHudElement
     {

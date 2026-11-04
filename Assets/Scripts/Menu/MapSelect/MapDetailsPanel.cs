@@ -16,6 +16,8 @@ namespace CQC.Game.Menu.MapSelect
         [Header("Text")]
         [SerializeField] private TMP_Text title;
         [SerializeField] private TMP_Text description;
+        [SerializeField, Range(0.3f, 1f), Tooltip("Smallest the title may shrink to, as a fraction of its font size, before truncating.")]
+        private float minTitleScale = 0.6f;
 
         [Header("Chips")]
         [SerializeField, Tooltip("Size, recommended players, then the map's tags.")] private GameObject chipRow;
@@ -63,6 +65,14 @@ namespace CQC.Game.Menu.MapSelect
                 tabTemplate.gameObject.SetActive(false);
             if (chipTemplate != null)
                 chipTemplate.SetActive(false);
+
+            // Long map names shrink to fit the title box instead of truncating.
+            if (title != null) {
+                float size = title.fontSize;
+                title.fontSizeMax = size;
+                title.fontSizeMin = size * minTitleScale;
+                title.enableAutoSizing = true;
+            }
 
             m_PartGroups = new CanvasGroup[transitionParts.Length];
             m_PartPositions = new Vector2[transitionParts.Length];

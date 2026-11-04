@@ -127,6 +127,24 @@ Runs inside the pilot between the Move behaviour and the translators (`ShipNavig
 - Every move is checked by **hull probes**: a fan of circle casts per ship, batched into one job per fixed step and
   read the next step. Dynamic things (ships, loose asteroids, debris) are handled here.
 - Margin falls with skill and boldness. `MoveIntent.Direct = true` (Ram, Avoid Walls) skips all of it.
+- **Map knowledge / lanes**: A\* searches the whole grid (no early give-up on a long wall), and `laneBias` makes it
+  favour wide-open lanes. A goal buried in an obstacle (a target hugging a rock) is snapped to the nearest cell the
+  hull fits (`snapRadius`). If the goal is still out of reach it replans with bare-hull clearance before settling for
+  the closest point.
+- **Small rocks and hits**: fixed bodies whose bounds fit within `smallObstacleRadius` (`NavObstacles.IsSmall`) are
+  mapped as *soft* cells (`NavCell.Soft`, `NavGridView.HardClearance` ignores them). While health allows, paths may cross
+  them at `softCost` per metre (so a nearby lane still wins), legs through them are flagged (`NavPathRequest.SoftLegs`),
+  and the ship slows to `ShipNavigator.ToleratedImpactSpeed`: the impact speed at which one bump costs
+  `acceptableHitShare` of its current health (`ShipHealth.ImpactSpeedForDamage`). The share fades to 0 between
+  `confidentAboveHealth` and `cautiousBelowHealth`, grows with boldness and shrinks at low skill. Probes steer round
+  big things only and just cap speed for small ones.
+- **Stuck recovery**: no progress for `stuckSeconds` (not closer to the goal and not moved) → bigger hit share
+  (`stuckHitShare`), margin drops to bare hull, immediate replan.
+- **Wall Distance** (drives Avoid Walls) defaults to *Along Travel*: one hull cast along the velocity, ignoring small
+  rocks, so Avoid Walls is an emergency rather than a reflex that kept ships out of asteroid fields. *Nearest* is the
+  old ring-of-rays reading.
+- Debug: select an AI ship; the gizmo draws the path (orange legs = through small rocks), a red ring while stuck and
+  the brushing speed.
 
 ## Game modes (`Implementations/Modes`, asmdef `CQC.Game.AI.Ship.Modes`)
 

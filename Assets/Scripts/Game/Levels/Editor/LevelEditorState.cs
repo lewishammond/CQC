@@ -70,10 +70,20 @@ namespace CQC.Game.Levels.Editor
         /// <summary>Picks the next random rotation, flip and look for the placement ghost.</summary>
         public void RollPlacement()
         {
-            if (randomRotation)
-                rotation = Random.Range(0f, 360f);
-            if (randomFlip)
-                flip = Random.value < 0.5f;
+            // Stations are authored with a fixed orientation, so they are always placed upright and unflipped.
+            bool upright = selectedProp != null && PropCategoryDefaults.IsStation(selectedProp.Category);
+            if (upright)
+            {
+                rotation = 0f;
+                flip = false;
+            }
+            else
+            {
+                if (randomRotation)
+                    rotation = Random.Range(0f, 360f);
+                if (randomFlip)
+                    flip = Random.value < 0.5f;
+            }
             int looks = selectedProp != null ? LevelEditorApi.GetLooks(selectedProp).Count : 1;
             if (looks > 1)
                 variant = Random.Range(0, looks);
