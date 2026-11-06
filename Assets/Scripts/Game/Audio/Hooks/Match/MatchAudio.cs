@@ -14,7 +14,7 @@ namespace CQC.Game.Audio.Hooks
     {
         [Tooltip("The match is over (the results follow).")]
         [SerializeField] private SoundCue matchEnded;
-        [Tooltip("A team scores a flag capture. Everyone hears it.")]
+        [Tooltip("A team scores a flag capture. Everyone hears it. Optional: empty = only the flag's own capture sound plays.")]
         [SerializeField] private SoundCue flagCaptured;
 
         private ObjectWatcher<MatchRunner> m_Runner;
@@ -53,6 +53,11 @@ namespace CQC.Game.Audio.Hooks
         private void OnRunnerLost(MatchRunner runner) => runner.MatchEnded -= OnEnded;
 
         private void OnEnded() => Sound.Player.Play(matchEnded, Vector2.zero, this);
-        private void OnFlagCaptured(FlagCapturedEvent _) => Sound.Player.Play(flagCaptured, Vector2.zero, this);
+        // Optional: the flag's own FlagAudio already plays a capture sound at the base; leave empty to rely on that alone.
+        private void OnFlagCaptured(FlagCapturedEvent _)
+        {
+            if (flagCaptured != null)
+                Sound.Player.Play(flagCaptured, Vector2.zero, this);
+        }
     }
 }

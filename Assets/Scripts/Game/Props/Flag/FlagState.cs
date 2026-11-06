@@ -1,4 +1,6 @@
 ﻿using System;
+using CQC.Game.GameModes;
+using CQC.Game.Levels;
 using CQC.Game.Props.CTF.Presentation;
 using CQC.Game.Ship;
 using CQC.Game.Teams;
@@ -139,8 +141,11 @@ namespace CQC.Game.Props.CTF
             switch (m_Phase) {
                 case FlagPhase.Dropped:
                     m_DropTimer += Time.deltaTime;
-                    if (m_DropTimer >= returnTime)
+                    // Nobody should have to leave the arena to fetch it: a flag lying (or drifting) outside goes home.
+                    if (m_DropTimer >= returnTime || IsOutsideArena()) {
                         ReturnToBase(instant: false);
+                        RaiseStatus(FlagStatus.Returned, -1);
+                    }
                     else
                         flagView.SetResetProgress(m_DropTimer / returnTime);
                     break;
@@ -166,11 +171,25 @@ namespace CQC.Game.Props.CTF
             if (m_Phase == FlagPhase.Respawning)
                 return;
 
+            int dropper = m_Phase == FlagPhase.Carried && m_Carrier != null ? ShipOwner.IdOf(m_Carrier.gameObject) : -1;
+            bool wasCarried = m_Phase == FlagPhase.Carried;
             ReleaseCarrier();
             m_DropTimer = 0f;
             flagTrigger.SetIsTrigger(true);
             flagView.SetResetProgress(0f);
             SetPhase(FlagPhase.Dropped, instant: false);
+            if (wasCarried)
+                RaiseStatus(FlagStatus.Dropped, dropper);
+            if (IsOutsideArena()) {
+                ReturnToBase(instant: false);
+                RaiseStatus(FlagStatus.Returned, -1);
+            }
+        }
+
+        private bool IsOutsideArena() {
+            var level = LevelRoot.Current;
+            var arena = level != null ? level.Arena : null;
+            return arena != null && !arena.Contains(transform.position);
         }
 
         /// <summary>Gives the flag to <paramref name="ship"/>, taking it from any previous carrier. The flag becomes a solid collider.</summary>
@@ -188,6 +207,12 @@ namespace CQC.Game.Props.CTF
             flagAttachment.AttachTo(shipPose);
             flagView.HideResetTimer();
             SetPhase(FlagPhase.Carried, instant: false);
+            RaiseStatus(FlagStatus.Taken, ShipOwner.IdOf(ship.gameObject));
+        }
+
+        private void RaiseStatus(FlagStatus status, int shipId) {
+            if (MatchContext.HasInstance)
+                MatchContext.Instance.RaiseFlagStatusChanged(new FlagStatusEvent(status, shipId, defendingTeam));
         }
 
         /// <summary>
@@ -283,6 +308,7 @@ namespace CQC.Game.Props.CTF
                     break;
                 case FlagTouchOutcome.ReturnToBase:
                     ReturnToBase(instant: false);
+                    RaiseStatus(FlagStatus.Returned, ShipOwner.IdOf(ship.gameObject));
                     break;
             }
         }

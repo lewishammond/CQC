@@ -1,0 +1,25 @@
+{
+    "name": "CQC.Game.Simulation.Editor",
+    "rootNamespace": "CQC.Game.Simulation.Editor",
+    "references": [
+        "CQC.Game.Simulation",
+        "CQC.Game.Simulation.Analysis",
+        "CQC.Game.GameModes",
+        "CQC.Game.Loading",
+        "CQC.Game.Maps",
+        "CQC.Game.ShipDefinition"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "CQC_SIM_HARNESS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

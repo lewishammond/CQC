@@ -36,10 +36,17 @@ namespace CQC.Game.MatchSpawning
         public readonly IReadOnlyList<ShipMovement> LiveShips;
         /// <summary>Every spawner in the level.</summary>
         public readonly IReadOnlyList<ShipSpawner.ShipSpawner> Spawners;
+        /// <summary>
+        /// Points other dead ships are about to respawn at. Those ships aren't flying yet, so they're missing from
+        /// <see cref="LiveShips"/>; treat these as occupied. May be null.
+        /// </summary>
+        public readonly IReadOnlyList<Vector2> ReservedPoints;
 
         public RespawnRequest(int victimId, IPlayer victim, GameObject ship, int killerId,
-            IReadOnlyList<ShipMovement> liveShips, IReadOnlyList<ShipSpawner.ShipSpawner> spawners)
+            IReadOnlyList<ShipMovement> liveShips, IReadOnlyList<ShipSpawner.ShipSpawner> spawners,
+            IReadOnlyList<Vector2> reservedPoints = null)
         {
+            ReservedPoints = reservedPoints;
             VictimId = victimId;
             Victim = victim;
             Ship = ship;

@@ -19,7 +19,9 @@ namespace CQC.Game.AI.Ship.Navigation
     /// <summary>
     /// Marks each grid cell hard when a big static or kinematic shape overlaps it (or it lies outside the arena), soft
     /// when only small ones do. Reads the physics world, so it runs between <c>PhysicsStepper2D.ScheduleReads</c> and
-    /// <c>BeforeSimulate</c>. Dynamic bodies (ships, loose debris) are left to the pilots' live probes.
+    /// <c>BeforeSimulate</c>. Dynamic bodies count too while they drift slower than <see cref="MaxDynamicSpeed"/>
+    /// (asteroids, cargo and debris that physics can push); ships (<see cref="Ships"/>) and anything faster are left
+    /// to the pilots' live probes. The grid is rebuilt every second, so drifting rocks stay roughly in place on it.
     /// </summary>
     [BurstCompile]
     internal struct NavOccupancyJob : IJobParallelFor
@@ -32,7 +34,21 @@ namespace CQC.Game.AI.Ship.Navigation
         public float2 ArenaCentre;
         public float ArenaRadius;
         public float SoftRadius;
+        /// <summary>Dynamic bodies moving faster than this (m/s) are ignored; 0 = ignore every dynamic body.</summary>
+        public float MaxDynamicSpeed;
+        /// <summary>Ship bodies: never obstacles on the grid (they move; pilots dodge them live).</summary>
+        [ReadOnly] public NativeArray<PhysicsBody> Ships;
         [WriteOnly] public NativeArray<byte> Solid;
+
+        private bool IsShip(PhysicsBody body)
+        {
+            for (int i = 0; i < Ships.Length; i++)
+            {
+                if (Ships[i].Equals(body))
+                    return true;
+            }
+            return false;
+        }
 
         public void Execute(int index)
         {
@@ -54,7 +70,20 @@ namespace CQC.Game.AI.Ship.Navigation
                     continue;
                 PhysicsBody body = shape.body;
                 if (body.type == PhysicsBody.BodyType.Dynamic)
-                    continue;
+                {
+                    float2 velocity = body.linearVelocity;
+                    if (MaxDynamicSpeed <= 0f || math.lengthsq(velocity) > MaxDynamicSpeed * MaxDynamicSpeed || IsShip(body))
+                        continue;
+                    // A drifting prop: same small/big rule as fixed ones.
+                    float2 extents = body.GetAABB().extents;
+                    if (SoftRadius > 0f && math.max(extents.x, extents.y) <= SoftRadius)
+                    {
+                        solid = NavCell.Soft;
+                        continue;
+                    }
+                    solid = NavCell.Hard;
+                    break;
+                }
                 if (NavObstacles.IsSmall(body, SoftRadius))
                 {
                     solid = NavCell.Soft;

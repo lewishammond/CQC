@@ -24,10 +24,11 @@ CQC is a **top-down space game** built in Unity `6000.7.0b1` (URP, Input System,
 - Performance: `unity-performance`
 - Builds/Addressables/platforms: `unity-platforms`, `unity:unity-cli`, `unity:unity-package-management`
 - Audio: **`cqc-audio` (read first for any sound work)**, `unity-audio`, `unity:optimize-audio`
+- Bot simulation / balance / map / fun evaluation, bots-only runs: **`cqc-sim-harness`** (dev-only, `CQC_SIM_HARNESS`)
 
 ## Layout
 
-- `Assets/Scripts/Game/<Feature>` — gameplay systems (Arena, Audio, Destruction, Fracture, GameModes, Loading, Maps, ParticleSim, Physics, Player, Ship, ShipDefinition, ShipSpawner, Splitscreen, UI, Utils, Weapons). Each feature has its own `.asmdef`; editor-only code goes in an adjacent `Editor` folder.
+- `Assets/Scripts/Game/<Feature>` — gameplay systems (Arena, Audio, Destruction, Fracture, GameModes, Loading, Maps, ParticleSim, Physics, Player, Ship, ShipDefinition, ShipSpawner, Simulation, Splitscreen, UI, Utils, Weapons). Each feature has its own `.asmdef`; editor-only code goes in an adjacent `Editor` folder.
 - `Assets/Scripts/Menu` — menu code (e.g. PlayerJoin, incl. Platform Toolkit synchronizer).
 - `Assets/Scripts/Settings`, `Assets/Scripts/Editor` — settings and shared editor tooling.
 - `Assets/Tests/EditMode`, `Assets/Tests/PlayMode` — NUnit tests.

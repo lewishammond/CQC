@@ -42,12 +42,17 @@ namespace CQC.Game.MatchSpawning
         /// </summary>
         public readonly ScriptableObject BrainLayer;
 
-        public BotRequest(string name, int difficultyLevel, TeamId team = TeamId.None, ScriptableObject brainLayer = null)
+        /// <summary>The ship the bot flies; null borrows a player's ship.</summary>
+        public readonly IShipDefinition Ship;
+
+        public BotRequest(string name, int difficultyLevel, TeamId team = TeamId.None, ScriptableObject brainLayer = null,
+            IShipDefinition ship = null)
         {
             Name = name;
             DifficultyLevel = difficultyLevel;
             Team = team;
             BrainLayer = brainLayer;
+            Ship = ship;
         }
     }
 

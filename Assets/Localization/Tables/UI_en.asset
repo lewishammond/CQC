@@ -959,6 +959,26 @@ MonoBehaviour:
     m_Localized: '{0} sent you home'
     m_Metadata:
       m_Items: []
+  - m_Id: 9575298606485504
+    m_Localized: '{0} took {1}''s flag'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9575298648428544
+    m_Localized: '{0} dropped {1}''s flag'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9575298648428545
+    m_Localized: '{0} returned {1}''s flag'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9575298648428546
+    m_Localized: '{0}''s flag is back home'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9581374106161152
+    m_Localized: A pilot
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

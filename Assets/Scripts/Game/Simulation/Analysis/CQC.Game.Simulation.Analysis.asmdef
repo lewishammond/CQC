@@ -1,0 +1,16 @@
+{
+    "name": "CQC.Game.Simulation.Analysis",
+    "rootNamespace": "CQC.Game.Simulation.Analysis",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "CQC_SIM_HARNESS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

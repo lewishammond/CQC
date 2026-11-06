@@ -15,8 +15,7 @@ namespace CQC.Game.Destruction
         [NoAutoStaticsCleanup] private static readonly ProfilerMarker s_CompleteJobsMarker = new("DestructionObject.CompleteJobs");
         [NoAutoStaticsCleanup] private static readonly ProfilerMarker s_ParticlesMarker = new("DestructionObject.EmitParticles");
         [NoAutoStaticsCleanup] private static readonly ProfilerMarker s_SpriteMarker = new("DestructionObject.ReplaceSprite");
-        [NoAutoStaticsCleanup] private static readonly ProfilerMarker s_ColliderMarker = new("DestructionObject.ApplyColliderPaths");
-        [NoAutoStaticsCleanup] private static readonly ProfilerMarker s_ScheduleMarker = new("DestructionObject.ScheduleDestruction");
+        [NoAutoStaticsCleanup] private static readonly ProfilerMarker s_ColliderMarker = new("DestructionObject.ApplyColliderPaths");        [NoAutoStaticsCleanup] private static readonly ProfilerMarker s_ScheduleMarker = new("DestructionObject.ScheduleDestruction");
 
         [SerializeField] private SpriteRenderer spriteRenderer;
 
@@ -269,8 +268,8 @@ namespace CQC.Game.Destruction
                 using (s_SpriteMarker.Auto())
                     ReplaceSprite(spriteRenderer.sprite, workingPixels);
 
-                using (s_ColliderMarker.Auto())
-                    ApplyColliderPaths();
+                // A split leaves the old collider spanning both pieces, so never defer it.
+                ApplyColliderPaths(immediate: wasSevered);
 
                 Chipped?.Invoke(this);
                 if (wasSevered)

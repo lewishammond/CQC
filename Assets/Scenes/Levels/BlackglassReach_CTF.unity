@@ -17412,6 +17412,53 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2579021523565210911, guid: 0b8e8e775f915fe4a88c9689583cbc79, type: 3}
   m_PrefabInstance: {fileID: 531721052}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &532706660
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 532706661}
+  - component: {fileID: 532706662}
+  m_Layer: 0
+  m_Name: Flag Base A
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &532706661
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 532706660}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -72, y: 28, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1359407375}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &532706662
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 532706660}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9de4e9b8e7144bb4eb46b26b12081139, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Levels::CQC.Game.Levels.LevelMarker
+  role: 2
+  radius: 6
+  index: 1
 --- !u!1001 &536112165
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -33748,6 +33795,53 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5519282072671404375, guid: 24b3a26ca189f2446bca056119b5f5e8, type: 3}
   m_PrefabInstance: {fileID: 1001580293}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1002971042
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1002971043}
+  - component: {fileID: 1002971044}
+  m_Layer: 0
+  m_Name: Flag Base B
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1002971043
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1002971042}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 72, y: -28, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1359407375}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1002971044
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1002971042}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9de4e9b8e7144bb4eb46b26b12081139, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Levels::CQC.Game.Levels.LevelMarker
+  role: 2
+  radius: 6
+  index: 2
 --- !u!1001 &1005140672
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -44236,7 +44330,9 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 532706661}
+  - {fileID: 1002971043}
   m_Father: {fileID: 843089991}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1361101448

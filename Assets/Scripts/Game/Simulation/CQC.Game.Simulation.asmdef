@@ -1,0 +1,40 @@
+{
+    "name": "CQC.Game.Simulation",
+    "rootNamespace": "CQC.Game.Simulation",
+    "references": [
+        "CQC.Game.Simulation.Analysis",
+        "CQC.Game.AI.Utility",
+        "CQC.Game.Arena",
+        "CQC.Game.GameModes",
+        "CQC.Game.GameModes.Implementations",
+        "CQC.Game.GameModes.MatchContext",
+        "CQC.Game.GameModes.Modes.Rules",
+        "CQC.Game.GameModes.Rules",
+        "CQC.Game.Loading",
+        "CQC.Game.Loading.Coordinator",
+        "CQC.Game.Maps",
+        "CQC.Game.Match",
+        "CQC.Game.MatchSpawning",
+        "CQC.Game.Physics",
+        "CQC.Game.Player",
+        "CQC.Game.PowerUps",
+        "CQC.Game.Props.CTF",
+        "CQC.Game.Ship",
+        "CQC.Game.ShipDefinition",
+        "CQC.Game.Teams",
+        "CQC.Game.Utils.Singleton",
+        "CQC.Game.Weapons",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "CQC_SIM_HARNESS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

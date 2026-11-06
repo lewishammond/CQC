@@ -1,0 +1,23 @@
+{
+    "name": "CQC.Game.Simulation.PlayModeTests",
+    "rootNamespace": "CQC.Game.Simulation.PlayModeTests",
+    "references": [
+        "CQC.Game.Simulation",
+        "CQC.Game.Simulation.Analysis",
+        "UnityEngine.TestRunner"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS",
+        "CQC_SIM_HARNESS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

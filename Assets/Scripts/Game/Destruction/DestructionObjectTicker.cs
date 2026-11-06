@@ -36,8 +36,12 @@ namespace CQC.Game.Destruction
 
         internal static void Remove(DestructionObject destruction) => s_Scheduled.Remove(destruction);
 
+        /// <summary>Fixed steps since the ticker started; paces deferred collider rebuilds.</summary>
+        internal static int FixedStep { get; private set; }
+
         private void FixedUpdate()
         {
+            FixedStep++;
             if (s_Scheduled.Count == 0)
                 return;
 
@@ -50,9 +54,15 @@ namespace CQC.Game.Destruction
                     continue;
 
                 // Jobs still running wait for a later step rather than stalling this one.
+                bool waiting = false;
                 if (destruction.IsDestructionReady())
                     destruction.ApplyScheduledDestruction();
-                else if (!s_Scheduled.Contains(destruction))
+                else
+                    waiting = true;
+
+                // Chipped objects whose collider rebuild is deferred stay listed until it runs.
+                waiting |= destruction.TickDeferredCollider();
+                if (waiting && !s_Scheduled.Contains(destruction))
                     s_Scheduled.Add(destruction);
             }
 

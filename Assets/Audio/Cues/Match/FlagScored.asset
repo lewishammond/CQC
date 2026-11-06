@@ -12,20 +12,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4fd7763f823ec7541993daf3e0708a02, type: 3}
   m_Name: FlagScored
   m_EditorClassIdentifier: CQC.Game.Audio::CQC.Game.Audio.SoundCue
-  notes: A team scored a capture. MatchAudio.FlagCaptured.
+  notes: 'A team scored a capture, and Capture the Flag''s intro music: short military stinger trimmed to 2.5 s. MatchAudio.FlagCaptured; CaptureTheFlag IntroMusic.'
   clipReferences:
-  - m_AssetGUID: 0257d1b531652a9419f832ca866a8238
+  - m_AssetGUID: 30bad745c32fa1c4a813fb7e6153a5d2
     m_SubObjectName: 
     m_SubObjectType: 
     m_SubObjectGUID: 
     m_EditorAssetChanged: 0
   mixerGroup: {fileID: -358386969123679124, guid: 49fb3a452f306294891ca901a7df9676, type: 2}
-  loudness: 0.55
+  loudness: 0.6
   loudnessVariety: 0.1
   pitch: 1
   pitchVariety: 0.05
-  maxLength: 0
-  fadeOutTime: 0.5
+  maxLength: 2.5
+  fadeOutTime: 0.7
   heardEverywhere: 1
   fullLoudnessDistance: 1
   silentDistance: 25

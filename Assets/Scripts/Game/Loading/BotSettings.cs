@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using CQC.Game.ShipDefinition;
 using CQC.Game.Teams;
 using UnityEngine;
 
@@ -20,12 +21,15 @@ namespace CQC.Game.Loading
         public BotDifficulty Difficulty = BotDifficulty.Normal;
         /// <summary>The bot's team, used only in team modes.</summary>
         public TeamId Team = TeamId.None;
+        /// <summary>The ship this bot flies; null borrows a player's ship.</summary>
+        [NonSerialized] public IShipDefinition Ship;
 
-        public Bot(string name, BotDifficulty difficulty, TeamId team = TeamId.None)
+        public Bot(string name, BotDifficulty difficulty, TeamId team = TeamId.None, IShipDefinition ship = null)
         {
             Name = name;
             Difficulty = difficulty;
             Team = team;
+            Ship = ship;
         }
     }
 
@@ -90,6 +94,8 @@ namespace CQC.Game.Loading
 
         public void SetTeam(int index, TeamId team) => bots[index].Team = team;
 
+        public void SetShip(int index, IShipDefinition ship) => bots[index].Ship = ship;
+
         /// <summary>The team of bot <paramref name="index"/>, or the alternating default continuing after
         /// <paramref name="playerCount"/> players when unassigned.</summary>
         public TeamId BotTeamOf(int index, int playerCount)
@@ -102,7 +108,7 @@ namespace CQC.Game.Loading
         {
             var copy = new BotSettings();
             foreach (var bot in bots)
-                copy.bots.Add(new Bot(bot.Name, bot.Difficulty, bot.Team));
+                copy.bots.Add(new Bot(bot.Name, bot.Difficulty, bot.Team, bot.Ship));
             return copy;
         }
 

@@ -31,6 +31,11 @@ namespace CQC.Game.GameModes
 
         public void RaiseFlagCaptured(FlagCapturedEvent captured) => FlagCaptured?.Invoke(captured);
 
+        /// <summary>Raised when a flag is taken, dropped or returned (Capture the Flag).</summary>
+        public event Action<FlagStatusEvent> FlagStatusChanged;
+
+        public void RaiseFlagStatusChanged(FlagStatusEvent status) => FlagStatusChanged?.Invoke(status);
+
         public void RaiseShipKilled(int victimId, int killerId) =>
             ShipKilled?.Invoke(new PlayerKilledEvent(victimId, killerId));
 

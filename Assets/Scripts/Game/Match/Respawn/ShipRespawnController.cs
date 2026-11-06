@@ -39,6 +39,8 @@ namespace CQC.Game.Match
         private readonly HashSet<ShipLifecycle> m_Watched = new();
         private readonly List<ShipSpawner.ShipSpawner> m_Spawners = new();
         private readonly CancellationTokenSource m_Cancel = new();
+        // Points picked for ships still telegraphing their respawn, so two ships never come back on one spawner.
+        private readonly List<Vector2> m_Reserved = new();
 
         public ShipRespawnController(MatchContext match, IMatchRespawnBehaviour behaviour, ShipRespawnSettings settings)
         {
@@ -118,13 +120,23 @@ namespace CQC.Game.Match
                     return;
 
                 RespawnPoint point = PickPoint(lifecycle, victimId, victim, killerId);
-                lifecycle.TelegraphRespawn(point.Position, point.HeadingDegrees, lead);
-                if (lead > 0f)
-                    await Awaitable.WaitForSecondsAsync(lead, token);
-                if (lifecycle == null || lifecycle.IsAlive)
-                    return;
+                m_Reserved.Add(point.Position);
+                try
+                {
+                    lifecycle.TelegraphRespawn(point.Position, point.HeadingDegrees, lead);
+                    if (lead > 0f)
+                        await Awaitable.WaitForSecondsAsync(lead, token);
+                    if (lifecycle == null || lifecycle.IsAlive)
+                        return;
 
-                lifecycle.Respawn(point.Position, point.HeadingDegrees, m_Settings.protectionSeconds);
+                    lifecycle.Respawn(point.Position, point.HeadingDegrees, m_Settings.protectionSeconds);
+                }
+                finally
+                {
+                    // Once respawned the ship is in ShipRegistry and blocks the spawner itself.
+                    m_Reserved.Remove(point.Position);
+                }
+
                 m_Match.RaiseShipRespawned(victimId);
             }
             catch (OperationCanceledException)
@@ -150,7 +162,7 @@ namespace CQC.Game.Match
         }
 
         private RespawnRequest BuildRequest(ShipLifecycle lifecycle, int victimId, IPlayer victim, int killerId)
-            => new(victimId, victim, lifecycle.gameObject, killerId, ShipRegistry.All, m_Spawners);
+            => new(victimId, victim, lifecycle.gameObject, killerId, ShipRegistry.All, m_Spawners, m_Reserved);
 
         private static IPlayer FindPlayer(int shipId)
         {

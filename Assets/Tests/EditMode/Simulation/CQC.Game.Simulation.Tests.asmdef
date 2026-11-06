@@ -1,0 +1,26 @@
+{
+    "name": "CQC.Game.Simulation.Tests",
+    "rootNamespace": "CQC.Game.Simulation.Tests",
+    "references": [
+        "CQC.Game.Simulation",
+        "CQC.Game.Simulation.Analysis",
+        "CQC.Game.Loading"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS",
+        "CQC_SIM_HARNESS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

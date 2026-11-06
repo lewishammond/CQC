@@ -140,11 +140,21 @@ namespace CQC.Game.MatchSpawning
 
         private bool IsCrowded(in RespawnRequest request, Vector2 position)
         {
+            float clearanceSqr = m_Settings.clearance * m_Settings.clearance;
+            var reserved = request.ReservedPoints;
+            if (reserved != null)
+            {
+                for (int i = 0; i < reserved.Count; i++)
+                {
+                    if ((reserved[i] - position).sqrMagnitude < clearanceSqr)
+                        return true;
+                }
+            }
+
             var ships = request.LiveShips;
             if (ships == null)
                 return false;
 
-            float clearanceSqr = m_Settings.clearance * m_Settings.clearance;
             for (int i = 0; i < ships.Count; i++)
             {
                 var ship = ships[i];

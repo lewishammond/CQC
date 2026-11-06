@@ -97,6 +97,8 @@ namespace CQC.Game.Props.CTF.Presentation
 
         /// <summary>A capture was scored at this base: the pad lights up in <paramref name="scorerColour"/> and fires two shockwaves.</summary>
         public void PlayScored(Superficial35Swatch scorerColour) {
+            if (juice == null)
+                return;
             Color tint = Superficial35PaletteUtility.Get(scorerColour);
             PlayShockwaves(tint, ShockCount);
             m_FlashTint = tint;
@@ -160,6 +162,8 @@ namespace CQC.Game.Props.CTF.Presentation
         }
 
         private void PlayShockwaves(Color tint, int count) {
+            if (juice == null)
+                return;
             m_ShockTint = tint;
             float now = Time.time;
             for (int i = 0; i < ShockCount; i++)

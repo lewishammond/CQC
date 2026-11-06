@@ -107,6 +107,20 @@ namespace CQC.Game.Match.Tests
         }
 
         [Test]
+        public void TrySelectPoint_SkipsASpawnerAnotherShipIsAboutToRespawnAt()
+        {
+            var reserved = AddSpawner(new Vector2(0f, 0f));
+            var open = AddSpawner(new Vector2(6f, 0f));
+            var threat = AddShip(new Vector2(14f, 0f), 90f); // Makes the open spawner the more dangerous one.
+
+            var request = new RespawnRequest(1, null, null, ShipOwner.NoOwner, new[] { threat },
+                new[] { reserved, open }, new[] { reserved.Position });
+            new SafestSpawnerRespawnBehaviour(() => 3f).TrySelectPoint(request, out RespawnPoint point);
+
+            Assert.That(point.Position, Is.EqualTo(open.Position));
+        }
+
+        [Test]
         public void TrySelectPoint_IgnoresTheDeadShipItself()
         {
             var a = AddSpawner(new Vector2(0f, 0f));

@@ -36,5 +36,12 @@ namespace CQC.Game.UI.Ctf
         public float lineDelay = 0.25f;
         public float holdTime = 1.6f;
         public float exitTime = 0.16f;
+
+        [Header("Taken / dropped / returned (normal tier)")]
+        [Tooltip("Headline size for flag taken/dropped/returned, smaller than a capture.")]
+        public float statusHeadlineSize = 30f;
+        [Tooltip("Normal tier: the plate settles from this scale.")]
+        public float statusSettleFrom = 1.12f;
+        public float statusHoldTime = 1.2f;
     }
 }

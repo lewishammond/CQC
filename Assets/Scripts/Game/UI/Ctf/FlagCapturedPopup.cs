@@ -32,6 +32,7 @@ namespace CQC.Game.UI.Ctf
         private TextMeshProUGUI m_Headline;
         private TextMeshProUGUI m_Line;
         private Sequence m_Show;
+        private bool m_ShowingCapture;
 
         protected override void OnObserve(GameModeHudContext context) {
             // Match-wide only: one popup for everyone, never one per split view.
@@ -40,13 +41,17 @@ namespace CQC.Game.UI.Ctf
                 return;
             Build();
             Hide();
-            if (context.Events != null)
+            if (context.Events != null) {
                 context.Events.FlagCaptured += OnFlagCaptured;
+                context.Events.FlagStatusChanged += OnFlagStatusChanged;
+            }
         }
 
         protected override void OnStopObserving(GameModeHudContext context) {
-            if (context.Events != null)
+            if (context.Events != null) {
                 context.Events.FlagCaptured -= OnFlagCaptured;
+                context.Events.FlagStatusChanged -= OnFlagStatusChanged;
+            }
             m_Show?.Kill();
         }
 
@@ -65,13 +70,47 @@ namespace CQC.Game.UI.Ctf
             string teamTag = $"<color=#{ColorUtility.ToHtmlStringRGB(scorerColour)}>{team}</color>";
 
             m_Headline.text = TextTables.Ui("CTF.FlagCaptured", teamTag).ToUpperForLocale();
+            m_Headline.fontSize = juice.headlineSize;
             m_Line.text = string.Empty;
             m_Accent.color = scorerColour;
             Layout(false);
-            Play(false);
+            m_ShowingCapture = true;
+            Play(false, juice.settleFrom, juice.holdTime);
         }
 
-        private void Play(bool withLine) {
+        private void OnFlagStatusChanged(FlagStatusEvent status) => Show(status);
+
+        /// <summary>
+        /// Shows "BOT2 TOOK RED TEAM'S FLAG" (or dropped / returned) as a normal-tier beat in the same place. Never cuts
+        /// off a capture that is still showing.
+        /// </summary>
+        public void Show(FlagStatusEvent status) {
+            if (m_ShowingCapture)
+                return;
+            Build();
+            string flag = Tag(TextTables.Ui(TeamColours.NameKey(status.FlagTeam)), TeamColours.ColourOf(status.FlagTeam));
+            string pilot = null;
+            if (status.ShipId >= 0 && Context?.Events != null && Context.Events.TryGetScoreable(status.ShipId, out var scorer))
+                pilot = Tag(scorer.DisplayName, scorer.DisplayColor);
+
+            string key = status.Status switch {
+                FlagStatus.Taken => "CTF.FlagTaken",
+                FlagStatus.Dropped => "CTF.FlagDropped",
+                _ => pilot != null ? "CTF.FlagReturned" : "CTF.FlagReturnedHome",
+            };
+            if (pilot == null && status.Status != FlagStatus.Returned)
+                pilot = TextTables.Ui("CTF.UnknownPilot");
+            m_Headline.text = (pilot != null ? TextTables.Ui(key, pilot, flag) : TextTables.Ui(key, flag)).ToUpperForLocale();
+            m_Headline.fontSize = juice.statusHeadlineSize;
+            m_Line.text = string.Empty;
+            m_Accent.color = TeamColours.ColourOf(status.FlagTeam);
+            Layout(false);
+            Play(false, juice.statusSettleFrom, juice.statusHoldTime);
+        }
+
+        private static string Tag(string text, Color colour) => $"<color=#{ColorUtility.ToHtmlStringRGB(colour)}>{text}</color>";
+
+        private void Play(bool withLine, float settleFrom, float hold) {
             var j = juice;
             m_Show?.Kill();
             m_Root.gameObject.SetActive(true);
@@ -79,7 +118,7 @@ namespace CQC.Game.UI.Ctf
             m_Line.alpha = 0f;
             Vector2 rest = new(0f, -j.topOffset);
             m_Root.anchoredPosition = rest - new Vector2(0f, j.enterSlide);
-            m_Root.localScale = Vector3.one * j.settleFrom;
+            m_Root.localScale = Vector3.one * settleFrom;
 
             m_Show = DOTween.Sequence().SetUpdate(true).SetLink(gameObject).SetId(this)
                 .Join(m_Group.DOFade(1f, j.enterTime).SetEase(Ease.OutCubic))
@@ -87,13 +126,14 @@ namespace CQC.Game.UI.Ctf
                 .Join(m_Root.DOScale(1f, j.enterTime).SetEase(Ease.OutBack));
             if (withLine)
                 m_Show.Insert(j.lineDelay, DOTween.To(() => m_Line.alpha, v => m_Line.alpha = v, 1f, j.enterTime).SetEase(Ease.OutCubic));
-            m_Show.AppendInterval(j.holdTime)
+            m_Show.AppendInterval(hold)
                 .Append(m_Group.DOFade(0f, j.exitTime).SetEase(Ease.InCubic))
                 .Join(m_Root.DOAnchorPos(rest - new Vector2(0f, j.enterSlide), j.exitTime).SetEase(Ease.InCubic))
                 .OnComplete(Hide);
         }
 
         private void Hide() {
+            m_ShowingCapture = false;
             if (m_Root != null)
                 m_Root.gameObject.SetActive(false);
         }

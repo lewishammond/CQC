@@ -93,7 +93,7 @@ namespace CQC.Game.Loading
                 {
                     var bot = botList[i];
                     var team = teamBased ? loadingParams.Bots.BotTeamOf(i, players.Count) : TeamId.None;
-                    bots.Add(new BotRequest(bot.Name, (int)bot.Difficulty, team, brainLayer));
+                    bots.Add(new BotRequest(bot.Name, (int)bot.Difficulty, team, brainLayer, bot.Ship));
                 }
 
                 return new MatchSpawnRequest

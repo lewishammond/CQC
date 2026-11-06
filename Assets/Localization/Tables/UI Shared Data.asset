@@ -1003,6 +1003,26 @@ MonoBehaviour:
     m_Key: DeathScreen.KilledBy.SentHome
     m_Metadata:
       m_Items: []
+  - m_Id: 9575298606485504
+    m_Key: CTF.FlagTaken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9575298648428544
+    m_Key: CTF.FlagDropped
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9575298648428545
+    m_Key: CTF.FlagReturned
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9575298648428546
+    m_Key: CTF.FlagReturnedHome
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9581374106161152
+    m_Key: CTF.UnknownPilot
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

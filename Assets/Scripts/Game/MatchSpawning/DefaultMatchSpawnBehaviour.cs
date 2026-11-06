@@ -68,6 +68,13 @@ namespace CQC.Game.MatchSpawning
                     if (teams != null)
                         JoinTeam(ship, choice.Player.PlayerID, TeamFor(teams, choice.Team), choice.Player);
                     ColourOutline(ship, choice.Player.PlayerColor);
+#if CQC_SIM_HARNESS
+                    if (SimSpawnHooks.PlayerAutopilot?.Invoke(choice.Player) is { } autopilot)
+                    {
+                        ShipFactory.DisconnectInput(ship);
+                        m_BotPilots?.Install(ship, autopilot);
+                    }
+#endif
 
                     request.OnProgress?.Invoke(++done / (float)total, ship.name);
                     await Awaitable.NextFrameAsync();
@@ -79,7 +86,9 @@ namespace CQC.Game.MatchSpawning
                 for (int i = 0; i < request.Bots.Count; i++)
                 {
                     var bot = request.Bots[i];
-                    var definition = request.Players[i % request.Players.Count].Ship;
+                    var definition = bot.Ship ?? (request.Players.Count > 0
+                        ? request.Players[i % request.Players.Count].Ship
+                        : throw new InvalidOperationException($"Bot {bot.Name} has no ship and there is no player's to borrow."));
                     var ship = await ShipFactory.CreateAsync(definition, request.LevelScene, $"bot {bot.Name}");
                     result.Ships.Add(ship);
                     result.BotShips.Add(ship);

@@ -95,6 +95,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 612c4843409eb304c83812f683cbaa80, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.Props.CTF.Presentation::CQC.Game.Props.CTF.Presentation.FlagBaseView
+  juice: {fileID: 11400000, guid: 939f1387d8e0903498843f122819cdb1, type: 2}
   teamColour: 21
   radius: 6
   flagAway: 0

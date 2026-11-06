@@ -1,9 +1,11 @@
 using System.Collections.Generic;
 using CQC.Game.Arena;
 using CQC.Game.Physics;
+using CQC.Game.Ship;
 using Unity.Collections;
 using Unity.Jobs;
 using Unity.Mathematics;
+using Unity.Profiling;
 using Unity.Scripting.LifecycleManagement;
 using Unity.U2D.Physics;
 using UnityEngine;
@@ -13,7 +15,7 @@ namespace CQC.Game.AI.Ship.Navigation
     /// <summary>
     /// The AI's map of the level and its job scheduler. Everything heavy runs on workers:
     /// <list type="bullet">
-    /// <item>Clearance grid: static/kinematic shapes are sampled into a grid (a physics-reading job between
+    /// <item>Clearance grid: static/kinematic shapes, and slow-drifting dynamic props (not ships), are sampled into a grid (a physics-reading job between
     /// <see cref="PhysicsStepper2D.ScheduleReads"/> and <see cref="PhysicsStepper2D.BeforeSimulate"/>), then a distance
     /// transform job turns it into clearance, completed the next frame. Rebuilt when the arena appears or an obstacle
     /// changes (<see cref="ObstacleChanges"/>), at most once a second.</item>
@@ -30,6 +32,8 @@ namespace CQC.Game.AI.Ship.Navigation
         private const float k_MinCellSize = 0.8f;
         private const float k_RebuildInterval = 1f;
         private const float k_ArenaSearchInterval = 1f;
+        // Dynamic props (asteroids, cargo, debris) drifting slower than this go on the grid as obstacles.
+        private const float k_MaxDynamicObstacleSpeed = 2f;
 
         private sealed class GridBuffers
         {
@@ -87,6 +91,9 @@ namespace CQC.Game.AI.Ship.Navigation
         [NoAutoStaticsCleanup] private static NativeArray<NavProbe> s_Probes;
         [NoAutoStaticsCleanup] private static NativeArray<float> s_Free;
         [NoAutoStaticsCleanup] private static NativeArray<float> s_HardFree;
+        // Ship bodies the occupancy job must not mark as obstacles; refilled at each grid build.
+        [NoAutoStaticsCleanup] private static NativeArray<PhysicsBody> s_ShipBodies;
+        [NoAutoStaticsCleanup] private static readonly ProfilerMarker s_CompleteReadsMarker = new("NavWorld.CompleteReads");
         private static float s_SoftRadius;
         [NoAutoStaticsCleanup] private static JobHandle s_ProbeHandle;
         private static bool s_ProbesRunning;
@@ -182,6 +189,8 @@ namespace CQC.Game.AI.Ship.Navigation
             if (s_Probes.IsCreated) s_Probes.Dispose();
             if (s_Free.IsCreated) s_Free.Dispose();
             if (s_HardFree.IsCreated) s_HardFree.Dispose();
+            if (s_ShipBodies.IsCreated) s_ShipBodies.Dispose();
+            s_ShipBodies = default;
             s_Probes = default;
             s_Free = default;
             s_HardFree = default;
@@ -205,6 +214,18 @@ namespace CQC.Game.AI.Ship.Navigation
             if (s_RebuildWanted && !s_OccupancyRunning && !s_ClearanceRunning && Time.time >= s_NextRebuild && s_Arena != null)
                 StartOccupancy();
             ScheduleProbes();
+
+            // Finish the world reads now, before any fixed update can destroy a shape or body under them (fracture,
+            // destruction, bullets): reading a destroyed handle on a worker spams "called with an invalid argument".
+            // They still run across the workers; results are picked up in BeforeSimulate as before.
+            JobHandle.ScheduleBatchedJobs();
+            using (s_CompleteReadsMarker.Auto())
+            {
+                if (s_OccupancyRunning)
+                    s_OccupancyHandle.Complete();
+                if (s_ProbesRunning)
+                    s_ProbeHandle.Complete();
+            }
         }
 
         // End of the fixed update, before the world steps: finish the physics readers.
@@ -378,8 +399,23 @@ namespace CQC.Game.AI.Ship.Navigation
                 HardClearance = new NativeArray<float>(size * size, Allocator.Persistent),
             };
 
+            // Drifting props are on the grid, so keep it fresh while the level has any.
+            s_RebuildWanted = true;
+            var ships = ShipRegistry.All;
+            if (s_ShipBodies.IsCreated && s_ShipBodies.Length != ships.Count)
+                s_ShipBodies.Dispose();
+            if (!s_ShipBodies.IsCreated)
+                s_ShipBodies = new NativeArray<PhysicsBody>(ships.Count, Allocator.Persistent);
+            for (int i = 0; i < ships.Count; i++)
+            {
+                var pose = ships[i] != null ? ships[i].GetComponent<PhysicsPose>() : null;
+                s_ShipBodies[i] = pose != null ? pose.body : default;
+            }
+
             s_OccupancyHandle = new NavOccupancyJob
             {
+                MaxDynamicSpeed = k_MaxDynamicObstacleSpeed,
+                Ships = s_ShipBodies,
                 World = PhysicsStepper2D.World,
                 Filter = PhysicsQuery.QueryFilter.defaultFilter,
                 Origin = s_Building.Origin,

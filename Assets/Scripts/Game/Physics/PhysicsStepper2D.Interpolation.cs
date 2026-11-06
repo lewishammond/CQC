@@ -42,11 +42,12 @@ namespace CQC.Game.Physics
         private static readonly List<InterpolatedPose> s_Interpolated = new();
         private static bool s_DrawnInterpolated;
 
-        // Interpolated bodies, picked out of every body in the world by a job running alongside the fixed updates.
+        // Interpolated bodies, picked out of every body in the world by a Burst job at the start of the fixed update.
         [NoAutoStaticsCleanup] private static NativeArray<PhysicsBody> s_WorldBodies;
         [NoAutoStaticsCleanup] private static NativeList<PhysicsBody> s_FoundInterpolated;
         [NoAutoStaticsCleanup] private static JobHandle s_FindInterpolatedHandle;
         private static bool s_FindingInterpolated;
+        [NoAutoStaticsCleanup] private static readonly Unity.Profiling.ProfilerMarker s_FindInterpolatedMarker = new("PhysicsStepper2D.FindInterpolated");
 
         // At the start of the fixed update: look for interpolated bodies on a worker. A level has well over a
         // thousand bodies and few interpolate, so they are picked out in Burst rather than asked one by one from
@@ -67,6 +68,9 @@ namespace CQC.Game.Physics
                 Interpolated = s_FoundInterpolated
             }.Schedule();
             s_FindingInterpolated = true;
+            // Finish before any fixed update can destroy a body the job is reading (that logs "invalid argument").
+            using (s_FindInterpolatedMarker.Auto())
+                s_FindInterpolatedHandle.Complete();
         }
 
         private static void CompleteFindInterpolated()
