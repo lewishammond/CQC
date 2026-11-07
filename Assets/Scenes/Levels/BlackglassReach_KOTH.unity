@@ -2213,6 +2213,53 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2278345284078643426, guid: be1fe79d09cd3a840a2fa1f448dc9947, type: 3}
   m_PrefabInstance: {fileID: 75684915}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &76212785
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 76212786}
+  - component: {fileID: 76212787}
+  m_Layer: 0
+  m_Name: Hill 1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &76212786
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 76212785}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1359407375}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &76212787
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 76212785}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9de4e9b8e7144bb4eb46b26b12081139, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Levels::CQC.Game.Levels.LevelMarker
+  role: 0
+  radius: 10
+  index: 0
 --- !u!1001 &79076050
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -17412,53 +17459,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2579021523565210911, guid: 0b8e8e775f915fe4a88c9689583cbc79, type: 3}
   m_PrefabInstance: {fileID: 531721052}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &532706660
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 532706661}
-  - component: {fileID: 532706662}
-  m_Layer: 0
-  m_Name: Flag Base A
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &532706661
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 532706660}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -72, y: 28, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1359407375}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &532706662
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 532706660}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9de4e9b8e7144bb4eb46b26b12081139, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: CQC.Game.Levels::CQC.Game.Levels.LevelMarker
-  role: 2
-  radius: 6
-  index: 1
 --- !u!1001 &536112165
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -33795,53 +33795,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5519282072671404375, guid: 24b3a26ca189f2446bca056119b5f5e8, type: 3}
   m_PrefabInstance: {fileID: 1001580293}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &1002971042
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1002971043}
-  - component: {fileID: 1002971044}
-  m_Layer: 0
-  m_Name: Flag Base B
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1002971043
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1002971042}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 72, y: -28, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1359407375}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1002971044
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1002971042}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9de4e9b8e7144bb4eb46b26b12081139, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: CQC.Game.Levels::CQC.Game.Levels.LevelMarker
-  role: 2
-  radius: 6
-  index: 2
 --- !u!1001 &1005140672
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -39678,6 +39631,53 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8483955954652782241, guid: 1199c05f0a545b345bb31b2d3c0f4922, type: 3}
   m_PrefabInstance: {fileID: 1201699280}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1202090265
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1202090266}
+  - component: {fileID: 1202090267}
+  m_Layer: 0
+  m_Name: Hill 4
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1202090266
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1202090265}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 4.8341837, y: 44.164528, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1359407375}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1202090267
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1202090265}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9de4e9b8e7144bb4eb46b26b12081139, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Levels::CQC.Game.Levels.LevelMarker
+  role: 0
+  radius: 9
+  index: 3
 --- !u!1001 &1209443380
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -43688,6 +43688,53 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8206992020142154829, guid: 473cb6a493e490741b9d058bd76c9771, type: 3}
   m_PrefabInstance: {fileID: 1341541812}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1345402622
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1345402623}
+  - component: {fileID: 1345402624}
+  m_Layer: 0
+  m_Name: Hill 2
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1345402623
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1345402622}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 38.16234, y: 4.9519567, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1359407375}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1345402624
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1345402622}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9de4e9b8e7144bb4eb46b26b12081139, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Levels::CQC.Game.Levels.LevelMarker
+  role: 0
+  radius: 8
+  index: 1
 --- !u!1001 &1347323769
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -44331,8 +44378,11 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 532706661}
-  - {fileID: 1002971043}
+  - {fileID: 76212786}
+  - {fileID: 1345402623}
+  - {fileID: 2140326880}
+  - {fileID: 1202090266}
+  - {fileID: 1898228065}
   m_Father: {fileID: 843089991}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1361101448
@@ -61788,6 +61838,53 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5161206886345394835, guid: 2315f3cee3cb82c4fb3d12207fd6478b, type: 3}
   m_PrefabInstance: {fileID: 1895798327}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1898228064
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1898228065}
+  - component: {fileID: 1898228066}
+  m_Layer: 0
+  m_Name: Hill 5
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1898228065
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1898228064}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 6.543638, y: -44.22968, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1359407375}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1898228066
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1898228064}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9de4e9b8e7144bb4eb46b26b12081139, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Levels::CQC.Game.Levels.LevelMarker
+  role: 0
+  radius: 9
+  index: 4
 --- !u!1001 &1903995755
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -69130,6 +69227,53 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2146964787608583129, guid: 5891bd93ab548fe45827e419b543e5d9, type: 3}
   m_PrefabInstance: {fileID: 2140254601}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2140326879
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2140326880}
+  - component: {fileID: 2140326881}
+  m_Layer: 0
+  m_Name: Hill 3
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2140326880
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2140326879}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -40.663467, y: -6.1486416, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1359407375}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2140326881
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2140326879}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9de4e9b8e7144bb4eb46b26b12081139, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Levels::CQC.Game.Levels.LevelMarker
+  role: 0
+  radius: 8
+  index: 2
 --- !u!1001 &2143326317
 PrefabInstance:
   m_ObjectHideFlags: 0
