@@ -1,0 +1,90 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bdf7457c7d3a29e4986caf020cd61799, type: 3}
+  m_Name: MainMenuJuice
+  m_EditorClassIdentifier: CQC.Game.Menu.MainMenu::CQC.Game.Menu.MainMenu.MainMenuJuice
+  headingFont: {fileID: 11400000, guid: 7856aaed4002b2f4993ba90e9ce48a25, type: 2}
+  bodyFont: {fileID: 11400000, guid: 577147c590ff7954f925fe38b6a2d429, type: 2}
+  plateSprite: {fileID: 21300000, guid: 1a1abe930e63ea64db75bbc278c47cdb, type: 3}
+  frameSprite: {fileID: 21300000, guid: 8b80e89cfc6e7ad4d9526ec93b707b8b, type: 3}
+  beat: 0.5
+  partIn: 0.28
+  partOut: 0.16
+  slideUp: 18
+  stagger: 0.04
+  titleDelayBeats: 1
+  titleRollBeats: 2
+  titleFontSize: 96
+  titlePadding: {x: 40, y: 12}
+  titleOffset: {x: 160, y: -170}
+  subtitleFontSize: 30
+  buttonsDelayBeats: 2.5
+  buttonSize: {x: 460, y: 76}
+  buttonSpacing: 14
+  columnOffset: {x: 160, y: -400}
+  buttonFontSize: 40
+  buttonTagFontSize: 22
+  buttonTextInset: 32
+  idle:
+    background: {r: 0.105882354, g: 0.101960786, b: 0.16862746, a: 1}
+    foreground: {r: 0.78039217, g: 0.8784314, b: 0.8901961, a: 1}
+  focused:
+    background: {r: 0.30980393, g: 0.654902, b: 0.72156864, a: 1}
+    foreground: {r: 0.03529412, g: 0.03529412, b: 0.05882353, a: 1}
+  pressed:
+    background: {r: 0.78039217, g: 0.8784314, b: 0.8901961, a: 1}
+    foreground: {r: 0.03529412, g: 0.03529412, b: 0.05882353, a: 1}
+  disabled:
+    background: {r: 0.19215687, g: 0.15686275, b: 0.21176471, a: 1}
+    foreground: {r: 0.45882353, g: 0.45882353, b: 0.45882353, a: 1}
+  idlePlateAlpha: 0.85
+  colorFade: 0.08
+  focusSettleFrom: 1.06
+  focusBrackets:
+    strokeWeight: 8
+    bracketArm: 24
+    bracketGap: 8
+    bracketLockFrom: 18
+    bracketPulse: 10
+    bracketPulseDuration: 0.22
+    partIn: 0.2
+  selectHintKey: MainMenu.HintSelect
+  roster: {fileID: 11400000, guid: 08c44f06028e4c648a48834ca91715a3, type: 2}
+  poolSize: 8
+  passIntervalBeats: {x: 3, y: 7}
+  firstPassBeats: 3
+  speedRange: {x: 7, y: 12}
+  shipScale: 0.7
+  spriteFacing: -90
+  offscreenMargin: 6
+  curve: 0.18
+  singleWeight: 3
+  pairWeight: 2
+  chaseWeight: 2
+  wingmanOffset: {x: 3, y: 2.6}
+  chaseGap: 8
+  engineThrottle: 1
+  shipSortingOrder: 10
+  steamAppId: 480
+  storeUrl: https://store.steampowered.com/app/480/
+  bannerSize: {x: 440, y: 132}
+  bannerOffset: {x: -80, y: -80}
+  bannerEdgeWidth: 8
+  bannerDelayBeats: 1
+  credits: {fileID: 11400000, guid: 6864d8a4395e1ac488fae2b2c8d15131, type: 2}
+  creditsPanelSize: {x: 900, y: 640}
+  creditsScrollSpeed: 40
+  creditsHold: 1.5
+  creditsHeadingSize: 34
+  creditsLineSize: 30
+  creditsDimAlpha: 0.6
+  cameraDrift: {x: 0.35, y: 0.12}

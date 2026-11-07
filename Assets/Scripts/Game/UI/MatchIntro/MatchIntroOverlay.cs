@@ -152,7 +152,7 @@ namespace CQC.Game.UI.MatchIntro
             RegisterPart(m_Objective, 1f);
             RegisterPart(m_RuleLeft, 1f);
             RegisterPart(m_RuleRight, 1f);
-            m_CardBrackets = new BracketFrame(m_Content, "Card Brackets", size, j, TweenId);
+            m_CardBrackets = new BracketFrame(m_Content, "Card Brackets", size, j.BracketStyle, TweenId);
         }
 
         /// <summary>
@@ -270,7 +270,7 @@ namespace CQC.Game.UI.MatchIntro
             }
             m_Digit.text = m_IncomingDigit.text = string.Empty;
 
-            m_CountdownBrackets = new BracketFrame(m_Content, "Countdown Brackets", j.countdownPlateSize, j, TweenId);
+            m_CountdownBrackets = new BracketFrame(m_Content, "Countdown Brackets", j.countdownPlateSize, j.BracketStyle, TweenId);
             RegisterPart(m_CountdownShadow, ShadowAlpha);
             RegisterPart(m_CountdownPlate, 1f);
             RegisterPart(m_CountdownFrame, 1f);

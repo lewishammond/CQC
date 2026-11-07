@@ -1,0 +1,30 @@
+{
+    "name": "CQC.Game.Menu.MainMenu",
+    "rootNamespace": "CQC.Game.Menu.MainMenu",
+    "references": [
+        "CQC.Game.Palette",
+        "CQC.Game.Localization",
+        "Unity.Localization",
+        "CQC.Game.ShipDefinition",
+        "CQC.Game.Menu.Transitions",
+        "CQC.Game.UI.MatchIntro",
+        "CQC.Game.UI.InputGlyphs",
+        "Eflatun.SceneReference",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
+        "Unity.InputSystem",
+        "Unity.Addressables",
+        "Unity.ResourceManager",
+        "DOTween.Modules",
+        "CQC.Game.Ship"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

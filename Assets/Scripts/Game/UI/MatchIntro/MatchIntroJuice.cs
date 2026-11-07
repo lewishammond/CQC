@@ -178,5 +178,16 @@ namespace CQC.Game.UI.MatchIntro
         [Tooltip("How far the countdown brackets fly apart on GO, in reference pixels.")]
         [Min(0f)] public float goBracketFling = 900f;
         [Min(0f)] public float hudFade = 0.3f;
+
+        /// <summary>The bracket fields above, packed for <see cref="BracketFrame"/>.</summary>
+        public BracketStyle BracketStyle => new() {
+            strokeWeight = strokeWeight,
+            bracketArm = bracketArm,
+            bracketGap = bracketGap,
+            bracketLockFrom = bracketLockFrom,
+            bracketPulse = bracketPulse,
+            bracketPulseDuration = bracketPulseDuration,
+            partIn = partIn,
+        };
     }
 }

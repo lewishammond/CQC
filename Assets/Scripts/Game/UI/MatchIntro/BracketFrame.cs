@@ -8,13 +8,14 @@ namespace CQC.Game.UI.MatchIntro
 {
     /// <summary>
     /// The intro's lock-on motif in UI: four corner brackets around a rect. They lock in with a small overshoot and a
-    /// white flash, kick out and settle on each beat pulse, and fly apart when released.
+    /// white flash, kick out and settle on each beat pulse, and fly apart when released. Shared by every screen that uses
+    /// the motif; each feeds its own <see cref="BracketStyle"/> from its juice asset.
     /// </summary>
-    internal sealed class BracketFrame
+    public sealed class BracketFrame
     {
         private const float ReleaseDistance = 160f;
 
-        private readonly MatchIntroJuice m_Juice;
+        private readonly BracketStyle m_Juice;
         private readonly object m_TweenId;
         private readonly RectTransform m_Root;
         private readonly List<RectTransform> m_Brackets = new();
@@ -23,7 +24,7 @@ namespace CQC.Game.UI.MatchIntro
         private Vector2 m_HalfSize;
         private Color m_Color = Superficial35Palette.Primary;
 
-        public BracketFrame(RectTransform parent, string name, Vector2 framedSize, MatchIntroJuice juice, object tweenId)
+        public BracketFrame(RectTransform parent, string name, Vector2 framedSize, BracketStyle juice, object tweenId)
         {
             m_Juice = juice;
             m_TweenId = tweenId;
@@ -52,6 +53,13 @@ namespace CQC.Game.UI.MatchIntro
         }
 
         public RectTransform Root => m_Root;
+
+        /// <summary>Re-frames a rect of <paramref name="framedSize"/> (e.g. a new target), keeping the current spread at rest.</summary>
+        public void SetFramedSize(Vector2 framedSize)
+        {
+            m_HalfSize = framedSize * 0.5f + Vector2.one * m_Juice.bracketGap;
+            SetSpread(0f);
+        }
 
         /// <summary>Brackets close in from outside and lock with a small overshoot and a white flash.</summary>
         public Sequence Lock(Color color)
@@ -136,5 +144,18 @@ namespace CQC.Game.UI.MatchIntro
             m_Images.Add(image);
             return image;
         }
+    }
+
+    /// <summary>Sizes and timings of a <see cref="BracketFrame"/>, in reference pixels and seconds.</summary>
+    [System.Serializable]
+    public struct BracketStyle
+    {
+        [Min(1f)] public float strokeWeight;
+        [Min(4f)] public float bracketArm;
+        [Tooltip("Space between the framed rect and the brackets.")] public float bracketGap;
+        [Tooltip("How far outside their rest position the brackets start when locking.")] public float bracketLockFrom;
+        [Tooltip("How far a beat pulse kicks the brackets out.")] public float bracketPulse;
+        [Min(0.01f)] public float bracketPulseDuration;
+        [Min(0.01f), Tooltip("Lock-in and release duration.")] public float partIn;
     }
 }
