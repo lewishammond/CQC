@@ -38,7 +38,7 @@ namespace CQC.Game.AI.Ship.Modes
             }
         }
 
-        /// <summary>Score needed to win (captures or kills), or 0 when unlimited / unknown.</summary>
+        /// <summary>Score needed to win (captures, kills or seconds held), or 0 when unlimited / unknown.</summary>
         public static int ScoreLimit { get { Refresh(); return s_ScoreLimit; } }
 
         /// <summary>True when the mode is a team mode.</summary>
@@ -100,6 +100,8 @@ namespace CQC.Game.AI.Ship.Modes
                 s_ScoreLimit = captures.CaptureLimit;
             else if (s_Mode.TryGetRule(out KillLimitRule kills) && !kills.IsUnlimited)
                 s_ScoreLimit = kills.KillLimit;
+            else if (s_Mode.TryGetRule(out HoldLimitRule hold) && !hold.IsUnlimited)
+                s_ScoreLimit = Mathf.RoundToInt(hold.HoldSeconds);
 
             s_Mode.Scoreboard?.ReadScores(s_Scores);
         }
