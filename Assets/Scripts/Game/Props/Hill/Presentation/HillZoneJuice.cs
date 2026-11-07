@@ -60,12 +60,17 @@ namespace CQC.Game.Props.Hill.Presentation
         public Superficial35Swatch contestedColour = Superficial35Swatch.Gold;
         [Tooltip("Blinks per second between the holder/mode colour and the warning colour.")]
         public float contestedBlinkRate = 3f;
+        [Range(0f, 1f), Tooltip("Share of each blink spent in the warning colour.")]
+        public float contestedDuty = 0.6f;
+        [Range(0.002f, 0.1f), Tooltip("Inner ring thickness while contested, as a fraction of the radius (it turns the warning colour).")]
+        public float contestedInnerThickness = 0.015f;
+        [Range(0f, 1f)] public float contestedInnerAlpha = 0.8f;
         [Tooltip("Ring spin while contested, in turns per second (negative = backwards: 'stalled').")]
         public float contestedSpin = -0.03f;
 
         [Header("Pending (next hill, locked until its activation delay ends)")]
         [Range(0f, 1f), Tooltip("Brightness of the whole zone while pending, relative to live.")]
-        public float pendingDim = 0.4f;
+        public float pendingDim = 0.55f;
         [Tooltip("Radius of the activation ring in the centre, in metres.")]
         public float activationRadius = 1.8f;
         public float activationThickness = 0.18f;
@@ -81,7 +86,7 @@ namespace CQC.Game.Props.Hill.Presentation
         public float lifeRadius = 1.08f;
         [Range(0.002f, 0.1f)] public float lifeThickness = 0.02f;
         public float lifeGlow = 1.2f;
-        [Range(0f, 1f)] public float lifeTrackAlpha = 0.15f;
+        [Range(0f, 1f)] public float lifeTrackAlpha = 0.1f;
         [Range(0f, 1f), Tooltip("Below this much life left, the arc flashes (the hill is about to move).")]
         public float lifeWarnBelow = 0.2f;
         public float lifeWarnFlashRate = 4f;

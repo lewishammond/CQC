@@ -272,12 +272,13 @@ namespace CQC.Game.Props.Hill.Presentation
 
             bool contested = state == HillVisualState.Contested;
             bool held = state == HillVisualState.Held;
+            // Contested: the inner ring turns the warning colour and the dashed ring blinks between it and the hill's colour.
+            Color warning = Superficial35PaletteUtility.Get(juice.contestedColour);
             Color tint = m_Colour;
-            if (contested) {
-                float blink = 0.5f + 0.5f * Mathf.Sin(time * juice.contestedBlinkRate * 2f * Mathf.PI);
-                tint = Color.Lerp(m_Colour, Superficial35PaletteUtility.Get(juice.contestedColour), blink > 0.5f ? 1f : 0f);
-            }
+            if (contested && Mathf.Repeat(time * juice.contestedBlinkRate, 1f) < juice.contestedDuty)
+                tint = warning;
             tint = Color.Lerp(tint, m_FlashTint, m_Flash);
+            Color innerTint = contested ? warning : tint;
 
             float breath = 1f - juice.ringBreath * 0.5f * (1f + Mathf.Sin(time * 2f * Mathf.PI / Mathf.Max(0.05f, juice.ringBreathTime)));
             float glow = (juice.ringGlow * breath + m_Flash * juice.capturedFlash) * dim;
@@ -292,8 +293,8 @@ namespace CQC.Game.Props.Hill.Presentation
             m_Ring.Color = Emissive(tint, glow, 1f);
 
             m_Inner.Radius = r * juice.innerRadius;
-            m_Inner.Thickness = r * juice.innerThickness;
-            m_Inner.Color = Emissive(tint, glow, juice.innerAlpha);
+            m_Inner.Thickness = r * (contested ? juice.contestedInnerThickness : juice.innerThickness);
+            m_Inner.Color = Emissive(innerTint, glow, contested ? juice.contestedInnerAlpha : juice.innerAlpha);
 
             // The floor and rim are dark and drawn normally (not added), so the zone reads on the bright nebula too.
             Color shade = Superficial35PaletteUtility.Nearest(m_Colour * juice.fillShade);

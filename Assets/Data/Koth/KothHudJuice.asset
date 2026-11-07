@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c05988293f384fb4583581bb8aca1fe7, type: 3}
+  m_Name: KothHudJuice
+  m_EditorClassIdentifier: CQC.Game.UI.Koth::CQC.Game.UI.Koth.KothHudJuice
+  plateSprite: {fileID: 21300000, guid: 1a1abe930e63ea64db75bbc278c47cdb, type: 3}
+  headingFont: {fileID: 11400000, guid: 7856aaed4002b2f4993ba90e9ce48a25, type: 2}
+  bodyFont: {fileID: 11400000, guid: 577147c590ff7954f925fe38b6a2d429, type: 2}
+  modeColour: 30
+  contestedColour: 8
+  accentWidth: 8
+  headlineSize: 40
+  statusHeadlineSize: 30
+  padding: {x: 28, y: 14}
+  topOffset: 150
+  settleFrom: 1.35
+  statusSettleFrom: 1.12
+  enterTime: 0.28
+  enterSlide: 18
+  holdTime: 1.6
+  statusHoldTime: 1.2
+  exitTime: 0.16
+  contestedCooldown: 4
+  retakeCooldown: 3
+  pointerSize: 30
+  pointerRingRadius: 150
+  pointerEdgeInset: 28
+  pointerOffscreenMargin: 2
+  pointerAlpha: 0.95
+  pointerPendingAlpha: 0.6
+  pointerPulseRate: 2
+  pointerFadeTime: 0.2
+  pointerPingTime: 0.5
+  pointerPingScale: 1.6
+  chipTextSize: 26
+  chipPadding: {x: 18, y: 8}
+  chipBottomOffset: 120
+  chipSettleFrom: 1.12
+  chipEnterTime: 0.2
+  chipExitTime: 0.16

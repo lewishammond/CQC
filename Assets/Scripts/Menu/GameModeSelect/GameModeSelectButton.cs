@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using CQC.Game.GameModes;
+using CQC.Game.Localization;
 using TMPro;
 using CQC.Game.UI.Palette;
 using UnityEngine;
@@ -13,6 +14,8 @@ namespace CQC.Game.Menu.GameModeSelect
     /// <summary>
     /// Flat game mode button: one leading icon and a label. Background and foreground (icon + label)
     /// colours are set per state (idle, highlighted, selected, disabled, locked) instead of Selectable's tint.
+    /// A mode with a <see cref="GameModeDescription.TeamVariant"/> also shows a "&lt; SOLO &gt;" / "&lt; TEAMS &gt;" tag;
+    /// Left/Right (or a click on the tag) flips it and <see cref="GameMode"/> becomes that version. Always starts on Solo.
     /// </summary>
     [AddComponentMenu("CQC/Menu/Game Mode Select Button")]
     public sealed class GameModeSelectButton : Selectable, IPointerClickHandler, ISubmitHandler, ICancelHandler
@@ -35,6 +38,11 @@ namespace CQC.Game.Menu.GameModeSelect
         [SerializeField] private Image icon;
         [SerializeField] private TMP_Text label;
         [SerializeField, Tooltip("Shown while the mode is locked. Optional.")] private GameObject lockIcon;
+        [SerializeField, Tooltip("\"< SOLO >\" / \"< TEAMS >\" switch, shown only for modes with a team version. Optional.")]
+        private TMP_Text variantTag;
+        [SerializeField, Tooltip("Solo / Teams tag words. Edit the text in the UI string table.")]
+        private string soloKey = "GameModeSelect.Solo";
+        [SerializeField] private string teamsKey = "GameModeSelect.Teams";
 
         [Header("Colours")]
         [SerializeField] private StateColors idle = new(Superficial35Palette.Ocean, Superficial35Palette.Ice);
@@ -48,10 +56,14 @@ namespace CQC.Game.Menu.GameModeSelect
         private float submitFlashDuration = 0.12f;
 
         [Header("Game Mode")]
-        [SerializeField] private GameModeDescription gameMode;
+        [SerializeField, Tooltip("The listed (solo) mode. Its team version, if any, is picked with Left/Right.")]
+        private GameModeDescription gameMode;
         [SerializeField, Tooltip("Navigable and focusable, but drawn disabled and ignores presses.")]
         private bool locked;
         private bool m_HasSelection;
+        private bool m_Teams;
+        private RuleRowStepper m_MoveStepper;
+        private ValueClickStepper m_ClickStepper;
 
         [Space]
         [SerializeField] private UnityEvent onClick = new();
@@ -67,9 +79,29 @@ namespace CQC.Game.Menu.GameModeSelect
         /// <summary>Raised on UI Cancel (gamepad East / Escape) while this button is selected.</summary>
         public event Action<GameModeSelectButton> Cancelled;
 
+        /// <summary>Raised when the Solo / Teams switch flips; <see cref="GameMode"/> is the new version.</summary>
+        public event Action<GameModeSelectButton> VariantChanged;
+
         private Coroutine m_SubmitFlash;
 
-        public GameModeDescription GameMode { get => gameMode; internal set => gameMode = value; }
+        /// <summary>The mode this button starts: the listed mode, or its team version while Teams is picked.</summary>
+        public GameModeDescription GameMode => m_Teams && HasTeamVariant ? gameMode.TeamVariant : gameMode;
+
+        /// <summary>The listed (solo) mode. Setting it resets the switch to Solo.</summary>
+        public GameModeDescription ListedMode {
+            get => gameMode;
+            internal set {
+                gameMode = value;
+                m_Teams = false;
+                RefreshVariantTag();
+            }
+        }
+
+        /// <summary>Whether the mode has a team version, so the Solo / Teams switch shows.</summary>
+        public bool HasTeamVariant => gameMode != null && gameMode.TeamVariant != null;
+
+        /// <summary>Whether the switch is on Teams.</summary>
+        public bool IsTeams => m_Teams && HasTeamVariant;
 
         /// <summary>True while <see cref="Submitted"/> is raised by a mouse click rather than gamepad/keyboard Submit.</summary>
         public bool PressedByPointer { get; private set; }
@@ -97,6 +129,46 @@ namespace CQC.Game.Menu.GameModeSelect
                 icon.sprite = iconSprite;
                 icon.enabled = iconSprite != null;
             }
+        }
+
+        /// <summary>Flips the Solo / Teams switch (both directions flip it: there are only two).</summary>
+        public void StepVariant(int direction)
+        {
+            if (!HasTeamVariant || direction == 0)
+                return;
+            m_Teams = !m_Teams;
+            RefreshVariantTag();
+            VariantChanged?.Invoke(this);
+        }
+
+        // Left/Right flip the switch (via RuleRowStepper, which also plays the step sound); never move focus sideways.
+        public override void OnMove(AxisEventData eventData)
+        {
+            if (HasTeamVariant && eventData.moveDir is MoveDirection.Left or MoveDirection.Right)
+                return;
+            base.OnMove(eventData);
+        }
+
+        private void RefreshVariantTag()
+        {
+            bool show = HasTeamVariant;
+            if (variantTag != null) {
+                variantTag.gameObject.SetActive(show);
+                if (show) {
+                    string word = TextTables.Ui(m_Teams ? teamsKey : soloKey).ToUpperForLocale();
+                    variantTag.text = $"<noparse><</noparse> {word} <noparse>></noparse>";
+                }
+                if (show && m_ClickStepper == null && Application.isPlaying) {
+                    m_ClickStepper = variantTag.gameObject.AddComponent<ValueClickStepper>();
+                    m_ClickStepper.Stepped += StepVariant;
+                }
+            }
+            if (show && m_MoveStepper == null && Application.isPlaying) {
+                m_MoveStepper = gameObject.AddComponent<RuleRowStepper>();
+                m_MoveStepper.Stepped += StepVariant;
+            }
+            if (m_MoveStepper != null)
+                m_MoveStepper.enabled = show;
         }
 
         public void OnPointerClick(PointerEventData eventData)
@@ -204,6 +276,7 @@ namespace CQC.Game.Menu.GameModeSelect
             Fade(background, colors.background, duration);
             Fade(icon, colors.foreground, duration);
             Fade(label, colors.foreground, duration);
+            Fade(variantTag, colors.foreground, duration);
         }
 
         private static void Fade(Graphic graphic, Color color, float duration)

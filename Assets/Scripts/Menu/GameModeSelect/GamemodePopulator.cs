@@ -34,7 +34,8 @@ namespace CQC.Game.Menu.GameModeSelect
 
         private void OnEnable()
         {
-            GameModeUtil.GetAllSortedByAvailability(db, m_SortedModes);
+            // Team versions (e.g. Team Deathmatch) aren't listed: each button's Solo / Teams switch reaches them.
+            GameModeUtil.GetListedModes(db, m_SortedModes);
 
             m_Cts = new CancellationTokenSource();
             _ = PopulateAsync(m_Cts.Token);
@@ -98,6 +99,7 @@ namespace CQC.Game.Menu.GameModeSelect
                 button.Focused += OnButtonFocused;
                 button.Submitted += OnButtonSubmitted;
                 button.Cancelled += OnButtonCancelled;
+                button.VariantChanged += OnButtonVariantChanged;
                 m_Buttons.Add(button);
             }
 
@@ -125,6 +127,14 @@ namespace CQC.Game.Menu.GameModeSelect
         }
 
         private void OnButtonCancelled(GameModeSelectButton _) => Cancelled?.Invoke();
+
+        // The switch picked the other version: it may be locked differently, and the details show that version.
+        private void OnButtonVariantChanged(GameModeSelectButton button)
+        {
+            button.Locked = LockReason(button.GameMode) != null;
+            if (button == m_Focused && details != null)
+                details.Show(button.GameMode);
+        }
 
         // Gamepad/keyboard navigation needs an initial selection; the sorted order puts available modes first.
         private void SelectFirstAvailable()
@@ -166,7 +176,7 @@ namespace CQC.Game.Menu.GameModeSelect
             rect.localScale = Vector3.one;
 
             var button = instance.GetComponent<GameModeSelectButton>();
-            button.GameMode = mode;
+            button.ListedMode = mode;
             button.SetContent(mode.Name, mode.Icon);
             // Locked rather than non-interactable so gamepad navigation still reaches it and shows its details.
             button.Locked = LockReason(mode) != null;

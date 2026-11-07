@@ -1,0 +1,31 @@
+{
+    "name": "CQC.Game.UI.Koth",
+    "rootNamespace": "CQC.Game.UI.Koth",
+    "references": [
+        "Unity.ugui",
+        "Unity.TextMeshPro",
+        "DOTween.Modules",
+        "CQC.Game.GameModes",
+        "CQC.Game.GameModes.MatchContext",
+        "CQC.Game.UI.GameModeHud",
+        "CQC.Game.UI.Player.ShipIndicators",
+        "CQC.Game.Levels",
+        "CQC.Game.Maps",
+        "CQC.Game.Ship",
+        "CQC.Game.Utils.Singleton",
+        "CQC.Game.Player",
+        "CQC.Game.Palette",
+        "CQC.Game.Localization",
+        "Unity.Localization",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -38,7 +38,7 @@ MonoBehaviour:
   contestedColour: 8
   contestedBlinkRate: 3
   contestedSpin: -0.03
-  pendingDim: 0.4
+  pendingDim: 0.55
   activationRadius: 1.8
   activationThickness: 0.18
   activationGlow: 1.4
@@ -48,7 +48,7 @@ MonoBehaviour:
   lifeRadius: 1.08
   lifeThickness: 0.02
   lifeGlow: 1.2
-  lifeTrackAlpha: 0.15
+  lifeTrackAlpha: 0.1
   lifeWarnBelow: 0.2
   lifeWarnFlashRate: 4
   appearTime: 0.35
