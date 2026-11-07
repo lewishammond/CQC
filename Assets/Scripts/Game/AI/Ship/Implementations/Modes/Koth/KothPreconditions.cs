@@ -78,8 +78,8 @@ namespace CQC.Game.AI.Ship.Modes
 
     /// <summary>
     /// Passes when we should wait at the staging ring outside the live hill instead of diving in: we are outside it and
-    /// either two of our side are already in it (don't send the whole team) or two or more rivals are (crowded: pick
-    /// them off as they come and go). Reads the hill's occupants, which players see too.
+    /// either two of our side are already in it (don't send the whole team), two or more rivals are (crowded: pick
+    /// them off as they come and go), or we are wounded and a rival holds it (wait for a better moment). Reads the hill's occupants, which players see too.
     /// </summary>
     [Serializable, UtilityPrecondition("Modes/KOTH/Stage Outside Hill",
          "We are outside the live hill and it already holds two of our side or two or more rivals.")]
@@ -87,6 +87,8 @@ namespace CQC.Game.AI.Ship.Modes
     {
         public const int MaxAlliesInside = 2;
         public const int Crowd = 2;
+        /// <summary>Below this much health a bot won't jump into a hill a rival is holding; it waits outside to ambush.</summary>
+        public const float WoundedHealth = 0.5f;
 
         public bool IsMet(IUtilityBrain brain) => ShouldStageNow(HillIntel.SelfOf(brain));
 
@@ -108,7 +110,10 @@ namespace CQC.Game.AI.Ship.Modes
                 else
                     rivals++;
             }
-            return HillGeometry.ShouldStage(hill.IsInside(self), allies, rivals, MaxAlliesInside, Crowd);
+            bool inside = hill.IsInside(self);
+            if (!inside && rivals >= 1 && self.Health01 < WoundedHealth)
+                return true;
+            return HillGeometry.ShouldStage(inside, allies, rivals, MaxAlliesInside, Crowd);
         }
     }
 }

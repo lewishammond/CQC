@@ -9,6 +9,8 @@ namespace CQC.Game.Ship
 
         // A destroyed ship is gone as far as anyone chasing it is concerned, even before it despawns.
         public bool IsTrackable => this != null && Body.isValid && (m_Health == null || !m_Health.IsDead);
+        /// <summary>Hull health 0..1 (1 when the ship has no <see cref="ShipHealth"/>).</summary>
+        public float Health01 => m_Health != null ? m_Health.Normalized : 1f;
 
         public Vector2 Position => Body.isValid ? Body.position : (Vector2)transform.position;
 
