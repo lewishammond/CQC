@@ -979,6 +979,66 @@ MonoBehaviour:
     m_Localized: A pilot
     m_Metadata:
       m_Items: []
+  - m_Id: 9700000000001000
+    m_Localized: Hold Limit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9700000000001001
+    m_Localized: Hill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9700000000001002
+    m_Localized: Fixed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9700000000001003
+    m_Localized: Random
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9700000000001004
+    m_Localized: Hill Moves After
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9700000000001005
+    m_Localized: Hill Activation Delay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9700000000001006
+    m_Localized: New hill
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9700000000001007
+    m_Localized: Hill is live
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9700000000001008
+    m_Localized: '{0} took the hill'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9700000000001009
+    m_Localized: Contested
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9700000000001010
+    m_Localized: Hill lost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9700000000001011
+    m_Localized: Hill moving
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9700000000001012
+    m_Localized: Holding
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9700000000001013
+    m_Localized: Solo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9700000000001014
+    m_Localized: Teams
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

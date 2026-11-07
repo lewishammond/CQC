@@ -1023,6 +1023,66 @@ MonoBehaviour:
     m_Key: CTF.UnknownPilot
     m_Metadata:
       m_Items: []
+  - m_Id: 9700000000001000
+    m_Key: Rules.HoldLimit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9700000000001001
+    m_Key: Rules.HillSelection
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9700000000001002
+    m_Key: Rules.HillSelection.Fixed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9700000000001003
+    m_Key: Rules.HillSelection.Random
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9700000000001004
+    m_Key: Rules.HillMovesAfter
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9700000000001005
+    m_Key: Rules.HillActivationDelay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9700000000001006
+    m_Key: KOTH.HillActive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9700000000001007
+    m_Key: KOTH.HillLive
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9700000000001008
+    m_Key: KOTH.HillTaken
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9700000000001009
+    m_Key: KOTH.Contested
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9700000000001010
+    m_Key: KOTH.HillLost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9700000000001011
+    m_Key: KOTH.HillMoving
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9700000000001012
+    m_Key: KOTH.Holding
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9700000000001013
+    m_Key: GameModeSelect.Solo
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9700000000001014
+    m_Key: GameModeSelect.Teams
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

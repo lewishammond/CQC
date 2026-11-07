@@ -24,6 +24,7 @@ MonoBehaviour:
     facingWeight: 1.5
     killerWeight: 2
     clearance: 2
+  botPilotInstaller: {fileID: 11400000, guid: 25cc6e3fc7165b74985321ea965b3015, type: 2}
   references:
     version: 2
     RefIds:

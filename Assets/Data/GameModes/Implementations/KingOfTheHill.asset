@@ -1,0 +1,157 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc567f23f8fb4e15a3fa8cab289ad08f, type: 3}
+  m_Name: KingOfTheHill
+  m_EditorClassIdentifier: CQC.Game.GameModes.Modes::CQC.Game.GameModes.Implementations.KingOfTheHill
+  ruleStore:
+    rules:
+    - rid: 7315402866151800320
+    - rid: 7315402866151800321
+    - rid: 7315402866151800322
+    - rid: 7315402866151800323
+    - rid: 7315402866151800324
+  respawnPoints:
+    threatFalloffDistance: 12
+    facingWeight: 1.5
+    killerWeight: 2
+    clearance: 2
+  botPilotInstaller: {fileID: 11400000, guid: 25cc6e3fc7165b74985321ea965b3015, type: 2}
+  hillPrefab: {fileID: 2861043957716642395, guid: 454045ef2eab49c884a21f0f7d5cf6c1, type: 3}
+  references:
+    version: 2
+    RefIds:
+    - rid: 7315402866151800320
+      type: {class: TimeLimitRule, ns: CQC.Game.GameModes.Modes.Rules, asm: CQC.Game.GameModes.Modes.Rules}
+      data:
+        durationSeconds: 480
+        minSeconds: 60
+        maxSeconds: 1200
+        stepSeconds: 60
+        unlimited: 0
+        labelText:
+          m_TableReference:
+            m_TableCollectionName: UI
+          m_TableEntryReference:
+            m_KeyId: 0
+            m_Key: Rules.TimeLimit
+          m_FallbackState: 0
+          m_WaitForCompletion: 0
+          m_LocalVariables: []
+    - rid: 7315402866151800321
+      type: {class: HoldLimitRule, ns: CQC.Game.GameModes.Modes.Rules, asm: CQC.Game.GameModes.Modes.Rules}
+      data:
+        holdSeconds: 100
+        minSeconds: 30
+        maxSeconds: 300
+        stepSeconds: 10
+        unlimited: 0
+        labelText:
+          m_TableReference:
+            m_TableCollectionName: UI
+          m_TableEntryReference:
+            m_KeyId: 0
+            m_Key: Rules.HoldLimit
+          m_FallbackState: 0
+          m_WaitForCompletion: 0
+          m_LocalVariables: []
+    - rid: 7315402866151800322
+      type: {class: ScoreOnHold, ns: CQC.Game.GameModes.Modes.Rules, asm: CQC.Game.GameModes.Modes.Rules}
+      data:
+        pointsPerSecond: 1
+    - rid: 7315402866151800323
+      type: {class: HillSelectionRule, ns: CQC.Game.GameModes.Modes.Rules, asm: CQC.Game.GameModes.Modes.Rules}
+      data:
+        selection: 1
+        selectionLabel:
+          m_TableReference:
+            m_TableCollectionName: UI
+          m_TableEntryReference:
+            m_KeyId: 0
+            m_Key: Rules.HillSelection
+          m_FallbackState: 0
+          m_WaitForCompletion: 0
+          m_LocalVariables: []
+        selectionNames:
+        - m_TableReference:
+            m_TableCollectionName: UI
+          m_TableEntryReference:
+            m_KeyId: 0
+            m_Key: Rules.HillSelection.Fixed
+          m_FallbackState: 0
+          m_WaitForCompletion: 0
+          m_LocalVariables: []
+        - m_TableReference:
+            m_TableCollectionName: UI
+          m_TableEntryReference:
+            m_KeyId: 0
+            m_Key: Rules.HillSelection.Random
+          m_FallbackState: 0
+          m_WaitForCompletion: 0
+          m_LocalVariables: []
+        moveAfterSeconds: 25
+        minMoveAfterSeconds: 10
+        maxMoveAfterSeconds: 90
+        stepMoveAfterSeconds: 5
+        moveAfterLabel:
+          m_TableReference:
+            m_TableCollectionName: UI
+          m_TableEntryReference:
+            m_KeyId: 0
+            m_Key: Rules.HillMovesAfter
+          m_FallbackState: 0
+          m_WaitForCompletion: 0
+          m_LocalVariables: []
+        activationDelaySeconds: 5
+        maxActivationDelaySeconds: 15
+        activationDelayLabel:
+          m_TableReference:
+            m_TableCollectionName: UI
+          m_TableEntryReference:
+            m_KeyId: 0
+            m_Key: Rules.HillActivationDelay
+          m_FallbackState: 0
+          m_WaitForCompletion: 0
+          m_LocalVariables: []
+        instantText:
+          m_TableReference:
+            m_TableCollectionName: UI
+          m_TableEntryReference:
+            m_KeyId: 0
+            m_Key: Rules.Instant
+          m_FallbackState: 0
+          m_WaitForCompletion: 0
+          m_LocalVariables: []
+    - rid: 7315402866151800324
+      type: {class: RespawnTimeRule, ns: CQC.Game.GameModes.Modes.Rules, asm: CQC.Game.GameModes.Modes.Rules}
+      data:
+        respawnSeconds: 3
+        minSeconds: 0
+        maxSeconds: 10
+        stepSeconds: 1
+        labelText:
+          m_TableReference:
+            m_TableCollectionName: UI
+          m_TableEntryReference:
+            m_KeyId: 0
+            m_Key: Rules.RespawnTime
+          m_FallbackState: 0
+          m_WaitForCompletion: 0
+          m_LocalVariables: []
+        instantText:
+          m_TableReference:
+            m_TableCollectionName: UI
+          m_TableEntryReference:
+            m_KeyId: 0
+            m_Key: Rules.Instant
+          m_FallbackState: 0
+          m_WaitForCompletion: 0
+          m_LocalVariables: []

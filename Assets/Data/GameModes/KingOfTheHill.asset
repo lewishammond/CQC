@@ -52,7 +52,7 @@ MonoBehaviour:
     m_WaitForCompletion: 0
     m_LocalVariables: []
   <ThemeColor>k__BackingField: {r: 0.5411765, g: 0.27058825, b: 0.4627451, a: 1}
-  <ModeFlags>k__BackingField: 0
+  teamVariant: {fileID: 11400000, guid: a1c609e241024f90b70f43ba1d11ba0f, type: 2}
   <UIMode>k__BackingField: 0
   <MinPlayers>k__BackingField: 2
   <MaxPlayers>k__BackingField: 4
@@ -110,8 +110,13 @@ MonoBehaviour:
       m_LocalVariables: []
   matchHudPrefabs: []
   playerHudPrefabs: []
-  <InRelease>k__BackingField: 0
-  allowedMaps: []
+  botBrainLayer: {fileID: 0}
+  <InRelease>k__BackingField: -1
+  allowedMaps:
+  - map: {fileID: 11400000, guid: c076af4b0e593ab47ba501561418f8c6, type: 2}
+    selectedVariantIndices: 01000000i
+  - map: {fileID: 11400000, guid: f3c56f0694aca3b4caa38d0decfe6d1b, type: 2}
+    selectedVariantIndices: 00000000i
   requiredMarkerRoles: 00000000i
   references:
     version: 2
