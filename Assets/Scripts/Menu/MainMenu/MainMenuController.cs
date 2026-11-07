@@ -57,6 +57,8 @@ namespace CQC.Game.Menu.MainMenu
         private RectTransform m_CreditsContent;
         private float m_CreditsTime;
         private bool m_CreditsOpen;
+        private SettingsPanel m_Settings;
+        private MainMenuButton m_SettingsButton;
         private bool m_Ready;
         private bool m_Leaving;
 
@@ -75,8 +77,10 @@ namespace CQC.Game.Menu.MainMenu
             BuildBanner();
 #endif
             BuildCredits();
+            m_Settings = new SettingsPanel(juice, canvasRect, backHint);
+            m_Settings.Closed += CloseSettings;
             if (backPrompt != null)
-                backPrompt.OnClick.AddListener(CloseCredits);
+                backPrompt.OnClick.AddListener(() => OnCancel(default));
             if (selectHint != null)
                 selectHint.alpha = 0f;
             if (backHint != null)
@@ -95,7 +99,11 @@ namespace CQC.Game.Menu.MainMenu
                 cancelAction.action.performed -= OnCancel;
         }
 
-        private void OnDestroy() => DOTween.Kill(TweenId);
+        private void OnDestroy()
+        {
+            DOTween.Kill(TweenId);
+            m_Settings?.Dispose();
+        }
 
         private void Start() => PlayEntrance();
 
@@ -108,6 +116,10 @@ namespace CQC.Game.Menu.MainMenu
 #endif
             if (m_CreditsOpen) {
                 ScrollCredits(Time.unscaledDeltaTime);
+                return;
+            }
+            if (m_Settings != null && m_Settings.IsOpen) {
+                m_Settings.Tick();
                 return;
             }
 
@@ -198,6 +210,8 @@ namespace CQC.Game.Menu.MainMenu
         {
             if (m_CreditsOpen)
                 CloseCredits();
+            else if (m_Settings != null && m_Settings.IsOpen)
+                m_Settings.Back();
         }
 
         private void OnButtonFocused(MainMenuButton button)
@@ -239,6 +253,41 @@ namespace CQC.Game.Menu.MainMenu
             group.blocksRaycasts = visible;
             group.DOFade(visible ? 1f : 0f, visible ? juice.partIn : juice.partOut)
                 .SetEase(visible ? Ease.OutCubic : Ease.InCubic).SetUpdate(true).SetLink(group.gameObject);
+        }
+
+        // ---------------------------------------------------------------- Settings
+
+        private void OpenSettings(MainMenuButton button)
+        {
+            if (m_Leaving || m_CreditsOpen || m_Settings.IsOpen)
+                return;
+            m_SettingsButton = button;
+            m_ColumnGroup.interactable = false;
+            SetMenuVisible(false);
+            m_Settings.Open();
+            SetHints(menu: false, back: false);
+        }
+
+        private void CloseSettings()
+        {
+            SetMenuVisible(true);
+            m_ColumnGroup.interactable = true;
+            Select(m_SettingsButton);
+            SetHints(menu: true, back: false);
+        }
+
+        /// <summary>Fades the title, tagline and column out (or back) so the settings screen owns the space.</summary>
+        private void SetMenuVisible(bool visible)
+        {
+            foreach (var group in new[] { m_TitleGroup, m_TaglineGroup, m_ColumnGroup, m_BannerGroup }) {
+                if (group == null)
+                    continue;
+                DOTween.Kill(group);
+                group.DOFade(visible ? 1f : 0f, visible ? juice.partIn : juice.partOut)
+                    .SetEase(visible ? Ease.OutCubic : Ease.InCubic).SetUpdate(true).SetLink(group.gameObject);
+            }
+            if (m_FocusBrackets != null)
+                m_FocusBrackets.Root.gameObject.SetActive(visible);
         }
 
         // ---------------------------------------------------------------- Credits
@@ -332,7 +381,7 @@ namespace CQC.Game.Menu.MainMenu
             AddButton("MainMenu.Wishlist", OnWishlist);
 #endif
             AddButton("MainMenu.Playlists", null, "MainMenu.ComingSoon");
-            AddButton("MainMenu.Settings", null, "MainMenu.ComingSoon");
+            AddButton("MainMenu.Settings", OpenSettings);
             m_CreditsButton = AddButton("MainMenu.Credits", OpenCredits);
 #if UNITY_STANDALONE || UNITY_EDITOR
             AddButton("MainMenu.Quit", OnQuit);
@@ -502,9 +551,9 @@ namespace CQC.Game.Menu.MainMenu
 
         [NoAutoStaticsCleanup] private static readonly Vector2 TopLeft = new(0f, 1f);
 
-        private static RectTransform CreateRect(string name, Transform parent, Vector2 anchor) => CreateRect(name, parent, anchor, anchor);
+        internal static RectTransform CreateRect(string name, Transform parent, Vector2 anchor) => CreateRect(name, parent, anchor, anchor);
 
-        private static RectTransform CreateRect(string name, Transform parent, Vector2 anchor, Vector2 pivot)
+        internal static RectTransform CreateRect(string name, Transform parent, Vector2 anchor, Vector2 pivot)
         {
             var rect = new GameObject(name, typeof(RectTransform)).GetComponent<RectTransform>();
             rect.SetParent(parent, false);
@@ -512,16 +561,16 @@ namespace CQC.Game.Menu.MainMenu
             return rect;
         }
 
-        private static void SetAnchors(RectTransform rect, Vector2 anchor) => SetAnchors(rect, anchor, anchor);
+        internal static void SetAnchors(RectTransform rect, Vector2 anchor) => SetAnchors(rect, anchor, anchor);
 
-        private static void SetAnchors(RectTransform rect, Vector2 anchor, Vector2 pivot)
+        internal static void SetAnchors(RectTransform rect, Vector2 anchor, Vector2 pivot)
         {
             rect.anchorMin = anchor;
             rect.anchorMax = anchor;
             rect.pivot = pivot;
         }
 
-        private static void Stretch(RectTransform rect, float inset = 0f)
+        internal static void Stretch(RectTransform rect, float inset = 0f)
         {
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
@@ -530,7 +579,7 @@ namespace CQC.Game.Menu.MainMenu
         }
 
         /// <summary>A full-size Image on <paramref name="rect"/>: a 9-sliced pixel plate at native pixel size, or flat.</summary>
-        private static Image AddPlate(RectTransform rect, Color color, float alpha, Sprite sprite)
+        internal static Image AddPlate(RectTransform rect, Color color, float alpha, Sprite sprite)
         {
             var image = rect.gameObject.AddComponent<Image>();
             image.sprite = sprite;
@@ -544,7 +593,7 @@ namespace CQC.Game.Menu.MainMenu
             return image;
         }
 
-        private static TMP_Text CreateText(string name, Transform parent, TMP_FontAsset font, float size, Color color)
+        internal static TMP_Text CreateText(string name, Transform parent, TMP_FontAsset font, float size, Color color)
         {
             var text = new GameObject(name, typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
             text.rectTransform.SetParent(parent, false);

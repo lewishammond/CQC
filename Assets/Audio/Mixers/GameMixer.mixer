@@ -151,6 +151,25 @@ AudioMixerGroupController:
   m_Mute: 0
   m_Solo: 0
   m_BypassEffects: 0
+--- !u!243 &-5479515413570033669
+AudioMixerGroupController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Ambience
+  m_AudioMixer: {fileID: 24100000}
+  m_GroupID: 81f2a590fed01eb408047b7c636692dd
+  m_Children: []
+  m_Volume: a9cf444156bfa7248a8aac19ff8f9bdd
+  m_Pitch: 14cc6f6ebd8e17c47a75b098940df6d6
+  m_Send: 00000000000000000000000000000000
+  m_Effects:
+  - {fileID: -4354861935624747161}
+  m_UserColorIndex: 0
+  m_Mute: 0
+  m_Solo: 0
+  m_BypassEffects: 0
 --- !u!244 &-4431469162514686429
 AudioMixerEffectController:
   m_ObjectHideFlags: 3
@@ -249,6 +268,20 @@ AudioMixerEffectController:
   m_EffectID: b4aa37010554c10478564c2507e0fa4d
   m_EffectName: Attenuation
   m_MixLevel: 6c805700bbc68104f8010bbe9be03790
+  m_Parameters: []
+  m_SendTarget: {fileID: 0}
+  m_EnableWetMix: 0
+  m_Bypass: 0
+--- !u!244 &-4354861935624747161
+AudioMixerEffectController:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_EffectID: 6d6cfe5268b6d7e4bb93d30aaec37878
+  m_EffectName: Attenuation
+  m_MixLevel: e50019240f665114392cc98dc4145059
   m_Parameters: []
   m_SendTarget: {fileID: 0}
   m_EnableWetMix: 0
@@ -419,7 +452,8 @@ AudioMixerGroupController:
   m_Name: World
   m_AudioMixer: {fileID: 24100000}
   m_GroupID: fef831ad2d6b23943bfa148645189b5b
-  m_Children: []
+  m_Children:
+  - {fileID: -5479515413570033669}
   m_Volume: 38403f811f51232419c4106acb56775d
   m_Pitch: 2726c533f3ffaa64e9ae531a5447d661
   m_Send: 00000000000000000000000000000000
@@ -480,6 +514,8 @@ AudioMixerController:
   m_EnableSuspend: 1
   m_UpdateMode: 0
   m_ExposedParameters:
+  - guid: a9cf444156bfa7248a8aac19ff8f9bdd
+    name: AmbienceVolume
   - guid: 33440c3bf9795824d9f1460ba748cde6
     name: AnnouncerVolume
   - guid: 51793a5ca423d0d4fa2c0b2ea9e481f5
@@ -501,6 +537,7 @@ AudioMixerController:
     - fef831ad2d6b23943bfa148645189b5b
     - ceecb4b30a4d7ac4f80754df19792415
     - 9ddafdb174e7c91469895e707a92cac6
+    - 81f2a590fed01eb408047b7c636692dd
     name: View
   m_CurrentViewIndex: 0
   m_TargetSnapshot: {fileID: 24500006}

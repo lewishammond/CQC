@@ -2,7 +2,9 @@
   "name": "CQC.Editor.CqcSettings",
   "rootNamespace": "CQC.Editor.CqcSettings",
   "references": [
-    "CQC.Settings"
+    "CQC.Settings",
+    "Unity.Localization",
+    "Unity.Localization.Editor"
   ],
   "includePlatforms": [
     "Editor"

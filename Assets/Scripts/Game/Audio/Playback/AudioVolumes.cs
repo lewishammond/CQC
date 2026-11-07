@@ -13,21 +13,21 @@ namespace CQC.Game.Audio
         Sfx,
         Ui,
         Announcer,
+        Ambience,
     }
 
     /// <summary>
-    /// Player volume settings (0-1 per channel): applies them to the mixer, and loads/saves them through
-    /// <see cref="GameSettings"/>. Call <see cref="Set"/> from a slider and <see cref="Save"/> when the player
+    /// Player volume settings (0-1 per channel): applies them to the mixer, and follows them through
+    /// <see cref="GameSettingsHub"/>. Call <see cref="Set"/> from a slider and <see cref="Save"/> when the player
     /// lets go. Values set before the mixer is known are applied as soon as the first sound plays.
     /// </summary>
     [AutoStaticsCleanup]
     public static partial class AudioVolumes
     {
-        private static readonly string[] s_Parameters = { "MasterVolume", "MusicVolume", "SfxVolume", "UiVolume", "AnnouncerVolume" };
-        private static readonly float[] s_Linear = { 1f, 1f, 1f, 1f, 1f };
-        private static readonly float[] s_Authored = new float[5];
+        private static readonly string[] s_Parameters = { "MasterVolume", "MusicVolume", "SfxVolume", "UiVolume", "AnnouncerVolume", "AmbienceVolume" };
+        private static readonly float[] s_Linear = { 1f, 1f, 1f, 1f, 1f, 1f };
+        private static readonly float[] s_Authored = new float[6];
         private static AudioMixer s_Mixer;
-        private static SettingsService<GameSettings> s_Service;
 
         public static float Get(VolumeChannel channel) => s_Linear[(int)channel];
 
@@ -38,31 +38,36 @@ namespace CQC.Game.Audio
             Push((int)channel);
         }
 
-        /// <summary>Writes the current volumes to the player's settings file.</summary>
+        /// <summary>Writes the current settings (volumes included) to the player's settings file.</summary>
         public static void Save()
         {
-            if (s_Service == null || !s_Service.IsLoaded)
+            if (!GameSettingsHub.IsLoaded)
                 return;
-            var settings = s_Service.GetSettings();
+            var settings = GameSettingsHub.Current;
             settings.MasterVolume = s_Linear[(int)VolumeChannel.Master];
             settings.MusicVolume = s_Linear[(int)VolumeChannel.Music];
             settings.SfxVolume = s_Linear[(int)VolumeChannel.Sfx];
             settings.UiVolume = s_Linear[(int)VolumeChannel.Ui];
             settings.AnnouncerVolume = s_Linear[(int)VolumeChannel.Announcer];
-            _ = s_Service.SaveToDisk();
+            settings.AmbienceVolume = s_Linear[(int)VolumeChannel.Ambience];
+            _ = GameSettingsHub.SaveAsync();
         }
 
-        /// <summary>Loads the saved volumes once at startup.</summary>
-        internal static async void LoadSaved()
+        /// <summary>Follows the shared settings from startup: applies volumes on load and on every change.</summary>
+        internal static void LoadSaved()
         {
-            s_Service ??= new SettingsService<GameSettings>();
-            await s_Service.LoadAsync();
-            var settings = s_Service.GetSettings();
-            s_Linear[(int)VolumeChannel.Master] = settings.MasterVolume;
-            s_Linear[(int)VolumeChannel.Music] = settings.MusicVolume;
-            s_Linear[(int)VolumeChannel.Sfx] = settings.SfxVolume;
-            s_Linear[(int)VolumeChannel.Ui] = settings.UiVolume;
-            s_Linear[(int)VolumeChannel.Announcer] = settings.AnnouncerVolume;
+            GameSettingsHub.Unsubscribe(ApplySettings);
+            GameSettingsHub.Subscribe(ApplySettings);
+        }
+
+        private static void ApplySettings(GameSettings settings)
+        {
+            s_Linear[(int)VolumeChannel.Master] = Mathf.Clamp01(settings.MasterVolume);
+            s_Linear[(int)VolumeChannel.Music] = Mathf.Clamp01(settings.MusicVolume);
+            s_Linear[(int)VolumeChannel.Sfx] = Mathf.Clamp01(settings.SfxVolume);
+            s_Linear[(int)VolumeChannel.Ui] = Mathf.Clamp01(settings.UiVolume);
+            s_Linear[(int)VolumeChannel.Announcer] = Mathf.Clamp01(settings.AnnouncerVolume);
+            s_Linear[(int)VolumeChannel.Ambience] = Mathf.Clamp01(settings.AmbienceVolume);
             PushAll();
         }
 

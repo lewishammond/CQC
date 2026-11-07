@@ -120,6 +120,26 @@ namespace CQC.Game.Menu.MainMenu
         public float creditsLineSize = 30f;
         [Range(0f, 1f)] public float creditsDimAlpha = 0.6f;
 
+        [Header("Settings")]
+        [Tooltip("Gap between the title block and the category strip.")] public float settingsTabsTop = 190f;
+        public float settingsTabFontSize = 34f;
+        public float settingsTabSpacing = 44f;
+        [Tooltip("Height of the Cyan underline under the open category.")] public float settingsTabUnderline = 6f;
+        [Tooltip("Gap between the category strip and the first row.")] public float settingsRowsTop = 36f;
+        public Vector2 settingsRowSize = new(980f, 62f);
+        public float settingsRowSpacing = 10f;
+        public float settingsLabelSize = 32f;
+        public float settingsValueSize = 30f;
+        [Tooltip("Width of the value area at the right of a row.")] public float settingsValueWidth = 430f;
+        [Tooltip("Width kept for each < > arrow.")] public float settingsArrowWidth = 34f;
+        [Min(1)] public int settingsPips = 10;
+        public Vector2 settingsPipSize = new(16f, 22f);
+        public float settingsPipGap = 5f;
+        [Tooltip("Gap between hint-bar prompts.")] public float settingsHintSpacing = 48f;
+        public Vector2 settingsConfirmButtonSize = new(340f, 64f);
+        [Tooltip("Seconds the Saved confirmation stays up.")] [Min(0f)] public float settingsSavedHold = 1.2f;
+        [Range(1f, 1.15f)] public float settingsValueSettleFrom = 1.1f;
+
         [Header("Background")]
         [Tooltip("Camera drift in world units per second, so the sky's parallax layers slide slowly.")]
         public Vector2 cameraDrift = new(0.35f, 0.12f);

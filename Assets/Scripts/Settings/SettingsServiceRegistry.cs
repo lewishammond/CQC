@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 
 namespace CQC.Settings
 {
-    public static class SettingsServiceRegistry
+    [AutoStaticsCleanup]
+    public static partial class SettingsServiceRegistry
     {
         private static readonly Dictionary<Type, List<Action<object>>> services = new Dictionary<Type, List<Action<object>>>();
 

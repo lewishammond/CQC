@@ -25,6 +25,7 @@ CQC is a **top-down space game** built in Unity `6000.7.0b1` (URP, Input System,
 - Builds/Addressables/platforms: `unity-platforms`, `unity:unity-cli`, `unity:unity-package-management`
 - Audio: **`cqc-audio` (read first for any sound work)**, `unity-audio`, `unity:optimize-audio`
 - Bot simulation / balance / map / fun evaluation, bots-only runs: **`cqc-sim-harness`** (dev-only, `CQC_SIM_HARNESS`)
+- Player settings, settings menu, GameSettings: **`cqc-settings`** (read first)
 
 ## Layout
 

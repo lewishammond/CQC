@@ -16,7 +16,9 @@
         "Unity.Addressables",
         "Unity.ResourceManager",
         "DOTween.Modules",
-        "CQC.Game.Ship"
+        "CQC.Game.Ship",
+        "CQC.Settings",
+        "CQC.Settings.GameSettings"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -1,24 +1,53 @@
-# CQC Settings
+# CQC Settings: user guide
 
-Define a settings class with public fields and mark it with `[SettingsDefinition(version)]`:
+Player settings are fields on `GameSettings`. Each one with a widget attribute shows up in the main menu's
+Settings screen, in the category you give it. Changes apply live and are saved to `GameSettings.xml` when the
+player presses Save.
+
+To show a setting only on some platforms, set **Platforms** in the Settings Editor (or add
+`[SettingPlatforms(SettingPlatform.Windows)]` by hand). Its value is still saved on every platform.
+
+For the full reference (apply code, widget kinds, rules), see the skill
+`.claude/skills/cqc-settings/SKILL.md`.
+
+## Add a setting
+
+Easiest: open **CQC/Windows/Settings Editor**, press **+ Add Setting**, fill in the name, English label, type,
+widget, range, default and category, then press **Apply to Code**. Unity recompiles, and the label is written
+to the UI String Table.
+
+By hand, in `Assets/Scripts/Settings/GameSettings/Settings.cs`:
 
 ```csharp
-using CQC.Settings;
-
-[SettingsDefinition(1)]
-public sealed class GameSettings
-{
-    public float MasterVolume = 1f;
-    public bool Fullscreen = true;
-}
+[SettingCategory("Settings.Category.Audio", 0)]
+[SettingSlider("Settings.MasterVolume", 0f, 1f, 0.05f, 0, true)]
+public float MasterVolume = 1f;
 ```
 
-The Editor window is available at `CQC/Windows/Settings Editor`. It discovers settings classes automatically and edits `Assets/Settings/DefaultSettings.XML`, `DefaultSettings.Windows.XML`, or `DefaultSettings.SteamDeck.XML`.
+Then add the label keys to the UI String Table with English text. Do not write English in code.
 
-At runtime, construct `SettingsService<GameSettings>`, call `LoadAsync()` without awaiting it if startup should continue, and use `Get` or `GetSettings`. Reads return the caller's default (and warn) until loading completes. Runtime changes are written only by calling `SaveToDiskAsync()` or `SaveToDisk()`.
+## Make it do something
 
-While the Editor window is open, changing a field immediately applies the in-memory value to all live `SettingsService<T>` instances of that type. This does not write XML; use `Save Default XML` when the change should become a default.
+The system that owns the value subscribes to it:
 
-`ISettingsStorage` is the platform boundary. `PersistentDataSettingsStorage` is the default and writes to `Application.persistentDataPath`; platforms can provide another implementation.
+```csharp
+GameSettingsHub.Subscribe(ApplySettings);
+GameSettingsHub.Unsubscribe(ApplySettings);
+```
 
-When the `[SettingsDefinition]` version increases, fields missing from older XML are filled from the current C# defaults automatically. Existing values are preserved.
+The settings code does not decide what a value means. Whoever adds the setting writes the apply code.
+`AudioVolumes` is the example.
+
+## Rules
+
+- All player-facing text is a UI String Table key. No English in code.
+- Use `Superficial35Palette` colours and the `cqc-ui-style` guide for any menu change.
+- Remove a field from the class and it is dropped from saved files. Add one and it takes its C# default.
+  Bump `[SettingsDefinition]` when you add or remove a field.
+- `Apply to Code` rewrites the whole class body, so keep only settings fields in `GameSettings`.
+
+## Known limits
+
+- The `Assets/Settings/DefaultSettings*.XML` files are for the Settings Editor only. Builds do not read them.
+- Saved settings live in `Application.persistentDataPath/GameSettings.xml`.
+- Enum settings must be added by hand.

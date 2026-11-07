@@ -196,7 +196,8 @@ Pick a group on every cue:
 | SFX/Ship | engines, shields, ship systems |
 | SFX/Weapons | shots |
 | SFX/Impacts | hits, bumps |
-| SFX/World | explosions, props, ambience |
+| SFX/World | explosions, props |
+| SFX/World/Ambience | ambience beds (own player slider; keeps World's ducking and reverb) |
 | UI | menus, HUD |
 | Music | music |
 | Announcer | voice lines |
@@ -214,7 +215,7 @@ space. That shared space is what makes the sounds feel like one game, so keep th
 | Master | Distortion 0.2 → Compressor (limiter) | Light saturation for warmth. Above ~0.3 it turns harsh. |
 
 Exposed volumes for settings menus:
-`MasterVolume`, `MusicVolume`, `SfxVolume`, `UiVolume`, `AnnouncerVolume`. Player sliders are applied **on top of**
+`MasterVolume`, `MusicVolume`, `SfxVolume`, `UiVolume`, `AnnouncerVolume`, `AmbienceVolume` (sits under SFX, so the SFX slider lowers it too). Player sliders are applied **on top of**
 the value you set on these parameters in the mixer (slider 1 = your balanced value, lower = quieter), so balance
 the mix freely in the mixer.
 

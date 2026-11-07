@@ -87,4 +87,22 @@ MonoBehaviour:
   creditsHeadingSize: 34
   creditsLineSize: 30
   creditsDimAlpha: 0.6
+  settingsTabsTop: 190
+  settingsTabFontSize: 34
+  settingsTabSpacing: 44
+  settingsTabUnderline: 6
+  settingsRowsTop: 36
+  settingsRowSize: {x: 980, y: 62}
+  settingsRowSpacing: 10
+  settingsLabelSize: 32
+  settingsValueSize: 30
+  settingsValueWidth: 430
+  settingsArrowWidth: 34
+  settingsPips: 10
+  settingsPipSize: {x: 16, y: 22}
+  settingsPipGap: 5
+  settingsHintSpacing: 48
+  settingsConfirmButtonSize: {x: 340, y: 64}
+  settingsSavedHold: 1.2
+  settingsValueSettleFrom: 1.1
   cameraDrift: {x: 0.35, y: 0.12}

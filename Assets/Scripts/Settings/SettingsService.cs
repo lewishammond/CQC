@@ -17,16 +17,20 @@ namespace CQC.Settings
             Func<T> defaultFactory = null,
             ISettingsStorage storage = null,
             string fileName = null,
-            int version = 1)
+            int version = 0)
         {
             this.defaultFactory = defaultFactory ?? (() => new T());
             this.storage = storage ?? new PersistentDataSettingsStorage();
             this.fileName = string.IsNullOrEmpty(fileName) ? typeof(T).Name + ".xml" : fileName;
-            this.version = version;
+            this.version = version > 0 ? version
+                : (Attribute.GetCustomAttribute(typeof(T), typeof(SettingsDefinitionAttribute)) as SettingsDefinitionAttribute)?.Version ?? 1;
             SettingsServiceRegistry.Register<T>(SetLocal);
         }
 
         public bool IsLoaded => loaded;
+
+        /// <summary>Raised after values are loaded or replaced (menu, Editor window, <see cref="Set"/>).</summary>
+        public event Action<T> Changed;
 
         public Task LoadAsync()
         {
@@ -74,6 +78,7 @@ namespace CQC.Settings
         {
             values = newValues;
             loaded = true;
+            Changed?.Invoke(values);
         }
 
         private async Task LoadInternalAsync()
@@ -81,6 +86,7 @@ namespace CQC.Settings
             string xml = await storage.ReadAsync(fileName);
             values = SettingsSerializer.Deserialize(xml, defaultFactory(), version);
             loaded = true;
+            Changed?.Invoke(values);
         }
 
         private void WarnNotLoaded()
