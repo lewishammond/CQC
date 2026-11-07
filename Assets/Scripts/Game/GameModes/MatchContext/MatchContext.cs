@@ -41,7 +41,8 @@ namespace CQC.Game.GameModes
 
         public void RaiseHillStatusChanged(HillStatusEvent status) => HillStatusChanged?.Invoke(status);
 
-        /// <summary>Raised every physics step a scorer holds a hill alone, once per scorer (King of the Hill).</summary>
+        /// <summary>Raised every physics step a scorer holds a hill alone, once per ship inside; score only
+        /// <see cref="HillHeldEvent.IsLead"/> events (King of the Hill).</summary>
         public event Action<HillHeldEvent> HillHeld;
 
         public void RaiseHillHeld(HillHeldEvent held) => HillHeld?.Invoke(held);

@@ -89,6 +89,7 @@ Empty slots are silent. Current hooks:
 | `ExplosionAudio` | **explosion prefab** (`ShipExplosion`, `BulletExplosion`, new ones) | Blast, played each time the pooled explosion spawns |
 | `PowerUpSpawnerAudio` | power-up buoy prefab | Ready, Collected |
 | `FlagAudio` | `Flag` prefab | Picked Up, Dropped, Returned, Captured, Respawned, Carried Loop |
+| `HillAudio` | `HillZone` prefab (King of the Hill) | Activated, Live, Captured, Contested, Lost, Moving, Hold Loop (placeholder flag clips in `Cues/Hill`) |
 | `DestructionAudio` | props with pixel destruction (rocks, cargo...) | Chip (throttle with Min Gap), Severed |
 | `BreakableAudio` | props that shatter | Broken |
 | `MatchTimeAudio`, `ControlAudio` | `GlobalAudio.prefab` | final-seconds clock ticks (+ last ticks); value steppers, callsign cursor and letter roll |

@@ -328,6 +328,34 @@ namespace CQC.Game.Levels.Editor
             return marker;
         }
 
+        /// <summary>
+        /// Adds a King of the Hill zone: a <see cref="LevelMarkerRole.ObjectiveZone"/> marker numbered with the next
+        /// free index (0, 1, 2…). <paramref name="radius"/> is the zone's scoring radius. Fixed hill selection uses the
+        /// lowest-numbered hill.
+        /// </summary>
+        public static LevelMarker AddHill(Vector2 position, float radius = 8f)
+        {
+            LevelRoot root = EnsureLevelRoot();
+            int index = NextFreeHillIndex(root);
+            LevelMarker marker = AddMarker(LevelMarkerRole.ObjectiveZone, position, radius, index);
+            Undo.RecordObject(marker.gameObject, "Add Hill");
+            marker.gameObject.name = LevelMarker.MarkerLabel(LevelMarkerRole.ObjectiveZone, index);
+            return marker;
+        }
+
+        /// <summary>The lowest Objective Zone index no hill under <paramref name="root"/> uses yet.</summary>
+        public static int NextFreeHillIndex(LevelRoot root)
+        {
+            if (root == null)
+                return 0;
+            var hills = new List<LevelMarker>();
+            root.GetMarkers(LevelMarkerRole.ObjectiveZone, hills, includeInactive: true);
+            int index = 0;
+            while (hills.Any(h => h.Index == index))
+                index++;
+            return index;
+        }
+
         // ---------------------------------------------------------------- Validation, play, summary
 
         /// <summary>Checks the active scene's level. See <see cref="Validate(LevelRoot, MapVariant)"/>.</summary>
@@ -388,6 +416,7 @@ namespace CQC.Game.Levels.Editor
             }
 
             bool flagBasesRequired = false;
+            bool hillsRequired = false;
             if (variant != null)
             {
                 foreach (GameModeDescription mode in ModesUsing(variant))
@@ -396,6 +425,8 @@ namespace CQC.Game.Levels.Editor
                     {
                         if (role == LevelMarkerRole.FlagBase)
                             flagBasesRequired = true;
+                        if (role == LevelMarkerRole.ObjectiveZone)
+                            hillsRequired = true;
                         if (root.FindMarker(role) == null)
                             report.Add(LevelIssueSeverity.Error,
                                 $"{mode.name} needs a {ObjectNames.NicifyVariableName(role.ToString())} marker.", root);
@@ -411,6 +442,7 @@ namespace CQC.Game.Levels.Editor
             }
 
             ValidateFlagBases(root, spawners, flagBasesRequired, report);
+            ValidateHills(root, spawners.Concat(respawnPoints).ToList(), props, hillsRequired, report);
 
             int placeholders = 0;
             int outsideCount = 0;
@@ -483,6 +515,68 @@ namespace CQC.Game.Levels.Editor
                 if ((marker.Position - ownCentre).sqrMagnitude > (marker.Position - otherCentre).sqrMagnitude)
                     report.Add(LevelIssueSeverity.Warning,
                         $"{marker.name} is nearer team {other}'s spawners than team {team}'s. Move it towards its own team's start.", marker);
+            }
+        }
+
+        /// <summary>
+        /// King of the Hill hills (Objective Zone markers). Errors when a mode using the map needs hills (warnings when
+        /// the level just has some): at least one hill, unique numbers, each fully inside the arena. Always warnings:
+        /// fewer than two hills (Random selection can't move), hills overlapping each other or a spawner, and a solid
+        /// static prop on a hill's centre.
+        /// </summary>
+        public static void ValidateHills(LevelRoot root, IReadOnlyList<ShipSpawner.ShipSpawner> spawners, IReadOnlyList<LevelProp> props,
+            bool required, LevelValidationReport report)
+        {
+            var hills = new List<LevelMarker>();
+            root.GetMarkers(LevelMarkerRole.ObjectiveZone, hills);
+            if (!required && hills.Count == 0)
+                return;
+
+            LevelIssueSeverity severity = required ? LevelIssueSeverity.Error : LevelIssueSeverity.Warning;
+            if (hills.Count == 0)
+            {
+                report.Add(severity, "No hills. King of the Hill needs at least one (Objectives tab, or AddHill).", root);
+                return;
+            }
+
+            foreach (IGrouping<int, LevelMarker> duplicate in hills.GroupBy(h => h.Index).Where(g => g.Count() > 1))
+                report.Add(severity, $"{duplicate.Count()} hills share number {duplicate.Key + 1}. Each hill needs its own.", duplicate.ElementAt(1));
+
+            ArenaBounds arena = root.Arena;
+            foreach (LevelMarker hill in hills)
+            {
+                if (arena != null && Vector2.Distance(hill.Position, arena.Center) + hill.Radius > arena.Radius)
+                    report.Add(severity, $"{hill.name} isn't fully inside the arena.", hill);
+            }
+
+            if (hills.Count < 2)
+                report.Add(LevelIssueSeverity.Warning, "Only one hill, so Random hill selection can't move it. Add more hills.", hills[0]);
+
+            for (int i = 0; i < hills.Count; i++)
+            {
+                for (int j = i + 1; j < hills.Count; j++)
+                {
+                    if (Vector2.Distance(hills[i].Position, hills[j].Position) < hills[i].Radius + hills[j].Radius)
+                        report.Add(LevelIssueSeverity.Warning, $"{hills[i].name} overlaps {hills[j].name}.", hills[j]);
+                }
+            }
+
+            foreach (LevelMarker hill in hills)
+            {
+                if (spawners != null)
+                {
+                    ShipSpawner.ShipSpawner inside = spawners.FirstOrDefault(s => s != null && hill.Contains(s.Position));
+                    if (inside != null)
+                        report.Add(LevelIssueSeverity.Warning, $"{hill.name} overlaps {inside.name}; ships would spawn on the hill.", hill);
+                }
+
+                if (props != null)
+                {
+                    LevelProp blocking = props.FirstOrDefault(p => p != null && p.Behaviour.body == CQC.Game.Props.PropBody.Static &&
+                        ((Vector2)p.transform.position - hill.Position).magnitude < FootprintRadius(p));
+                    if (blocking != null)
+                        report.Add(LevelIssueSeverity.Warning, $"{blocking.name} blocks the centre of {hill.name}.", hill);
+                }
             }
         }
 

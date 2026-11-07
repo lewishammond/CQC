@@ -218,6 +218,7 @@ namespace CQC.Game.Simulation
             {
                 rules.Set(KillLimitRule.SettingId, m_Batch.ScoreLimit);
                 rules.Set(CaptureLimitRule.SettingId, m_Batch.ScoreLimit);
+                rules.Set(HoldLimitRule.SettingId, m_Batch.ScoreLimit); // King of the Hill: seconds held
             }
 
             int cameras = Mathf.Clamp(m_Batch.CameraSlots, 1, m_Batch.Pilots);

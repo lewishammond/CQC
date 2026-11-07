@@ -17,14 +17,15 @@ loaded additively via the Addressables **Levels** group. Everything in it hangs 
 Level (LevelRoot)
 ├─ Arena      ArenaBounds (+ ArenaBoundsEnforcer, Background)
 ├─ Spawners   StartingSpawner per player id 1–8 (ship nose = spawner's +X)
-├─ Markers    LevelMarker (role: ObjectiveZone / Checkpoint / FlagBase, radius, index; FlagBase index = team 1 A / 2 B)
+├─ Markers    LevelMarker (role: ObjectiveZone / Checkpoint / FlagBase, radius, index; FlagBase index = team 1 A / 2 B;
+│             ObjectiveZone = King of the Hill hill, index 0.. shown as "Hill 1.."; Fixed selection uses the lowest)
 └─ Props      LevelProp (+ AsteroidField parents)
 ```
 
 Humans use **CQC ▸ Level Editor**, a tab bar with one page at a time (badges show check problems per tab):
 **Props** (brush Place / Scatter / Erase, palette, selected prop's art: looks, placeholder, height map, bake),
 **Spawners** (P1–P8 chips that select/frame, Place Player Starts, Place Respawn Points, ring layout; click to place,
-drag to aim), **Objectives** (cards for Flag Base A / Flag Base B (the only objectives that exist today) with placed status,
+drag to aim), **Objectives** (cards for Flag Base A / Flag Base B and King of the Hill Hill Zones (plus a hill list with Select / Delete) with placed status,
 "needed by this map's modes", Place / Select, shared radius slider), **Level** (arena radius, map preview, checks).
 The selected placed props (look, flip, key colour) show in a bar pinned at the bottom. Tab state is
 `LevelEditorState.tab` (`EditorTab`); the Spawners/Objectives tabs activate the `Spawner`/`Marker` brush modes. Starting
@@ -111,7 +112,7 @@ UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Scenes/Levels/T
 CQC.Game.Levels.Editor.LevelEditorApi.EnsureLevelRoot();                 // adopt existing arena/spawners
 CQC.Game.Levels.Editor.LevelEditorApi.EnsureArena(45f);
 CQC.Game.Levels.Editor.LevelEditorApi.LayOutSpawnersOnRing(4, 0.6f);     // fair start, facing centre
-CQC.Game.Levels.Editor.LevelEditorApi.AddMarker(CQC.Game.Maps.LevelMarkerRole.ObjectiveZone, new UnityEngine.Vector2(0, 0), 6f);
+CQC.Game.Levels.Editor.LevelEditorApi.AddHill(new UnityEngine.Vector2(0, 0), 8f);          // KOTH hill, next free number
 CQC.Game.Levels.Editor.LevelEditorApi.AddFlagBase(new UnityEngine.Vector2(-30, 0), CQC.Game.Teams.TeamId.A, 6f); // CTF base
 var rocks = CQC.Game.Levels.Editor.LevelEditorApi.GetProps(CQC.Game.Props.PropCategory.Asteroid);
 var field = CQC.Game.Levels.Editor.LevelEditorApi.AddField(new UnityEngine.Vector2(-20, 15), 12f, rocks);
@@ -128,7 +129,7 @@ editor). API: `GetBackgroundTheme()`, `GetBackgroundThemes()`, `SetBackgroundThe
 Other calls: `GetProps(category?, search?)`, `FindProp(name)`, `GetLooks`, `PrefabOf(copy)`, `CreatePlaceholderProp`,
 `ImportArt(path)`, `ReplaceArt`, `MakeProp`, `Bake(prefab, force)`, `BakeAllStale()`, `SetHeightMap(prefab, round, bumps)`,
 `Scatter(prefabs, centre, radius, density, minShips, maxShips, seed)`, `EraseProps`, `PropAt`, `ChangeLook`, `SetFlip`,
-`SetKeyColour`, `AddSpawner(pos, facing?, id)`, `AddRespawnPoint(pos, facing?)`, `EnsureArena(radius)` (also resizes),
+`SetKeyColour`, `AddSpawner(pos, facing?, id)`, `AddRespawnPoint(pos, facing?)`, `AddHill(pos, radius)`, `NextFreeHillIndex(root)`, `EnsureArena(radius)` (also resizes),
 `Validate()` / `ValidateMap(variant)`, `GeneratePreview()`, `PlayLevel(humans, bots, mode?)`.
 
 ## Checks, preview, play
@@ -136,7 +137,9 @@ Other calls: `GetProps(category?, search?)`, `FindProp(name)`, `GetLooks`, `Pref
   arena, ≥ `Map.MaxPlayers` spawners inside the arena and clear of props, marker roles every mode using the map
   requires (`GameModeDescription.requiredMarkerRoles`, e.g. King of the Hill → ObjectiveZone, Capture the Flag →
   FlagBase), Capture the Flag bases (exactly one for team A and one for team B, inside the arena; errors when a mode on
-  the map needs them, warnings otherwise; warns when a base is nearer the other team's spawners), Addressables entry,
+  the map needs them, warnings otherwise; warns when a base is nearer the other team's spawners), King of the Hill hills
+  (`ValidateHills`: ≥ 1 hill, unique numbers, fully inside the arena — errors when a mode needs them; warnings for
+  < 2 hills, hills overlapping each other or a spawner, and a static prop on a hill's centre), Addressables entry,
   stale prefab bakes, copies that are not prefab instances; placeholders are info only. `LevelValidationTests` runs it for every map.
 - New levels: File ▸ New Scene ▸ **CQC Level** (`Assets/Settings/LevelSceneTemplate.scenetemplate`, from
   `Assets/Scenes/Levels/Templates/LevelTemplate.unity`): Level Root, arena r50, background, `LevelLighting` prefab
@@ -154,8 +157,13 @@ Other calls: `GetProps(category?, search?)`, `FindProp(name)`, `GetLooks`, `Pref
 
 ## Rules
 - Change levels through `LevelEditorApi` (Undo, dirtying, component switches stay consistent); don't hand-edit scene YAML.
-- Game-mode logic (e.g. King of the Hill scoring) is user code in `GameModes/Implementations/`; it finds zones with
-  `LevelRoot.Current.GetMarkers(LevelMarkerRole.ObjectiveZone, list)`.
+- King of the Hill: place **hills** with `AddHill(pos, radius = 8)` (next free Objective Zone index, named
+  "Hill N") or the Objectives tab's Hill Zone card (the brush places through `AddHill`); the tab lists every hill
+  with Select / Delete, the inspector shows "Hill number" (index + 1). Use 2+ hills (Random selection moves between
+  them; Fixed uses Hill 1), radius ~8–10, apart from each other and off spawners, with an open centre. At match prep
+  the `KingOfTheHill` mode turns each marker into a `HillZone` prefab (`HillSpawner`,
+  `Assets/Prefabs/Props/Hill/HillZone.prefab`). Never place HillZone prefabs in levels by hand. Levels:
+  `BlackglassReach_KOTH` (centre + 4) and TestLevel (centre + 2). `Scatter` keeps every marker's whole radius clear.
 - Capture the Flag: place one **Flag Base** per team with `AddFlagBase(pos, TeamId, radius)` or the Zone brush
   (Marker = Flag Base, then pick the Team; the radius is the capture area). The marker inspector shows a Team
   dropdown instead of the raw index, and the gizmo is blue (A) / red (B), labelled "Flag Base A/B". At match

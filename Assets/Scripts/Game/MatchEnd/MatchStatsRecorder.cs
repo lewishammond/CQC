@@ -10,6 +10,12 @@ namespace CQC.Game.MatchEnd
     /// <c>killStreak</c> (most kills in one life) and <c>survivalTime</c> (longest life, in seconds). Pilots are keyed by
     /// <see cref="ResultPilot.Id"/>. Stats it doesn't record (e.g. accuracy) are reported as missing, so their awards
     /// aren't handed out.
+    /// <para>
+    /// King of the Hill, from <see cref="MatchContext.HillHeld"/> (one event per ship inside a held hill per physics
+    /// step) and <see cref="MatchContext.HillStatusChanged"/>: <c>zoneTime</c> (total seconds the pilot was inside a hill
+    /// its side held), <c>zoneHoldTime</c> (longest unbroken stretch of that, in seconds) and <c>zoneSteals</c> (times the
+    /// pilot's side took the hill straight from another scorer, contest in between included).
+    /// </para>
     /// </summary>
     public sealed class MatchStatsRecorder : IMatchStats
     {
@@ -17,6 +23,12 @@ namespace CQC.Game.MatchEnd
         public const string Deaths = "deaths";
         public const string KillStreak = "killStreak";
         public const string SurvivalTime = "survivalTime";
+        public const string ZoneTime = "zoneTime";
+        public const string ZoneHoldTime = "zoneHoldTime";
+        public const string ZoneSteals = "zoneSteals";
+
+        // A hold counts as unbroken while the gap between held steps is under this many step lengths.
+        private const float HoldGapSteps = 1.5f;
 
         private sealed class PilotStats
         {
@@ -26,6 +38,11 @@ namespace CQC.Game.MatchEnd
             public int BestStreak;
             public float LifeStart;
             public float LongestLife;
+            public float ZoneTime;
+            public float HoldRun;
+            public float LongestHold;
+            public float LastHeldAt = float.NegativeInfinity;
+            public int ZoneSteals;
         }
 
         private readonly Dictionary<int, PilotStats> m_Pilots = new();
@@ -42,14 +59,22 @@ namespace CQC.Game.MatchEnd
             m_StartTime = Time.time;
             m_EndTime = -1f;
             if (m_Match != null)
+            {
                 m_Match.ShipKilled += OnShipKilled;
+                m_Match.HillHeld += OnHillHeld;
+                m_Match.HillStatusChanged += OnHillStatusChanged;
+            }
         }
 
         /// <summary>Stops recording at the end of the match. Lives still going end here.</summary>
         public void Stop()
         {
             if (m_Match != null)
+            {
                 m_Match.ShipKilled -= OnShipKilled;
+                m_Match.HillHeld -= OnHillHeld;
+                m_Match.HillStatusChanged -= OnHillStatusChanged;
+            }
             m_Match = null;
             if (m_EndTime < 0f)
                 m_EndTime = Time.time;
@@ -73,6 +98,15 @@ namespace CQC.Game.MatchEnd
                     float end = m_EndTime >= 0f ? m_EndTime : Time.time;
                     float lifeStart = stats?.LifeStart ?? m_StartTime;
                     value = Mathf.Max(stats?.LongestLife ?? 0f, end - lifeStart);
+                    return true;
+                case ZoneTime:
+                    value = stats?.ZoneTime ?? 0f;
+                    return true;
+                case ZoneHoldTime:
+                    value = stats != null ? Mathf.Max(stats.LongestHold, stats.HoldRun) : 0f;
+                    return true;
+                case ZoneSteals:
+                    value = stats?.ZoneSteals ?? 0;
                     return true;
                 default:
                     value = 0f;
@@ -100,6 +134,45 @@ namespace CQC.Game.MatchEnd
             var killer = Get(killerId, create: true);
             killer.Kills++;
             killer.Streak++;
+        }
+
+        private void OnHillHeld(HillHeldEvent held)
+        {
+            if (TryGetPilotId(held.ShipId, out int pilotId))
+                RecordHold(pilotId, held.Seconds, Time.fixedTime);
+        }
+
+        /// <summary>
+        /// Adds <paramref name="seconds"/> of hill time for pilot <paramref name="pilotId"/> at time <paramref name="now"/>.
+        /// Holds continue while calls come at most about a step apart; a longer gap starts a new hold.
+        /// </summary>
+        public void RecordHold(int pilotId, float seconds, float now)
+        {
+            if (seconds <= 0f)
+                return;
+            var stats = Get(pilotId, create: true);
+            stats.ZoneTime += seconds;
+            bool unbroken = now - stats.LastHeldAt <= seconds * HoldGapSteps + 1e-4f;
+            if (!unbroken)
+            {
+                stats.LongestHold = Mathf.Max(stats.LongestHold, stats.HoldRun);
+                stats.HoldRun = 0f;
+            }
+            stats.HoldRun += seconds;
+            stats.LastHeldAt = now;
+        }
+
+        private void OnHillStatusChanged(HillStatusEvent status)
+        {
+            if (status.Status != HillStatus.Captured || status.PreviousHolderShipId < 0 || status.HolderShipId < 0 ||
+                m_Match == null)
+                return;
+            // A steal: the hill went from one scorer to a different one without emptying in between.
+            if (m_Match.TryGetScorer(status.HolderShipId, out var holder) &&
+                m_Match.TryGetScorer(status.PreviousHolderShipId, out var previous) && holder == previous)
+                return;
+            if (TryGetPilotId(status.HolderShipId, out int pilotId))
+                Get(pilotId, create: true).ZoneSteals++;
         }
 
         private bool TryGetPilotId(int shipId, out int pilotId)

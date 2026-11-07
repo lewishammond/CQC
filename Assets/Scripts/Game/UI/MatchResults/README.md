@@ -155,7 +155,10 @@ The picker:
 To skip the picker, return your own `IMatchAward`s (`MatchAward`, or `TeamMvpAward` for a team-coloured card).
 
 Stat ids used by the shipped awards: `kills`, `killStreak`, `accuracy`, `survivalTime`, `lapTime`, `topSpeed`, `hitsTaken`,
-`zoneHoldTime`, `zoneSteals`, `lootGrabbed`, `lootStolen`, `flagCarryTime`, `flagReturns`, `checkpoints`, `captures`.
+`zoneHoldTime`, `zoneSteals`, `zoneTime`, `lootGrabbed`, `lootStolen`, `flagCarryTime`, `flagReturns`, `checkpoints`, `captures`.
+`MatchStatsRecorder` records `kills`, `deaths`, `killStreak`, `survivalTime` and the King of the Hill stats: `zoneTime` (total
+seconds inside a hill your side held), `zoneHoldTime` (longest unbroken stretch of it) and `zoneSteals` (took the hill
+straight from another scorer).
 Store times in seconds and accuracy as 0–100.
 
 ### `INextMatchPreview`

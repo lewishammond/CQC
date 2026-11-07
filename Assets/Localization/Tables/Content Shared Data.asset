@@ -535,6 +535,42 @@ MonoBehaviour:
     m_Key: Map.BlackglassReach.Description
     m_Metadata:
       m_Items: []
+  - m_Id: 9700000000000000
+    m_Key: GameModeDescription.TeamKingOfTheHill.name
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9700000000000001
+    m_Key: GameModeDescription.TeamKingOfTheHill.description
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9700000000000002
+    m_Key: GameModeDescription.TeamKingOfTheHill.extendedDescription
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9700000000000003
+    m_Key: GameModeDescription.TeamKingOfTheHill.shortName
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9700000000000004
+    m_Key: GameModeDescription.TeamKingOfTheHill.winCondition
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9700000000000005
+    m_Key: GameModeDescription.TeamKingOfTheHill.details.0.value
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9700000000000006
+    m_Key: Award.TeamMvpHillTime.Title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9700000000000007
+    m_Key: Award.TeamMvpHillTime.Detail
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9700000000000008
+    m_Key: Map.BlackglassReach.Variant.KingOfTheHill
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

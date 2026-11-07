@@ -1,0 +1,34 @@
+{
+  "name": "CQC.Game.Props.Hill.PlayModeTests",
+  "rootNamespace": "CQC.Game.Props.Hill.Tests",
+  "references": [
+    "CQC.Game.Props.Hill",
+    "CQC.Game.Arena",
+    "CQC.Game.Levels",
+    "CQC.Game.Player",
+    "CQC.Game.GameModes.MatchContext",
+    "CQC.Game.Utils.Singleton",
+    "CQC.Game.Ship",
+    "CQC.Game.Physics",
+    "Unity.U2D.Physics",
+    "CQC.Game.Teams",
+    "CQC.Game.GameModes.Rules",
+    "CQC.Game.GameModes.Modes.Rules",
+    "Unity.Localization",
+    "UnityEngine.TestRunner",
+    "UnityEditor.TestRunner"
+  ],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": [
+    "nunit.framework.dll"
+  ],
+  "autoReferenced": false,
+  "defineConstraints": [
+    "UNITY_INCLUDE_TESTS"
+  ],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

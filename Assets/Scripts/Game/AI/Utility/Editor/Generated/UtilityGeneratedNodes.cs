@@ -163,6 +163,13 @@ namespace CQC.Game.AI.Utility.Editor.Generated
         public override string RuntimeTooltip => "Distance from us to the wall we would hit.";
     }
 
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Modes/KOTH", UtilityAIGraphStyles.ValueIcon, "Distance To Hill")]
+    public sealed class Value_CQC_Game_AI_Ship_Modes_DistanceToHill : ValueNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Modes.DistanceToHill, CQC.Game.AI.Ship.Modes";
+        public override string RuntimeTooltip => "How far we are from the current hill's edge (0 inside).";
+    }
+
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Modes/CTF", UtilityAIGraphStyles.ValueIcon, "Distance To Own Base")]
     public sealed class Value_CQC_Game_AI_Ship_Modes_DistanceToOwnBase : ValueNode
     {
@@ -182,6 +189,20 @@ namespace CQC.Game.AI.Utility.Editor.Generated
     {
         public override string RuntimeTypeName => "CQC.Game.AI.Ship.Modes.EnemyCarrierDistanceToCapture, CQC.Game.AI.Ship.Modes";
         public override string RuntimeTooltip => "How far the enemy towing our flag is from scoring it. Small = urgent.";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Modes/KOTH", UtilityAIGraphStyles.ValueIcon, "Hill Life Left")]
+    public sealed class Value_CQC_Game_AI_Ship_Modes_HillLifeLeft : ValueNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Modes.HillLifeLeft, CQC.Game.AI.Ship.Modes";
+        public override string RuntimeTooltip => "How much of the hill's life is left before it moves (1 = fresh; 1 when it never moves).";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Modes/KOTH", UtilityAIGraphStyles.ValueIcon, "Hostiles In Hill")]
+    public sealed class Value_CQC_Game_AI_Ship_Modes_HostilesInHill : ValueNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Modes.HostilesInHill, CQC.Game.AI.Ship.Modes";
+        public override string RuntimeTooltip => "How many enemy ships we know of in (or just outside) the current hill.";
     }
 
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Modes/CTF", UtilityAIGraphStyles.ValueIcon, "Hostiles Near Own Base")]
@@ -275,6 +296,55 @@ namespace CQC.Game.AI.Utility.Editor.Generated
         public override string RuntimeTooltip => "The level has flag bases (a Capture the Flag match).";
     }
 
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Preconditions/Modes/KOTH", UtilityAIGraphStyles.PreconditionIcon, "Hill Contested")]
+    public sealed class Precondition_CQC_Game_AI_Ship_Modes_HillContested : PreconditionNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Modes.HillContested, CQC.Game.AI.Ship.Modes";
+        public override string RuntimeTooltip => "Rivals share the live hill; nobody scores.";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Preconditions/Modes/KOTH", UtilityAIGraphStyles.PreconditionIcon, "Hill Held By Me")]
+    public sealed class Precondition_CQC_Game_AI_Ship_Modes_HillHeldByMe : PreconditionNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Modes.HillHeldByMe, CQC.Game.AI.Ship.Modes";
+        public override string RuntimeTooltip => "Our side holds the live hill and scores.";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Preconditions/Modes/KOTH", UtilityAIGraphStyles.PreconditionIcon, "Hill Held By Other")]
+    public sealed class Precondition_CQC_Game_AI_Ship_Modes_HillHeldByOther : PreconditionNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Modes.HillHeldByOther, CQC.Game.AI.Ship.Modes";
+        public override string RuntimeTooltip => "Another side holds the live hill and scores.";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Preconditions/Modes/KOTH", UtilityAIGraphStyles.PreconditionIcon, "Hill Live")]
+    public sealed class Precondition_CQC_Game_AI_Ship_Modes_HillLive : PreconditionNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Modes.HillLive, CQC.Game.AI.Ship.Modes";
+        public override string RuntimeTooltip => "The current hill is live and scores.";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Preconditions/Modes/KOTH", UtilityAIGraphStyles.PreconditionIcon, "Hill Pending")]
+    public sealed class Precondition_CQC_Game_AI_Ship_Modes_HillPending : PreconditionNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Modes.HillPending, CQC.Game.AI.Ship.Modes";
+        public override string RuntimeTooltip => "The next hill is shown but still locked.";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Preconditions/Modes/KOTH", UtilityAIGraphStyles.PreconditionIcon, "Hills In Play")]
+    public sealed class Precondition_CQC_Game_AI_Ship_Modes_HillsInPlay : PreconditionNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Modes.HillsInPlay, CQC.Game.AI.Ship.Modes";
+        public override string RuntimeTooltip => "The level has hills (a King of the Hill match).";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Preconditions/Modes/KOTH", UtilityAIGraphStyles.PreconditionIcon, "In Hill")]
+    public sealed class Precondition_CQC_Game_AI_Ship_Modes_InHill : PreconditionNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Modes.InHill, CQC.Game.AI.Ship.Modes";
+        public override string RuntimeTooltip => "We are inside the current hill.";
+    }
+
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Preconditions/Modes/CTF", UtilityAIGraphStyles.PreconditionIcon, "Is Carrying Flag")]
     public sealed class Precondition_CQC_Game_AI_Ship_Modes_IsCarryingFlag : PreconditionNode
     {
@@ -310,6 +380,13 @@ namespace CQC.Game.AI.Utility.Editor.Generated
         public override string RuntimeTooltip => "Every ship this AI currently knows about (hostile only unless Include Teammates).";
     }
 
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Targets/Modes/KOTH", UtilityAIGraphStyles.TargetsIcon, "Current Hill")]
+    public sealed class Targets_CQC_Game_AI_Ship_Modes_CurrentHillTarget : TargetSourceNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Modes.CurrentHillTarget, CQC.Game.AI.Ship.Modes";
+        public override string RuntimeTooltip => "The current hill (pending or live, per Phase).";
+    }
+
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Targets/Modes/CTF", UtilityAIGraphStyles.TargetsIcon, "Enemy Base")]
     public sealed class Targets_CQC_Game_AI_Ship_Modes_EnemyBaseTarget : TargetSourceNode
     {
@@ -336,6 +413,13 @@ namespace CQC.Game.AI.Utility.Editor.Generated
     {
         public override string RuntimeTypeName => "CQC.Game.AI.Ship.Modes.FriendlyCarrierTarget, CQC.Game.AI.Ship.Modes";
         public override string RuntimeTooltip => "The enemy flag while a teammate is towing it (escort it home).";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Targets/Modes/KOTH", UtilityAIGraphStyles.TargetsIcon, "Hostiles In Hill")]
+    public sealed class Targets_CQC_Game_AI_Ship_Modes_HostilesInHillTarget : TargetSourceNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Modes.HostilesInHillTarget, CQC.Game.AI.Ship.Modes";
+        public override string RuntimeTooltip => "Known enemy ships in (or near) the current hill.";
     }
 
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Targets/Modes/CTF", UtilityAIGraphStyles.TargetsIcon, "Own Base")]

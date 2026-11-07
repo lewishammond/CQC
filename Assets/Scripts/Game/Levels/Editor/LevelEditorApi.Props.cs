@@ -304,7 +304,7 @@ namespace CQC.Game.Levels.Editor
             var markers = new List<LevelMarker>();
             root.GetMarkers(markers);
             foreach (LevelMarker marker in markers)
-                occupied.Add((marker.Position, keepClear));
+                occupied.Add((marker.Position, keepClear + marker.Radius)); // keep the whole zone clear, not just its centre
 
             var random = new Random(seed);
             float target = Mathf.Clamp01(density) * Mathf.PI * radius * radius;

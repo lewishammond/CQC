@@ -120,6 +120,17 @@ Brain decisions → Perception filters → Behaviours (Move → Facing → Trigg
   implementation's `botPilotInstaller`; `BotRequest.BrainLayer` carries the mode layer.
 - Mode knowledge: asmdef `CQC.Game.AI.Ship.Modes` (`MatchState`, `MatchUrgencySource` → `ctx.Boldness`, `CtfIntel`,
   `FlagObjective : IPublicTrackable`, nodes under Modes/CTF and Modes/Match). New modes add a folder here + a layer graph.
+- King of the Hill (`Modes/Koth/`): `HillIntel` (current/live/pending hill, In Hill, Held By Me/Other, Contested,
+  Life Left; reads `CQC.Game.Props.Hill.HillZone`), `HillObjective : IPublicTrackable`, preconditions (In Hill, Hill
+  Contested, Hill Held By Me / By Other, Hill Live, Hill Pending, Hills In Play), values (Distance To Hill, Hostiles In
+  Hill, Hill Life Left), targets (Current Hill with a Phase filter, Hostiles In Hill with a Margin), `HoldHill` Move
+  (orbit ~0.6×radius, weave, swing to the nearest intruder). Actions `GoToHill` (GoToObjective, no pass-through),
+  `HoldHill`, `ClearHill` (ChaseTarget). Layer `Graphs/Modes/KingOfTheHill.utilityai` (Movement brain, Add): Go to hill
+  0.9, Hold hill 0.85, Clear hill 0.95, Intercept attacker 0.9 (teams, nearest teammate only), all × Match Urgency
+  (0.85..1) — well above Follow Bearing (0.3). Built by `koth-eval/BuildKothBotGraph.txt` (eval). `MatchState.ScoreLimit`
+  includes `HoldLimitRule`.
+- Generated node wrappers (`Editor/Generated/UtilityGeneratedNodes.cs`) can be hand-added when the Editor can't
+  regenerate (same shape as the generator's output); a later regen rewrites the file identically.
 - Navigation: `AI/Ship/Navigation` (`NavWorld` jobs: clearance grid, A*, batched hull probes; `ShipNavigator` in
   `ShipPilot` after the Move channel; settings on `ShipPilotProfile.Navigation`). `MoveIntent.SpeedLimit`,
   `BrakeDistance`, `Direct`. Physics-reading jobs only between `ScheduleReads` and `BeforeSimulate`.
