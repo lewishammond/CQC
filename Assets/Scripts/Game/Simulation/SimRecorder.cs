@@ -8,6 +8,7 @@ using CQC.Game.GameModes.Modes.Rules;
 using CQC.Game.Match;
 using CQC.Game.PowerUps;
 using CQC.Game.Props.CTF;
+using CQC.Game.Props.Hill;
 using CQC.Game.Ship;
 using CQC.Game.Simulation.Analysis;
 using CQC.Game.Weapons;
@@ -111,7 +112,8 @@ namespace CQC.Game.Simulation
 
             // Flags appear after the mode's first-spawn delay (and again after captures), so bases are polled in Sample.
             bool flagMode = m_Runner.GameMode != null && m_Runner.GameMode.TryGetRule(out FlagSpawnTimingRule _);
-            m_Run.Info.Objective = flagMode || FlagBase.All.Count > 0 ? "Flags" : string.Empty;
+            bool hillMode = m_Runner.GameMode != null && m_Runner.GameMode.TryGetRule(out HillSelectionRule _);
+            m_Run.Info.Objective = flagMode || FlagBase.All.Count > 0 ? "Flags" : hillMode || HillZone.All.Count > 0 ? "Hill" : string.Empty;
             TrackNewFlags();
 
             if (m_Match != null)
@@ -119,6 +121,7 @@ namespace CQC.Game.Simulation
                 m_Match.ShipKilled += OnKilled;
                 m_Match.ShipRespawned += OnRespawned;
                 m_Match.ShipOutOfBoundsChanged += OnOutOfBounds;
+                m_Match.HillStatusChanged += OnHillStatus;
             }
             ProjectileEvents.Hit += OnProjectileHit;
             if (m_Scoreboard != null)
@@ -138,6 +141,8 @@ namespace CQC.Game.Simulation
                 m_Run.Info.ScoreLimit = kills.KillLimit;
             else if (mode.TryGetRule(out CaptureLimitRule captures) && !captures.IsUnlimited)
                 m_Run.Info.ScoreLimit = captures.CaptureLimit;
+            else if (mode.TryGetRule(out HoldLimitRule hold) && !hold.IsUnlimited)
+                m_Run.Info.ScoreLimit = hold.HoldSeconds;
             if (mode.TryGetRule(out IMatchClock clock) && !clock.IsUnlimited)
                 m_Run.Info.TimeLimitSeconds = clock.DurationSeconds;
         }
@@ -230,6 +235,7 @@ namespace CQC.Game.Simulation
             m_NextSample = MatchTime + SampleInterval;
             TrackNewFlags();
             m_Run.Info.FlagBases = Math.Max(m_Run.Info.FlagBases, FlagBase.All.Count);
+            m_Run.Info.HillZones = Math.Max(m_Run.Info.HillZones, HillZone.All.Count);
             float t = MatchTime;
             foreach (var ship in m_Ships)
             {
@@ -429,6 +435,29 @@ namespace CQC.Game.Simulation
             Add(e);
         }
 
+        // ---- Hills ----
+
+        private void OnHillStatus(HillStatusEvent status)
+        {
+            SimEventType type;
+            switch (status.Status)
+            {
+                case HillStatus.Captured: type = SimEventType.HillCaptured; break;
+                case HillStatus.Contested: type = SimEventType.HillContested; break;
+                case HillStatus.Moving: type = SimEventType.HillMoved; break;
+                case HillStatus.Neutral: type = SimEventType.HillNeutral; break;
+                case HillStatus.Live: type = SimEventType.HillLive; break;
+                default: return;
+            }
+            int holder = status.Status == HillStatus.Captured ? status.HolderShipId : -1;
+            var e = SimEvent.Of(MatchTime, type, holder, status.PreviousHolderShipId >= 0 ? status.PreviousHolderShipId : -1);
+            e.Value = status.HillIndex;
+            var hill = HillZone.Find(status.HillIndex);
+            if (hill != null)
+                SetPosition(ref e, hill.Position);
+            Add(e);
+        }
+
         // ---- Console ----
 
         private void OnLog(string message, string stackTrace, LogType type)
@@ -490,6 +519,7 @@ namespace CQC.Game.Simulation
                 m_Match.ShipKilled -= OnKilled;
                 m_Match.ShipRespawned -= OnRespawned;
                 m_Match.ShipOutOfBoundsChanged -= OnOutOfBounds;
+                m_Match.HillStatusChanged -= OnHillStatus;
             }
             foreach (var ship in m_Ships)
             {

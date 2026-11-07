@@ -41,7 +41,17 @@ namespace CQC.Game.Simulation.Analysis
         /// <summary>Text = scorer name, Value = new total.</summary>
         Score,
         /// <summary>Text = message. Recorded from loading onwards (T = 0 before GO).</summary>
-        LogWarning
+        LogWarning,
+        /// <summary>King of the Hill: A = a ship of the new holder, B = a ship of the previous holder (-1), Value = hill index.</summary>
+        HillCaptured,
+        /// <summary>King of the Hill: rivals share the hill. B = a ship of the holder before, Value = hill index.</summary>
+        HillContested,
+        /// <summary>King of the Hill: the hill was scored out and closed. Value = hill index.</summary>
+        HillMoved,
+        /// <summary>King of the Hill: the hill emptied. Value = hill index.</summary>
+        HillNeutral,
+        /// <summary>King of the Hill: a hill finished its activation delay and scores. Value = hill index.</summary>
+        HillLive
     }
 
     /// <summary>One thing that happened. A struct so recording a shot doesn't allocate; build with <see cref="Of"/>.</summary>
@@ -124,11 +134,13 @@ namespace CQC.Game.Simulation.Analysis
         public string Map;
         public string Mode;
         public bool TeamBased;
-        /// <summary>"Flags" when the level has CTF flags; empty otherwise.</summary>
+        /// <summary>"Flags" when the level has CTF flags, "Hill" in King of the Hill; empty otherwise.</summary>
         public string Objective;
         /// <summary>Most CTF flag bases seen during the match.</summary>
         public int FlagBases;
-        /// <summary>Kill or capture limit; 0 when unlimited/unknown.</summary>
+        /// <summary>Most King of the Hill hills seen during the match.</summary>
+        public int HillZones;
+        /// <summary>Kill, capture or hold-seconds limit; 0 when unlimited/unknown.</summary>
         public float ScoreLimit;
         public float TimeLimitSeconds;
         public float Speed;

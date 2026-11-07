@@ -68,7 +68,7 @@ namespace CQC.Game.Simulation
 
         [Header("Rules (0 = the mode's default)")]
         [Min(0)] public float MatchSeconds;
-        [Min(0), Tooltip("Kill limit or capture limit, whichever the mode uses.")]
+        [Min(0), Tooltip("Kill limit, capture limit or hold limit (seconds), whichever the mode uses.")]
         public float ScoreLimit;
 
         [Header("Running")]

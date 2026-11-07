@@ -58,6 +58,7 @@ Batches live in `Assets/Data/Simulation/Batches/`:
 | `Smoke_TestLevel` | 1 × 45 s |
 | `Deathmatch_TestLevel` | 10 runs |
 | `CTF_BlackglassReach` | 10 runs |
+| `KothBlackglass` | King of the Hill (Solo) on BlackglassReach_KOTH, 4 pilots, 10 runs |
 | `Example_WeaponDamage_AB` | damage 3 vs 6, 10 runs each |
 
 Thresholds are in `Assets/Data/Simulation/SimThresholds.asset`.
@@ -92,11 +93,23 @@ Typical causes:
 | Flag | Usual cause |
 |---|---|
 | `NoFlagBases` | The level has no Flag Base markers. Found on BlackglassReach_CTF on 2026-11-05. |
-| `FlagNeverTaken` / `ObjectiveNeverScored` | No route (nav grid), the CTF layer never wins, or carriers die or circle. |
+| `NoHillZones` | King of the Hill level with no hills (Objective Zone markers); run `koth-eval/SetupKothLevels.txt` or AddHill. |
+| `HillNeverHeld` | No route to the hills, the KOTH layer (`Graphs/Modes/KingOfTheHill.utilityai`) never wins, or the hill is always contested. |
+| `FlagNeverTaken` / `ObjectiveNeverScored` | No route (nav grid), the CTF layer never wins, or carriers die or circle. For Hill: held but no score (ScoreOnHold / HillHeld). |
 | `Circling` | A Move behaviour orbits a target or a goal it can't reach. |
 | `Stuck` | Wedged against geometry, or a Move with no target. |
 | `Thrashing` | Two utilities with near-equal scores. ShootBrain is ignored by default because Fire/Hold pulses with every shot. |
 | `ConsoleErrors` / `ConsoleWarnings` | Read the text. Warnings are recorded from loading onwards. |
+
+## King of the Hill
+
+- `Info.Objective` is `"Hill"` when the mode has `HillSelectionRule` (or the level has `HillZone`s); `Info.HillZones` = most hills seen.
+- Events (appended to `SimEventType`): `HillCaptured` (A = holder ship, B = previous holder), `HillContested`,
+  `HillMoved`, `HillNeutral`, `HillLive`; Value = hill index, X/Y = hill centre.
+- Metrics (Objective group): `HillHoldShare` and `HillContestedShare` (of live-hill time), `TimeToFirstHold`,
+  `HillsVisited` (expect 3+ with Random selection). Computed by `SimRunAnalyzer.HillTimeline`.
+- Red flags: `NoHillZones`, `HillNeverHeld`, `ObjectiveNeverScored` (held but never scored).
+- `SimBatch.ScoreLimit` also overrides `HoldLimitRule` (seconds held).
 
 ## Where to extend
 

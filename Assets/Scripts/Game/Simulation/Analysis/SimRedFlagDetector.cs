@@ -49,6 +49,8 @@ namespace CQC.Game.Simulation.Analysis
         public const string ConsoleErrors = "ConsoleErrors";
         public const string ConsoleWarnings = "ConsoleWarnings";
         public const string NoFlagBases = "NoFlagBases";
+        public const string NoHillZones = "NoHillZones";
+        public const string HillNeverHeld = "HillNeverHeld";
         public const string FrameSpike = "FrameSpike";
         public const string SpawnKills = "SpawnKills";
     }
@@ -83,6 +85,30 @@ namespace CQC.Game.Simulation.Analysis
                 else if (captures <= 0f)
                     flags.Add(Match(SimFlagCodes.ObjectiveNeverScored, SimFlagSeverity.Bug,
                         $"Flags were picked up {pickups:0} times but never captured. Check the route home and what carriers do (circling? dying?)."));
+            }
+            else if (info.Objective == "Hill")
+            {
+                bool everHeld = false;
+                foreach (var e in run.Events)
+                {
+                    if (e.Type == SimEventType.HillCaptured)
+                    {
+                        everHeld = true;
+                        break;
+                    }
+                }
+                float bestScore = 0f;
+                foreach (var score in run.FinalScores)
+                    bestScore = Math.Max(bestScore, score.Score);
+                if (info.HillZones == 0)
+                    flags.Add(Match(SimFlagCodes.NoHillZones, SimFlagSeverity.Bug,
+                        "The level has no hills, so nobody can score. Add hills (Objective Zone markers) with the Level Editor."));
+                else if (!everHeld)
+                    flags.Add(Match(SimFlagCodes.HillNeverHeld, SimFlagSeverity.Bug,
+                        "Nobody ever held a hill. Bots may not reach the hills (route), the KOTH layer isn't winning, or the hill is always contested."));
+                else if (bestScore <= 0f)
+                    flags.Add(Match(SimFlagCodes.ObjectiveNeverScored, SimFlagSeverity.Bug,
+                        "Hills were held but no score was recorded. Check ScoreOnHold and the HillHeld events."));
             }
 
             metrics.TryGet(SimMetricKeys.KillsPerMinute, out float kpm);

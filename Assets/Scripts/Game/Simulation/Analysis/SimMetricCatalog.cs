@@ -26,6 +26,10 @@ namespace CQC.Game.Simulation.Analysis
         public const string Captures = "Captures";
         public const string TimeToFirstPickup = "TimeToFirstPickup";
         public const string TimeToFirstCapture = "TimeToFirstCapture";
+        public const string HillHoldShare = "HillHoldShare";
+        public const string TimeToFirstHold = "TimeToFirstHold";
+        public const string HillContestedShare = "HillContestedShare";
+        public const string HillsVisited = "HillsVisited";
     }
 
     public enum SimMetricFormat
@@ -108,6 +112,14 @@ namespace CQC.Game.Simulation.Analysis
                 "Seconds until a flag was first taken (match length when never)."),
             M(SimMetricKeys.TimeToFirstCapture, Objective, "Time to first capture", SimMetricFormat.Seconds, 0f, 150f,
                 "Seconds until the first capture (match length when never)."),
+            M(SimMetricKeys.HillHoldShare, Objective, "Hill held", SimMetricFormat.Percent, 0.4f, 0.9f,
+                "King of the Hill: share of live-hill time someone held it alone (scoring). Low = nobody gets there or it is always contested; near 100% = no fight for it."),
+            M(SimMetricKeys.TimeToFirstHold, Objective, "Time to first hold", SimMetricFormat.Seconds, 0f, 30f,
+                "King of the Hill: seconds until someone first held a hill (match length when never). Long = hills too far from spawns or bots ignore them."),
+            M(SimMetricKeys.HillContestedShare, Objective, "Hill contested", SimMetricFormat.Percent, 0.1f, 0.5f,
+                "King of the Hill: share of live-hill time rivals shared it. Near 0 = no fights on the hill; high = nobody can ever score."),
+            M(SimMetricKeys.HillsVisited, Objective, "Hills used", SimMetricFormat.Number, 1f, Any,
+                "King of the Hill: different hills that went live. With Random selection expect 3+ in a full match; 1 = the hill never moved."),
         };
 
         public static SimMetricInfo Find(string key)

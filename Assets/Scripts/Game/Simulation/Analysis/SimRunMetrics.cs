@@ -177,9 +177,81 @@ namespace CQC.Game.Simulation.Analysis
                 metrics.Set(SimMetricKeys.TimeToFirstPickup, firstPickup >= 0f ? firstPickup : duration);
                 metrics.Set(SimMetricKeys.TimeToFirstCapture, firstCapture >= 0f ? firstCapture : duration);
             }
+            else if (run.Info.Objective == "Hill")
+            {
+                HillTimeline(run, duration, out float live, out float held, out float contested, out float firstHold, out int visited);
+                metrics.Set(SimMetricKeys.HillHoldShare, live > 0f ? held / live : 0f);
+                metrics.Set(SimMetricKeys.HillContestedShare, live > 0f ? contested / live : 0f);
+                metrics.Set(SimMetricKeys.TimeToFirstHold, firstHold >= 0f ? firstHold : duration);
+                metrics.Set(SimMetricKeys.HillsVisited, visited);
+            }
 
             metrics.Flags = SimRedFlagDetector.Detect(run, metrics, limits);
             return metrics;
+        }
+
+        /// <summary>
+        /// Walks the King of the Hill events: seconds a hill was live (from Live, or the first hold/contest, to Moved or
+        /// the end), how much of that it was held alone or contested, the first hold, and how many hills went live.
+        /// </summary>
+        public static void HillTimeline(SimRun run, float duration, out float live, out float held, out float contested,
+            out float firstHold, out int visited)
+        {
+            float liveSum = 0f, heldSum = 0f, contestedSum = 0f;
+            firstHold = -1f;
+            var hills = new HashSet<int>();
+            bool isLive = false;
+            int state = 0; // 0 empty, 1 held, 2 contested
+            float since = 0f;
+
+            void Close(float t)
+            {
+                float span = Math.Max(0f, t - since);
+                if (isLive)
+                    liveSum += span;
+                if (state == 1)
+                    heldSum += span;
+                else if (state == 2)
+                    contestedSum += span;
+                since = t;
+            }
+
+            foreach (var e in run.Events)
+            {
+                switch (e.Type)
+                {
+                    case SimEventType.HillLive:
+                        Close(e.T);
+                        isLive = true;
+                        state = 0;
+                        hills.Add((int)e.Value);
+                        break;
+                    case SimEventType.HillCaptured:
+                    case SimEventType.HillContested:
+                        Close(e.T);
+                        if (!isLive)
+                            hills.Add((int)e.Value);
+                        isLive = true;
+                        state = e.Type == SimEventType.HillCaptured ? 1 : 2;
+                        if (state == 1 && firstHold < 0f)
+                            firstHold = e.T;
+                        break;
+                    case SimEventType.HillNeutral:
+                        Close(e.T);
+                        state = 0;
+                        break;
+                    case SimEventType.HillMoved:
+                        Close(e.T);
+                        isLive = false;
+                        state = 0;
+                        break;
+                }
+            }
+            Close(Math.Max(duration, since));
+            visited = hills.Count;
+            live = liveSum;
+            held = heldSum;
+            contested = contestedSum;
         }
 
         private static List<SimPilotStats> BuildPilotStats(SimRun run, SimThresholdValues limits)
