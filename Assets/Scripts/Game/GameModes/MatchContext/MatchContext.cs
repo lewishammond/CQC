@@ -36,6 +36,16 @@ namespace CQC.Game.GameModes
 
         public void RaiseFlagStatusChanged(FlagStatusEvent status) => FlagStatusChanged?.Invoke(status);
 
+        /// <summary>Raised when a hill is activated, goes live, is captured, contested, emptied or moves (King of the Hill).</summary>
+        public event Action<HillStatusEvent> HillStatusChanged;
+
+        public void RaiseHillStatusChanged(HillStatusEvent status) => HillStatusChanged?.Invoke(status);
+
+        /// <summary>Raised every physics step a scorer holds a hill alone, once per scorer (King of the Hill).</summary>
+        public event Action<HillHeldEvent> HillHeld;
+
+        public void RaiseHillHeld(HillHeldEvent held) => HillHeld?.Invoke(held);
+
         public void RaiseShipKilled(int victimId, int killerId) =>
             ShipKilled?.Invoke(new PlayerKilledEvent(victimId, killerId));
 

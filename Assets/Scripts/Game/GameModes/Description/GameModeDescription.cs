@@ -44,6 +44,18 @@ namespace CQC.Game.GameModes
         [field: SerializeField, Tooltip("Tints the menu background while this mode is highlighted.")]
         public Color ThemeColor { get; private set; } = Superficial35Palette.Cyan;
 
+        [Header("Variants")]
+        [SerializeField, Tooltip("The team version of this mode (e.g. Team Deathmatch for Deathmatch). Mode select lists only this " +
+                                 "mode and offers a Solo / Teams switch on its button. The team version stays in the database " +
+                                 "(playlists find it there) but is not listed on its own. Empty = no team version.")]
+        private GameModeDescription teamVariant;
+
+        /// <summary>The team version of this mode, or null. See <see cref="GameModeUtil.GetListedModes"/>.</summary>
+        public GameModeDescription TeamVariant => teamVariant != this ? teamVariant : null;
+
+        /// <summary>Whether this mode is <paramref name="soloMode"/>'s team version.</summary>
+        public bool IsTeamVariantOf(GameModeDescription soloMode) => soloMode != null && soloMode != this && soloMode.TeamVariant == this;
+
         [field: Header("Attributes")]
         [field: SerializeField] public IGameModeDescription.UIFlags UIMode { get; private set; }
         [field: SerializeField, Range(1, 4)] public int MinPlayers { get; private set; } = 1;

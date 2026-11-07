@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 237e35a905496b4419c70a407631aba9, type: 3}
+  m_Name: HillZoneJuice
+  m_EditorClassIdentifier: CQC.Game.Props.Hill.Presentation::CQC.Game.Props.Hill.Presentation.HillZoneJuice
+  rimThickness: 0.035
+  rimAlpha: 0.9
+  rimColour: 17
+  ringThickness: 0.025
+  ringDashes: 16
+  ringDashGap: 0.45
+  ringGlow: 1.3
+  neutralSpin: 0.015
+  heldSpin: 0.06
+  ringBreath: 0.2
+  ringBreathTime: 2.4
+  innerRadius: 0.9
+  innerThickness: 0.006
+  innerAlpha: 0.35
+  fillEdgeAlpha: 0.5
+  fillCentreAlpha: 0.25
+  fillShade: 0.25
+  heldWashAlpha: 0.08
+  pulseInterval: 1
+  pulseDuration: 1
+  pulseStart: 0.15
+  pulseThickness: 0.01
+  pulseAlpha: 0.3
+  contestedColour: 8
+  contestedBlinkRate: 3
+  contestedSpin: -0.03
+  pendingDim: 0.4
+  activationRadius: 1.8
+  activationThickness: 0.18
+  activationGlow: 1.4
+  activationTrackAlpha: 0.2
+  activationWarnFrom: 0.7
+  activationWarnFlashRate: 5
+  lifeRadius: 1.08
+  lifeThickness: 0.02
+  lifeGlow: 1.2
+  lifeTrackAlpha: 0.15
+  lifeWarnBelow: 0.2
+  lifeWarnFlashRate: 4
+  appearTime: 0.35
+  appearScale: 1.15
+  movedTime: 0.4
+  shockDuration: 0.6
+  shockGap: 0.12
+  shockStartRadius: 0.15
+  shockEndRadius: 1.35
+  shockThickness: 0.05
+  shockGlow: 1.2
+  capturedFlash: 0.8
+  capturedWashAlpha: 0.25
+  capturedFlashTime: 0.8
+  colourBlendTime: 0.25

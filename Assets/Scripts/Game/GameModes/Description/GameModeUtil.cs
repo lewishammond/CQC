@@ -26,5 +26,29 @@ namespace CQC.Game.GameModes
                     results.Add(mode);
             }
         }
+
+        /// <summary>
+        /// The modes mode select lists: <see cref="GetAllSortedByAvailability"/> minus every mode that is another listed
+        /// mode's <see cref="GameModeDescription.TeamVariant"/> (those are reached through the Solo / Teams switch).
+        /// </summary>
+        public static void GetListedModes(GameModeDatabase db, List<GameModeDescription> results)
+        {
+            GetAllSortedByAvailability(db, results);
+            for (int i = results.Count - 1; i >= 0; i--)
+            {
+                if (IsSomeonesTeamVariant(results[i], results))
+                    results.RemoveAt(i);
+            }
+        }
+
+        private static bool IsSomeonesTeamVariant(GameModeDescription mode, List<GameModeDescription> modes)
+        {
+            foreach (var other in modes)
+            {
+                if (mode.IsTeamVariantOf(other))
+                    return true;
+            }
+            return false;
+        }
     }
 }
