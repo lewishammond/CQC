@@ -35,7 +35,7 @@ namespace CQC.Game.AI.Ship.Implementations
         /// How far a hull of <paramref name="radius"/> can travel along <paramref name="direction"/> before hitting
         /// something, up to <paramref name="length"/>. Small fixed rocks (see <see cref="NavObstacles.IsSmall"/>) within
         /// <paramref name="ignoreSmallerThan"/> don't count, since navigation brushes past those on purpose.
-        /// Ships (<see cref="ShipRegistry.IsShipBody"/>) never count: they are not walls. Drifting rocks still do.
+        /// Ships (<see cref="ShipRegistry.IsShipBody"/>) and projectiles never count: they are not walls. Drifting rocks still do.
         /// </summary>
         public static float ClearAlongTravel(Vector2 from, Vector2 direction, float radius, float length, float ignoreSmallerThan,
             PhysicsBody ownBody)
@@ -53,15 +53,40 @@ namespace CQC.Game.AI.Ship.Implementations
                     continue;
                 PhysicsBody body = shape.body;
                 // Ships aren't walls: they move, and Dodge/Ram/navigation deal with them. Drifting rocks still count.
-                if (body == ownBody || NavObstacles.IsSmall(body, ignoreSmallerThan) || ShipRegistry.IsShipBody(body))
+                if (body == ownBody || NavObstacles.IsSmall(body, ignoreSmallerThan) || ShipRegistry.IsShipBody(body) || IsProjectile(body))
                     continue;
                 clear = hits[i].fraction * length;
+#if CQC_SIM_HARNESS
+                RecordHit(body);
+#endif
                 break;
             }
             if (hits.IsCreated)
                 hits.Dispose();
             return clear;
         }
+
+        // Shots in flight aren't walls either: swerving from every passing bullet made holders flip-flop.
+        private static bool IsProjectile(PhysicsBody body)
+        {
+            Transform t = body.isValid ? body.transformObject : null;
+            return t != null && t.TryGetComponent(out IProjectile _);
+        }
+
+#if CQC_SIM_HARNESS
+        /// <summary>Dev only (sim harness): what <see cref="ClearAlongTravel"/> hit, by object name and body type. Read and clear it between runs.</summary>
+        [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+        public static readonly System.Collections.Generic.Dictionary<string, int> SimHitCounts = new();
+
+        private static void RecordHit(PhysicsBody body)
+        {
+            Transform t = body.isValid ? body.transformObject : null;
+            string name = t == null ? "<none>" : t.root.name + "/" + t.name;
+            name = System.Text.RegularExpressions.Regex.Replace(name, @"(\(Clone\)|\s*\(\d+\)|_\d+)", "") + " [" + body.type + "]";
+            SimHitCounts.TryGetValue(name, out int n);
+            SimHitCounts[name] = n + 1;
+        }
+#endif
 
         /// <summary>
         /// <paramref name="preferred"/> if it is clear for <paramref name="length"/> metres; otherwise the first of
