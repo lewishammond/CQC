@@ -1,5 +1,6 @@
 using CQC.Game.AI.Ship.Navigation;
 using CQC.Game.Physics;
+using CQC.Game.Ship;
 using Unity.Collections;
 using Unity.U2D.Physics;
 using UnityEngine;
@@ -34,6 +35,7 @@ namespace CQC.Game.AI.Ship.Implementations
         /// How far a hull of <paramref name="radius"/> can travel along <paramref name="direction"/> before hitting
         /// something, up to <paramref name="length"/>. Small fixed rocks (see <see cref="NavObstacles.IsSmall"/>) within
         /// <paramref name="ignoreSmallerThan"/> don't count, since navigation brushes past those on purpose.
+        /// Ships (<see cref="ShipRegistry.IsShipBody"/>) never count: they are not walls. Drifting rocks still do.
         /// </summary>
         public static float ClearAlongTravel(Vector2 from, Vector2 direction, float radius, float length, float ignoreSmallerThan,
             PhysicsBody ownBody)
@@ -50,7 +52,8 @@ namespace CQC.Game.AI.Ship.Implementations
                 if (!shape.isValid || shape.isTrigger)
                     continue;
                 PhysicsBody body = shape.body;
-                if (body == ownBody || NavObstacles.IsSmall(body, ignoreSmallerThan))
+                // Ships aren't walls: they move, and Dodge/Ram/navigation deal with them. Drifting rocks still count.
+                if (body == ownBody || NavObstacles.IsSmall(body, ignoreSmallerThan) || ShipRegistry.IsShipBody(body))
                     continue;
                 clear = hits[i].fraction * length;
                 break;

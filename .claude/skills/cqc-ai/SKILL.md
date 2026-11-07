@@ -132,19 +132,29 @@ Brain decisions → Perception filters → Behaviours (Move → Facing → Trigg
   15 m of the centre, ~0.5 far out), Hold hill 1.8 (Hostiles In Hill curve 1..0.9), Clear hill 1.9, Intercept attacker
   2 (teams, nearest teammate only), all × Match Urgency (0.85..1). **Objective-first rule:** in or near a hill these
   must beat every core Movement option (core weights reach ~1.4, ×1.1 Momentum, and core options have Commit Times of
-  2–3 s, so one win = seconds off the hill); only Avoid Walls (weight 3, emergency) may still interrupt. Wall
-  Distance's along-travel cast also hits dynamic bodies (ships, drifting rocks), which is why it fires in crowded hills.
+  2–3 s, so one win = seconds off the hill); only Avoid Walls (weight 3, emergency) may still interrupt. One shared
+  **Own Health** node (curve (0,0.3)(0.25,1)(1,1)) feeds Go to hill, Hold hill and Clear hill, so a nearly dead
+  holder drops below Flee and leaves instead of dying in the ring (the node was hand-added to the YAML; see
+  "Hand-editing graph YAML" below).
   `MatchState.ScoreLimit` includes `HoldLimitRule`.
 - Generated node wrappers (`Editor/Generated/UtilityGeneratedNodes.cs`) can be hand-added when the Editor can't
   regenerate (same shape as the generator's output); a later regen rewrites the file identically.
 - Navigation: `AI/Ship/Navigation` (`NavWorld` jobs: clearance grid, A*, batched hull probes; `ShipNavigator` in
   `ShipPilot` after the Move channel; settings on `ShipPilotProfile.Navigation`). `MoveIntent.SpeedLimit`,
   `BrakeDistance`, `Direct`. Physics-reading jobs only between `ScheduleReads` and `BeforeSimulate`.
+  Wall Distance (Along Travel) / `WallProbe.ClearAlongTravel` ignore ship bodies (`ShipRegistry.IsShipBody`): ships
+  aren't walls, so Avoid Walls doesn't fire in crowds; drifting dynamic rocks still count. Nearest mode is unchanged.
   Grid cells are Free/Hard/Soft (`NavCell`); small fixed rocks (`NavObstacles.IsSmall`, `smallObstacleRadius`) are Soft:
   paths may cross them (`softCost`, flagged in `NavPathRequest.SoftLegs`) at `ShipNavigator.ToleratedImpactSpeed`
   (from `ShipHealth.ImpactSpeedForDamage` × health-scaled `acceptableHitShare`). Full A\* (real expansions only), goal
   snapping, bare-hull fallback, stuck recovery. Wall Distance defaults to Along Travel (velocity cast, ignores small
   rocks) so Avoid Walls doesn't keep bots out of asteroid fields. Planner tests: `NavPlanningTests` via `NavPlanning.Plan`.
+- Hand-editing graph YAML (when the Editor can't be driven): a node = `UserNodeModelImp` block (`m_Guid` + `m_HashGuid`,
+  Hash = Value0 then Value1 as little-endian hex, `m_InputConstantsById` → constant rids) + the node-class block +
+  its constants (`ResponseCurveSlot` → `PointsResponseCurve` rid); a wire = `WireModel` with From/To node guid + hash and
+  port `m_UniqueId`. Register each in `m_GraphNodeModels` / `m_GraphWireModels` and add an `m_GraphElementMetaData`
+  entry (Category 0 = node, 2 = wire, Index = position in its list). One Value node may feed several utilities.
+  Changing constants (weights, curve keys) needs only the value edit.
 - Statics with `[AutoStaticsCleanup]` must be `partial` (the generator adds a partial).
 
 ## Where code goes

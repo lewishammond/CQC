@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.U2D.Physics;
 using Unity.Scripting.LifecycleManagement;
 
 namespace CQC.Game.Ship
@@ -19,6 +20,19 @@ namespace CQC.Game.Ship
 
         /// <summary>Raised after a ship disables and leaves <see cref="All"/>.</summary>
         public static event System.Action<ShipMovement> Unregistered;
+
+        /// <summary>True when <paramref name="body"/> is the physics body of an enabled ship.</summary>
+        public static bool IsShipBody(PhysicsBody body)
+        {
+            if (!body.isValid)
+                return false;
+            for (int i = 0; i < s_Ships.Count; i++)
+            {
+                if (s_Ships[i] != null && s_Ships[i].Body.Equals(body))
+                    return true;
+            }
+            return false;
+        }
 
         internal static void Register(ShipMovement ship)
         {

@@ -12,7 +12,8 @@ namespace CQC.Game.AI.Ship.Implementations
     /// <list type="bullet">
     /// <item><b>Along Travel</b> (default): one hull-sized cast along the current velocity, looking
     /// <see cref="LookSeconds"/> ahead. A ship flying calmly past rocks, or drifting slowly, reads no wall, so Avoid
-    /// Walls stays an emergency and navigation does the routing. Small rocks don't count (navigation brushes past them).</item>
+    /// Walls stays an emergency and navigation does the routing. Small rocks don't count (navigation brushes past them),
+    /// nor do ships (they are not walls; drifting rocks still are).</item>
     /// <item><b>Nearest</b>: the nearest anything in a ring of raycasts (see <see cref="WallProbe"/>). Every rock nearby
     /// counts, which makes ships shy of asteroid fields.</item>
     /// </list>
