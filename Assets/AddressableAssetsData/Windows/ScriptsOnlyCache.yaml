@@ -16,6 +16,7 @@ ScriptsOnlyBuild:
     - CQC.Game.AI.Ship.Implementations.FireAtTarget
     - CQC.Game.AI.Ship.Implementations.FlankTarget
     - CQC.Game.AI.Ship.Implementations.FleeFromTarget
+    - CQC.Game.AI.Ship.Implementations.FollowBearing
     - CQC.Game.AI.Ship.Implementations.HoldFire
     - CQC.Game.AI.Ship.Implementations.HoldRange
     - CQC.Game.AI.Ship.Implementations.InterceptTarget
@@ -51,6 +52,7 @@ ScriptsOnlyBuild:
     - CQC.Game.Audio.Hooks.EngineAudio
     - CQC.Game.Audio.Hooks.ExplosionAudio
     - CQC.Game.Audio.Hooks.FlagAudio
+    - CQC.Game.Audio.Hooks.HillAudio
     - CQC.Game.Audio.Hooks.MatchAudio
     - CQC.Game.Audio.Hooks.MatchIntroAudio
     - CQC.Game.Audio.Hooks.MatchResultsAudio
@@ -83,6 +85,7 @@ ScriptsOnlyBuild:
     CQC.Game.GameModes.Modes.dll:
     - CQC.Game.GameModes.Implementations.CaptureTheFlag
     - CQC.Game.GameModes.Implementations.Deathmatch
+    - CQC.Game.GameModes.Implementations.KingOfTheHill
     CQC.Game.GameModes.dll:
     - CQC.Game.GameModes.GameModeDescription
     - CQC.Game.GameModes.MatchAwardDefinition
@@ -102,6 +105,7 @@ ScriptsOnlyBuild:
     - CQC.Game.PowerUps.ShipPowerUps
     - CQC.Game.PowerUps.StatBuffEffect
     CQC.Game.Props.CTF.Presentation.dll:
+    - CQC.Game.Props.CTF.Presentation.FlagBaseJuice
     - CQC.Game.Props.CTF.Presentation.FlagBaseView
     - CQC.Game.Props.CTF.Presentation.FlagJuice
     - CQC.Game.Props.CTF.Presentation.FlagView
@@ -110,6 +114,11 @@ ScriptsOnlyBuild:
     - CQC.Game.Props.CTF.FlagBase
     - CQC.Game.Props.CTF.FlagState
     - CQC.Game.Props.CTF.FlagTrigger
+    CQC.Game.Props.Hill.Presentation.dll:
+    - CQC.Game.Props.Hill.Presentation.HillZoneJuice
+    - CQC.Game.Props.Hill.Presentation.HillZoneView
+    CQC.Game.Props.Hill.dll:
+    - CQC.Game.Props.Hill.HillZone
     CQC.Game.Props.dll:
     - CQC.Game.Props.AsteroidSpin
     - CQC.Game.Props.LevelProp
@@ -231,12 +240,15 @@ ScriptsOnlyBuild:
   serializedClasses:
     CQC.Game.AI.Ship:
     - CQC.Game.AI.Ship.Navigation.ShipNavigationSettings
+    - CQC.Game.AI.Ship.ShipBearingSettings
     - CQC.Game.AI.Ship.ShipPilotProfile/ChannelBinding
     CQC.Game.AI.Ship.Implementations:
+    - CQC.Game.AI.Ship.Implementations.BearingStrength
     - CQC.Game.AI.Ship.Implementations.DamageFromTarget
     - CQC.Game.AI.Ship.Implementations.DistanceInWeaponRange
     - CQC.Game.AI.Ship.Implementations.DistanceToTarget
     - CQC.Game.AI.Ship.Implementations.EscapeMargin
+    - CQC.Game.AI.Ship.Implementations.HasBearing
     - CQC.Game.AI.Ship.Implementations.HasContact
     - CQC.Game.AI.Ship.Implementations.HeadingToUs
     - CQC.Game.AI.Ship.Implementations.HitChance
@@ -294,9 +306,12 @@ ScriptsOnlyBuild:
     CQC.Game.GameModes.Modes.Rules:
     - CQC.Game.GameModes.Modes.Rules.CaptureLimitRule
     - CQC.Game.GameModes.Modes.Rules.FlagSpawnTimingRule
+    - CQC.Game.GameModes.Modes.Rules.HillSelectionRule
+    - CQC.Game.GameModes.Modes.Rules.HoldLimitRule
     - CQC.Game.GameModes.Modes.Rules.KillLimitRule
     - CQC.Game.GameModes.Modes.Rules.RespawnTimeRule
     - CQC.Game.GameModes.Modes.Rules.ScoreOnCapture
+    - CQC.Game.GameModes.Modes.Rules.ScoreOnHold
     - CQC.Game.GameModes.Modes.Rules.ScoreOnKill
     - CQC.Game.GameModes.Modes.Rules.TimeLimitRule
     CQC.Game.GameModes.Rules:
@@ -454,5 +469,5 @@ ScriptsOnlyBuild:
   scriptHashData: []
   platform: 19
   scenePathNames: []
-  nativeClasses: 000000001200000082000000530000007de237150f010000d50000001c0000001b000000150000000200000072000000080000008000000048000000040000000100000019000000d4000000a7dd287c89fa5f0430000000e0000000de000000df0000008531b47a8531c47a73000000310000001400000051000000b40000000900000003000000680000009d000000c4000000e1000000170000002100000054000000f300000011010000f1000000f0000000f5000000100100002b0000000201000059000000i
+  nativeClasses: 000000001200000082000000530000007de237150f0100001c0000001b000000d5000000150000000200000072000000080000008000000048000000040000000100000019000000d4000000a7dd287c89fa5f0430000000e0000000de000000df0000008531b47a8531c47a73000000310000001400000051000000b40000000900000003000000680000009d000000c4000000e1000000170000002100000054000000f300000011010000f1000000f0000000f5000000100100002b0000000201000059000000i
   playerPath: 

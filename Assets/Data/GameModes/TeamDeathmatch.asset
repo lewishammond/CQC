@@ -54,6 +54,7 @@ MonoBehaviour:
   <IntroMusic>k__BackingField: {fileID: 0}
   <AnnouncerLine>k__BackingField: {fileID: 0}
   <ThemeColor>k__BackingField: {r: 0.8039216, g: 0.61960787, b: 1, a: 1}
+  teamVariant: {fileID: 0}
   <UIMode>k__BackingField: 0
   <MinPlayers>k__BackingField: 2
   <MaxPlayers>k__BackingField: 4
@@ -116,7 +117,7 @@ MonoBehaviour:
   - {fileID: 3601661972870678, guid: d2e98b25ed5f95c478dcd9787af4aa0a, type: 3}
   - {fileID: 602629537433878206, guid: 94647fb99b4f7374aa501459faf348e1, type: 3}
   botBrainLayer: {fileID: 0}
-  <InRelease>k__BackingField: 0
+  <InRelease>k__BackingField: 4
   allowedMaps:
   - map: {fileID: 11400000, guid: f3c56f0694aca3b4caa38d0decfe6d1b, type: 2}
     selectedVariantIndices: 0000000001000000i
