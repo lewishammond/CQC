@@ -32,6 +32,9 @@ the system changes (it's the user's documentation).
 ## Where hooks go
 - Per-object sounds: a `…Audio` component on that prefab (ship, bullet via `ProjectileSounds`, explosion via
   `ExplosionAudio`, flag, buoy, props). Each prefab picks its own cues — that is how ships/bullets/explosions differ.
+- King of the Hill: `Hooks/World/HillAudio` on `Prefabs/Props/Hill/HillZone.prefab` listens to the plain C# event
+  `HillZone.StatusChanged` (Activated, Live, Captured, Contested, Neutral → Lost, Moving) and loops `HillHoldLoop`
+  while held. Cues `Assets/Audio/Cues/Hill/` are placeholders reusing Flag clips (Addressable `Audio` group, `SoundCue` label).
 - Always-on / runtime-created things (match, menus, intro/results, ambience): components on
   `Assets/Audio/GlobalAudio.prefab` (Addressable `GlobalAudio`, loaded by `AudioBootstrap`). Use `ObjectWatcher<T>`
   for objects that appear at runtime. Don't add AudioSources to gameplay/UI prefabs.
