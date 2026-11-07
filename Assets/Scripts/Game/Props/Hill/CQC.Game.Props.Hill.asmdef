@@ -1,0 +1,26 @@
+{
+    "name": "CQC.Game.Props.Hill",
+    "rootNamespace": "CQC.Game.Props.Hill",
+    "references": [
+        "CQC.Game.Teams",
+        "CQC.Game.GameModes.MatchContext",
+        "CQC.Game.Ship",
+        "CQC.Game.Player",
+        "CQC.Game.Props.Hill.Presentation",
+        "Unity.U2D.Physics",
+        "CQC.Game.Palette",
+        "CQC.Game.Levels",
+        "CQC.Game.Arena",
+        "CQC.Game.Maps",
+        "CQC.Game.Utils.Singleton"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

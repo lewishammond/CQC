@@ -23,9 +23,10 @@ namespace CQC.Game.GameModes
         public readonly HillStatus Status;
         /// <summary>The hill's marker index.</summary>
         public readonly int HillIndex;
-        /// <summary>A ship of the scorer now holding the hill (Captured), or negative.</summary>
+        /// <summary>A ship of the scorer now holding the hill (Captured); on Contested the scorer that held it just before
+        /// it was contested; otherwise negative.</summary>
         public readonly int HolderShipId;
-        /// <summary>A ship of the scorer that held the hill before this change, or negative.</summary>
+        /// <summary>A ship of the scorer that held the hill before this change (Captured, Contested, Neutral, Moving), or negative.</summary>
         public readonly int PreviousHolderShipId;
 
         public HillStatusEvent(HillStatus status, int hillIndex, int holderShipId = -1, int previousHolderShipId = -1)
@@ -38,21 +39,26 @@ namespace CQC.Game.GameModes
     }
 
     /// <summary>
-    /// Raised every physics step for each ship inside a held hill, with the step's length. Scoring rules credit the
-    /// ship's scorer; stats use it for hold times. Never raised while the hill is contested, pending or inactive.
+    /// Raised every physics step for each ship inside a held hill, with the step's length, so stats can time every
+    /// pilot's hold. A scorer with several ships inside (teammates) gets one event per ship; exactly one of them has
+    /// <see cref="IsLead"/> set, and scoring rules credit only that one so the scorer gains the step once. Never raised
+    /// while the hill is contested, pending or inactive.
     /// </summary>
     public readonly struct HillHeldEvent
     {
         public readonly int ShipId;
         public readonly int HillIndex;
-        /// <summary>Seconds held this step. Scorers with several ships inside get one event per scorer (the first ship).</summary>
+        /// <summary>Seconds held this step.</summary>
         public readonly float Seconds;
+        /// <summary>True for the one ship per holding scorer per step that scoring credits (the scorer's first ship inside).</summary>
+        public readonly bool IsLead;
 
-        public HillHeldEvent(int shipId, int hillIndex, float seconds)
+        public HillHeldEvent(int shipId, int hillIndex, float seconds, bool isLead = true)
         {
             ShipId = shipId;
             HillIndex = hillIndex;
             Seconds = seconds;
+            IsLead = isLead;
         }
     }
 }
