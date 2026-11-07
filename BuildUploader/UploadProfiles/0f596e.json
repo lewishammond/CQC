@@ -74,7 +74,17 @@
 					}
 				}
 			],
-			"actions": []
+			"actions": [
+				{
+					"whenToExecute": 2,
+					"triggers": [],
+					"actionType": "Wireframe.BumpVersionNumber",
+					"action": {
+						"part": "Patch"
+					},
+					"version": 2
+				}
+			]
 		}
 	],
 	"Actions": []

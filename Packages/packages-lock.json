@@ -580,11 +580,10 @@
       "url": "https://packages.unity.com"
     },
     "com.veugeljame.builduploader": {
-      "version": "https://github.com/JamesVeug/UnitySteamBuildUploader.git",
+      "version": "file:com.veugeljame.builduploader",
       "depth": 0,
-      "source": "git",
-      "dependencies": {},
-      "hash": "c90f59e5a07a6df184240f2288479f3419e236ae"
+      "source": "embedded",
+      "dependencies": {}
     },
     "com.unity.modules.accessibility": {
       "version": "1.0.0",

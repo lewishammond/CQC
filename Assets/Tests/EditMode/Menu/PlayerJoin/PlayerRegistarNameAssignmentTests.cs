@@ -168,6 +168,7 @@ namespace CQC.Game.Menu.PlayerJoin.Tests
                 PlayerID = playerID;
             }
 
+            public event System.Action PlayerInfoUpdated { add { } remove { } }
             public int PlayerID { get; private set; }
             public UnityEngine.InputSystem.Users.InputUser InputUser => default;
             public IAccount Account { get; }

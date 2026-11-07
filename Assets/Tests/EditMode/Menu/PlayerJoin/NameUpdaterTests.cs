@@ -1,5 +1,6 @@
-using Game.Player;
+﻿using Game.Player;
 using NUnit.Framework;
+using Unity.PlatformToolkit;
 using TMPro;
 using UnityEngine;
 
@@ -12,7 +13,7 @@ namespace CQC.Game.Menu.PlayerJoin.NameSelection.Tests
         private NameSelectionFlow m_NameSelectionFlow;
         private TMP_Text m_NameText;
         private GameObject m_PlayerJoinUIObject;
-        private MockPlayerJoinUI m_PlayerJoinUI;
+        private PlayerJoinUI m_PlayerJoinUI;
 
         [SetUp]
         public void SetUp()
@@ -20,7 +21,7 @@ namespace CQC.Game.Menu.PlayerJoin.NameSelection.Tests
             m_UIRoot = new GameObject("UI Root");
             m_PlayerJoinUIObject = new GameObject("PlayerJoinUI");
             m_PlayerJoinUIObject.transform.SetParent(m_UIRoot.transform);
-            m_PlayerJoinUI = m_PlayerJoinUIObject.AddComponent<MockPlayerJoinUI>();
+            m_PlayerJoinUI = m_PlayerJoinUIObject.AddComponent<PlayerJoinUI>();
 
             var updaterObject = new GameObject("NameUpdater");
             updaterObject.transform.SetParent(m_PlayerJoinUIObject.transform);
@@ -46,7 +47,7 @@ namespace CQC.Game.Menu.PlayerJoin.NameSelection.Tests
             var player = new TestPlayer(1) { PilotName = "ACE" };
             m_PlayerJoinUI.SetPlayer(player);
 
-            m_NameUpdater.OnEnable();
+            EnableUpdater(m_NameUpdater);
 
             Assert.That(m_NameText.text, Does.Contain("ACE"));
         }
@@ -56,7 +57,7 @@ namespace CQC.Game.Menu.PlayerJoin.NameSelection.Tests
         {
             m_PlayerJoinUI.SetPlayer(null);
 
-            m_NameUpdater.OnEnable();
+            EnableUpdater(m_NameUpdater);
 
             Assert.That(m_NameText.text, Does.Contain("???"));
         }
@@ -66,7 +67,7 @@ namespace CQC.Game.Menu.PlayerJoin.NameSelection.Tests
         {
             var player = new TestPlayer(1) { PilotName = "ACE" };
             m_PlayerJoinUI.SetPlayer(player);
-            m_NameUpdater.OnEnable();
+            EnableUpdater(m_NameUpdater);
 
             InvokeOnNameUpdated(m_NameUpdater, "FOX");
 
@@ -78,7 +79,7 @@ namespace CQC.Game.Menu.PlayerJoin.NameSelection.Tests
         {
             var player = new TestPlayer(1) { PilotName = "ACE" };
             m_PlayerJoinUI.SetPlayer(player);
-            m_NameUpdater.OnEnable();
+            EnableUpdater(m_NameUpdater);
 
             InvokeOnNameUpdated(m_NameUpdater, "FOX");
 
@@ -91,10 +92,10 @@ namespace CQC.Game.Menu.PlayerJoin.NameSelection.Tests
             var player1 = new TestPlayer(1) { PilotName = "ACE" };
             var player2 = new TestPlayer(2) { PilotName = "OWL" };
             m_PlayerJoinUI.SetPlayer(player1);
-            m_NameUpdater.OnEnable();
+            EnableUpdater(m_NameUpdater);
 
             m_PlayerJoinUI.SetPlayer(player2);
-            m_PlayerJoinUI.InvokePlayerChanged();
+            
 
             Assert.That(m_NameText.text, Does.Contain("OWL"));
         }
@@ -103,11 +104,18 @@ namespace CQC.Game.Menu.PlayerJoin.NameSelection.Tests
         public void OnNameUpdated_IgnoresWhenPlayerIsNull()
         {
             m_PlayerJoinUI.SetPlayer(null);
-            m_NameUpdater.OnEnable();
+            EnableUpdater(m_NameUpdater);
 
             InvokeOnNameUpdated(m_NameUpdater, "FOX");
 
             Assert.That(m_NameText.text, Does.Contain("???"));
+        }
+
+        private static void EnableUpdater(NameUpdater updater)
+        {
+            // OnEnable is private and Edit Mode does not run it for plain MonoBehaviours, so invoke it directly.
+            typeof(NameUpdater).GetMethod("OnEnable",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).Invoke(updater, null);
         }
 
         private void InvokeOnNameUpdated(NameUpdater updater, string pilotName)
@@ -136,6 +144,7 @@ namespace CQC.Game.Menu.PlayerJoin.NameSelection.Tests
                 PlayerID = playerID;
             }
 
+            public event System.Action PlayerInfoUpdated { add { } remove { } }
             public int PlayerID { get; private set; }
             public UnityEngine.InputSystem.Users.InputUser InputUser => default;
             public IAccount Account { get; }
@@ -146,22 +155,6 @@ namespace CQC.Game.Menu.PlayerJoin.NameSelection.Tests
             public void SetPlayerID(int playerID)
             {
                 PlayerID = playerID;
-            }
-        }
-
-        private sealed class MockPlayerJoinUI : MonoBehaviour
-        {
-            public IPlayer Player { get; private set; }
-            public event System.Action PlayerChanged;
-
-            public void SetPlayer(IPlayer player)
-            {
-                Player = player;
-            }
-
-            public void InvokePlayerChanged()
-            {
-                PlayerChanged?.Invoke();
             }
         }
     }
