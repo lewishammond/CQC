@@ -48,6 +48,11 @@ namespace CQC.Game.Ship
             if (disconnected)
                 return ShipControls.None;
 
+            // A pilot whose only device was lost has no paired devices, and an empty device list makes the actions
+            // listen to every device, so an unassigned pad would fly this ship. Read nothing until it comes back.
+            if (user.valid && user.pairedDevices.Count == 0)
+                return ShipControls.None;
+
             if (m_Move == null)
             {
                 m_Move = Actions["Move"];

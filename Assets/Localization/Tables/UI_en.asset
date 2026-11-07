@@ -1196,7 +1196,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9952190119464960
-    m_Localized: Reconnect it, or press any button to play on
+    m_Localized: Reconnect, then press <size=125%>[input]</size> to continue
     m_Metadata:
       m_Items: []
   - m_Id: 9952190119464961
@@ -1828,6 +1828,14 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 9965597782626304
     m_Localized: Apply <size=125%>[Input:UI/Submit]</size>
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9970581785989120
+    m_Localized: Connected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9970581790183424
+    m_Localized: Disconnected
     m_Metadata:
       m_Items: []
   references:

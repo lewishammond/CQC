@@ -7,7 +7,12 @@
         "CQC.Game.Palette",
         "CQC.Game.Localization",
         "Unity.TextMeshPro",
-        "GUID:75469ad4d38634e559750d17036d5f7c"
+        "GUID:75469ad4d38634e559750d17036d5f7c",
+        "CQC.Game.Player",
+        "DOTween.Modules",
+        "Unity.Addressables",
+        "Unity.ResourceManager",
+        "CQC.Game.UI.InputGlyphs"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

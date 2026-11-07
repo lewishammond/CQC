@@ -1871,6 +1871,14 @@ MonoBehaviour:
     m_Key: Settings.ApplyPrompt
     m_Metadata:
       m_Items: []
+  - m_Id: 9970581785989120
+    m_Key: Pause.ControllerConnected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9970581790183424
+    m_Key: Pause.ControllerLost
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
