@@ -9,9 +9,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a46202a1a0d7449459b1897e850e0c69, type: 3}
+  m_Script: {fileID: 11500000, guid: 7f3a5375f3ef4d3f847aa63f6d5168bc, type: 3}
   m_Name: ClearHill
-  m_EditorClassIdentifier: CQC.Game.AI.Ship.Implementations::CQC.Game.AI.Ship.Implementations.ChaseTarget
+  m_EditorClassIdentifier: CQC.Game.AI.Ship.Modes::CQC.Game.AI.Ship.Modes.ClearHill
   stance: 1
+  insideShare: 0.7
+  driftLookSeconds: 0.6
   followDistance: 4
   urgency: 1

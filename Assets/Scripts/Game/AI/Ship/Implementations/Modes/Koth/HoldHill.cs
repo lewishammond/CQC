@@ -5,7 +5,9 @@ namespace CQC.Game.AI.Ship.Modes
     /// <summary>
     /// Holds a King of the Hill zone: orbits inside it at a share of its radius, weaving in and out so the holder is
     /// never a sitting duck, and swings the orbit toward the nearest known hostile near the hill so the holder meets
-    /// intruders instead of showing them its back. Pick it with the Current Hill target.
+    /// intruders instead of showing them its back. Never flies out: the hold spot is clamped to <see cref="maxShare"/> of
+    /// the radius, and when momentum would carry the ship past it the spot swings back across the centre. Pick it with
+    /// the Current Hill target.
     /// </summary>
     [CreateAssetMenu(menuName = "CQC/AI/Ship/Move/KOTH/Hold Hill", order = -817)]
     public sealed class HoldHill : ShipTargetMoveBehaviour<ContactsState>
@@ -24,6 +26,12 @@ namespace CQC.Game.AI.Ship.Modes
 
         [Tooltip("Only swing toward hostiles within this many metres of the hill's edge.")]
         [SerializeField, Min(0f)] private float watchMargin = 20f;
+
+        [Tooltip("Furthest the hold spot may sit from the centre, as a share of the hill's radius.")]
+        [SerializeField, Range(0.1f, 1f)] private float maxShare = 0.75f;
+
+        [Tooltip("Seconds of drift to look ahead: if we'd be past Max Share by then, turn back toward the centre.")]
+        [SerializeField, Min(0f)] private float driftLookSeconds = 0.6f;
 
         [Tooltip("0 = drift lazily round the orbit, 1 = as fast as possible.")]
         [SerializeField, Range(0f, 1f)] private float urgency = 0.6f;
@@ -48,8 +56,10 @@ namespace CQC.Game.AI.Ship.Modes
             }
 
             float wobble = Mathf.Sin(ctx.Time * 1.3f) * weave;
-            float radius = Mathf.Clamp(orbit + wobble, 0f, hillRadius * 0.9f);
-            move.GoTo(centre + direction * radius, Mathf.Lerp(urgency, 1f, ctx.Boldness), 1f);
+            float radius = Mathf.Clamp(orbit + wobble, 0f, hillRadius * maxShare);
+            Vector2 spot = HillGeometry.KeepInside(centre, hillRadius, ctx.Self.Position, ctx.Self.Velocity, driftLookSeconds,
+                maxShare, centre + direction * radius);
+            move.GoTo(spot, Mathf.Lerp(urgency, 1f, ctx.Boldness), 1f);
         }
     }
 }

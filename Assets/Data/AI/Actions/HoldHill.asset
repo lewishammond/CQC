@@ -18,4 +18,6 @@ MonoBehaviour:
   weave: 1.5
   orbitSpeed: 30
   watchMargin: 20
+  maxShare: 0.75
+  driftLookSeconds: 0.6
   urgency: 0.6

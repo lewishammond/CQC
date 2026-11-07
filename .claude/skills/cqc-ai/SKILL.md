@@ -124,11 +124,17 @@ Brain decisions → Perception filters → Behaviours (Move → Facing → Trigg
   Life Left; reads `CQC.Game.Props.Hill.HillZone`), `HillObjective : IPublicTrackable`, preconditions (In Hill, Hill
   Contested, Hill Held By Me / By Other, Hill Live, Hill Pending, Hills In Play), values (Distance To Hill, Hostiles In
   Hill, Hill Life Left), targets (Current Hill with a Phase filter, Hostiles In Hill with a Margin), `HoldHill` Move
-  (orbit ~0.6×radius, weave, swing to the nearest intruder). Actions `GoToHill` (GoToObjective, no pass-through),
-  `HoldHill`, `ClearHill` (ChaseTarget). Layer `Graphs/Modes/KingOfTheHill.utilityai` (Movement brain, Add): Go to hill
-  0.9, Hold hill 0.85, Clear hill 0.95, Intercept attacker 0.9 (teams, nearest teammate only), all × Match Urgency
-  (0.85..1) — well above Follow Bearing (0.3). Built by `koth-eval/BuildKothBotGraph.txt` (eval). `MatchState.ScoreLimit`
-  includes `HoldLimitRule`.
+  (orbit ~0.6×radius, weave, swing to the nearest intruder) and `ClearHill` Move (fight the intruder from inside the
+  ring). Both keep their move point inside the hill via `HillGeometry` (pure maths: `ClampInside`, `WillDriftOut`,
+  `KeepInside` = clamp to a share of the radius, turn back across the centre when momentum would carry the ship out;
+  tests `HillGeometryTests`). Actions `GoToHill` (GoToObjective, no pass-through), `HoldHill`, `ClearHill`.
+  Layer `Graphs/Modes/KingOfTheHill.utilityai` (Movement brain, Add): Go to hill 1.6 (Distance To Target curve 1 within
+  15 m of the centre, ~0.5 far out), Hold hill 1.8 (Hostiles In Hill curve 1..0.9), Clear hill 1.9, Intercept attacker
+  2 (teams, nearest teammate only), all × Match Urgency (0.85..1). **Objective-first rule:** in or near a hill these
+  must beat every core Movement option (core weights reach ~1.4, ×1.1 Momentum, and core options have Commit Times of
+  2–3 s, so one win = seconds off the hill); only Avoid Walls (weight 3, emergency) may still interrupt. Wall
+  Distance's along-travel cast also hits dynamic bodies (ships, drifting rocks), which is why it fires in crowded hills.
+  `MatchState.ScoreLimit` includes `HoldLimitRule`.
 - Generated node wrappers (`Editor/Generated/UtilityGeneratedNodes.cs`) can be hand-added when the Editor can't
   regenerate (same shape as the generator's output); a later regen rewrites the file identically.
 - Navigation: `AI/Ship/Navigation` (`NavWorld` jobs: clearance grid, A*, batched hull probes; `ShipNavigator` in

@@ -2203,7 +2203,7 @@ MonoBehaviour:
     - rid: 237637616864592055
       type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
-        m_Value: 0.9
+        m_Value: 1.6
     - rid: 237637616864592056
       type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
@@ -2286,7 +2286,7 @@ MonoBehaviour:
     - rid: 237637616864592073
       type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
-        m_Value: 0.85
+        m_Value: 1.8
     - rid: 237637616864592074
       type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
@@ -2387,7 +2387,7 @@ MonoBehaviour:
     - rid: 237637616864592094
       type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
-        m_Value: 0.95
+        m_Value: 1.9
     - rid: 237637616864592095
       type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
@@ -2465,7 +2465,7 @@ MonoBehaviour:
     - rid: 237637616864592112
       type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
-        m_Value: 0.9
+        m_Value: 2
     - rid: 237637616864592113
       type: {class: 'Constant`1[[System.Single, mscorlib]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}
       data:
@@ -2538,8 +2538,26 @@ MonoBehaviour:
             inWeight: 0
             outWeight: 0
           - serializedVersion: 3
+            time: 15
+            value: 1
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          - serializedVersion: 3
+            time: 35
+            value: 0.55
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          - serializedVersion: 3
             time: 80
-            value: 0.75
+            value: 0.47
             inSlope: 0
             outSlope: 0
             tangentMode: 0
@@ -2593,7 +2611,7 @@ MonoBehaviour:
             outWeight: 0
           - serializedVersion: 3
             time: 1
-            value: 0.8
+            value: 0.95
             inSlope: 0
             outSlope: 0
             tangentMode: 0
@@ -2602,7 +2620,7 @@ MonoBehaviour:
             outWeight: 0
           - serializedVersion: 3
             time: 3
-            value: 0.6
+            value: 0.9
             inSlope: 0
             outSlope: 0
             tangentMode: 0
