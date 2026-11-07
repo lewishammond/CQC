@@ -49,6 +49,9 @@ namespace CQC.Settings
         public float Max { get; }
         public float Step { get; }
         public bool Percent { get; }
+
+        /// <summary>Optional UI String Table key shown instead of the number at <see cref="Max"/> (e.g. "Uncapped").</summary>
+        public string MaxLabelKey { get; set; }
     }
 
     /// <summary>An on/off bool.</summary>
@@ -67,4 +70,39 @@ namespace CQC.Settings
 
         public string[] OptionKeys { get; }
     }
+
+    /// <summary>
+    /// A string picked from a list only known at runtime (resolutions, monitors, languages). The owning system
+    /// registers the list under <paramref name="providerId"/> with <see cref="SettingOptionProviders.Register"/>.
+    /// </summary>
+    public sealed class SettingDynamicChoiceAttribute : SettingWidgetAttribute
+    {
+        public SettingDynamicChoiceAttribute(string labelKey, string providerId, int order = 0) : base(labelKey, order)
+        {
+            ProviderId = providerId;
+        }
+
+        public string ProviderId { get; }
+    }
+
+    /// <summary>
+    /// A row that opens a screen instead of stepping a value (e.g. rebinding). The field holds the screen's data
+    /// (a string); <paramref name="actionId"/> tells the menu which screen to open.
+    /// </summary>
+    public sealed class SettingActionAttribute : SettingWidgetAttribute
+    {
+        public SettingActionAttribute(string labelKey, string actionId, int order = 0) : base(labelKey, order)
+        {
+            ActionId = actionId;
+        }
+
+        public string ActionId { get; }
+    }
+
+    /// <summary>
+    /// After the player changes this setting the menu asks "Keep these settings?" with a countdown, and puts the old
+    /// value back if they don't answer (display mode, resolution, monitor).
+    /// </summary>
+    [AttributeUsage(AttributeTargets.Field, Inherited = false)]
+    public sealed class SettingRequiresConfirmAttribute : Attribute { }
 }

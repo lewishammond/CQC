@@ -171,7 +171,7 @@ namespace CQC.Game.Menu.MainMenu
             if (rect == null || group == null)
                 return;
             var rest = rect.anchoredPosition;
-            rect.anchoredPosition = rest - new Vector2(0f, juice.slideUp);
+            rect.anchoredPosition = rest - new Vector2(0f, juice.SlideUp);
             group.alpha = 0f;
             seq.Insert(at, group.DOFade(1f, juice.partIn).SetEase(Ease.OutCubic));
             seq.Insert(at, rect.DOAnchorPosY(rest.y, juice.partIn).SetEase(Ease.OutCubic));
@@ -309,7 +309,7 @@ namespace CQC.Game.Menu.MainMenu
             DOTween.Kill(m_CreditsGroup);
             m_CreditsGroup.alpha = 0f;
             m_CreditsGroup.DOFade(1f, juice.partIn).SetEase(Ease.OutCubic).SetUpdate(true).SetLink(m_Credits.gameObject);
-            m_CreditsPanel.anchoredPosition = new Vector2(0f, -juice.slideUp);
+            m_CreditsPanel.anchoredPosition = new Vector2(0f, -juice.SlideUp);
             m_CreditsPanel.DOAnchorPosY(0f, juice.partIn).SetEase(Ease.OutCubic).SetUpdate(true).SetLink(m_Credits.gameObject);
             SetHints(menu: false, back: true);
         }

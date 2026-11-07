@@ -17,7 +17,8 @@ namespace CQC.Game.UI.InputGlyphs
         public string Path { get; }
     }
 
-    public static class PlayerInputGlyphResolver
+    [Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+    public static partial class PlayerInputGlyphResolver
     {
         private const string GamepadPrefix = "<Gamepad>";
         private const string KeyboardPrefix = "<Keyboard>";
@@ -380,6 +381,16 @@ namespace CQC.Game.UI.InputGlyphs
         }
 
         public static InputGlyphSet GetGlyphSet(InputDevice device)
+        {
+            if (device is Keyboard or Mouse)
+                return InputGlyphSet.KeyboardMouse;
+            if (ButtonPromptStyle.GamepadOverride != InputGlyphSet.None && device is Gamepad)
+                return ButtonPromptStyle.GamepadOverride;
+            return DetectGlyphSet(device);
+        }
+
+        /// <summary>What <paramref name="device"/> really is, ignoring the Button prompts setting (for naming pads).</summary>
+        public static InputGlyphSet DetectGlyphSet(InputDevice device)
         {
             if (device is Keyboard or Mouse)
                 return InputGlyphSet.KeyboardMouse;

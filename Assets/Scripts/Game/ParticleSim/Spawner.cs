@@ -434,6 +434,7 @@ namespace CQC.Game.ParticleSim
         /// </summary>
         public void Emit(ReadOnlySpan<ParticleEmission> particles)
         {
+            particles = particles.Slice(0, ParticleDensity.Thin(particles.Length, ref m_DensityCarry));
             if (particles.Length == 0)
                 return;
             if (particlePrefab == null)
@@ -541,11 +542,15 @@ namespace CQC.Game.ParticleSim
             m_CurvesDirty = true;
         }
 
+        // Fraction of a particle carried between calls so low densities still emit the right average.
+        private float m_DensityCarry;
+
         private void Emit(int count, Vector3 center, SpawnShape areaShape, float radius, Vector2 boxSize, bool fromEdge,
             DirectionShape emissionDirection, float heading, float spread, Vector2 circleAngleRange, Vector2 speedRange,
             Vector2 lifetimeRange, Vector2 sizeRange, Vector2 rotationRange, Vector2 angularVelocityRange,
             Color particleStartColour, bool completeSimulation = true)
         {
+            count = ParticleDensity.Thin(count, ref m_DensityCarry);
             if (count <= 0)
                 return;
 

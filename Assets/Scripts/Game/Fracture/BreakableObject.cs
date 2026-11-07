@@ -445,7 +445,7 @@ namespace CQC.Game.Fracture
                 {
                     m_FragmentManager.DespawnAfter(
                         m_PreparedFragments[i],
-                        FragmentLifetime);
+                        FragmentLifetime * DebrisDensity.Value);
                 }
             }
 

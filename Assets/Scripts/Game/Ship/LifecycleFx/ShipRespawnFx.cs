@@ -1,3 +1,4 @@
+using CQC.Game.Settings;
 using System;
 using CQC.Game.ParticleSim;
 using CQC.Game.UI.Palette;
@@ -197,8 +198,9 @@ namespace CQC.Game.Ship
 
             m_Fx.Ring(point, 0f, j.warpRingRadius, j.warpRingRadius * 0.1f, colour * j.glow, j.warpRingTime, 0f, Ease.OutCubic);
             m_Fx.Light(point, colour, j.warpLightIntensity, j.warpLightRadius, 0.02f, j.warpLightTime, 0f);
-            if (impulse != null && j.warpImpulse > 0f)
-                impulse.GenerateImpulseWithVelocity(Random.insideUnitCircle.normalized * j.warpImpulse);
+            float warpImpulse = j.warpImpulse * AccessibilitySettings.Shake;
+            if (impulse != null && warpImpulse > 0f)
+                impulse.GenerateImpulseWithVelocity(Random.insideUnitCircle.normalized * warpImpulse);
 
             Blink(j, lifecycle.Health != null ? lifecycle.Health.InvulnerableFor : 0f);
         }

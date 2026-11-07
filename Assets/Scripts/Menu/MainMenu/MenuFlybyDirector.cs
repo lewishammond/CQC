@@ -85,7 +85,7 @@ namespace CQC.Game.Menu.MainMenu
         private void Update()
         {
             float dt = Time.unscaledDeltaTime;
-            var drift = juice.cameraDrift * dt;
+            var drift = juice.CameraDrift * dt;
             viewCamera.transform.position += new Vector3(drift.x, drift.y, 0f);
 
             if (m_Running && Time.unscaledTime >= m_NextPass && TryLaunchPass())

@@ -121,11 +121,15 @@ namespace CQC.Game.Menu.MainMenu
         [Range(0f, 1f)] public float creditsDimAlpha = 0.6f;
 
         [Header("Settings")]
-        [Tooltip("Gap between the title block and the category strip.")] public float settingsTabsTop = 190f;
+        [Tooltip("Where the SETTINGS title plate sits (higher than the main menu's title, to give the rows room).")]
+        public Vector2 settingsTitleOffset = new(160f, -90f);
+        [Tooltip("Gap between the title block and the category strip.")] public float settingsTabsTop = 150f;
         public float settingsTabFontSize = 34f;
         public float settingsTabSpacing = 44f;
         [Tooltip("Height of the Cyan underline under the open category.")] public float settingsTabUnderline = 6f;
         [Tooltip("Gap between the category strip and the first row.")] public float settingsRowsTop = 36f;
+        [Tooltip("Gap kept between the last visible row and the hint bar; rows past it scroll.")] public float settingsRowsBottom = 32f;
+        [Tooltip("How fast the row list scrolls to keep the selected row in view (higher = snappier).")] [Min(1f)] public float settingsScrollSharpness = 14f;
         public Vector2 settingsRowSize = new(980f, 62f);
         public float settingsRowSpacing = 10f;
         public float settingsLabelSize = 32f;
@@ -135,14 +139,31 @@ namespace CQC.Game.Menu.MainMenu
         [Min(1)] public int settingsPips = 10;
         public Vector2 settingsPipSize = new(16f, 22f);
         public float settingsPipGap = 5f;
+        [Tooltip("Width of a slider's number column, right of the ticks.")] public float settingsSliderNumberWidth = 96f;
+        [Tooltip("Gap between a slider's ticks and its number.")] public float settingsSliderNumberGap = 14f;
+        [Tooltip("Width of the scroll bar right of the rows.")] public float settingsScrollBarWidth = 6f;
+        [Tooltip("Gap between the rows and the scroll bar.")] public float settingsScrollBarGap = 14f;
+        [Tooltip("Gap between the category tabs and the LB / RB prompts either side.")] public float settingsTabPromptGap = 28f;
+        [Tooltip("Gap between the rows' scroll bar and the description / preview column.")] public float settingsSideGap = 56f;
+        [Tooltip("Width of the description / preview column right of the rows.")] public float settingsSideWidth = 560f;
+        [Tooltip("Size of the description text.")] public float settingsDescriptionSize = 30f;
+        [Tooltip("Height of the live example box under the description.")] public float settingsPreviewHeight = 315f;
         [Tooltip("Gap between hint-bar prompts.")] public float settingsHintSpacing = 48f;
         public Vector2 settingsConfirmButtonSize = new(340f, 64f);
         [Tooltip("Seconds the Saved confirmation stays up.")] [Min(0f)] public float settingsSavedHold = 1.2f;
         [Range(1f, 1.15f)] public float settingsValueSettleFrom = 1.1f;
+        [Tooltip("Seconds the player has to keep a display change before it reverts.")] [Min(1f)] public float settingsKeepSeconds = 10f;
+        [Tooltip("Seconds menu input stays off after a rebind, so the bound press doesn't also click.")] [Min(0f)] public float settingsRebindSettle = 0.25f;
 
         [Header("Background")]
         [Tooltip("Camera drift in world units per second, so the sky's parallax layers slide slowly.")]
         public Vector2 cameraDrift = new(0.35f, 0.12f);
+
+        // Motion amounts with the Reduce motion setting applied (Accessibility tab). Use these, not the raw fields.
+        public float SlideUp => slideUp * CQC.Game.Settings.AccessibilitySettings.MotionScale;
+        public float FocusSettleFrom => Mathf.Lerp(1f, focusSettleFrom, CQC.Game.Settings.AccessibilitySettings.MotionScale);
+        public float ValueSettleFrom => Mathf.Lerp(1f, settingsValueSettleFrom, CQC.Game.Settings.AccessibilitySettings.MotionScale);
+        public Vector2 CameraDrift => cameraDrift * CQC.Game.Settings.AccessibilitySettings.MotionScale;
     }
 
     [Serializable]

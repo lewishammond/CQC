@@ -1,21 +1,23 @@
 {
-  "name": "CQC.Game.UI.InputGlyphs",
-  "rootNamespace": "CQC.Game.UI.InputGlyphs",
-  "references": [
-    "Unity.InputSystem",
-    "Unity.TextMeshPro",
-    "Unity.ugui",
-    "CQC.Game.Localization",
-    "Unity.Localization",
-    "CQC.Game.Palette"
-  ],
-  "includePlatforms": [],
-  "excludePlatforms": [],
-  "allowUnsafeCode": false,
-  "overrideReferences": false,
-  "precompiledReferences": [],
-  "autoReferenced": true,
-  "defineConstraints": [],
-  "versionDefines": [],
-  "noEngineReferences": false
+    "name": "CQC.Game.UI.InputGlyphs",
+    "rootNamespace": "CQC.Game.UI.InputGlyphs",
+    "references": [
+        "Unity.InputSystem",
+        "Unity.TextMeshPro",
+        "Unity.ugui",
+        "CQC.Game.Localization",
+        "Unity.Localization",
+        "CQC.Game.Palette",
+        "CQC.Settings",
+        "CQC.Settings.GameSettings"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
 }

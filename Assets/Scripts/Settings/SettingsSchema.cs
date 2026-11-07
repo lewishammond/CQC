@@ -10,6 +10,8 @@ namespace CQC.Settings
         Slider,
         Toggle,
         Choice,
+        DynamicChoice,
+        Action,
     }
 
     /// <summary>One menu row: a settings field plus its widget attribute.</summary>
@@ -22,13 +24,22 @@ namespace CQC.Settings
             Kind = widget switch {
                 SettingSliderAttribute => SettingKind.Slider,
                 SettingToggleAttribute => SettingKind.Toggle,
+                SettingDynamicChoiceAttribute => SettingKind.DynamicChoice,
+                SettingActionAttribute => SettingKind.Action,
                 _ => SettingKind.Choice,
             };
+            RequiresConfirm = field.IsDefined(typeof(SettingRequiresConfirmAttribute), false);
         }
 
         public FieldInfo Field { get; }
         public SettingWidgetAttribute Widget { get; }
         public SettingKind Kind { get; }
+
+        /// <summary>The menu asks the player to keep or revert a change (<see cref="SettingRequiresConfirmAttribute"/>).</summary>
+        public bool RequiresConfirm { get; }
+
+        /// <summary>The settings class this row belongs to.</summary>
+        public Type Owner => Field.DeclaringType;
         public string Name => Field.Name;
         public string LabelKey => Widget.LabelKey;
 

@@ -1,3 +1,4 @@
+using CQC.Settings;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Users;
@@ -18,6 +19,13 @@ namespace CQC.Game.Ship
         private InputUser user;
         private bool disconnected;
         private InputAction m_Move, m_Rotate, m_PrimaryFire, m_FlightAssistToggle;
+
+        // Controls tab: the profile for this pilot's pad (its override, else the default controls).
+        private string m_PadKey;
+        private PlayerControlSettings m_Controls = new();
+        private bool m_FireLatched;
+        private Gamepad m_RumblePad;
+        private float m_RumbleUntil;
 
         /// <summary>This ship's own copy of the actions. Until a pilot is assigned it listens to every device.</summary>
         public InputActionAsset Actions
@@ -48,11 +56,21 @@ namespace CQC.Game.Ship
                 m_FlightAssistToggle = Actions["FlightAssistToggle"];
             }
 
+            // Toggle fire: each press flips firing on or off instead of holding.
+            bool fire;
+            if (m_Controls.ToggleFire) {
+                if (m_PrimaryFire.WasPressedThisFrame())
+                    m_FireLatched = !m_FireLatched;
+                fire = m_FireLatched;
+            } else {
+                fire = m_PrimaryFire.IsPressed();
+            }
+
             return new ShipControls
             {
-                Move = m_Move.ReadValue<Vector2>(),
-                Aim = m_Rotate.ReadValue<Vector2>(),
-                PrimaryFire = m_PrimaryFire.IsPressed(),
+                Move = ControlPads.ApplyDeadZone(m_Move.ReadValue<Vector2>(), m_Controls.MoveDeadZone),
+                Aim = ControlPads.ApplyDeadZone(m_Rotate.ReadValue<Vector2>(), m_Controls.AimDeadZone),
+                PrimaryFire = fire,
                 ToggleFlightAssist = m_FlightAssistToggle.WasPressedThisFrame()
             };
         }
@@ -77,6 +95,46 @@ namespace CQC.Game.Ship
                 allowUnsuccesfulMatch: true);
             if (scheme.HasValue)
                 user.ActivateControlScheme(scheme.Value).AndPairRemainingDevices();
+
+            var primary = ControlPads.Primary(devices);
+            m_PadKey = primary != null ? ControlPads.KeyFor(primary) : null;
+            m_RumblePad = primary as Gamepad;
+            m_FireLatched = false;
+            ApplyControls();
+        }
+
+        /// <summary>
+        /// Rumbles this pilot's pad for <paramref name="seconds"/>, scaled by their Rumble setting. Call it from the
+        /// system that owns the moment (hits, deaths); nothing calls it yet.
+        /// </summary>
+        public void Rumble(float low, float high, float seconds)
+        {
+            float scale = Mathf.Clamp01(m_Controls.Rumble);
+            if (m_RumblePad == null || scale <= 0f || disconnected)
+                return;
+            m_RumblePad.SetMotorSpeeds(Mathf.Clamp01(low * scale), Mathf.Clamp01(high * scale));
+            m_RumbleUntil = Mathf.Max(m_RumbleUntil, Time.unscaledTime + seconds);
+        }
+
+        private void Update()
+        {
+            if (m_RumbleUntil > 0f && Time.unscaledTime >= m_RumbleUntil)
+                StopRumble();
+        }
+
+        private void StopRumble()
+        {
+            m_RumbleUntil = 0f;
+            if (m_RumblePad != null && m_RumblePad.added)
+                m_RumblePad.SetMotorSpeeds(0f, 0f);
+        }
+
+        private void ApplyControls()
+        {
+            m_Controls = ControlProfiles.Resolve(m_PadKey);
+            ControlPads.ApplyBindings(Actions, m_Controls);
+            if (!m_Controls.ToggleFire)
+                m_FireLatched = false;
         }
 
         /// <summary>
@@ -87,6 +145,7 @@ namespace CQC.Game.Ship
         {
             ReleaseUser();
             disconnected = true;
+            m_FireLatched = false;
             if (actions != null)
                 actions.Disable();
         }
@@ -106,10 +165,16 @@ namespace CQC.Game.Ship
                 return;
 
             Actions.FindActionMap(actionMap, throwIfNotFound: true).Enable();
+            m_FireLatched = false;
+            ControlProfiles.Changed += ApplyControls;
+            _ = ControlProfiles.LoadAsync();
         }
 
         private void OnDisable()
         {
+            ControlProfiles.Changed -= ApplyControls;
+            m_FireLatched = false;
+            StopRumble();
             if (actions != null)
                 actions.Disable();
         }

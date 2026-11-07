@@ -29,6 +29,10 @@ namespace CQC.Settings.Editor
         public string Tooltip = "";
         public bool ShownInMenu = true;
         public SettingPlatform Platforms = SettingPlatform.All;
+        public bool RequiresConfirm;
+        public string MaxLabelKey = "";
+        public string ProviderId = "";
+        public string ActionId = "";
 
         public static SettingSpec From(FieldInfo field, object defaults)
         {
@@ -43,6 +47,7 @@ namespace CQC.Settings.Editor
             spec.CategoryKey = category?.LabelKey ?? SettingsSchema.UncategorisedKey;
             spec.CategoryOrder = category?.Order ?? 0;
             spec.Platforms = field.GetCustomAttribute<SettingPlatformsAttribute>()?.Platforms ?? SettingPlatform.All;
+            spec.RequiresConfirm = field.IsDefined(typeof(SettingRequiresConfirmAttribute), false);
             if (widget == null)
                 return spec;
             spec.LabelKey = widget.LabelKey;
@@ -54,6 +59,15 @@ namespace CQC.Settings.Editor
                     spec.Max = s.Max;
                     spec.Step = s.Step;
                     spec.Percent = s.Percent;
+                    spec.MaxLabelKey = s.MaxLabelKey ?? "";
+                    break;
+                case SettingDynamicChoiceAttribute d:
+                    spec.Kind = SettingKind.DynamicChoice;
+                    spec.ProviderId = d.ProviderId;
+                    break;
+                case SettingActionAttribute a:
+                    spec.Kind = SettingKind.Action;
+                    spec.ActionId = a.ActionId;
                     break;
                 case SettingToggleAttribute:
                     spec.Kind = SettingKind.Toggle;
@@ -105,18 +119,22 @@ namespace CQC.Settings.Editor
                 if (!path.EndsWith(".cs"))
                     continue;
                 string text = File.ReadAllText(path);
-                if (text.Contains("class " + type.Name) && text.Contains("namespace " + type.Namespace) && text.Contains("SettingsDefinition"))
+                if (ClassDeclaration(type).IsMatch(text) && text.Contains("namespace " + type.Namespace) && text.Contains("[SettingsDefinition"))
                     return path;
             }
             return null;
         }
+
+        // Whole-word match so "GameSettings" doesn't also hit "GameSettingsHub".
+        private static System.Text.RegularExpressions.Regex ClassDeclaration(Type type) =>
+            new(@"\bclass\s+" + System.Text.RegularExpressions.Regex.Escape(type.Name) + @"\b");
 
         public static void Write(Type type, IReadOnlyList<SettingSpec> specs, bool bumpVersion)
         {
             string path = FindSource(type) ?? throw new InvalidOperationException($"Couldn't find the source file for {type.FullName}.");
             string source = File.ReadAllText(path);
 
-            int classAt = source.IndexOf("class " + type.Name, StringComparison.Ordinal);
+            int classAt = ClassDeclaration(type).Match(source).Index;
             int open = source.IndexOf('{', classAt);
             int close = MatchingBrace(source, open);
             string indent = IndentOf(source, classAt) + "    ";
@@ -163,10 +181,19 @@ namespace CQC.Settings.Editor
                 sb.Append(indent).AppendLine($"[SettingCategory({Quote(spec.CategoryKey)}, {spec.CategoryOrder})]");
                 if ((spec.Platforms & SettingPlatform.All) != SettingPlatform.All)
                     sb.Append(indent).AppendLine($"[SettingPlatforms({PlatformsLiteral(spec.Platforms)})]");
+                if (spec.RequiresConfirm)
+                    sb.Append(indent).AppendLine("[SettingRequiresConfirm]");
                 string label = Quote(spec.LabelKey);
                 switch (spec.Kind) {
                     case SettingKind.Slider:
-                        sb.Append(indent).AppendLine($"[SettingSlider({label}, {F(spec.Min)}, {F(spec.Max)}, {F(spec.Step)}, {spec.Order}, {(spec.Percent ? "true" : "false")})]");
+                        string maxLabel = string.IsNullOrEmpty(spec.MaxLabelKey) ? "" : ", MaxLabelKey = " + Quote(spec.MaxLabelKey);
+                        sb.Append(indent).AppendLine($"[SettingSlider({label}, {F(spec.Min)}, {F(spec.Max)}, {F(spec.Step)}, {spec.Order}, {(spec.Percent ? "true" : "false")}{maxLabel})]");
+                        break;
+                    case SettingKind.DynamicChoice:
+                        sb.Append(indent).AppendLine($"[SettingDynamicChoice({label}, {Quote(spec.ProviderId)}, {spec.Order})]");
+                        break;
+                    case SettingKind.Action:
+                        sb.Append(indent).AppendLine($"[SettingAction({label}, {Quote(spec.ActionId)}, {spec.Order})]");
                         break;
                     case SettingKind.Toggle:
                         sb.Append(indent).AppendLine($"[SettingToggle({label}, {spec.Order})]");

@@ -1,3 +1,4 @@
+using CQC.Game.Settings;
 using System;
 using CQC.Game.Lifecycle;
 using CQC.Game.ParticleSim;
@@ -262,6 +263,7 @@ namespace CQC.Game.Ship
 
         private void Kick(float force)
         {
+            force *= AccessibilitySettings.Shake;
             if (impulse != null && force > 0f)
                 impulse.GenerateImpulseWithVelocity(Random.insideUnitCircle.normalized * force);
         }

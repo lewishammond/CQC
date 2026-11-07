@@ -1,3 +1,4 @@
+using CQC.Game.Settings;
 using System.Collections.Generic;
 using CQC.Game.Localization;
 using CQC.Game.UI.MatchIntro;
@@ -709,7 +710,7 @@ namespace CQC.Game.UI.MatchResults
         {
             m_Flash.color = UiBuild.WithAlpha(color, 0f);
             var seq = DOTween.Sequence().SetId(TweenId).SetUpdate(true);
-            seq.Append(m_Flash.DOFade(alpha, 0.03f));
+            seq.Append(m_Flash.DOFade(alpha * AccessibilitySettings.Flash, 0.03f));
             seq.Append(m_Flash.DOFade(0f, m_Juice.partIn).SetEase(Ease.OutCubic));
             return seq;
         }

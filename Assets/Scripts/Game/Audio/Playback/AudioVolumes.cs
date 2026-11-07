@@ -28,6 +28,14 @@ namespace CQC.Game.Audio
         private static readonly float[] s_Linear = { 1f, 1f, 1f, 1f, 1f, 1f };
         private static readonly float[] s_Authored = new float[6];
         private static AudioMixer s_Mixer;
+        private static bool s_Night;
+        private static bool s_MuteUnfocused = true;
+        private static float s_AuthoredThreshold, s_AuthoredMakeup;
+
+        // Night output: the master compressor (exposed as NightThreshold / NightMakeup) bites much earlier and the
+        // make-up gain brings quiet sounds up.
+        private const float k_NightThreshold = -24f;
+        private const float k_NightMakeup = 9f;
 
         public static float Get(VolumeChannel channel) => s_Linear[(int)channel];
 
@@ -56,6 +64,8 @@ namespace CQC.Game.Audio
         /// <summary>Follows the shared settings from startup: applies volumes on load and on every change.</summary>
         internal static void LoadSaved()
         {
+            Application.focusChanged -= OnFocusChanged;
+            Application.focusChanged += OnFocusChanged;
             GameSettingsHub.Unsubscribe(ApplySettings);
             GameSettingsHub.Subscribe(ApplySettings);
         }
@@ -68,8 +78,15 @@ namespace CQC.Game.Audio
             s_Linear[(int)VolumeChannel.Ui] = Mathf.Clamp01(settings.UiVolume);
             s_Linear[(int)VolumeChannel.Announcer] = Mathf.Clamp01(settings.AnnouncerVolume);
             s_Linear[(int)VolumeChannel.Ambience] = Mathf.Clamp01(settings.AmbienceVolume);
+            s_Night = settings.AudioOutput == AudioOutputSetting.Night;
+            s_MuteUnfocused = settings.MuteWhenUnfocused;
             PushAll();
+            OnFocusChanged(Application.isFocused);
         }
+
+        // Mute when unfocused (Audio tab): the listener goes silent while the window is in the background.
+        private static void OnFocusChanged(bool focused) =>
+            AudioListener.volume = focused || !s_MuteUnfocused || Application.isEditor ? 1f : 0f;
 
         /// <summary>Called when a cue with a mixer group plays, so the mixer is known without a scene reference.</summary>
         internal static void Register(AudioMixer mixer)
@@ -83,6 +100,10 @@ namespace CQC.Game.Audio
                 s_Mixer.ClearFloat(s_Parameters[i]);
                 s_Authored[i] = s_Mixer.GetFloat(s_Parameters[i], out var db) ? db : 0f;
             }
+            s_Mixer.ClearFloat("NightThreshold");
+            s_Mixer.ClearFloat("NightMakeup");
+            s_AuthoredThreshold = s_Mixer.GetFloat("NightThreshold", out var threshold) ? threshold : 0f;
+            s_AuthoredMakeup = s_Mixer.GetFloat("NightMakeup", out var makeup) ? makeup : 0f;
             PushAll();
         }
 
@@ -90,6 +111,10 @@ namespace CQC.Game.Audio
         {
             for (var i = 0; i < s_Linear.Length; i++)
                 Push(i);
+            if (s_Mixer == null)
+                return;
+            s_Mixer.SetFloat("NightThreshold", s_Night ? Mathf.Min(s_AuthoredThreshold, k_NightThreshold) : s_AuthoredThreshold);
+            s_Mixer.SetFloat("NightMakeup", s_Night ? s_AuthoredMakeup + k_NightMakeup : s_AuthoredMakeup);
         }
 
         private static void Push(int index)

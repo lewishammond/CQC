@@ -102,7 +102,7 @@ namespace CQC.Game.Menu.MainMenu
             if (!focused || m_Juice == null)
                 return;
             m_ScaleTween?.Kill();
-            transform.localScale = Vector3.one * m_Juice.focusSettleFrom;
+            transform.localScale = Vector3.one * m_Juice.FocusSettleFrom;
             m_ScaleTween = transform.DOScale(1f, m_Juice.focusBrackets.partIn).SetEase(Ease.OutCubic)
                 .SetUpdate(true).SetLink(gameObject);
             Focused?.Invoke(this);

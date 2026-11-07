@@ -162,3 +162,33 @@ Name new tests after the behaviour they check (`*Tests.cs`).
 - Choice widgets only work with enum or int fields. The Editor window's **Add** draft offers float, int and bool
   only; add enum settings by hand.
 - The Settings Editor only lists classes marked `[SettingsDefinition]`.
+
+## Widgets and features added 2026-11-07
+
+- **DynamicChoice** — `[SettingDynamicChoice(labelKey, providerId)]` on a `string` field. Options come from
+  `SettingOptionProviders.Register(id, fill)` (value + display text); empty string = first option. Used by
+  resolution, monitor (`Game/Settings/VideoSettings.cs`) and language (`Game/Localization/LanguageSetting.cs`).
+- **Action** — `[SettingAction(labelKey, actionId)]` opens a sub-page; `rebind.<scheme>` opens `RebindPage`.
+- **`[SettingRequiresConfirm]`** — Keep / Revert prompt with a countdown (`MainMenuJuice.settingsKeepSeconds`).
+- **`[SettingPlatforms(...)]`** — row only shown on those platforms; values still load/save everywhere.
+- **Slider `MaxLabelKey`** — text shown at max (Frame cap → "Uncapped").
+- **Reset All** — `UI/Remove` hint; resets every category plus the controls being edited.
+
+## Controls (per pad)
+
+`PlayerControlSettings` lives in `Controls.xml`, managed by `ControlProfiles` (not `GameSettingsHub`): one
+**Default** profile plus optional per-pad overrides keyed by `ControlPads.KeyFor(device)`. A pad without an override
+uses Default. The Controls tab's profile row switches between editing Default and the driving pad.
+`ShipInput.AssignUser` resolves the pilot's profile, applies binding overrides, dead zones, Toggle fire, and listens
+to `ControlProfiles.Changed`. `ShipInput.Rumble(low, high, seconds)` is scaled by the Rumble setting — call it from
+the system that owns the moment (nothing calls it yet).
+
+## Where each setting is applied
+
+Video: `Game/Settings/VideoSettings.cs` (quality preset drives render scale, MSAA, particles, debris, heavy PP — not
+Unity quality levels). Particles: `ParticleDensity.Thin` in `Spawner`. Debris: `DebrisDensity` in `BreakableObject`.
+Accessibility/HUD: `Game/Settings/AccessibilitySettings.cs`, read by ShipDeathFx/ShipRespawnFx (shake),
+MatchIntro/MatchResults overlays (flash), `DefaultSplitscreenPlayerUI` (HUD scale/opacity), `DamageNumberDrawer`,
+`PlayerColors` (colour-blind sets), `MainMenuJuice.SlideUp/FocusSettleFrom/ValueSettleFrom/CameraDrift` (reduce
+motion). Audio: `AudioVolumes` (mute in background, Night = master compressor via exposed `NightThreshold` /
+`NightMakeup`). Pause on disconnect: `Game/UI/DisconnectPause`. Button prompts: `InputGlyphs/ButtonPromptStyle`.

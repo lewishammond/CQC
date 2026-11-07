@@ -236,3 +236,9 @@ on cameras.
 | `Assets/Scripts/Game/Audio/Editor/` | Sound Monitor, cue Inspector, split-screen audit |
 | `Assets/Scripts/Game/Audio/SplitScreen*.cs` | split-screen panning system |
 | `Assets/Audio/Cues/<Feature>/` | cue assets |
+
+## Player audio settings
+
+- **Mute in background** — `AudioVolumes` sets `AudioListener.volume` to 0 while the window is unfocused (not in the Editor).
+- **Output: Night mode** — lowers the master compressor threshold and adds make-up gain through the exposed
+  `NightThreshold` / `NightMakeup` mixer parameters. Normal restores the authored values.

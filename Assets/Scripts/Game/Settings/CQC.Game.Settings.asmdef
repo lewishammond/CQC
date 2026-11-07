@@ -1,0 +1,22 @@
+{
+    "name": "CQC.Game.Settings",
+    "rootNamespace": "CQC.Game.Settings",
+    "references": [
+        "CQC.Settings",
+        "CQC.Settings.GameSettings",
+        "CQC.Game.Localization",
+        "CQC.Game.Palette",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.TextMeshPro"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

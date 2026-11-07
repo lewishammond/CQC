@@ -328,6 +328,13 @@ namespace CQC.Settings.Editor
                     spec.Max = EditorGUILayout.FloatField("Max", spec.Max);
                     spec.Step = EditorGUILayout.FloatField("Step", spec.Step);
                     spec.Percent = EditorGUILayout.Toggle("Show as %", spec.Percent);
+                    spec.MaxLabelKey = EditorGUILayout.TextField(new GUIContent("Max label key", "Optional UI table key shown at Max (e.g. Settings.Uncapped)."), spec.MaxLabelKey);
+                    break;
+                case SettingKind.DynamicChoice:
+                    spec.ProviderId = EditorGUILayout.TextField(new GUIContent("Options provider", "Id the owning system registers with SettingOptionProviders.Register."), spec.ProviderId);
+                    break;
+                case SettingKind.Action:
+                    spec.ActionId = EditorGUILayout.TextField(new GUIContent("Action id", "Which screen the menu opens (e.g. rebind.Gamepad)."), spec.ActionId);
                     break;
                 case SettingKind.Choice:
                     if (isDraft) {
@@ -337,6 +344,7 @@ namespace CQC.Settings.Editor
                     }
                     break;
             }
+            spec.RequiresConfirm = EditorGUILayout.Toggle(new GUIContent("Ask to keep", "Keep / revert countdown after a change (display settings)."), spec.RequiresConfirm);
             spec.Platforms = (SettingPlatform)EditorGUILayout.EnumFlagsField(
                 new GUIContent("Platforms", "Show this setting in the menu only on these platforms. The value is saved everywhere."), spec.Platforms);
             spec.Tooltip = EditorGUILayout.TextField("Code comment", spec.Tooltip);

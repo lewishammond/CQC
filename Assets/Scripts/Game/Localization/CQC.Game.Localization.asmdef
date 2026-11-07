@@ -2,7 +2,10 @@
     "name": "CQC.Game.Localization",
     "rootNamespace": "CQC.Game.Localization",
     "references": [
-        "Unity.Localization"
+        "Unity.Localization",
+        "CQC.Settings",
+        "CQC.Settings.GameSettings",
+        "Unity.ResourceManager"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

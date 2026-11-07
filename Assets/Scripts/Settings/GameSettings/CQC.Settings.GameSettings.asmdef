@@ -1,16 +1,17 @@
 {
-  "name": "CQC.Settings.GameSettings",
-  "rootNamespace": "CQC.Settings.GameSettings",
-  "references": [
-    "GUID:6c2add22353e6c14788ec84a48ad912c"
-  ],
-  "includePlatforms": [],
-  "excludePlatforms": [],
-  "allowUnsafeCode": false,
-  "overrideReferences": false,
-  "precompiledReferences": [],
-  "autoReferenced": true,
-  "defineConstraints": [],
-  "versionDefines": [],
-  "noEngineReferences": false
+    "name": "CQC.Settings.GameSettings",
+    "rootNamespace": "CQC.Settings.GameSettings",
+    "references": [
+        "GUID:6c2add22353e6c14788ec84a48ad912c",
+        "GUID:75469ad4d38634e559750d17036d5f7c"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
 }

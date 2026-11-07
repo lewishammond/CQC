@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Settings xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Version>5</Version>
+  <Values>
+    <DisplayMode>Borderless</DisplayMode>
+    <Resolution />
+    <Monitor />
+    <VSync>true</VSync>
+    <FrameCap>240</FrameCap>
+    <QualityPreset>High</QualityPreset>
+    <RenderScale>1</RenderScale>
+    <ParticleDensity>1</ParticleDensity>
+    <DebrisDensity>1</DebrisDensity>
+    <BloomIntensity>1</BloomIntensity>
+    <SmoothBloom>true</SmoothBloom>
+    <ChromaticAberration>true</ChromaticAberration>
+    <FilmGrain>true</FilmGrain>
+    <LensDistortion>true</LensDistortion>
+    <Brightness>1</Brightness>
+    <ShowFps>false</ShowFps>
+    <MasterVolume>1</MasterVolume>
+    <MusicVolume>1</MusicVolume>
+    <SfxVolume>1</SfxVolume>
+    <UiVolume>1</UiVolume>
+    <AnnouncerVolume>1</AnnouncerVolume>
+    <AmbienceVolume>1</AmbienceVolume>
+    <MuteWhenUnfocused>false</MuteWhenUnfocused>
+    <AudioOutput>Normal</AudioOutput>
+    <PauseOnDisconnect>true</PauseOnDisconnect>
+    <ButtonPrompts>Auto</ButtonPrompts>
+    <ScreenShake>1</ScreenShake>
+    <ScreenFlash>1</ScreenFlash>
+    <ColourBlind>Default</ColourBlind>
+    <ReduceMotion>false</ReduceMotion>
+    <HudScale>1</HudScale>
+    <HudOpacity>1</HudOpacity>
+    <DamageNumbers>true</DamageNumbers>
+    <Language />
+  </Values>
+</Settings>

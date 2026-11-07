@@ -5,7 +5,8 @@ using UnityEngine;
 namespace CQC.Game.UI.InputGlyphs
 {
     /// <summary>Global runtime presentation override for all input-glyph UI.</summary>
-    public static class ControlGlyphs
+    [Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+    public static partial class ControlGlyphs
     {
         private const InputGlyphSet Everything = InputGlyphSet.KeyboardMouse |
                                                   InputGlyphSet.Xbox |

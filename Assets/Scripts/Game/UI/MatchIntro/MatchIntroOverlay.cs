@@ -1,3 +1,4 @@
+using CQC.Game.Settings;
 using System.Collections.Generic;
 using CQC.Game.Localization;
 using CQC.Game.Menu.Transitions;
@@ -512,7 +513,7 @@ namespace CQC.Game.UI.MatchIntro
         {
             m_Flash.color = WithAlpha(color, 0f);
             var seq = DOTween.Sequence();
-            seq.Append(m_Flash.DOFade(alpha, 0.03f));
+            seq.Append(m_Flash.DOFade(alpha * AccessibilitySettings.Flash, 0.03f));
             seq.Append(m_Flash.DOFade(0f, m_Juice.partIn).SetEase(Ease.OutCubic));
             return seq;
         }

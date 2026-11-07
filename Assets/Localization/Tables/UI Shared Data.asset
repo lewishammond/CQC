@@ -1235,6 +1235,642 @@ MonoBehaviour:
     m_Key: Settings.AmbienceVolume
     m_Metadata:
       m_Items: []
+  - m_Id: 9952190081716224
+    m_Key: Pause.Disconnected
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119464960
+    m_Key: Pause.DisconnectedHint
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119464961
+    m_Key: Settings.Category.Video
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119464962
+    m_Key: Settings.Category.Controls
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119464963
+    m_Key: Settings.Category.Accessibility
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119464964
+    m_Key: Settings.Category.Hud
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119464965
+    m_Key: Settings.Category.Language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119464966
+    m_Key: Settings.DisplayMode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119464967
+    m_Key: Settings.DisplayMode.Fullscreen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119464968
+    m_Key: Settings.DisplayMode.Borderless
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119464969
+    m_Key: Settings.DisplayMode.Windowed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119464970
+    m_Key: Settings.Resolution
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119464971
+    m_Key: Settings.Resolution.Native
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119464972
+    m_Key: Settings.Monitor
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119464973
+    m_Key: Settings.Monitor.Primary
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119464974
+    m_Key: Settings.VSync
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119464975
+    m_Key: Settings.FrameCap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119464976
+    m_Key: Settings.Uncapped
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119464977
+    m_Key: Settings.QualityPreset
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119464978
+    m_Key: Settings.Quality.Low
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119464979
+    m_Key: Settings.Quality.Medium
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119464980
+    m_Key: Settings.Quality.High
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119464981
+    m_Key: Settings.Quality.Ultra
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119464982
+    m_Key: Settings.Quality.Custom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119464983
+    m_Key: Settings.RenderScale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119464984
+    m_Key: Settings.ParticleDensity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119464985
+    m_Key: Settings.DebrisDensity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119464986
+    m_Key: Settings.HeavyEffects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119464987
+    m_Key: Settings.BloomIntensity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119464988
+    m_Key: Settings.Brightness
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119464989
+    m_Key: Settings.ShowFps
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119464990
+    m_Key: Settings.FpsUnit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119464991
+    m_Key: Settings.MuteWhenUnfocused
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119464992
+    m_Key: Settings.AudioOutput
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119464993
+    m_Key: Settings.AudioOutput.Normal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119464994
+    m_Key: Settings.AudioOutput.Night
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119464995
+    m_Key: Settings.PauseOnDisconnect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119464996
+    m_Key: Settings.ButtonPrompts
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119464997
+    m_Key: Settings.ButtonPrompts.Auto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119464998
+    m_Key: Settings.ButtonPrompts.Xbox
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119464999
+    m_Key: Settings.ButtonPrompts.PlayStation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465000
+    m_Key: Settings.ButtonPrompts.Switch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465001
+    m_Key: Settings.ButtonPrompts.Keyboard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465002
+    m_Key: Settings.ScreenShake
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465003
+    m_Key: Settings.ScreenFlash
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465004
+    m_Key: Settings.ColourBlind
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465005
+    m_Key: Settings.ColourBlind.Off
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465006
+    m_Key: Settings.ColourBlind.Protanopia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465007
+    m_Key: Settings.ColourBlind.Deuteranopia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465008
+    m_Key: Settings.ColourBlind.Tritanopia
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465009
+    m_Key: Settings.ReduceMotion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465010
+    m_Key: Settings.HudScale
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465011
+    m_Key: Settings.HudOpacity
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465012
+    m_Key: Settings.DamageNumbers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465013
+    m_Key: Settings.Language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465014
+    m_Key: Settings.Language.Auto
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465015
+    m_Key: Settings.Open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465016
+    m_Key: Settings.Profile
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465017
+    m_Key: Settings.Profile.Default
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465018
+    m_Key: Settings.Profile.Keyboard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465019
+    m_Key: Settings.Profile.ThisPad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465020
+    m_Key: Settings.HintResetAll
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465021
+    m_Key: Settings.KeepPrompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465022
+    m_Key: Settings.Keep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465023
+    m_Key: Settings.Revert
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465024
+    m_Key: Settings.Cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465025
+    m_Key: Settings.ResetControlsPrompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465026
+    m_Key: Settings.ResetAllPrompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465027
+    m_Key: Settings.ResetBindingsPrompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465028
+    m_Key: Settings.MoveDeadZone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465029
+    m_Key: Settings.AimDeadZone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465030
+    m_Key: Settings.ToggleFire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465031
+    m_Key: Settings.Rumble
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465032
+    m_Key: Settings.RebindKeyboard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465033
+    m_Key: Settings.RebindGamepad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465034
+    m_Key: Settings.Bind.Listening
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465035
+    m_Key: Settings.Bind.Move
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465036
+    m_Key: Settings.Bind.Move.up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465037
+    m_Key: Settings.Bind.Move.down
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465038
+    m_Key: Settings.Bind.Move.left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465039
+    m_Key: Settings.Bind.Move.right
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465040
+    m_Key: Settings.Bind.Rotate
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465041
+    m_Key: Settings.Bind.Rotate.up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465042
+    m_Key: Settings.Bind.Rotate.down
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465043
+    m_Key: Settings.Bind.Rotate.left
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465044
+    m_Key: Settings.Bind.Rotate.right
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465045
+    m_Key: Settings.Bind.PrimaryFire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9952190119465046
+    m_Key: Settings.Bind.FlightAssistToggle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9956539201671168
+    m_Key: Settings.TabPrevious
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9956539239419904
+    m_Key: Settings.TabNext
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9957491845550080
+    m_Key: Settings.Profile.All
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9957491849744384
+    m_Key: Settings.Pad.Xbox
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9957491849744385
+    m_Key: Settings.Pad.PlayStation
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9957491849744386
+    m_Key: Settings.Pad.Switch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9957491849744387
+    m_Key: Settings.Pad.Generic
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9957491849744388
+    m_Key: Settings.Profile.NoteAll
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9957491849744389
+    m_Key: Settings.Profile.NoteShared
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9957491849744390
+    m_Key: Settings.Profile.NoteOwn
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9958914628964352
+    m_Key: Settings.Bind.PressKey
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9958914633158656
+    m_Key: Settings.Bind.PressButton
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9958914633158657
+    m_Key: Settings.Bind.ListenHintKeyboard
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9958914633158658
+    m_Key: Settings.Bind.ListenHintPad
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9958914633158659
+    m_Key: Settings.Bind.Accept
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9958914633158660
+    m_Key: Settings.Bind.Cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189814157312
+    m_Key: Settings.SmoothBloom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351616
+    m_Key: Settings.ChromaticAberration
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351617
+    m_Key: Settings.FilmGrain
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351618
+    m_Key: Settings.LensDistortion
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351619
+    m_Key: Settings.Bind.Control
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351620
+    m_Key: Settings.Bind.Alt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351621
+    m_Key: Settings.Preview.Player
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351622
+    m_Key: Settings.ApplyDisplay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351623
+    m_Key: Settings.Apply
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351624
+    m_Key: Settings.PendingNote
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351625
+    m_Key: Settings.DisplayMode.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351626
+    m_Key: Settings.Resolution.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351627
+    m_Key: Settings.Monitor.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351628
+    m_Key: Settings.VSync.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351629
+    m_Key: Settings.FrameCap.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351630
+    m_Key: Settings.QualityPreset.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351631
+    m_Key: Settings.RenderScale.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351632
+    m_Key: Settings.ParticleDensity.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351633
+    m_Key: Settings.DebrisDensity.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351634
+    m_Key: Settings.BloomIntensity.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351635
+    m_Key: Settings.SmoothBloom.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351636
+    m_Key: Settings.ChromaticAberration.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351637
+    m_Key: Settings.FilmGrain.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351638
+    m_Key: Settings.LensDistortion.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351639
+    m_Key: Settings.Brightness.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351640
+    m_Key: Settings.ShowFps.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351641
+    m_Key: Settings.MasterVolume.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351642
+    m_Key: Settings.MusicVolume.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351643
+    m_Key: Settings.SfxVolume.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351644
+    m_Key: Settings.UiVolume.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351645
+    m_Key: Settings.AnnouncerVolume.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351646
+    m_Key: Settings.AmbienceVolume.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351647
+    m_Key: Settings.MuteWhenUnfocused.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351648
+    m_Key: Settings.AudioOutput.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351649
+    m_Key: Settings.PauseOnDisconnect.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351650
+    m_Key: Settings.ButtonPrompts.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351651
+    m_Key: Settings.ScreenShake.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351652
+    m_Key: Settings.ScreenFlash.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351653
+    m_Key: Settings.ColourBlind.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351654
+    m_Key: Settings.ReduceMotion.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351655
+    m_Key: Settings.HudScale.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351656
+    m_Key: Settings.HudOpacity.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351657
+    m_Key: Settings.DamageNumbers.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351658
+    m_Key: Settings.Language.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351659
+    m_Key: Settings.MoveDeadZone.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351660
+    m_Key: Settings.AimDeadZone.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351661
+    m_Key: Settings.ToggleFire.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351662
+    m_Key: Settings.Rumble.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351663
+    m_Key: Settings.RebindKeyboard.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351664
+    m_Key: Settings.RebindGamepad.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351665
+    m_Key: Settings.Profile.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351666
+    m_Key: Settings.Bind.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9962189818351667
+    m_Key: Settings.ApplyDisplay.Desc
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9965597744877568
+    m_Key: Settings.OpenPrompt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 9965597782626304
+    m_Key: Settings.ApplyPrompt
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

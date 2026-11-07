@@ -1,3 +1,4 @@
+using CQC.Game.Settings;
 using CQC.Game.Physics;
 using CQC.Game.Ship;
 using DG.Tweening;
@@ -152,7 +153,7 @@ namespace CQC.Game.UI.DamageNumbers
         /// pops a new one out of the impact.</summary>
         public void Show(ShipDamage hit)
         {
-            if (juice == null || hit.Amount <= 0f)
+            if (juice == null || hit.Amount <= 0f || !AccessibilitySettings.DamageNumbers)
                 return;
 
             var j = juice;

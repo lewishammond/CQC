@@ -19,6 +19,8 @@ namespace CQC.Game.UI.InputGlyphs
         [Tooltip("Leave empty to use EventSystem.current.")]
         [SerializeField] private EventSystem eventSystem;
         [SerializeField] private InputGlyphCatalog catalog;
+
+        public InputGlyphCatalog Catalog => catalog;
         [SerializeField, Tooltip("Text with [Input:Map/Action] tokens. Edit the text in the UI string table.")]
         private LocalizedString templateText = new();
         [SerializeField, SingleGlyphSet] private InputGlyphSet previewControllerType;

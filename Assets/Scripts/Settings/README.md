@@ -51,3 +51,8 @@ The settings code does not decide what a value means. Whoever adds the setting w
 - The `Assets/Settings/DefaultSettings*.XML` files are for the Settings Editor only. Builds do not read them.
 - Saved settings live in `Application.persistentDataPath/GameSettings.xml`.
 - Enum settings must be added by hand.
+
+## More
+
+New widget kinds (dynamic choices, action rows, keep/revert confirm, platform filter, per-pad controls) and where
+each setting is applied are listed in `.claude/skills/cqc-settings/SKILL.md`.
