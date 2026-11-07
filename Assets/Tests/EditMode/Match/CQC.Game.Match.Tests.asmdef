@@ -2,8 +2,13 @@
   "name": "CQC.Game.Match.Tests",
   "rootNamespace": "CQC.Game.Match.Tests",
   "references": [
+    "CQC.Game.GameModes",
     "CQC.Game.GameModes.Rules",
     "CQC.Game.GameModes.Modes.Rules",
+    "CQC.Game.Props.Hill",
+    "CQC.Game.MatchEnd",
+    "CQC.Game.MatchResults",
+    "CQC.Game.ShipDefinition",
     "CQC.Game.UI.MatchIntro",
     "ShapesRuntime",
     "CQC.Game.MatchSpawning",
