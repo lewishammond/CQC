@@ -1,21 +1,34 @@
 using CQC.Game.UI.Palette;
 using DG.Tweening;
 using Shapes;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
 namespace CQC.Game.Props.Hill.Presentation
 {
     /// <summary>
-    /// The in-world look of a King of the Hill zone: a dashed ring at the scoring radius over a dark floor, in the mode
+    /// The in-world look of a King of the Hill zone: a dashed ring at the scoring radius over a dark floor, in a neutral
     /// colour while live and empty, the holder's colour (with pulses flowing outward) while someone scores, and blinking
-    /// to a warning colour while contested. A pending hill shows dimmed with an activation ring filling in its centre; a
-    /// Random hill shows its remaining life as an arc round the outside. Builds its Shapes parts in code from
+    /// to a warning colour while contested. A hologram hill symbol (the flag's power-up hologram) sits in the centre. A
+    /// pending hill shows greyed out and dimmed with an activation ring filling round the symbol; a Random hill shows its
+    /// remaining life as an arc round the outside. Builds its Shapes parts and the hologram quad in code from
     /// <see cref="HillZoneJuice"/>. Only draws: gameplay (<c>HillZone</c>) calls the setters.
     /// </summary>
     public sealed class HillZoneView : MonoBehaviour
     {
         private const int PulseCount = 3;
         private const int ShockCount = 2;
+
+        [NoAutoStaticsCleanup] private static readonly int s_IconId = Shader.PropertyToID("_IconTex");
+        [NoAutoStaticsCleanup] private static readonly int s_TintId = Shader.PropertyToID("_Tint");
+        [NoAutoStaticsCleanup] private static readonly int s_EmissionId = Shader.PropertyToID("_Emission");
+        [NoAutoStaticsCleanup] private static readonly int s_PowerOnId = Shader.PropertyToID("_PowerOn");
+        [NoAutoStaticsCleanup] private static readonly int s_GlitchId = Shader.PropertyToID("_Glitch");
+        [NoAutoStaticsCleanup] private static readonly int s_FlashId = Shader.PropertyToID("_Flash");
+        [NoAutoStaticsCleanup] private static readonly int s_DimId = Shader.PropertyToID("_Dim");
+        [NoAutoStaticsCleanup] private static readonly int s_IconAlphaId = Shader.PropertyToID("_IconAlpha");
+        [NoAutoStaticsCleanup] private static readonly int s_RechargeAlphaId = Shader.PropertyToID("_RechargeAlpha");
+        [NoAutoStaticsCleanup] private static readonly int s_DashSpinId = Shader.PropertyToID("_DashSpin");
 
         [SerializeField] private HillZoneJuice juice;
 
@@ -25,7 +38,7 @@ namespace CQC.Game.Props.Hill.Presentation
         [Tooltip("The scoring radius the zone is drawn at, in world units.")]
         [SerializeField, Min(0.1f)] private float radius = 8f;
 
-        [Tooltip("Colour of the mode, used while the hill is pending or neutral.")]
+        [Tooltip("Fallback colour while live and empty when there is no juice (the juice's neutral colour wins).")]
         [SerializeField] private Superficial35Swatch modeColour = Superficial35Swatch.Violet;
 
         [Tooltip("Preview: colour of the scorer holding the hill.")]
@@ -49,6 +62,9 @@ namespace CQC.Game.Props.Hill.Presentation
         private Disc m_ActivationTrack;
         private Disc m_Life;
         private Disc m_LifeTrack;
+        private MeshRenderer m_Icon;
+        private Mesh m_IconMesh;
+        private MaterialPropertyBlock m_IconBlock;
         private readonly Disc[] m_Pulses = new Disc[PulseCount];
         private readonly Disc[] m_Shocks = new Disc[ShockCount];
         private readonly float[] m_ShockStart = { -1f, -1f };
@@ -61,6 +77,7 @@ namespace CQC.Game.Props.Hill.Presentation
         private float m_Flash;
         private float m_Presence;        // 0 = hidden, 1 = fully shown (appear / moved tween)
         private float m_Pending;         // 0 = live, 1 = pending (dims)
+        private float m_GlowScale = 1f;  // eases to the neutral glow while nobody holds the hill
         private float m_Angle;
         private float m_PulseClock;
         private Tween m_PresenceTween;
@@ -77,6 +94,8 @@ namespace CQC.Game.Props.Hill.Presentation
             m_PresenceTween?.Kill();
             m_PendingTween?.Kill();
             m_FlashTween?.Kill();
+            if (m_IconMesh != null)
+                Destroy(m_IconMesh);
         }
 
         public void SetRadius(float worldRadius) => radius = Mathf.Max(0.1f, worldRadius);
@@ -95,7 +114,7 @@ namespace CQC.Game.Props.Hill.Presentation
 
             // Going live from pending fires one shockwave: "it's on".
             if (previous == HillVisualState.Pending && visualState is HillVisualState.Neutral or HillVisualState.Held or HillVisualState.Contested)
-                PlayShockwaves(Superficial35PaletteUtility.Get(modeColour), 1);
+                PlayShockwaves(Superficial35PaletteUtility.Get(juice != null ? juice.neutralColour : modeColour), 1);
 
             TweenPending(visualState == HillVisualState.Pending);
             if (visualState == HillVisualState.Hidden)
@@ -167,6 +186,7 @@ namespace CQC.Game.Props.Hill.Presentation
                 m_Shocks[i] = MakeDisc("Shockwave", DiscType.Ring, sortingOrder);
                 m_Shocks[i].enabled = false;
             }
+            BuildIcon();
 
             m_Colour = m_FromColour = m_TargetColour = ColourFor(state);
             m_FlashTint = m_Colour;
@@ -184,7 +204,63 @@ namespace CQC.Game.Props.Hill.Presentation
             return disc;
         }
 
-        private Color ColourFor(HillVisualState s) => Superficial35PaletteUtility.Get(s == HillVisualState.Held ? holderColour : modeColour);
+        private Color ColourFor(HillVisualState s) => Superficial35PaletteUtility.Get(s switch {
+            HillVisualState.Held => holderColour,
+            HillVisualState.Pending when juice != null => juice.pendingColour,
+            _ when juice != null => juice.neutralColour,
+            _ => modeColour,
+        });
+
+        // A unit quad with the hologram material, built in code so every hill (prefab or debug scene) gets it from the juice.
+        private void BuildIcon() {
+            if (juice == null || juice.iconMaterial == null)
+                return;
+            m_IconMesh = new Mesh { name = "Hill Icon Quad" };
+            m_IconMesh.SetVertices(new[] {
+                new Vector3(-0.5f, -0.5f, 0f), new Vector3(0.5f, -0.5f, 0f),
+                new Vector3(-0.5f, 0.5f, 0f), new Vector3(0.5f, 0.5f, 0f),
+            });
+            m_IconMesh.SetUVs(0, new[] { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f) });
+            m_IconMesh.SetTriangles(new[] { 0, 2, 1, 2, 3, 1 }, 0);
+            m_IconMesh.RecalculateBounds();
+
+            var go = new GameObject("Icon");
+            go.transform.SetParent(transform, false);
+            go.AddComponent<MeshFilter>().sharedMesh = m_IconMesh;
+            m_Icon = go.AddComponent<MeshRenderer>();
+            m_Icon.sharedMaterial = juice.iconMaterial;
+            m_Icon.sortingOrder = sortingOrder + 1;
+            m_Icon.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            m_Icon.receiveShadows = false;
+            m_IconBlock = new MaterialPropertyBlock();
+            m_Icon.GetPropertyBlock(m_IconBlock);
+            if (juice.icon != null)
+                m_IconBlock.SetTexture(s_IconId, juice.icon.texture);
+            m_Icon.SetPropertyBlock(m_IconBlock);
+            m_Icon.enabled = false;
+        }
+
+        private void UpdateIcon(float r, Color tint, float presence) {
+            if (m_Icon == null)
+                return;
+            m_Icon.enabled = presence > 0.001f;
+            if (!m_Icon.enabled)
+                return;
+            float size = juice.iconSize * (r / Mathf.Max(0.01f, radius));
+            m_Icon.transform.localScale = new Vector3(size, size, 1f);
+            float glow = juice.iconGlow * m_GlowScale * Mathf.Lerp(1f, juice.iconPendingGlow, m_Pending);
+            m_Icon.GetPropertyBlock(m_IconBlock);
+            m_IconBlock.SetColor(s_TintId, tint);
+            m_IconBlock.SetFloat(s_EmissionId, glow);
+            m_IconBlock.SetFloat(s_PowerOnId, presence);
+            m_IconBlock.SetFloat(s_GlitchId, m_Flash * juice.iconCaptureGlitch);
+            m_IconBlock.SetFloat(s_FlashId, m_Flash);
+            m_IconBlock.SetFloat(s_DimId, juice.iconFrameAlpha);
+            m_IconBlock.SetFloat(s_IconAlphaId, 1f);
+            m_IconBlock.SetFloat(s_RechargeAlphaId, 0f);
+            m_IconBlock.SetFloat(s_DashSpinId, juice.iconFrameSpin);
+            m_Icon.SetPropertyBlock(m_IconBlock);
+        }
 
         private void RetargetColour(bool instant) {
             if (!m_Built)
@@ -281,7 +357,9 @@ namespace CQC.Game.Props.Hill.Presentation
             Color innerTint = contested ? warning : tint;
 
             float breath = 1f - juice.ringBreath * 0.5f * (1f + Mathf.Sin(time * 2f * Mathf.PI / Mathf.Max(0.05f, juice.ringBreathTime)));
-            float glow = (juice.ringGlow * breath + m_Flash * juice.capturedFlash) * dim;
+            float glowTarget = state == HillVisualState.Neutral ? juice.neutralGlow : 1f;
+            m_GlowScale = Mathf.MoveTowards(m_GlowScale, glowTarget, dt / Mathf.Max(0.01f, juice.colourBlendTime));
+            float glow = (juice.ringGlow * breath * m_GlowScale + m_Flash * juice.capturedFlash) * dim;
 
             float spin = contested ? juice.contestedSpin : held ? juice.heldSpin : juice.neutralSpin;
             m_Angle = Mathf.Repeat(m_Angle + spin * 360f * dt, 360f);
@@ -317,6 +395,7 @@ namespace CQC.Game.Props.Hill.Presentation
             UpdatePulses(dt, r, tint, glow, held);
             UpdateActivation(time, presence);
             UpdateLife(time, r, tint, presence);
+            UpdateIcon(r, tint, presence);
         }
 
         private void SetPartsEnabled(bool on) {
@@ -324,6 +403,8 @@ namespace CQC.Game.Props.Hill.Presentation
             m_Rim.enabled = on;
             m_Ring.enabled = on;
             m_Inner.enabled = on;
+            if (m_Icon != null)
+                m_Icon.enabled = on;
             if (on)
                 return;
             m_Wash.enabled = false;
@@ -393,7 +474,7 @@ namespace CQC.Game.Props.Hill.Presentation
             }
 
             // Fills clockwise from the top: the hill goes live when the ring closes.
-            Color mode = Superficial35PaletteUtility.Get(modeColour);
+            Color mode = Superficial35PaletteUtility.Get(juice.pendingColour);
             float top = 0.5f * Mathf.PI;
             m_Activation.Radius = juice.activationRadius;
             m_Activation.Thickness = juice.activationThickness;
@@ -424,11 +505,11 @@ namespace CQC.Game.Props.Hill.Presentation
             m_Life.Thickness = r * juice.lifeThickness;
             m_Life.AngRadiansStart = top;
             m_Life.AngRadiansEnd = top + life * 2f * Mathf.PI;
-            m_Life.Color = Emissive(tint, juice.lifeGlow, alpha);
+            m_Life.Color = Emissive(tint, juice.lifeGlow * m_GlowScale, alpha);
 
             m_LifeTrack.Radius = lr;
             m_LifeTrack.Thickness = r * juice.lifeThickness;
-            m_LifeTrack.Color = Emissive(tint, juice.lifeGlow, juice.lifeTrackAlpha * presence);
+            m_LifeTrack.Color = Emissive(tint, juice.lifeGlow * m_GlowScale, juice.lifeTrackAlpha * presence);
         }
 
         private static Color WithAlpha(Color c, float alpha) => new(c.r, c.g, c.b, alpha);

@@ -10,8 +10,8 @@ namespace CQC.Game.UI.Koth
 {
     /// <summary>
     /// A double chevron in one player's view pointing at the current hill whenever it is off-screen, on a ring around
-    /// the player's ship (the same layout as the ship arrows, but always shown: the hill is the objective). Mode colour
-    /// while empty, the holder's colour while held, pulsing in the warning colour while contested and dimmer while
+    /// the player's ship (the same layout as the ship arrows, but always shown: the hill is the objective). Neutral colour
+    /// while empty, the holder's colour while held, pulsing in the warning colour while contested and grey while
     /// pending. Pings (settles from big) when a new hill is picked. Per-player: goes in King of the Hill's player HUD
     /// prefab and fills that view; built in code from <see cref="KothHudJuice"/>.
     /// </summary>
@@ -139,11 +139,13 @@ namespace CQC.Game.UI.Koth
 
         private Color CurrentColour()
         {
+            if (m_Hill.IsPending)
+                return Superficial35PaletteUtility.Get(juice.pendingColour);
             if (m_Hill.IsContested)
                 return Superficial35PaletteUtility.Get(juice.contestedColour);
             if (m_Hill.IsHeld && Context.Events != null && Context.Events.TryGetScorer(m_Hill.HolderShipId, out var holder))
                 return holder.DisplayColor;
-            return Superficial35PaletteUtility.Get(juice.modeColour);
+            return Superficial35PaletteUtility.Get(juice.neutralColour);
         }
 
         private static Vector2 ToView(Camera cam, Vector3 world, Vector2 viewSize)

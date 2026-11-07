@@ -68,11 +68,19 @@ namespace CQC.Game.Props.Hill.Presentation
         [Tooltip("Ring spin while contested, in turns per second (negative = backwards: 'stalled').")]
         public float contestedSpin = -0.03f;
 
+        [Header("Neutral (live, nobody holding it)")]
+        [Tooltip("Colour of a live hill nobody holds: neutral, so any pilot or team colour reads as a change when it's taken.")]
+        public Superficial35Swatch neutralColour = Superficial35Swatch.White;
+        [Range(0f, 1f), Tooltip("Brightness of a neutral hill relative to a held one (white blooms hard, so it's toned down).")]
+        public float neutralGlow = 0.5f;
+
         [Header("Pending (next hill, locked until its activation delay ends)")]
+        [Tooltip("Colour of a pending hill: greyed out until it goes live.")]
+        public Superficial35Swatch pendingColour = Superficial35Swatch.Gray;
         [Range(0f, 1f), Tooltip("Brightness of the whole zone while pending, relative to live.")]
         public float pendingDim = 0.55f;
         [Tooltip("Radius of the activation ring in the centre, in metres.")]
-        public float activationRadius = 1.8f;
+        public float activationRadius = 3f;
         public float activationThickness = 0.18f;
         public float activationGlow = 1.4f;
         [Range(0f, 1f)] public float activationTrackAlpha = 0.2f;
@@ -90,6 +98,24 @@ namespace CQC.Game.Props.Hill.Presentation
         [Range(0f, 1f), Tooltip("Below this much life left, the arc flashes (the hill is about to move).")]
         public float lifeWarnBelow = 0.2f;
         public float lifeWarnFlashRate = 4f;
+
+        [Header("Icon (the power-up hologram in the centre, like the flag)")]
+        [Tooltip("The hill symbol shown in the hologram (white on transparent; tinted by the hill colour).")]
+        public Sprite icon;
+        [Tooltip("Material with the CQC/PowerUp/Hologram shader (the same one the flag and power-ups use).")]
+        public Material iconMaterial;
+        [Tooltip("Width and height of the hologram, in metres.")]
+        public float iconSize = 4.5f;
+        [Tooltip("Hologram brightness while live (HDR; above 1 blooms).")]
+        public float iconGlow = 2.2f;
+        [Tooltip("Hologram brightness while pending, relative to live.")]
+        [Range(0f, 1f)] public float iconPendingGlow = 0.6f;
+        [Range(0f, 1f), Tooltip("Alpha of the hologram's dashed frame and panel. 0 = icon only.")]
+        public float iconFrameAlpha = 1f;
+        [Tooltip("Frame dash crawl speed.")]
+        public float iconFrameSpin = 0.04f;
+        [Range(0f, 1f), Tooltip("Glitch on capture, fading out with the flash.")]
+        public float iconCaptureGlitch = 0.4f;
 
         [Header("Appear / disappear")]
         [Tooltip("Seconds the zone takes to fade and scale in when it becomes the next hill.")]

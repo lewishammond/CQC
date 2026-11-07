@@ -37,9 +37,13 @@ MonoBehaviour:
   pulseAlpha: 0.3
   contestedColour: 8
   contestedBlinkRate: 3
+  contestedDuty: 0.6
+  contestedInnerThickness: 0.015
+  contestedInnerAlpha: 0.8
   contestedSpin: -0.03
+  pendingColour: 27
   pendingDim: 0.55
-  activationRadius: 1.8
+  activationRadius: 3
   activationThickness: 0.18
   activationGlow: 1.4
   activationTrackAlpha: 0.2
@@ -51,6 +55,14 @@ MonoBehaviour:
   lifeTrackAlpha: 0.1
   lifeWarnBelow: 0.2
   lifeWarnFlashRate: 4
+  icon: {fileID: 21300000, guid: 7882b63e88b9455459ccfddbd515f323, type: 3}
+  iconMaterial: {fileID: 2100000, guid: 7e836733bbf8e4841ae245e3954ba3a8, type: 2}
+  iconSize: 4.5
+  iconGlow: 2.2
+  iconPendingGlow: 0.6
+  iconFrameAlpha: 1
+  iconFrameSpin: 0.04
+  iconCaptureGlitch: 0.4
   appearTime: 0.35
   appearScale: 1.15
   movedTime: 0.4

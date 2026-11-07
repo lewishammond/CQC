@@ -12,8 +12,12 @@ namespace CQC.Game.UI.Koth
         public Sprite plateSprite;
         public TMP_FontAsset headingFont;
         public TMP_FontAsset bodyFont;
-        [Tooltip("Hill colour while pending or live and empty (the mode colour).")]
+        [Tooltip("Accent colour of routine hill banners (the mode colour).")]
         public Superficial35Swatch modeColour = Superficial35Swatch.Violet;
+        [Tooltip("Colour of the pointer while the hill is live and nobody holds it (neutral, like the hill).")]
+        public Superficial35Swatch neutralColour = Superficial35Swatch.White;
+        [Tooltip("Colour of the pointer while the next hill is still locked (greyed out, like the hill).")]
+        public Superficial35Swatch pendingColour = Superficial35Swatch.Gray;
         [Tooltip("Warning colour while the hill is contested.")]
         public Superficial35Swatch contestedColour = Superficial35Swatch.Gold;
         [Tooltip("Width of the colour strip on a plate's left edge, in reference pixels.")]
