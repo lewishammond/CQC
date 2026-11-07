@@ -90,7 +90,9 @@ namespace CQC.Game.Levels.Editor
     [CanEditMultipleObjects]
     internal sealed class LevelMarkerEditor : UnityEditor.Editor
     {
-        private static readonly GUIContent TeamLabel = new("Team", "The team whose base this is. Capture the Flag needs one base for team A and one for team B.");
+        private static readonly GUIContent HillNumberLabel = new("Hill number",
+            "King of the Hill: this hill's number. Fixed hill selection uses the lowest; each hill needs its own.");
+        private static readonly GUIContent TeamLabel =new("Team", "The team whose base this is. Capture the Flag needs one base for team A and one for team B.");
 
         public override void OnInspectorGUI()
         {
@@ -112,6 +114,17 @@ namespace CQC.Game.Levels.Editor
                 EditorGUI.showMixedValue = false;
                 if (!index.hasMultipleDifferentValues && index.intValue is not (1 or 2))
                     EditorGUILayout.HelpBox("A flag base needs team A or B.", MessageType.Warning);
+            }
+            else if (!role.hasMultipleDifferentValues && role.enumValueIndex >= 0 &&
+                     (CQC.Game.Maps.LevelMarkerRole)role.intValue == CQC.Game.Maps.LevelMarkerRole.ObjectiveZone)
+            {
+                // Hills are numbered from 1 for people; the index underneath starts at 0.
+                EditorGUI.showMixedValue = index.hasMultipleDifferentValues;
+                EditorGUI.BeginChangeCheck();
+                int number = EditorGUILayout.IntField(HillNumberLabel, index.intValue + 1);
+                if (EditorGUI.EndChangeCheck())
+                    index.intValue = Mathf.Max(1, number) - 1;
+                EditorGUI.showMixedValue = false;
             }
             else
             {

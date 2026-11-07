@@ -758,6 +758,13 @@ namespace CQC.Game.Levels.Editor
             m_Objectives.Add(ObjectiveCard("Flag Base A", "Blue team", LevelMarkerRole.FlagBase, CQC.Game.Teams.TeamId.A, all, required));
             m_Objectives.Add(ObjectiveCard("Flag Base B", "Red team", LevelMarkerRole.FlagBase, CQC.Game.Teams.TeamId.B, all, required));
 
+            m_Objectives.Add(Heading("King of the Hill"));
+            m_Objectives.Add(Label("Place two or more hills: Random selection moves the live hill between them, Fixed uses Hill 1. " +
+                                   "The radius is the scoring area; keep hills apart and off spawners.", "le-note"));
+            m_Objectives.Add(ObjectiveCard("Hill Zone", "Numbered in placing order", LevelMarkerRole.ObjectiveZone, CQC.Game.Teams.TeamId.None, all, required));
+            foreach (LevelMarker hill in all.Where(m => m.Role == LevelMarkerRole.ObjectiveZone).OrderBy(m => m.Index))
+                m_Objectives.Add(HillRow(hill));
+
             var size = new Slider("Radius", 1f, 40f) { value = State.markerRadius, showInputField = true, tooltip = "Size of the next marker you place. Shift+scroll in the Scene view also resizes." };
             size.RegisterValueChangedCallback(e => State.markerRadius = e.newValue);
             m_Objectives.Add(size);
@@ -811,6 +818,24 @@ namespace CQC.Game.Levels.Editor
 
             card.Add(buttons);
             return card;
+        }
+
+        private VisualElement HillRow(LevelMarker hill)
+        {
+            var row = Row();
+            row.Add(Label($"{LevelMarker.MarkerLabel(hill.Role, hill.Index)} · radius {hill.Radius:0.#}", "le-grow"));
+            row.Add(new Button(() =>
+            {
+                Selection.activeGameObject = hill.gameObject;
+                SceneView.lastActiveSceneView?.FrameSelected();
+            }) { text = "Select" });
+            row.Add(new Button(() =>
+            {
+                if (hill != null)
+                    Undo.DestroyObjectImmediate(hill.gameObject);
+                QueueRefresh(Part.Objectives);
+            }) { text = "Delete" });
+            return row;
         }
 
         private static Button BigAction(string text, string tooltip, bool on, Action action)

@@ -1,0 +1,129 @@
+// King of the Hill levels. Run ONCE in the Editor after merging koth-systems (clean compile), via
+// `unity command eval` (method body, no usings). Take Temp/unity-editor.lock first.
+// - BlackglassReach_KOTH.unity (a byte copy of the CTF variant): removes the two Flag Base markers and places five
+//   hills (centre + four flanks), then renders the map-select preview.
+// - TestLevel.unity: adds three hills (centre + 2) if it has none.
+// Scenes are opened additively and closed again, so whatever the user has open is left alone. Returns both reports.
+var report = new System.Text.StringBuilder();
+UnityEngine.SceneManagement.Scene previous = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+
+// Moves a candidate hill centre off solid props (spiral search, 2.5 m steps) so its middle is open space.
+UnityEngine.Vector2 FindOpen(CQC.Game.Levels.LevelRoot root, UnityEngine.Vector2 wanted, float hillRadius)
+{
+    var props = new System.Collections.Generic.List<CQC.Game.Props.LevelProp>();
+    root.GetProps(props);
+    bool Blocked(UnityEngine.Vector2 p)
+    {
+        foreach (var prop in props)
+        {
+            if (!prop.Behaviour.IsSolid)
+                continue;
+            var r = prop.GetComponentInChildren<UnityEngine.Renderer>();
+            float size = r != null ? UnityEngine.Mathf.Max(r.bounds.extents.x, r.bounds.extents.y) : 1f;
+            if (UnityEngine.Vector2.Distance(p, prop.transform.position) < size + hillRadius * 0.35f)
+                return true;
+        }
+        return false;
+    }
+    if (!Blocked(wanted))
+        return wanted;
+    for (int ring = 1; ring <= 8; ring++)
+    {
+        for (int step = 0; step < ring * 6; step++)
+        {
+            float angle = step * UnityEngine.Mathf.PI * 2f / (ring * 6);
+            var p = wanted + new UnityEngine.Vector2(UnityEngine.Mathf.Cos(angle), UnityEngine.Mathf.Sin(angle)) * ring * 2.5f;
+            if (!Blocked(p))
+                return p;
+        }
+    }
+    return wanted;
+}
+
+UnityEngine.SceneManagement.Scene Open(string path)
+{
+    var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene(path, UnityEditor.SceneManagement.OpenSceneMode.Additive);
+    UnityEngine.SceneManagement.SceneManager.SetActiveScene(scene);
+    return scene;
+}
+
+void Close(UnityEngine.SceneManagement.Scene scene)
+{
+    UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
+    if (previous.IsValid() && previous.isLoaded)
+        UnityEngine.SceneManagement.SceneManager.SetActiveScene(previous);
+    if (scene != previous)
+        UnityEditor.SceneManagement.EditorSceneManager.CloseScene(scene, true);
+}
+
+// ---------------------------------------------------------------- Blackglass Reach (KOTH)
+{
+    var scene = Open("Assets/Scenes/Levels/BlackglassReach_KOTH.unity");
+    var root = CQC.Game.Levels.Editor.LevelEditorApi.EnsureLevelRoot();
+    var markers = new System.Collections.Generic.List<CQC.Game.Levels.LevelMarker>();
+    root.GetMarkers(CQC.Game.Maps.LevelMarkerRole.FlagBase, markers, true);
+    UnityEngine.Vector2 a = markers.Count > 0 ? markers[0].Position : new UnityEngine.Vector2(-40f, 0f);
+    UnityEngine.Vector2 b = markers.Count > 1 ? markers[1].Position : new UnityEngine.Vector2(40f, 0f);
+    foreach (var marker in markers)
+        UnityEditor.Undo.DestroyObjectImmediate(marker.gameObject);
+
+    root.GetMarkers(CQC.Game.Maps.LevelMarkerRole.ObjectiveZone, markers, true);
+    if (markers.Count == 0)
+    {
+        var arena = root.Arena;
+        UnityEngine.Vector2 centre = arena != null ? arena.Center : (a + b) * 0.5f;
+        float arenaRadius = arena != null ? arena.Radius : 60f;
+        UnityEngine.Vector2 axis = (b - a).sqrMagnitude > 1f ? (b - a).normalized : UnityEngine.Vector2.right;
+        UnityEngine.Vector2 across = new UnityEngine.Vector2(-axis.y, axis.x);
+        float along = UnityEngine.Mathf.Min(UnityEngine.Vector2.Distance(a, b) * 0.3f, arenaRadius * 0.4f);
+        float side = arenaRadius * 0.45f;
+        // Hill 1 (Fixed uses it) in the middle; then the two lanes between the old bases, then the two flanks.
+        CQC.Game.Levels.Editor.LevelEditorApi.AddHill(FindOpen(root, centre, 10f), 10f);
+        CQC.Game.Levels.Editor.LevelEditorApi.AddHill(FindOpen(root, centre + axis * along + across * side * 0.5f, 8f), 8f);
+        CQC.Game.Levels.Editor.LevelEditorApi.AddHill(FindOpen(root, centre - axis * along - across * side * 0.5f, 8f), 8f);
+        CQC.Game.Levels.Editor.LevelEditorApi.AddHill(FindOpen(root, centre + across * side - axis * along * 0.5f, 9f), 9f);
+        CQC.Game.Levels.Editor.LevelEditorApi.AddHill(FindOpen(root, centre - across * side + axis * along * 0.5f, 9f), 9f);
+    }
+
+    UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(scene);
+    UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
+    report.AppendLine("Preview: " + CQC.Game.Levels.Editor.LevelEditorApi.GeneratePreview());
+    report.AppendLine(CQC.Game.Levels.Editor.LevelEditorApi.Validate().ToString());
+    Close(scene);
+}
+
+// ---------------------------------------------------------------- TestLevel
+{
+    var scene = UnityEngine.SceneManagement.SceneManager.GetSceneByPath("Assets/Scenes/Levels/TestLevel.unity");
+    bool wasOpen = scene.isLoaded;
+    if (!wasOpen)
+        scene = Open("Assets/Scenes/Levels/TestLevel.unity");
+    else
+        UnityEngine.SceneManagement.SceneManager.SetActiveScene(scene);
+    var root = CQC.Game.Levels.Editor.LevelEditorApi.EnsureLevelRoot();
+    var markers = new System.Collections.Generic.List<CQC.Game.Levels.LevelMarker>();
+    root.GetMarkers(CQC.Game.Maps.LevelMarkerRole.ObjectiveZone, markers, true);
+    if (markers.Count == 0)
+    {
+        var arena = root.Arena;
+        UnityEngine.Vector2 centre = arena != null ? arena.Center : UnityEngine.Vector2.zero;
+        float side = (arena != null ? arena.Radius : 45f) * 0.45f;
+        CQC.Game.Levels.Editor.LevelEditorApi.AddHill(FindOpen(root, centre, 8f), 8f);
+        CQC.Game.Levels.Editor.LevelEditorApi.AddHill(FindOpen(root, centre + new UnityEngine.Vector2(side, side * 0.4f), 8f), 8f);
+        CQC.Game.Levels.Editor.LevelEditorApi.AddHill(FindOpen(root, centre - new UnityEngine.Vector2(side, side * 0.4f), 8f), 8f);
+        UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(scene);
+    }
+    report.AppendLine(CQC.Game.Levels.Editor.LevelEditorApi.Validate().ToString());
+    if (wasOpen)
+    {
+        UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
+        if (previous.IsValid() && previous.isLoaded)
+            UnityEngine.SceneManagement.SceneManager.SetActiveScene(previous);
+    }
+    else
+    {
+        Close(scene);
+    }
+}
+
+return report.ToString();

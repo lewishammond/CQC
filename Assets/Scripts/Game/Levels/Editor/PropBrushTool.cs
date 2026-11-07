@@ -250,11 +250,20 @@ namespace CQC.Game.Levels.Editor
             {
                 LevelMarker marker = flagBase && state.markerTeam != CQC.Game.Teams.TeamId.None
                     ? LevelEditorApi.AddFlagBase(point, state.markerTeam, state.markerRadius)
-                    : LevelEditorApi.AddMarker(state.markerRole, point, state.markerRadius);
+                    : state.markerRole == LevelMarkerRole.ObjectiveZone
+                        ? LevelEditorApi.AddHill(point, state.markerRadius)
+                        : LevelEditorApi.AddMarker(state.markerRole, point, state.markerRadius);
                 Selection.activeGameObject = marker.gameObject;
                 current.Use();
             }
         }
+
+        private static string MarkerHint(LevelEditorState state) => state.markerRole switch
+        {
+            LevelMarkerRole.FlagBase => LevelMarker.MarkerLabel(state.markerRole, (int)state.markerTeam),
+            LevelMarkerRole.ObjectiveZone => LevelMarker.MarkerLabel(state.markerRole, LevelEditorApi.NextFreeHillIndex(LevelEditorApi.CurrentLevel)) + " (King of the Hill)",
+            _ => ObjectNames.NicifyVariableName(state.markerRole.ToString()),
+        };
 
         /// <summary>The lowest player id (1–8) without a spawner, or 0 when every player has one.</summary>
         private static int NextSpawnerId(LevelRoot root)
@@ -351,7 +360,7 @@ namespace CQC.Game.Levels.Editor
                 BrushMode.Spawner => state.placeRespawnPoints || NextSpawnerId(LevelEditorApi.CurrentLevel) == 0
                     ? "Respawn point: click to place, drag to aim (default faces the centre) · Esc exit"
                     : $"Starting spawner P{NextSpawnerId(LevelEditorApi.CurrentLevel)}: click to place, drag to aim (default faces the centre) · Esc exit",
-                BrushMode.Marker => $"{(state.markerRole == LevelMarkerRole.FlagBase ? LevelMarker.MarkerLabel(state.markerRole, (int)state.markerTeam) : ObjectNames.NicifyVariableName(state.markerRole.ToString()))}: click to place · Shift+scroll resizes · Esc exit",
+                BrushMode.Marker => $"{MarkerHint(state)}: click to place · Shift+scroll resizes · Esc exit",
                 _ => "Erase: click or drag · Esc exit",
             };
 

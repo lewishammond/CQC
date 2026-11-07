@@ -19,12 +19,14 @@ namespace CQC.Game.Levels
             Handles.Label(transform.position + Vector3.up * radius, MarkerLabel(role, index));
         }
 
-        /// <summary>The Scene-view label of a marker, e.g. "Objective Zone 0" or "Flag Base A".</summary>
+        /// <summary>The Scene-view label of a marker, e.g. "Hill 1" (King of the Hill zone, index 0) or "Flag Base A".</summary>
         public static string MarkerLabel(LevelMarkerRole role, int index)
         {
             string roleName = ObjectNames.NicifyVariableName(role.ToString());
             if (role == LevelMarkerRole.FlagBase)
                 return index is 1 or 2 ? $"{roleName} {(index == 1 ? "A" : "B")}" : $"{roleName} (no team)";
+            if (role == LevelMarkerRole.ObjectiveZone)
+                return $"Hill {index + 1}";
             return $"{roleName} {index}";
         }
 
