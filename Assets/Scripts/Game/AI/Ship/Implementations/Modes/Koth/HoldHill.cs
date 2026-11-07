@@ -27,6 +27,12 @@ namespace CQC.Game.AI.Ship.Modes
         [Tooltip("Only swing toward hostiles within this many metres of the hill's edge.")]
         [SerializeField, Min(0f)] private float watchMargin = 20f;
 
+        [Tooltip("Degrees the hold spot sweeps either side of the nearest hostile, so a holder facing an intruder keeps moving instead of parking.")]
+        [SerializeField, Range(0f, 90f)] private float strafeArc = 55f;
+
+        [Tooltip("Sweeps per second across the strafe arc.")]
+        [SerializeField, Min(0f)] private float strafeRate = 0.35f;
+
         [Tooltip("Furthest the hold spot may sit from the centre, as a share of the hill's radius.")]
         [SerializeField, Range(0.1f, 1f)] private float maxShare = 0.75f;
 
@@ -47,7 +53,11 @@ namespace CQC.Game.AI.Ship.Modes
                 && Vector2.Distance(threat, centre) <= hillRadius + watchMargin
                 && (threat - centre).sqrMagnitude > 0.01f)
             {
-                direction = (threat - centre).normalized;
+                // Face the intruder but keep sweeping side to side: a parked holder is a free kill and dull to fight.
+                float sweep = Mathf.Sin(ctx.Time * strafeRate * 2f * Mathf.PI) * strafeArc * Mathf.Deg2Rad;
+                Vector2 toward = (threat - centre).normalized;
+                float cos = Mathf.Cos(sweep), sin = Mathf.Sin(sweep);
+                direction = new Vector2(toward.x * cos - toward.y * sin, toward.x * sin + toward.y * cos);
             }
             else
             {
