@@ -1,0 +1,122 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &4718264019357302211
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5530982176604819107}
+  - component: {fileID: 2861043957716642395}
+  - component: {fileID: 8104576330291674472}
+  m_Layer: 0
+  m_Name: HillZone
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5530982176604819107
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4718264019357302211}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 3307186235592146214}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2861043957716642395
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4718264019357302211}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e15fe74c95c443380cd399ceef66f8e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: CQC.Game.Props.Hill::CQC.Game.Props.Hill.HillZone
+  index: 0
+  radius: 8
+  view: {fileID: 6620930745183541917}
+--- !u!114 &8104576330291674472
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4718264019357302211}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8df762dcb209430dbd99486b37b6ac6b, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: CQC.Game.Audio.Hooks::CQC.Game.Audio.Hooks.HillAudio
+  activated: {fileID: 11400000, guid: 06cd86ba33c04718b7e92786cc19efdf, type: 2}
+  live: {fileID: 11400000, guid: 9f433cc9b3954db2b885af3d0e336c2a, type: 2}
+  captured: {fileID: 11400000, guid: a6ae6da66546483eb470039be8ae0ed9, type: 2}
+  contested: {fileID: 11400000, guid: 001381beb6c34b919e2f78f40e2ce52d, type: 2}
+  lost: {fileID: 11400000, guid: 76c98afb467a4a1d8c70b549ae0c720d, type: 2}
+  moving: {fileID: 11400000, guid: d1161615fdd14045891be31ce6417039, type: 2}
+  holdLoop: {fileID: 11400000, guid: 6d12a46b95894052a2eed7a6db0b707c, type: 2}
+--- !u!1 &1945207718634090872
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3307186235592146214}
+  - component: {fileID: 6620930745183541917}
+  m_Layer: 0
+  m_Name: Zone
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3307186235592146214
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1945207718634090872}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5530982176604819107}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6620930745183541917
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1945207718634090872}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b44726aa68b74ac4981728a60aab5c25, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: CQC.Game.Props.Hill.Presentation::CQC.Game.Props.Hill.Presentation.HillZoneView
+  juice: {fileID: 11400000, guid: 131fc819f5761d84abd591ab834f5eb7, type: 2}
+  state: 0
+  radius: 8
+  modeColour: 30
+  holderColour: 21
+  activation: 0
+  life: -0.01
+  sortingOrder: -3

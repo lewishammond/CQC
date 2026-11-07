@@ -15,6 +15,48 @@ MonoBehaviour:
   m_GroupName: Audio
   m_GUID: 93dda1b9545a3df45a7eda0e13bcacd9
   m_SerializeEntries:
+  - m_GUID: 06cd86ba33c04718b7e92786cc19efdf
+    m_Address: Assets/Audio/Cues/Hill/HillActivated.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9f433cc9b3954db2b885af3d0e336c2a
+    m_Address: Assets/Audio/Cues/Hill/HillLive.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a6ae6da66546483eb470039be8ae0ed9
+    m_Address: Assets/Audio/Cues/Hill/HillCaptured.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 001381beb6c34b919e2f78f40e2ce52d
+    m_Address: Assets/Audio/Cues/Hill/HillContested.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 76c98afb467a4a1d8c70b549ae0c720d
+    m_Address: Assets/Audio/Cues/Hill/HillLost.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: d1161615fdd14045891be31ce6417039
+    m_Address: Assets/Audio/Cues/Hill/HillMoving.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6d12a46b95894052a2eed7a6db0b707c
+    m_Address: Assets/Audio/Cues/Hill/HillHoldLoop.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 010cd641c18039e4589f35f4f98bfa14
     m_Address: Assets/Audio/SoundPack/Soundlogos/Military01.wav
     m_ReadOnly: 0
