@@ -135,7 +135,10 @@ Brain decisions → Perception filters → Behaviours (Move → Facing → Trigg
   2–3 s, so one win = seconds off the hill); only Avoid Walls (weight 3, emergency) may still interrupt. One shared
   **Own Health** node (curve (0,0.3)(0.25,1)(1,1)) feeds Go to hill, Hold hill and Clear hill, so a nearly dead
   holder drops below Flee and leaves instead of dying in the ring (the node was hand-added to the YAML; see
-  "Hand-editing graph YAML" below).
+  "Hand-editing graph YAML" below). **Staging:** `KOTH: Stage outside` (weight 2.2, Commit 1.5 s, × Own Health) runs
+  `StageAtHill` (wait on a ring 9 m outside the edge, nearest point on our side) with Current Hill (Live Only) when
+  `Stage Outside Hill` passes (we're outside and the hill already holds 2 of our side or ≥2 rivals; pure rule
+  `HillGeometry.ShouldStage`), so not everyone dives into a crowded/contested hill and Teams never sends the whole team.
   `MatchState.ScoreLimit` includes `HoldLimitRule`.
 - Generated node wrappers (`Editor/Generated/UtilityGeneratedNodes.cs`) can be hand-added when the Editor can't
   regenerate (same shape as the generator's output); a later regen rewrites the file identically.
@@ -144,6 +147,9 @@ Brain decisions → Perception filters → Behaviours (Move → Facing → Trigg
   `BrakeDistance`, `Direct`. Physics-reading jobs only between `ScheduleReads` and `BeforeSimulate`.
   Wall Distance (Along Travel) / `WallProbe.ClearAlongTravel` ignore ship bodies (`ShipRegistry.IsShipBody`): ships
   aren't walls, so Avoid Walls doesn't fire in crowds; drifting dynamic rocks still count. Nearest mode is unchanged.
+  Along Travel readings are held for `WallReadingHold.HoldSeconds` (0.5 s, per agent): escaping turns the velocity so
+  the cast misses next tick, and a utility's Commit Time lets go when its score hits 0, so without the hold Avoid Walls
+  flickered for one tick at a time (pattern: velocity-based sensors that the chosen action itself clears need a hold).
   Grid cells are Free/Hard/Soft (`NavCell`); small fixed rocks (`NavObstacles.IsSmall`, `smallObstacleRadius`) are Soft:
   paths may cross them (`softCost`, flagged in `NavPathRequest.SoftLegs`) at `ShipNavigator.ToleratedImpactSpeed`
   (from `ShipHealth.ImpactSpeedForDamage` × health-scaled `acceptableHitShare`). Full A\* (real expansions only), goal

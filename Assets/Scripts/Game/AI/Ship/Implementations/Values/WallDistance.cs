@@ -53,10 +53,15 @@ namespace CQC.Game.AI.Ship.Implementations
 
             Vector2 velocity = pilot.Self.Velocity;
             float look = Mathf.Min(NoWall, velocity.magnitude * LookSeconds);
-            if (look < 0.5f)
-                return NoWall;
-            float clear = WallProbe.ClearAlongTravel(pilot.Self.Position, velocity, HullRadius, look, IgnoreSmallerThan, ownBody);
-            return clear >= look ? NoWall : clear;
+            float raw = NoWall;
+            if (look >= 0.5f)
+            {
+                float clear = WallProbe.ClearAlongTravel(pilot.Self.Position, velocity, HullRadius, look, IgnoreSmallerThan, ownBody);
+                if (clear < look)
+                    raw = clear;
+            }
+            // Escaping turns the velocity away, so the cast misses next tick: hold the reading so the escape finishes.
+            return WallReadingHold.Apply(raw, NoWall, brain.Time, WallReadingHold.For(brain.Agent));
         }
     }
 }

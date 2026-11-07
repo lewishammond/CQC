@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using CQC.Game.AI.Utility.Attributes;
 using CQC.Game.AI.Utility.Nodes;
 using CQC.Game.AI.Utility.Runtime;
 using CQC.Game.Props.Hill;
+using CQC.Game.Ship;
 using UnityEngine;
 
 namespace CQC.Game.AI.Ship.Modes
@@ -72,5 +74,39 @@ namespace CQC.Game.AI.Ship.Modes
     public sealed class HillsInPlay : IPrecondition
     {
         public bool IsMet(IUtilityBrain brain) => HillZone.All.Count > 0;
+    }
+
+    /// <summary>
+    /// Passes when we should wait at the staging ring outside the live hill instead of diving in: we are outside it and
+    /// either two of our side are already in it (don't send the whole team) or two or more rivals are (crowded: pick
+    /// them off as they come and go). Reads the hill's occupants, which players see too.
+    /// </summary>
+    [Serializable, UtilityPrecondition("Modes/KOTH/Stage Outside Hill",
+         "We are outside the live hill and it already holds two of our side or two or more rivals.")]
+    public sealed class StageOutsideHill : IPrecondition
+    {
+        public const int MaxAlliesInside = 2;
+        public const int Crowd = 2;
+
+        public bool IsMet(IUtilityBrain brain)
+        {
+            HillZone hill = HillIntel.Live;
+            ShipMovement self = HillIntel.SelfOf(brain);
+            if (hill == null || self == null)
+                return false;
+            int allies = 0, rivals = 0;
+            IReadOnlyList<ShipMovement> occupants = hill.Occupants;
+            for (int i = 0; i < occupants.Count; i++)
+            {
+                ShipMovement ship = occupants[i];
+                if (ship == null || ship == self)
+                    continue;
+                if (HillZone.SameSide(self, ship))
+                    allies++;
+                else
+                    rivals++;
+            }
+            return HillGeometry.ShouldStage(hill.IsInside(self), allies, rivals, MaxAlliesInside, Crowd);
+        }
     }
 }

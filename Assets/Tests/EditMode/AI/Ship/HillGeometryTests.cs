@@ -57,5 +57,25 @@ namespace CQC.Game.AI.Ship.Tests
                 Assert.That(Vector2.Distance(spot, Centre), Is.LessThanOrEqualTo(Radius * 0.75f + 1e-4f), $"case {i}");
             }
         }
+
+        [Test]
+        public void StagingSpot_SitsOnTheRingOutsideTheEdgeOnOurSide()
+        {
+            Vector2 position = Centre + new Vector2(-30f, 0f);
+            Vector2 spot = HillGeometry.StagingSpot(Centre, Radius, 9f, position, 0f);
+            Assert.That(Vector2.Distance(spot, Centre), Is.EqualTo(Radius + 9f).Within(1e-4f));
+            Assert.That(spot.x, Is.LessThan(Centre.x));
+            Assert.That(spot.y, Is.EqualTo(Centre.y).Within(1e-4f));
+        }
+
+        [Test]
+        public void ShouldStage_WhenCrowdedOrTwoAlliesIn_NeverFromInside()
+        {
+            Assert.That(HillGeometry.ShouldStage(false, 0, 1, 2, 2), Is.False, "one rival: go contest it");
+            Assert.That(HillGeometry.ShouldStage(false, 0, 2, 2, 2), Is.True, "crowded with rivals");
+            Assert.That(HillGeometry.ShouldStage(false, 1, 1, 2, 2), Is.False, "one ally in: join them");
+            Assert.That(HillGeometry.ShouldStage(false, 2, 0, 2, 2), Is.True, "two allies in: don't send the whole team");
+            Assert.That(HillGeometry.ShouldStage(true, 3, 3, 2, 2), Is.False, "already inside: stay");
+        }
     }
 }

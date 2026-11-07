@@ -52,5 +52,31 @@ namespace CQC.Game.AI.Ship.Modes
             Vector2 drift = velocity.sqrMagnitude > 1e-6f ? velocity.normalized : (position - centre).normalized;
             return centre - drift * (radius * share * 0.5f);
         }
+
+        /// <summary>
+        /// A waiting spot on a ring <paramref name="standoff"/> metres outside the hill's edge, on our side of it
+        /// (toward <paramref name="position"/>), turned <paramref name="driftDegrees"/> round the ring.
+        /// </summary>
+        public static Vector2 StagingSpot(Vector2 centre, float radius, float standoff, Vector2 position, float driftDegrees)
+        {
+            Vector2 side = position - centre;
+            side = side.sqrMagnitude > 1e-6f ? side.normalized : Vector2.up;
+            float angle = driftDegrees * Mathf.Deg2Rad;
+            float cos = Mathf.Cos(angle), sin = Mathf.Sin(angle);
+            Vector2 turned = new(side.x * cos - side.y * sin, side.x * sin + side.y * cos);
+            return centre + turned * (radius + Mathf.Max(0f, standoff));
+        }
+
+        /// <summary>
+        /// Whether a bot outside the hill should wait at the staging ring instead of diving in: our side already has
+        /// <paramref name="maxAlliesInside"/> ships in it (don't send the whole team), or <paramref name="crowd"/> or more
+        /// rivals are in it (crowded: pick them off as they come and go). Never when we are already inside.
+        /// </summary>
+        public static bool ShouldStage(bool inHill, int alliesInside, int rivalsInside, int maxAlliesInside, int crowd)
+        {
+            if (inHill)
+                return false;
+            return alliesInside >= maxAlliesInside || rivalsInside >= crowd;
+        }
     }
 }

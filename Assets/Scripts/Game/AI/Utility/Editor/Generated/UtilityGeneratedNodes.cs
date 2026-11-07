@@ -359,6 +359,13 @@ namespace CQC.Game.AI.Utility.Editor.Generated
         public override string RuntimeTooltip => "The match is a team mode.";
     }
 
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Preconditions/Modes/KOTH", UtilityAIGraphStyles.PreconditionIcon, "Stage Outside Hill")]
+    public sealed class Precondition_CQC_Game_AI_Ship_Modes_StageOutsideHill : PreconditionNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Modes.StageOutsideHill, CQC.Game.AI.Ship.Modes";
+        public override string RuntimeTooltip => "We are outside the live hill and it already holds two of our side or two or more rivals.";
+    }
+
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Preconditions/Modes/CTF", UtilityAIGraphStyles.PerTargetIcon, "Target Is Flag Carrier")]
     public sealed class Precondition_CQC_Game_AI_Ship_Modes_TargetIsFlagCarrier : PreconditionNode
     {
