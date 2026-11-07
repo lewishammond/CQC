@@ -74,7 +74,8 @@ namespace CQC.Game.AI.Ship.Modes
         /// </summary>
         public static bool ShouldStage(bool inHill, int alliesInside, int rivalsInside, int maxAlliesInside, int crowd)
         {
-            if (inHill)
+            // Never wait outside an empty hill, nor leave one we are in.
+            if (inHill || alliesInside + rivalsInside <= 0)
                 return false;
             return alliesInside >= maxAlliesInside || rivalsInside >= crowd;
         }

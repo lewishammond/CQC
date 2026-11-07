@@ -76,6 +76,7 @@ namespace CQC.Game.AI.Ship.Tests
             Assert.That(HillGeometry.ShouldStage(false, 1, 1, 2, 2), Is.False, "one ally in: join them");
             Assert.That(HillGeometry.ShouldStage(false, 2, 0, 2, 2), Is.True, "two allies in: don't send the whole team");
             Assert.That(HillGeometry.ShouldStage(true, 3, 3, 2, 2), Is.False, "already inside: stay");
+            Assert.That(HillGeometry.ShouldStage(false, 0, 0, 0, 0), Is.False, "empty hill: never wait outside");
         }
     }
 }

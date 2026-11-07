@@ -88,10 +88,12 @@ namespace CQC.Game.AI.Ship.Modes
         public const int MaxAlliesInside = 2;
         public const int Crowd = 2;
 
-        public bool IsMet(IUtilityBrain brain)
+        public bool IsMet(IUtilityBrain brain) => ShouldStageNow(HillIntel.SelfOf(brain));
+
+        /// <summary>The rule itself, also re-checked by <see cref="StageAtHill"/> so a bad gate can't strand bots outside.</summary>
+        public static bool ShouldStageNow(ShipMovement self)
         {
             HillZone hill = HillIntel.Live;
-            ShipMovement self = HillIntel.SelfOf(brain);
             if (hill == null || self == null)
                 return false;
             int allies = 0, rivals = 0;
