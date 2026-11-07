@@ -18,7 +18,7 @@ namespace CQC.Game.GameModes.Modes.Rules
         public const string SettingId = "HoldLimit";
 
         [SerializeField, Min(1f), Tooltip("Seconds of holding (score) that win the match.")]
-        private float holdSeconds = 100f;
+        private float holdSeconds = 60f;
         [SerializeField, Min(1f), Tooltip("Shortest limit players can pick, in seconds.")]
         private float minSeconds = 30f;
         [SerializeField, Min(1f), Tooltip("Longest limit players can pick, in seconds.")]

@@ -121,14 +121,14 @@ namespace CQC.Game.Match.Tests
         // ---- HoldLimitRule ----
 
         [Test]
-        public void HoldLimit_DefaultsTo100Seconds_AndIsReachedThere()
+        public void HoldLimit_DefaultsTo60Seconds_AndIsReachedThere()
         {
             var pilot = new FakeScorer("ACE");
             var rule = new HoldLimitRule();
-            Assert.That(rule.HoldSeconds, Is.EqualTo(100f));
+            Assert.That(rule.HoldSeconds, Is.EqualTo(60f));
             rule.Bind(m_Context);
 
-            m_Scores.Add(pilot, 99f);
+            m_Scores.Add(pilot, 59f);
             Assert.That(rule.IsReached, Is.False);
             m_Scores.Add(pilot, 1f);
             Assert.That(rule.IsReached, Is.True);
