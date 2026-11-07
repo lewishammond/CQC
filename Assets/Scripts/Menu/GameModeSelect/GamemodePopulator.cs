@@ -18,6 +18,8 @@ namespace CQC.Game.Menu.GameModeSelect
         [SerializeField] private Transform Transform;
         [SerializeField, Tooltip("Shows the highlighted mode. Optional.")] private GameModeDetailsPanel details;
         [SerializeField, Tooltip("Owns focus while open, so the list doesn't take it back. Optional.")] private GameModeRulesDialog rulesDialog;
+        [SerializeField, Tooltip("Left/Right hint for the Solo / Teams switch; shown only while the highlighted mode has a team version. Optional.")]
+        private GameObject variantHint;
         [SerializeField, Tooltip("Raised when an unlocked mode is submitted (gamepad South, Enter or click).")]
         private UnityEvent<GameModeDescription> onGameModeSubmitted = new();
 
@@ -53,6 +55,8 @@ namespace CQC.Game.Menu.GameModeSelect
             }
             m_Buttons.Clear();
             m_Focused = null;
+            if (variantHint != null)
+                variantHint.SetActive(false);
         }
 
         // Keeps gamepad/keyboard working after a click on empty space clears the selection, and picks up input that
@@ -113,6 +117,8 @@ namespace CQC.Game.Menu.GameModeSelect
         private void OnButtonFocused(GameModeSelectButton button)
         {
             m_Focused = button;
+            if (variantHint != null)
+                variantHint.SetActive(button.HasTeamVariant);
             if (details != null)
                 details.Show(button.GameMode);
         }
