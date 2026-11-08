@@ -12,23 +12,25 @@ using PtSteamCallbacks = Unity.PlatformToolkit.Steam.SteamCallbacks;
 namespace CQC.Game.Playlists.Steam
 {
     /// <summary>
-    /// Steam Workshop playlists: each item holds the same single JSON file a local save does. Call results go through
-    /// Platform Toolkit's Steam callback pump, which owns the Steam client on these builds.
+    /// Steam Workshop playlists: each item holds the same single JSON file a local save does. Steam is reached through
+    /// <see cref="SteamNative"/> and call results through Platform Toolkit's callback pump, since Platform Toolkit owns
+    /// the Steam client on these builds.
     /// </summary>
     public sealed class SteamPlaylistWorkshop : IPlaylistWorkshop
     {
-        private const string Tag = "Playlist";
+        private static readonly string[] Tags = { "Playlist" };
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Register() => PlaylistWorkshop.Register(new SteamPlaylistWorkshop());
 
-        public bool IsAvailable {
-            get {
-                try {
-                    return SteamUser.BLoggedOn(); // Throws when the Steam client isn't initialised.
-                } catch (Exception) {
-                    return false;
-                }
+        public bool IsAvailable => SteamNative.IsReady;
+
+        public bool OpenBrowser()
+        {
+            try {
+                return SteamNative.OpenOverlay($"steam://url/SteamWorkshopPage/{SteamNative.AppId}");
+            } catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException) {
+                return false;
             }
         }
 
@@ -39,31 +41,30 @@ namespace CQC.Game.Playlists.Steam
             if (playlist.IsEmpty)
                 throw new InvalidOperationException("An empty playlist can't be published.");
 
-            var appId = SteamUtils.GetAppID();
-            var created = await PtSteamCallbacks.GetCallResult<CreateItemResult_t>(
-                () => (ulong)SteamUGC.CreateItem(appId, EWorkshopFileType.k_EWorkshopFileTypeCommunity));
+            uint appId = SteamNative.AppId;
+            var created = await PtSteamCallbacks.GetCallResult<CreateItemResult_t>(() => SteamNative.CreateItem(appId));
             Check(created.m_eResult, "create the item");
-            var fileId = created.m_nPublishedFileId;
+            ulong fileId = (ulong)created.m_nPublishedFileId;
             cancellationToken.ThrowIfCancellationRequested();
 
             // The content is uploaded from a folder holding the one playlist file.
-            string folder = Path.Combine(Application.temporaryCachePath, "WorkshopUpload", ((ulong)fileId).ToString());
+            string folder = Path.Combine(Application.temporaryCachePath, "WorkshopUpload", fileId.ToString());
             Directory.CreateDirectory(folder);
             try {
                 File.WriteAllBytes(Path.Combine(folder, PlaylistSerializer.FileName), PlaylistSerializer.ToBytes(playlist, DateTime.UtcNow));
 
-                var update = SteamUGC.StartItemUpdate(appId, fileId);
-                SteamUGC.SetItemTitle(update, playlist.Name);
-                SteamUGC.SetItemDescription(update, Describe(playlist));
-                SteamUGC.SetItemTags(update, new[] { Tag });
-                SteamUGC.SetItemVisibility(update, ERemoteStoragePublishedFileVisibility.k_ERemoteStoragePublishedFileVisibilityPublic);
-                SteamUGC.SetItemContent(update, folder);
-                var submitted = await PtSteamCallbacks.GetCallResult<SubmitItemUpdateResult_t>(
-                    () => (ulong)SteamUGC.SubmitItemUpdate(update, null));
+                ulong update = SteamNative.StartItemUpdate(appId, fileId);
+                SteamNative.SetItemTitle(update, playlist.Name);
+                SteamNative.SetItemDescription(update, Describe(playlist));
+                SteamNative.SetItemTags(update, Tags);
+                SteamNative.SetItemVisibilityPublic(update);
+                if (!SteamNative.SetItemContent(update, folder))
+                    throw new InvalidOperationException($"Steam rejected the content folder '{folder}'.");
+                var submitted = await PtSteamCallbacks.GetCallResult<SubmitItemUpdateResult_t>(() => SteamNative.SubmitItemUpdate(update));
                 Check(submitted.m_eResult, "upload the item");
 
                 if (created.m_bUserNeedsToAcceptWorkshopLegalAgreement || submitted.m_bUserNeedsToAcceptWorkshopLegalAgreement)
-                    SteamFriends.ActivateGameOverlayToWebPage($"steam://url/CommunityFilePage/{(ulong)fileId}");
+                    SteamNative.OpenOverlay($"steam://url/CommunityFilePage/{fileId}");
             } finally {
                 try {
                     Directory.Delete(folder, true);
@@ -72,22 +73,18 @@ namespace CQC.Game.Playlists.Steam
                 }
             }
 
-            Debug.Log($"[Playlist] Published '{playlist.Name}' to the Workshop as {(ulong)fileId}.");
-            return ((ulong)fileId).ToString();
+            Debug.Log($"[Playlist] Published '{playlist.Name}' to the Workshop as {fileId}.");
+            return fileId.ToString();
         }
 
         public Task<IReadOnlyList<SavedPlaylistInfo>> ListAsync(CancellationToken cancellationToken = default)
         {
             var results = new List<SavedPlaylistInfo>();
-            uint count = SteamUGC.GetNumSubscribedItems();
-            var ids = new PublishedFileId_t[count];
-            count = SteamUGC.GetSubscribedItems(ids, count);
-            for (int i = 0; i < count; i++) {
+            foreach (ulong id in SteamNative.GetSubscribedItems()) {
                 cancellationToken.ThrowIfCancellationRequested();
-                var id = ids[i];
-                string key = ((ulong)id).ToString();
+                string key = id.ToString();
                 if (!TryGetFile(id, out string file)) {
-                    SteamUGC.DownloadItem(id, true);
+                    SteamNative.DownloadItem(id);
                     results.Add(new SavedPlaylistInfo(key, string.Empty, 0, null, PlaylistSource.Workshop, false));
                     continue;
                 }
@@ -113,29 +110,28 @@ namespace CQC.Game.Playlists.Steam
         {
             if (info == null)
                 throw new ArgumentNullException(nameof(info));
-            var id = ParseId(info);
-            var result = await PtSteamCallbacks.GetCallResult<RemoteStorageUnsubscribePublishedFileResult_t>(
-                () => (ulong)SteamUGC.UnsubscribeItem(id));
+            ulong id = ParseId(info);
+            var result = await PtSteamCallbacks.GetCallResult<RemoteStorageUnsubscribePublishedFileResult_t>(() => SteamNative.UnsubscribeItem(id));
             Check(result.m_eResult, "unsubscribe");
         }
 
-        private static bool TryGetFile(PublishedFileId_t id, out string file)
+        private static bool TryGetFile(ulong id, out string file)
         {
             file = null;
-            var state = (EItemState)SteamUGC.GetItemState(id);
-            if ((state & EItemState.k_EItemStateInstalled) == 0)
+            if (!SteamNative.IsInstalled(id))
                 return false;
-            if (!SteamUGC.GetItemInstallInfo(id, out _, out string folder, 1024, out _) || string.IsNullOrEmpty(folder))
+            string folder = SteamNative.GetInstallFolder(id);
+            if (string.IsNullOrEmpty(folder))
                 return false;
             file = Path.Combine(folder, PlaylistSerializer.FileName);
             return File.Exists(file);
         }
 
-        private static PublishedFileId_t ParseId(SavedPlaylistInfo info)
+        private static ulong ParseId(SavedPlaylistInfo info)
         {
             if (info.Source != PlaylistSource.Workshop || !ulong.TryParse(info.Id, out ulong raw))
                 throw new ArgumentException($"'{info.Id}' isn't a Workshop item.", nameof(info));
-            return (PublishedFileId_t)raw;
+            return raw;
         }
 
         // Plain text for the Workshop page; the names are what the file records, so it reads the same for everyone.

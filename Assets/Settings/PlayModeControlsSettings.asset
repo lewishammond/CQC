@@ -28,25 +28,11 @@ MonoBehaviour:
   m_AttributeDefinitions:
     m_Definitions:
       items: []
-  m_InputSystem:
-    m_AccountByControllerId:
-      keys: 1f000000i
-      values:
-      - m_PublicName: New User
-        m_PrivateName: New User
-        m_Picture: {fileID: 0}
-        Achievements:
-          m_Achievements: []
-        Saves:
-          m_SaveData:
-            keys: []
-            values: []
-        AttributeValues:
-          m_AttributeValues: []
   m_LocalSaveData:
     m_SaveData:
       keys: []
       values: []
+  m_EnableDataPersistence: 1
   m_SetupPrior: 1
   references:
     version: 2
@@ -57,53 +43,53 @@ MonoBehaviour:
         m_PublicName: Test User 1
         m_PrivateName: Test User 1 (Private)
         m_Picture: {fileID: 2800000, guid: 9a8a07bb81fdb994aa4333547aa74a4f, type: 3}
-        Achievements:
+        m_Achievements:
           m_Achievements: []
-        Saves:
+        m_AttributeValues:
+          m_AttributeValues: []
+        m_Saves:
           m_SaveData:
             keys: []
             values: []
-        AttributeValues:
-          m_AttributeValues: []
     - rid: 8712172162812477580
       type: {class: PlayModeAccountData, ns: Unity.PlatformToolkit.PlayMode, asm: Unity.PlatformToolkit.PlayMode.Editor}
       data:
         m_PublicName: Test User 2
         m_PrivateName: Test User 2 (Private)
         m_Picture: {fileID: 2800000, guid: 3f50376a050f8b748a38b92b34dc2802, type: 3}
-        Achievements:
+        m_Achievements:
           m_Achievements: []
-        Saves:
+        m_AttributeValues:
+          m_AttributeValues: []
+        m_Saves:
           m_SaveData:
             keys: []
             values: []
-        AttributeValues:
-          m_AttributeValues: []
     - rid: 8712172162812477581
       type: {class: PlayModeAccountData, ns: Unity.PlatformToolkit.PlayMode, asm: Unity.PlatformToolkit.PlayMode.Editor}
       data:
         m_PublicName: Test User 3
         m_PrivateName: Test User 3 (Private)
         m_Picture: {fileID: 2800000, guid: 0db5084d8b666d3479802f499aaf7d11, type: 3}
-        Achievements:
+        m_Achievements:
           m_Achievements: []
-        Saves:
+        m_AttributeValues:
+          m_AttributeValues: []
+        m_Saves:
           m_SaveData:
             keys: []
             values: []
-        AttributeValues:
-          m_AttributeValues: []
     - rid: 8712172162812477582
       type: {class: PlayModeAccountData, ns: Unity.PlatformToolkit.PlayMode, asm: Unity.PlatformToolkit.PlayMode.Editor}
       data:
         m_PublicName: Test User 4
         m_PrivateName: Test User 4 (Private)
         m_Picture: {fileID: 2800000, guid: 2a2911f4cf5ca8840ab7caefe47f9549, type: 3}
-        Achievements:
+        m_Achievements:
           m_Achievements: []
-        Saves:
+        m_AttributeValues:
+          m_AttributeValues: []
+        m_Saves:
           m_SaveData:
             keys: []
             values: []
-        AttributeValues:
-          m_AttributeValues: []

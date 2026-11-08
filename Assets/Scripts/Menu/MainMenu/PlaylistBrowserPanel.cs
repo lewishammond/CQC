@@ -35,6 +35,7 @@ namespace CQC.Game.Menu.MainMenu
         }
 
         private const string RemoveActionPath = "UI/Remove";
+        private const string BrowseActionPath = "UI/Publish";
 
         private readonly MainMenuJuice m_Juice;
         private readonly CanvasGroup m_HintTemplate;
@@ -48,6 +49,7 @@ namespace CQC.Game.Menu.MainMenu
         private readonly Dictionary<SavedPlaylistInfo, Playlist> m_Loaded = new();
         private readonly Dictionary<SavedPlaylistInfo, List<SkippedPlaylistEntry>> m_Skipped = new();
         private InputAction m_Remove;
+        private InputAction m_Browse;
 
         private RectTransform m_Root;
         private TMP_Text m_Status;
@@ -130,6 +132,8 @@ namespace CQC.Game.Menu.MainMenu
                 return;
             if (m_Remove != null && !m_Remove.enabled)
                 m_Remove.Enable();
+            if (m_Browse != null && !m_Browse.enabled)
+                m_Browse.Enable();
             var es = EventSystem.current;
             if (es == null || es.currentSelectedGameObject != null)
                 return;
@@ -202,8 +206,12 @@ namespace CQC.Game.Menu.MainMenu
                 var playlist = await LoadAsync(row, token);
                 if (token.IsCancellationRequested || !IsOpen)
                     return;
+                // Red only when the file was read and none of its matches survived; a failed read stays neutral
+                // (choosing it reports the error) so a hiccup never marks a good playlist.
+                bool unplayable = playlist != null && playlist.IsEmpty
+                    && m_Skipped.TryGetValue(row.Info, out var skipped) && skipped.Count > 0;
                 if (row.Button != null)
-                    row.Button.Accent = playlist == null || playlist.IsEmpty ? Superficial35Palette.Danger : null;
+                    row.Button.Accent = unplayable ? Superficial35Palette.Danger : null;
             }
         }
 
@@ -409,6 +417,18 @@ namespace CQC.Game.Menu.MainMenu
             }
         }
 
+        private void OnBrowse(InputAction.CallbackContext _) => BrowseWorkshop();
+
+        // Subscribing happens on the Workshop page; subscribed playlists join the list once downloaded (reopen to refresh).
+        private void BrowseWorkshop()
+        {
+            if (!IsOpen || PromptOpen || m_Busy)
+                return;
+            var workshop = PlaylistWorkshop.Available;
+            if (workshop == null || !workshop.OpenBrowser())
+                SetStatus(TextTables.Ui("Playlists.WorkshopUnavailable"), true);
+        }
+
         private void OnRemove(InputAction.CallbackContext _)
         {
             if (!IsOpen || m_Busy || PromptOpen || m_Focused == null)
@@ -459,10 +479,20 @@ namespace CQC.Game.Menu.MainMenu
         {
             if (m_Remove != null)
                 m_Remove.performed -= OnRemove;
+            if (m_Browse != null)
+                m_Browse.performed -= OnBrowse;
+            m_Browse = null;
             if (!on)
                 return;
             var es = EventSystem.current;
             var module = es != null ? es.GetComponent<InputSystemUIInputModule>() : null;
+            if (PlaylistWorkshop.Current != null && module != null && module.actionsAsset != null) {
+                m_Browse = module.actionsAsset.FindAction(BrowseActionPath);
+                if (m_Browse != null) {
+                    m_Browse.performed += OnBrowse;
+                    m_Browse.Enable();
+                }
+            }
             var reference = m_RemoveAction != null ? m_RemoveAction.action : null;
             string path = reference != null ? $"{reference.actionMap.name}/{reference.name}" : RemoveActionPath;
             m_Remove = module != null && module.actionsAsset != null ? module.actionsAsset.FindAction(path) : reference;
@@ -604,7 +634,7 @@ namespace CQC.Game.Menu.MainMenu
             m_Parts.Add((rect, group));
         }
 
-        // Hint bar in the Back hint's place: [A] Play, [View] Delete, [B] Back.
+        // Hint bar in the Back hint's place: [A] Play, [View] Delete, (Steam) Browse Workshop, [B] Back.
         private void BuildHints()
         {
             if (m_HintTemplate == null)
@@ -618,6 +648,8 @@ namespace CQC.Game.Menu.MainMenu
             float x = 0f;
             x = AddHint("Playlists.HintPlay", x, () => { if (m_Focused != null) _ = ChooseAsync(m_Focused); });
             x = AddHint("Playlists.HintDelete", x, () => OnRemove(default));
+            if (PlaylistWorkshop.Current != null)
+                x = AddHint("Playlists.HintBrowse", x, BrowseWorkshop);
             AddHint("Playlists.HintBack", x, Back);
         }
 

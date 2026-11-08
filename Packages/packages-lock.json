@@ -356,7 +356,7 @@
       "url": "https://packages.unity.com"
     },
     "com.unity.platformtoolkit": {
-      "version": "1.1.0",
+      "version": "1.2.0",
       "depth": 1,
       "source": "registry",
       "dependencies": {
@@ -366,11 +366,11 @@
       "url": "https://packages.unity.com"
     },
     "com.unity.platformtoolkit.steam": {
-      "version": "1.1.0",
+      "version": "1.2.0",
       "depth": 0,
       "source": "registry",
       "dependencies": {
-        "com.unity.platformtoolkit": "1.1.0"
+        "com.unity.platformtoolkit": "1.2.0"
       },
       "url": "https://packages.unity.com"
     },

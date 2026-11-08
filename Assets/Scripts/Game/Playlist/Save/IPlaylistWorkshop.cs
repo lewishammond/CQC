@@ -14,5 +14,8 @@ namespace CQC.Game.Playlists.Save
 
         /// <summary>Publishes <paramref name="playlist"/> as a new item. Returns its ID.</summary>
         Task<string> PublishAsync(Playlist playlist, CancellationToken cancellationToken = default);
+
+        /// <summary>Opens the platform's Workshop page for this game (e.g. in the Steam overlay). False when it can't.</summary>
+        bool OpenBrowser();
     }
 }
