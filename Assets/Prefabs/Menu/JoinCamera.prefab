@@ -69,7 +69,7 @@ Camera:
     width: 1
     height: 1
   near clip plane: 0.1
-  far clip plane: 15
+  far clip plane: 200
   field of view: 38.2
   orthographic: 1
   orthographic size: 5
@@ -189,6 +189,7 @@ GameObject:
   - component: {fileID: 2185683734161690811}
   - component: {fileID: 1452100866925992945}
   - component: {fileID: 5266032846300868136}
+  - component: {fileID: 5790278488097473443}
   m_Layer: 0
   m_Name: Speedlines
   m_TagString: Untagged
@@ -361,6 +362,32 @@ MonoBehaviour:
   lineProperty: DrawLine
   color: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
   endpointSize: 0.05
+--- !u!114 &5790278488097473443
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 387793852707998684}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76ca3466b4212f842ad4464b3403fa51, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Menu.PlayerJoin::CQC.Game.Menu.PlayerJoin.MenuSpeedLines
+  visualEffect: {fileID: 2185683734161690811}
+  viewCamera: {fileID: 8914203358135042281}
+  speed: 8
+  flowHeading: -90
+  lifetime: 3.5
+  maxLineLength: 2.5
+  opacity: 0.6
+  viewMargin: 1
+  farSpeedMultiple: 0.5
+  nearSpeedMultiple: 2
+  farThickness: 0.12
+  nearThickness: 0.45
+  farOpacity: 0.3
+  nearOpacity: 1
 --- !u!1 &1625649253026329327
 GameObject:
   m_ObjectHideFlags: 0
