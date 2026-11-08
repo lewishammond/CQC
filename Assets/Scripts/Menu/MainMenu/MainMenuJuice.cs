@@ -99,10 +99,10 @@ namespace CQC.Game.Menu.MainMenu
         public int shipSortingOrder = 10;
 
         [Header("Wishlist (Demo builds only)")]
-        [Tooltip("Steam app id of the full game. 480 is Valve's test app: set the real id before shipping.")]
-        public uint steamAppId = 480;
+        [Tooltip("Steam app id of the full game.")]
+        public uint steamAppId = 3788910;
         [Tooltip("Store page opened in the browser when the Steam overlay isn't available.")]
-        public string storeUrl = "https://store.steampowered.com/app/480/";
+        public string storeUrl = "https://store.steampowered.com/app/3788910/";
         public Vector2 bannerSize = new(440f, 132f);
         [Tooltip("Top-right of the banner, from the screen's top-right corner.")]
         public Vector2 bannerOffset = new(-80f, -80f);
