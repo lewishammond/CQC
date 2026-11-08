@@ -140,6 +140,9 @@ Brain decisions → Perception filters → Behaviours (Move → Facing → Trigg
   `Stage Outside Hill` passes (we're outside and the hill already holds 2 of our side or ≥2 rivals; pure rule
   `HillGeometry.ShouldStage`), so not everyone dives into a crowded/contested hill and Teams never sends the whole team.
   `MatchState.ScoreLimit` includes `HoldLimitRule`.
+- Power-ups: nodes in `Implementations/PowerUps/` (asmdef `CQC.Game.AI.Ship.PowerUps`): Ready Power-Ups (Targets),
+  Power-Up Desire (per target), rules in `PowerUpAdvisor`; core Movement option **Grab power-up** (1.3, Cooldown 6 s).
+  See `cqc-power-ups`.
 - Generated node wrappers (`Editor/Generated/UtilityGeneratedNodes.cs`) can be hand-added when the Editor can't
   regenerate (same shape as the generator's output); a later regen rewrites the file identically.
 - Navigation: `AI/Ship/Navigation` (`NavWorld` jobs: clearance grid, A*, batched hull probes; `ShipNavigator` in

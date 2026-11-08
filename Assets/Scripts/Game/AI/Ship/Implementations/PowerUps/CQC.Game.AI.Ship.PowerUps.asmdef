@@ -1,0 +1,22 @@
+{
+    "name": "CQC.Game.AI.Ship.PowerUps",
+    "rootNamespace": "CQC.Game.AI.Ship.PowerUps",
+    "references": [
+        "CQC.Game.AI.Ship",
+        "CQC.Game.AI.Ship.Implementations",
+        "CQC.Game.AI.Utility",
+        "CQC.Game.AI.Utility.Difficulty",
+        "CQC.Game.Ship",
+        "CQC.Game.PowerUps",
+        "CQC.Game.Props"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

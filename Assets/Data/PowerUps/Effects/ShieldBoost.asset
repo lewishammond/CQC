@@ -25,6 +25,7 @@ MonoBehaviour:
   colour: 21
   duration: 10
   repickup: 0
+  aiRole: 1
   modifiers:
   - stat: 4
     add: 0

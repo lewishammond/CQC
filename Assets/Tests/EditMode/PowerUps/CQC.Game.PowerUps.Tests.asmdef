@@ -4,7 +4,8 @@
   "references": [
     "CQC.Game.Ship",
     "CQC.Game.PowerUps",
-    "CQC.Game.Lifecycle"
+    "CQC.Game.Lifecycle",
+    "CQC.Game.AI.Ship.PowerUps"
   ],
   "includePlatforms": [
     "Editor"

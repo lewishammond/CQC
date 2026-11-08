@@ -14,6 +14,19 @@ namespace CQC.Game.PowerUps
         Extend,
     }
 
+    /// <summary>What an effect is good for, so bots know when it is worth a detour.</summary>
+    public enum PowerUpRole
+    {
+        /// <summary>Worth taking when travelling far (flag runs, rotating to a hill).</summary>
+        Speed,
+        /// <summary>Worth taking when shields are low or a fight is coming.</summary>
+        Defence,
+        /// <summary>Worth taking when hull health is low.</summary>
+        Heal,
+        /// <summary>Worth taking when weapon energy is low or fighting.</summary>
+        Offence,
+    }
+
     /// <summary>The ship a running effect works on: its components, looked up once.</summary>
     public readonly struct PowerUpTarget
     {
@@ -52,6 +65,8 @@ namespace CQC.Game.PowerUps
         [SerializeField, Min(0.1f)] private float duration = 10f;
         [Tooltip("Collecting it again while it runs: Refresh restarts the timer, Extend adds another full duration.")]
         [SerializeField] private RepickupPolicy repickup = RepickupPolicy.Refresh;
+        [Tooltip("What bots consider this good for when deciding whether to detour for it.")]
+        [SerializeField] private PowerUpRole aiRole = PowerUpRole.Speed;
 
         public LocalizedString DisplayName => displayName;
         public Sprite Icon => icon;
@@ -59,6 +74,7 @@ namespace CQC.Game.PowerUps
         public Color Color => Superficial35PaletteUtility.Get(colour);
         public float Duration => Mathf.Max(0.1f, duration);
         public RepickupPolicy Repickup => repickup;
+        public PowerUpRole AiRole => aiRole;
 
         /// <summary>True if this effect changes <paramref name="stat"/>. The HUD uses it to react on the matching row.</summary>
         public virtual bool Affects(ShipStat stat) => false;

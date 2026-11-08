@@ -135,3 +135,32 @@ Do not edit the prefab for per-level values; change the placed instance.
 
 ## Spawner profile
 `PowerUpSpawnerProfile` (`Assets/Data/PowerUps/PowerUpSpawnerProfile.asset`, on the buoy prefab) holds the shared respawn time, start-ready and initial delay. When a spawner has a profile, it overrides that spawner's own fields and Cooldown; clear the profile on a copy to give it its own timing.
+
+## Bots and placement (implemented)
+- `PowerUpEffect.AiRole` (`PowerUpRole`: Speed / Defence / Heal / Offence) tells bots what an effect is for. Set it on
+  every new effect asset. Current: SpeedBoost Speed, ShieldBoost Defence, Heal Heal, WeaponEnergy Offence.
+- `PowerUpSpawner.All` is a static registry of enabled spawners (`[AutoStaticsCleanup]`).
+- AI side lives in `AI/Ship/Implementations/PowerUps/` (asmdef `CQC.Game.AI.Ship.PowerUps`, refs PowerUps; PowerUps
+  never references AI). `PowerUpAdvisor` = pure rules (need per role, skill-scaled detour range 12–32 m, desire);
+  `PowerUpObjective` = `IPublicTrackable` added on demand to a spawner; nodes **Power-Ups/Ready Power-Ups** (Targets;
+  ready, in range, not already active, none while `MaxActive` (1) effects run) and **Power-Ups/Power-Up Desire**.
+- `ShipCore.utilityai` Movement brain: **Grab power-up** (weight 1.6, Commit 1 s, Cooldown 6 s, action
+  `Assets/Data/AI/Actions/GrabPowerUp.asset` = GoToObjective pass-through, Travel stance). Stays below KOTH hill
+  options (1.6–2.2) and flag play. Difficulty scales through skill in `PowerUpAdvisor`, not By Difficulty nodes.
+  Tune anti-OP knobs there: `DetourRange`, `Desire` interest, `MaxActive`, the utility's weight/cooldown.
+- Levels: BlackglassReach_CTF (Shield centre; Speed, Heal, Weapon mirrored p ↔ −p) and BlackglassReach_KOTH
+  (Shield, Speed, Heal, Weapon pairs between hills, none inside hills). The map is point-symmetric; keep new buoys
+  mirrored. Tests: `PowerUpAdvisorTests`.
+
+## Sim tuning results (2026-11-08, cqc-sim-harness)
+- Batches: `KothPowerUps_AB` / `CtfPowerUps_AB` (variant "Off" = profile `startReady` false + `initialDelay` 100000,
+  in memory only), `*_On` = power-ups on only. Start runs from an empty scene (a dirty level scene raises a save dialog
+  that blocks the pipeline).
+- KOTH: no metric moved beyond noise; bots barely detour (2–5 deliberate grabs per 8 matches, ~55 pickups mostly
+  Speed in passing). Grab weight 1.3 → 1.6 changed nothing. Softer desire falloff only lifted grabs 2 → 5 and hinted at
+  snowballing (top score share 0.36 → 0.45), so it was reverted. Next lever if wanted: `ReadyPowerUpsTarget.MaxActive`.
+- CTF: bots grab a lot (~57 grabs / 8 matches). Kills/min 2.38 (off) → 1.88 (on); Defence in-fight need 0.5 → 0.3
+  gave 1.98 ± 0.25. Shield pickups (~55) are mostly fly-through at the centre buoy, so the remaining drop is the
+  ShieldBoost effect strength, not the AI. Captures unchanged (18 vs 16).
+- Fixed: `PowerUpCallout` pool was created in the active scene and died when it unloaded (thousands of
+  MissingReferenceExceptions in CTF); it now lives in the ship's scene and rebuilds if destroyed.

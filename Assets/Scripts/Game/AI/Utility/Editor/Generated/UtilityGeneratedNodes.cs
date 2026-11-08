@@ -254,6 +254,13 @@ namespace CQC.Game.AI.Utility.Editor.Generated
         public override string RuntimeTooltip => "How many teammates are nearer the target than us. 0 = it's our job.";
     }
 
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Power-Ups", UtilityAIGraphStyles.PerTargetIcon, "Power-Up Desire")]
+    public sealed class Value_CQC_Game_AI_Ship_PowerUps_PowerUpDesire : ValueNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.PowerUps.PowerUpDesire, CQC.Game.AI.Ship.PowerUps";
+        public override string RuntimeTooltip => "How much we want the target buoy right now (need x closeness x skill).";
+    }
+
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Preconditions/Ship/Perception", UtilityAIGraphStyles.PreconditionIcon, "Has Bearing")]
     public sealed class Precondition_CQC_Game_AI_Ship_Implementations_HasBearing : PreconditionNode
     {
@@ -455,6 +462,13 @@ namespace CQC.Game.AI.Utility.Editor.Generated
     {
         public override string RuntimeTypeName => "CQC.Game.AI.Ship.Modes.ScoreLeaderTarget, CQC.Game.AI.Ship.Modes";
         public override string RuntimeTooltip => "The known enemy ship on the leading side (not ours).";
+    }
+
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Targets/Power-Ups", UtilityAIGraphStyles.TargetsIcon, "Ready Power-Ups")]
+    public sealed class Targets_CQC_Game_AI_Ship_PowerUps_ReadyPowerUpsTarget : TargetSourceNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.PowerUps.ReadyPowerUpsTarget, CQC.Game.AI.Ship.PowerUps";
+        public override string RuntimeTooltip => "Ready power-up buoys within detour range (grows with skill) that we don't already have.";
     }
 
 }

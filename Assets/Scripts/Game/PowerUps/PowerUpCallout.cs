@@ -65,7 +65,34 @@ namespace CQC.Game.PowerUps
             if (powerUps == null)
                 powerUps = GetComponentInParent<ShipPowerUps>();
             // Upright text that follows the ship's position but never its rotation, so it lives outside its hierarchy.
-            m_PoolRoot = new GameObject($"{name} Power-Up Callouts").transform;
+            CreatePoolRoot();
+        }
+
+        /// <summary>
+        /// The pool lives outside the ship's hierarchy, so put it in the ship's scene: created in whatever scene is active,
+        /// it dies when that scene unloads while the ship lives on.
+        /// </summary>
+        private void CreatePoolRoot()
+        {
+            var root = new GameObject($"{name} Power-Up Callouts");
+            if (gameObject.scene.IsValid() && gameObject.scene.isLoaded)
+                UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(root, gameObject.scene);
+            m_PoolRoot = root.transform;
+        }
+
+        /// <summary>Rebuilds the pool if something destroyed it anyway. False when it can't be used this frame.</summary>
+        private bool EnsurePool()
+        {
+            if (m_PoolRoot != null)
+                return true;
+            for (int i = 0; i < m_Callouts.Length; i++) {
+                if (m_Callouts[i] != null && m_Callouts[i].Material != null)
+                    Destroy(m_Callouts[i].Material);
+                m_Callouts[i] = null;
+            }
+            m_Sparks = null; // its objects went with the root; texture and sprite are reused
+            CreatePoolRoot();
+            return m_PoolRoot != null;
         }
 
         private void OnEnable()
@@ -107,7 +134,7 @@ namespace CQC.Game.PowerUps
         /// <summary>Shows <paramref name="effect"/>'s name over the ship, or settles the callout already showing it.</summary>
         public void Show(PowerUpEffect effect)
         {
-            if (juice == null || effect == null || !effect.DisplayName.IsSet())
+            if (juice == null || effect == null || !effect.DisplayName.IsSet() || !EnsurePool())
                 return;
 
             var j = juice;
@@ -150,7 +177,7 @@ namespace CQC.Game.PowerUps
 
         private void LateUpdate()
         {
-            if (juice == null)
+            if (juice == null || !EnsurePool())
                 return;
 
             float now = Time.unscaledTime;
@@ -277,10 +304,13 @@ namespace CQC.Game.PowerUps
         {
             if (m_Sparks != null)
                 return;
-            m_SparkTexture = new Texture2D(1, 1, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, name = "Power-Up Spark" };
-            m_SparkTexture.SetPixel(0, 0, Color.white);
-            m_SparkTexture.Apply();
-            m_SparkSprite = Sprite.Create(m_SparkTexture, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0.5f), 1f);
+            if (m_SparkSprite == null)
+            {
+                m_SparkTexture = new Texture2D(1, 1, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, name = "Power-Up Spark" };
+                m_SparkTexture.SetPixel(0, 0, Color.white);
+                m_SparkTexture.Apply();
+                m_SparkSprite = Sprite.Create(m_SparkTexture, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0.5f), 1f);
+            }
 
             m_Sparks = new Spark[Mathf.Max(1, PoolSize * juice.sparkCount)];
             for (int i = 0; i < m_Sparks.Length; i++)

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using CQC.Game.PowerUps.Presentation;
 using CQC.Game.Props;
 using UnityEngine;
@@ -22,8 +23,14 @@ namespace CQC.Game.PowerUps
     /// </para>
     /// </summary>
     [AddComponentMenu("CQC/Level/Power-Up Spawner")]
-    public sealed class PowerUpSpawner : PropScript
+    [Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+    public sealed partial class PowerUpSpawner : PropScript
     {
+        private static readonly List<PowerUpSpawner> s_All = new();
+
+        /// <summary>Every enabled spawner (ready or not), for bots. Index with a for loop; don't keep it.</summary>
+        public static IReadOnlyList<PowerUpSpawner> All => s_All;
+
         [Tooltip("The effect this spawner gives. One per spawner.")]
         [SerializeField] private PowerUpEffect effect;
         [Tooltip("Shared respawn time and start rules. When set, it overrides the fields below and the Cooldown.")]
@@ -78,6 +85,18 @@ namespace CQC.Game.PowerUps
         }
 
         public PowerUpSpawnerProfile Profile => profile;
+
+        private void OnEnable()
+        {
+            if (!s_All.Contains(this))
+                s_All.Add(this);
+        }
+
+        protected override void OnDisable()
+        {
+            base.OnDisable();
+            s_All.Remove(this);
+        }
 
         private void Start()
         {
