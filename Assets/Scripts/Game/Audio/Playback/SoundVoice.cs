@@ -70,6 +70,7 @@ namespace CQC.Game.Audio
 
             m_Source.resource = cue.PickClip();
             m_Source.outputAudioMixerGroup = cue.MixerGroup;
+            m_Source.ignoreListenerPause = cue.PlaysWhilePaused;
             if (cue.MixerGroup != null)
                 AudioVolumes.Register(cue.MixerGroup.audioMixer);
             m_Source.loop = loop;

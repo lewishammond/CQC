@@ -25,6 +25,8 @@ namespace CQC.Game.Audio
         [SerializeField] private AssetReferenceT<AudioResource>[] clipReferences = new AssetReferenceT<AudioResource>[0];
 
         [SerializeField] private AudioMixerGroup mixerGroup;
+        [Tooltip("Keeps playing while the game is paused (pause menu, controller disconnect). Tick for menu sounds.")]
+        [SerializeField] private bool playsWhilePaused;
 
         [Header("How it sounds")]
         [SerializeField, Range(0f, 1f)] private float loudness = 1f;
@@ -66,6 +68,7 @@ namespace CQC.Game.Audio
         [SerializeField, Min(0.01f)] private float responsiveness = 8f;
 
         public AudioMixerGroup MixerGroup => mixerGroup;
+        public bool PlaysWhilePaused => playsWhilePaused;
         public bool HeardEverywhere => heardEverywhere;
         public float FullLoudnessDistance => fullLoudnessDistance;
         public float SilentDistance => silentDistance;

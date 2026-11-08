@@ -26,6 +26,8 @@ the system changes (it's the user's documentation).
   `cue.SetLoadedClipsForTests(...)`.
 - Every cue sets a GameMixer group. Positional by default (split-screen panned via
   `SplitScreenAudioEmitter`); `heardEverywhere` for UI/music/announcer.
+- Pausing (pause menu, controller disconnect) sets `AudioListener.pause`. A cue with `playsWhilePaused`
+  (`AudioSource.ignoreListenerPause`) still plays; only the menu cues (`Cues/UI/Menu*`) have it ticked.
 - No per-frame allocations in hooks; unsubscribe in `OnDisable`.
 - Feel/loudness tuning: change cue assets, then ask the user to playtest.
 

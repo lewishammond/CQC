@@ -26,6 +26,27 @@ namespace CQC.Game.UI.DisconnectPause
         [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
         private static DisconnectPause s_Instance;
 
+        /// <summary>True while the disconnect screen has the game paused.</summary>
+        public static bool IsPaused => s_Instance != null && s_Instance.m_Paused;
+
+        /// <summary>
+        /// Set while another screen (the pause menu) has the game paused. A disconnect then waits, and the screen
+        /// shows once this clears if a pilot's device is still lost.
+        /// </summary>
+        public static bool Blocked { get => s_Blocked; set => s_Blocked = value; }
+
+        [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+        private static bool s_Blocked;
+
+        /// <summary>
+        /// The frame the screen was dismissed on. The Start press that dismissed it is still "pressed this frame", so
+        /// the pause menu checks this to avoid opening on the same press.
+        /// </summary>
+        public static int ResumedFrame => s_ResumedFrame;
+
+        [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+        private static int s_ResumedFrame = -1;
+
         private sealed class Row
         {
             public RectTransform Rect;
@@ -55,6 +76,7 @@ namespace CQC.Game.UI.DisconnectPause
         private bool m_Paused;
         private float m_TimeScaleBefore = 1f;
         private float m_AcceptAfter;
+        private bool m_PendingPause;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Init()
@@ -95,8 +117,12 @@ namespace CQC.Game.UI.DisconnectPause
             if (change == InputUserChange.DeviceLost && !m_Paused) {
                 // Gameplay only: the pilot must be flying a live ship. Menus (join screen etc.) also associate
                 // actions with users, so user.actions alone isn't enough.
-                if (ShipInput.IsPiloting(user) && GameSettingsHub.Current.PauseOnDisconnect)
-                    Pause();
+                if (ShipInput.IsPiloting(user) && GameSettingsHub.Current.PauseOnDisconnect) {
+                    if (Blocked)
+                        m_PendingPause = true;
+                    else
+                        Pause();
+                }
             } else if (m_Paused && (change == InputUserChange.DeviceLost || change == InputUserChange.DeviceRegained
                                     || change == InputUserChange.DevicePaired || change == InputUserChange.DeviceUnpaired)) {
                 RefreshRows();
@@ -121,8 +147,22 @@ namespace CQC.Game.UI.DisconnectPause
 
         private void Update()
         {
+            if (m_PendingPause && !Blocked) {
+                m_PendingPause = false;
+                if (AnyPilotLost())
+                    Pause();
+            }
             if (m_Paused && Time.unscaledTime >= m_AcceptAfter && PressedContinue())
                 Resume();
+        }
+
+        private static bool AnyPilotLost()
+        {
+            var users = InputUser.all;
+            for (int i = 0; i < users.Count; i++)
+                if (ShipInput.IsPiloting(users[i]) && users[i].lostDevices.Count > 0)
+                    return true;
+            return false;
         }
 
         /// <summary>
@@ -143,6 +183,7 @@ namespace CQC.Game.UI.DisconnectPause
             if (!m_Paused)
                 return;
             m_Paused = false;
+            s_ResumedFrame = Time.frameCount;
             Time.timeScale = m_TimeScaleBefore;
             AudioListener.pause = false;
             if (m_Canvas != null)

@@ -35,6 +35,8 @@ gameplay event ──► hook component (…Audio) ──► Sound Cue asset ─
    - Sounds pan by where they are on your screen (the edge of your screen = that side), never fully into one ear.
    - **Max At Once / Min Gap** — stops rapid sounds (gunfire) from piling up.
    - **Max Length / Fade Out Time** — cuts a long clip short with a fade (0 = whole clip). Used on ShipDeathBurst.
+   - **Plays While Paused** — keeps playing while the game is paused (pause menu, controller disconnect).
+     Only the menu sounds (`Cues/UI/Menu*`) have it ticked; game sounds stay silent while paused.
    - **Importance** — when the game runs out of voices, low importance gets cut first.
    - Loops only: **Loudness By Input / Pitch By Input** curves (input is e.g. throttle 0–1)
      and **Responsiveness** (how fast it follows the input).

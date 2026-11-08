@@ -143,20 +143,6 @@ MonoBehaviour:
       right: 0
       up: 0
       down: 0
-  - playerCount: 4
-    playerId: 2
-    padding:
-      left: 93.7
-      right: 0
-      up: 0
-      down: 0
-  - playerCount: 3
-    playerId: 2
-    padding:
-      left: 93.7
-      right: 0
-      up: 0
-      down: 0
 --- !u!81 &2385825080408918737
 AudioListener:
   m_ObjectHideFlags: 0

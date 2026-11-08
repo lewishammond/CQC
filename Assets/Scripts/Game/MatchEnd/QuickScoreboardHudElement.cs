@@ -92,7 +92,8 @@ namespace CQC.Game.MatchEnd
             if (deviceCount != m_DeviceCount)
                 BindInput(Context.Viewer);
 
-            bool want = m_Action != null && m_Action.IsPressed() && Context.Runner.IsRunning;
+            // Never while the game is paused: the pause menu uses the same D-Pad for navigation.
+            bool want = m_Action != null && m_Action.IsPressed() && Context.Runner.IsRunning && Time.timeScale > 0f;
             float target = want ? 1f : 0f;
             if (want && m_Alpha <= 0f)
                 m_Dirty = true;

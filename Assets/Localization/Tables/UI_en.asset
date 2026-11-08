@@ -1854,6 +1854,46 @@ MonoBehaviour:
     m_Localized: energy
     m_Metadata:
       m_Items: []
+  - m_Id: 10170961199288320
+    m_Localized: Paused
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10170961258008576
+    m_Localized: Resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10170961258008577
+    m_Localized: Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10170961258008578
+    m_Localized: Restart
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10170961258008579
+    m_Localized: Quit to Menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10170961258008580
+    m_Localized: Cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10170961258008581
+    m_Localized: Restart this match?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10170961262202880
+    m_Localized: Quit to the main menu? This match will end.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10170961262202881
+    m_Localized: <size=125%>[Input:UI/Submit]</size> Select
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10170961262202882
+    m_Localized: <size=125%>[Input:UI/Cancel]</size> Resume
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:

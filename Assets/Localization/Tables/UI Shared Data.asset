@@ -1895,6 +1895,46 @@ MonoBehaviour:
     m_Key: JoinUI-1.Energy
     m_Metadata:
       m_Items: []
+  - m_Id: 10170961199288320
+    m_Key: Pause.Title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10170961258008576
+    m_Key: Pause.Resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10170961258008577
+    m_Key: Pause.Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10170961258008578
+    m_Key: Pause.Restart
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10170961258008579
+    m_Key: Pause.QuitToMenu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10170961258008580
+    m_Key: Pause.Cancel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10170961258008581
+    m_Key: Pause.ConfirmRestart
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10170961262202880
+    m_Key: Pause.ConfirmQuit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10170961262202881
+    m_Key: Pause.HintSelect
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10170961262202882
+    m_Key: Pause.HintResume
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

@@ -27,6 +27,9 @@ namespace CQC.Game.Loading
         private IGameModeDescription m_GameMode;
         private IMapVariant m_Map;
         private readonly Dictionary<IPlayer, IShipDefinition> m_ShipsByPlayer = new();
+        private IGameModeDescription m_LastGameMode;
+        private IMapVariant m_LastMap;
+        private readonly Dictionary<IPlayer, IShipDefinition> m_LastShipsByPlayer = new();
         private readonly Playlist m_Playlist = new();
         private int m_PlaylistIndex;
         private PlaylistStandings m_Standings;
@@ -231,9 +234,37 @@ namespace CQC.Game.Loading
             if (s_Instance == null)
                 return;
 
+            // Kept so the pause menu's Restart can load the same one-off match again.
+            s_Instance.m_LastGameMode = s_Instance.m_GameMode;
+            s_Instance.m_LastMap = s_Instance.m_Map;
+            s_Instance.m_LastShipsByPlayer.Clear();
+            foreach (var pair in s_Instance.m_ShipsByPlayer)
+                s_Instance.m_LastShipsByPlayer[pair.Key] = pair.Value;
+
             s_Instance.m_GameMode = null;
             s_Instance.m_Map = null;
             s_Instance.m_ShipsByPlayer.Clear();
+        }
+
+        /// <summary>
+        /// Puts back the one-off choices of the match last loaded, so loading again replays it. A playlist match needs
+        /// nothing restored: its index still points at the current match. Returns false when nothing can be replayed.
+        /// </summary>
+        public static bool RestoreLastMatch()
+        {
+            if (s_Instance == null)
+                return false;
+            if (!s_Instance.m_Playlist.IsEmpty)
+                return true;
+            if (s_Instance.m_LastGameMode == null)
+                return false;
+
+            s_Instance.m_GameMode = s_Instance.m_LastGameMode;
+            s_Instance.m_Map = s_Instance.m_LastMap;
+            s_Instance.m_ShipsByPlayer.Clear();
+            foreach (var pair in s_Instance.m_LastShipsByPlayer)
+                s_Instance.m_ShipsByPlayer[pair.Key] = pair.Value;
+            return true;
         }
 
         /// <summary>Ends the playlist (cancelled or completed).</summary>
@@ -258,6 +289,9 @@ namespace CQC.Game.Loading
             info.m_GameMode = null;
             info.m_Map = null;
             info.m_ShipsByPlayer.Clear();
+            info.m_LastGameMode = null;
+            info.m_LastMap = null;
+            info.m_LastShipsByPlayer.Clear();
             info.m_Playlist.Clear();
             info.m_PlaylistIndex = 0;
             info.m_Standings = null;

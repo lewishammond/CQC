@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4859a78059b77794a9b96386810ef454, type: 3}
+  m_Name: PauseMenuJuice
+  m_EditorClassIdentifier: CQC.Game.UI.PauseMenu::CQC.Game.UI.PauseMenu.PauseMenuJuice
+  menu: {fileID: 11400000, guid: 6de9b8d61396db546b7ffd6da8e9bf6b, type: 2}
+  hintTemplate: {fileID: 4533693012156731775, guid: 203cec2b6c1c27640a9011bf4f6773ce, type: 3}
+  uiActions: {fileID: -944628639613478452, guid: 9493d8923cd790d49b16cd8c9e043744, type: 3}
+  loadingScene:
+    asset: {fileID: 102900000, guid: d0b5eec6ceaf3ef4c9675bf8c981e288, type: 3}
+    guid: d0b5eec6ceaf3ef4c9675bf8c981e288
+  mainMenuScene:
+    asset: {fileID: 102900000, guid: 14884d2bbc10174428fa84fdc4dfc9dc, type: 3}
+    guid: 14884d2bbc10174428fa84fdc4dfc9dc
+  curtainMaterial: {fileID: 2100000, guid: 7594164e48db84643afb9e3412ea4149, type: 2}
+  dimTint: {r: 0.16078432, g: 0.32156864, b: 0.30588236, a: 1}
+  dimAlpha: 0.72
+  titleSize: 96
+  titlePadding: {x: 40, y: 10}
+  titleY: 300
+  columnTop: 160
+  questionSize: 40
+  hintsY: 150
+  hintSpacing: 48
+  toggleGrace: 0.2

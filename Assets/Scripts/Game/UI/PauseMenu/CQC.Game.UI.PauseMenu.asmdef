@@ -1,0 +1,33 @@
+{
+    "name": "CQC.Game.UI.PauseMenu",
+    "rootNamespace": "CQC.Game.UI.PauseMenu",
+    "references": [
+        "CQC.Game.Menu.MainMenu",
+        "CQC.Game.Menu.Transitions",
+        "CQC.Game.Loading",
+        "CQC.Game.Match",
+        "CQC.Game.Utils.Singleton",
+        "CQC.Game.Ship",
+        "CQC.Game.UI.DisconnectPause",
+        "CQC.Game.UI.MatchIntro",
+        "CQC.Game.UI.InputGlyphs",
+        "CQC.Game.Localization",
+        "CQC.Game.Palette",
+        "Eflatun.SceneReference",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
+        "Unity.InputSystem",
+        "Unity.Addressables",
+        "Unity.ResourceManager",
+        "DOTween.Modules"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
