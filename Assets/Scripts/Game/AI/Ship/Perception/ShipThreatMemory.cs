@@ -82,6 +82,16 @@ namespace CQC.Game.AI.Ship
             return index >= 0 ? Faded(m_Grudges[index], Time.time) : 0f;
         }
 
+        /// <summary>Damage every attacker dealt us recently, summed, as a share of our max health, faded by age.</summary>
+        public float RecentDamageTotal()
+        {
+            float now = Time.time;
+            float total = 0f;
+            for (int i = 0; i < m_Grudges.Count; i++)
+                total += Faded(m_Grudges[i], now);
+            return total;
+        }
+
         /// <summary><paramref name="ship"/>'s guns (a ship component or GameObject), or null when it has none.</summary>
         public IShipArmament ArmamentOf(Object ship) => Lookup(m_Armaments, ship);
 

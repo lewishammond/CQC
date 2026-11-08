@@ -93,6 +93,13 @@ namespace CQC.Game.AI.Utility.Editor.Generated
         public override string RuntimeTooltip => "Our primary weapon's charge (1 = full, 0 = empty).";
     }
 
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Threat", UtilityAIGraphStyles.ValueIcon, "Recent Damage Taken")]
+    public sealed class Value_CQC_Game_AI_Ship_Implementations_RecentDamageTaken : ValueNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Implementations.RecentDamageTaken, CQC.Game.AI.Ship.Implementations";
+        public override string RuntimeTooltip => "Recent damage from all attackers, as a share of our max health (fades over time).";
+    }
+
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Perception", UtilityAIGraphStyles.PerTargetIcon, "Relative Speed")]
     public sealed class Value_CQC_Game_AI_Ship_Implementations_RelativeSpeed : ValueNode
     {
