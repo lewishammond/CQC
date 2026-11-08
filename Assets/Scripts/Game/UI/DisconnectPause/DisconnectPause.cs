@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using CQC.Game.Localization;
+using CQC.Game.Ship;
 using CQC.Game.UI.InputGlyphs;
 using CQC.Game.UI.Palette;
 using CQC.Settings;
@@ -92,8 +93,9 @@ namespace CQC.Game.UI.DisconnectPause
         private void OnUserChange(InputUser user, InputUserChange change, InputDevice device)
         {
             if (change == InputUserChange.DeviceLost && !m_Paused) {
-                // Only users flying a ship have actions associated (see ShipInput.AssignUser).
-                if (user.actions != null && GameSettingsHub.Current.PauseOnDisconnect)
+                // Gameplay only: the pilot must be flying a live ship. Menus (join screen etc.) also associate
+                // actions with users, so user.actions alone isn't enough.
+                if (ShipInput.IsPiloting(user) && GameSettingsHub.Current.PauseOnDisconnect)
                     Pause();
             } else if (m_Paused && (change == InputUserChange.DeviceLost || change == InputUserChange.DeviceRegained
                                     || change == InputUserChange.DevicePaired || change == InputUserChange.DeviceUnpaired)) {

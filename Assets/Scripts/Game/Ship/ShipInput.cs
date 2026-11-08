@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using CQC.Settings;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Users;
@@ -10,8 +12,16 @@ namespace CQC.Game.Ship
     /// creates a user of its own). The ship gets a private copy of <see cref="actionsTemplate"/> so that restricting
     /// it to one pilot's devices doesn't affect any other ship.
     /// </summary>
-    public sealed class ShipInput : MonoBehaviour, IShipControlSource
+    [AutoStaticsCleanup]
+    public sealed partial class ShipInput : MonoBehaviour, IShipControlSource
     {
+        // Action assets currently driven by a pilot flying a live ship.
+        private static readonly HashSet<InputActionAsset> s_PilotActions = new();
+
+        /// <summary>True when <paramref name="user"/> is flying a ship right now (as opposed to sitting in a menu).</summary>
+        public static bool IsPiloting(InputUser user) =>
+            user.valid && user.actions is InputActionAsset asset && s_PilotActions.Contains(asset);
+
         [SerializeField] private InputActionAsset actionsTemplate;
         [SerializeField] private string actionMap = "Player";
 
@@ -92,6 +102,7 @@ namespace CQC.Game.Ship
 
             user = pilot;
             user.AssociateActionsWithUser(Actions);
+            s_PilotActions.Add(Actions);
 
             // A pilot can join with only part of a scheme (a keyboard without its mouse), so take the closest
             // scheme and pair whatever else it requires; otherwise those bindings (e.g. mouse fire) stay dead.
@@ -157,6 +168,9 @@ namespace CQC.Game.Ship
 
         private void ReleaseUser()
         {
+            if (actions != null)
+                s_PilotActions.Remove(actions);
+
             // Only let go of the user if it still drives this ship; something else may have taken it since.
             if (user.valid && ReferenceEquals(user.actions, actions))
                 user.AssociateActionsWithUser(null);

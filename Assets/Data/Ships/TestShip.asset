@@ -27,13 +27,13 @@ MonoBehaviour:
     m_FallbackState: 0
     m_WaitForCompletion: 0
     m_LocalVariables: []
-  displayName: Aries
   stats:
-    speed: 7
+    speed: 6
     agility: 6
-    damage: 5
-    fireRate: 6
-    hp: 4
+    dps: 6
+    hp: 6
+    shield: 6
+    energy: 6
   shipGameObject:
     m_AssetGUID: 8503a3a1488150242a769ea59ab9208c
     m_SubObjectName: 

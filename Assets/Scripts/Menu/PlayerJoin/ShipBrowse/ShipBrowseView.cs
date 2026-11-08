@@ -3,6 +3,7 @@ using CQC.Game.Utils.Shapes;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace CQC.Game.Menu.PlayerJoin.ShipBrowse
@@ -32,9 +33,12 @@ namespace CQC.Game.Menu.PlayerJoin.ShipBrowse
         [Header("Stats")]
         [SerializeField] private ShapesBlipBar speedBar;
         [SerializeField] private ShapesBlipBar agilityBar;
-        [SerializeField] private ShapesBlipBar damageBar;
-        [SerializeField] private ShapesBlipBar fireRateBar;
+        [FormerlySerializedAs("damageBar")]
+        [SerializeField] private ShapesBlipBar dpsBar;
         [SerializeField] private ShapesBlipBar hpBar;
+        [FormerlySerializedAs("fireRateBar")]
+        [SerializeField] private ShapesBlipBar shieldBar;
+        [SerializeField] private ShapesBlipBar energyBar;
 
         [Header("Flight")]
         [Tooltip("How far the preview travels from its resting position when leaving and arriving.")]
@@ -153,7 +157,7 @@ namespace CQC.Game.Menu.PlayerJoin.ShipBrowse
 
         private void ShowStats(ShipDisplayStats stats, bool instant)
         {
-            bars ??= new[] { speedBar, agilityBar, damageBar, fireRateBar, hpBar };
+            bars ??= new[] { speedBar, agilityBar, dpsBar, hpBar, shieldBar, energyBar };
             statTweens ??= new Tween[bars.Length];
 
             for (var i = 0; i < bars.Length; i++)
@@ -165,7 +169,7 @@ namespace CQC.Game.Menu.PlayerJoin.ShipBrowse
                 statTweens[i]?.Kill();
                 statTweens[i] = null;
 
-                var target = StatFor(stats, i);
+                var target = stats[i];
                 if (instant)
                 {
                     bar.ActivatedCount = target;
@@ -180,15 +184,6 @@ namespace CQC.Game.Menu.PlayerJoin.ShipBrowse
             }
         }
 
-        // Index order matches the bars array.
-        private static int StatFor(ShipDisplayStats stats, int index) => index switch
-        {
-            0 => stats.speed,
-            1 => stats.agility,
-            2 => stats.damage,
-            3 => stats.fireRate,
-            _ => stats.hp,
-        };
 
         private void ShowShip(int index, bool instant)
         {

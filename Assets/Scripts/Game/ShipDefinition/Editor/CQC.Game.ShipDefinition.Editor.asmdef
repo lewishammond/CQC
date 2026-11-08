@@ -1,0 +1,21 @@
+{
+  "name": "CQC.Game.ShipDefinition.Editor",
+  "rootNamespace": "CQC.Game.ShipDefinition.Editor",
+  "references": [
+    "CQC.Game.ShipDefinition",
+    "CQC.Game.Ship",
+    "CQC.Game.Weapons",
+    "Unity.Addressables"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}

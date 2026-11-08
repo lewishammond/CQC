@@ -23,6 +23,7 @@ namespace CQC.Game.ShipDefinition
         [Header("Display")]
         [Tooltip("Name shown in the ship browser. Edit the text in the Content string table.")]
         [SerializeField] private LocalizedString displayNameText = new();
+        [Tooltip("Auto-rated from the ship prefab's real profiles against every other ship. Edits here are overwritten.")]
         [SerializeField] private ShipDisplayStats stats;
 
         [Header("Runtime")]

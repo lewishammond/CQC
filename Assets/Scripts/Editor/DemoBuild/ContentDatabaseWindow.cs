@@ -491,9 +491,10 @@ namespace CQC.Editor.DemoBuild
             var s = ship.Stats;
             stats.Add(Stat("SPD", s.speed));
             stats.Add(Stat("AGI", s.agility));
-            stats.Add(Stat("DMG", s.damage));
-            stats.Add(Stat("ROF", s.fireRate));
+            stats.Add(Stat("DPS", s.dps));
             stats.Add(Stat("HP", s.hp));
+            stats.Add(Stat("SHD", s.shield));
+            stats.Add(Stat("NRG", s.energy));
             body.Add(stats);
 
             card.Add(body);
