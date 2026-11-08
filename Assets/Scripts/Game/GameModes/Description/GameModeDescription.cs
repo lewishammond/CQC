@@ -148,7 +148,7 @@ namespace CQC.Game.GameModes
             results.Clear();
             foreach (var mapSelection in allowedMaps)
             {
-                if (mapSelection == null || mapSelection.Map == null)
+                if (mapSelection == null || mapSelection.Map == null || !mapSelection.Map.IsPresent)
                     continue;
 
                 MapChoice choice = null;

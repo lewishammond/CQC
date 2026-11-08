@@ -23,6 +23,8 @@ namespace CQC.Game.Maps
         [Header("Release")]
         [SerializeField, Tooltip("Builds this map can be played in. Shown locked in the others, and Random never picks it there.")]
         private ReleaseFlags inRelease = ReleaseFlags.FullGame;
+        [SerializeField, Tooltip("Test/debug map: left out entirely unless CQC_ENABLE_DEV_LEVELS is defined.")]
+        private bool developmentOnly;
 
         [Header("Selector Info")]
         [SerializeField, Tooltip("Tints the menu background while this map is shown.")]
@@ -51,6 +53,20 @@ namespace CQC.Game.Maps
         public string GetTag(int index) => tagsText[index].Resolve();
         public ReleaseFlags InRelease => inRelease;
         public bool IsAvailableInCurrentRelease => CurrentRelease.Allows(inRelease);
+        public bool DevelopmentOnly => developmentOnly;
+
+        /// <summary>False for development-only maps in builds without CQC_ENABLE_DEV_LEVELS; such maps are not offered at all.</summary>
+        public bool IsPresent
+        {
+            get
+            {
+#if CQC_ENABLE_DEV_LEVELS
+                return true;
+#else
+                return !developmentOnly;
+#endif
+            }
+        }
 
 #if UNITY_EDITOR
         private void OnValidate()

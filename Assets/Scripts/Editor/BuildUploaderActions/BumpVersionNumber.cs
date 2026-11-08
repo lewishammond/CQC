@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Wireframe
 {
     [Wiki(nameof(BumpVersionNumber), "actions",
-        "Increments the Unity version number (Player Settings > Version) so the next build gets a new one. Set the action to run when the task finishes.")]
+        "Increments the Unity version number (Player Settings > Version) before the build. Add it to the task's Actions (not a build config's post-upload actions) with the On Task Started trigger.")]
     [UploadAction("Bump Version Number")]
     public partial class BumpVersionNumber : AUploadAction
     {
