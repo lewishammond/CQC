@@ -532,6 +532,9 @@ MonoBehaviour:
   canvasRect: {fileID: 295886492}
   flybys: {fileID: 2123975096}
   playTrigger: {fileID: 609141937}
+  playlistTrigger: {fileID: 982149542}
+  gameModeDatabase: {fileID: 11400000, guid: cd678e51156590a4a99ba240ca0bdfb3, type: 2}
+  removeAction: {fileID: 0}
   selectHint: {fileID: 886423708}
   backHint: {fileID: 567512466}
   backPrompt: {fileID: 567512461}
@@ -780,6 +783,54 @@ RectTransform:
   m_AnchoredPosition: {x: 160, y: 56}
   m_SizeDelta: {x: 800, y: 48}
   m_Pivot: {x: 0, y: 0}
+--- !u!1 &982149541
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 982149543}
+  - component: {fileID: 982149542}
+  m_Layer: 0
+  m_Name: TransitionPlaylists
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &982149542
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 982149541}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7630c3e20f429b429c74197a739d6a9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Menu.Transitions::CQC.Game.Menu.Transitions.SceneTransitionTrigger
+  nextScene:
+    asset: {fileID: 102900000, guid: d8ecd8497669674429eb32e1dca1b463, type: 3}
+    guid: d8ecd8497669674429eb32e1dca1b463
+  curtainMaterial: {fileID: 0}
+--- !u!4 &982149543
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 982149541}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1008950036
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1322,3 +1373,4 @@ SceneRoots:
   - {fileID: 295886492}
   - {fileID: 609141938}
   - {fileID: 1775206963}
+  - {fileID: 982149543}

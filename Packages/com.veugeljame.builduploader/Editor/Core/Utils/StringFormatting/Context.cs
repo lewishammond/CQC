@@ -97,6 +97,9 @@ namespace Wireframe
 
         internal void CacheCallbacks()
         {
+            // Re-caching must refresh values (eg {bundleVersion} after a pre-upload Bump Version action)
+            m_cachedValues.Clear();
+
             // Use reflection to get all fields of type Func<string> and invoke them to cache their values in a dictionary
             // Yes, this is really gross, but in time a better solution will be made
             foreach (KeyValuePair<string, Command> command in FormatToCommand)

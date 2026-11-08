@@ -23,6 +23,7 @@ MonoBehaviour:
   m_Scenes: []
   m_HasScriptingDefines: 1
   m_ScriptingDefines:
+  - ENABLE_STEAM
   - EXT_DEBUG_ENABLE
   - MOREMOUNTAINS_NICEVIBRATIONS_INSTALLED
   m_PlayerSettingsYaml:

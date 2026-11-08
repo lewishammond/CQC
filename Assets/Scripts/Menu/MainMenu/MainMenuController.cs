@@ -1,7 +1,11 @@
 using System;
 using System.Collections.Generic;
+using CQC.Game.GameModes;
+using CQC.Game.Loading;
 using CQC.Game.Localization;
 using CQC.Game.Menu.Transitions;
+using CQC.Game.Playlists.PlatformToolkit;
+using CQC.Game.Playlists.Save;
 using CQC.Game.UI.InputGlyphs;
 using CQC.Game.UI.MatchIntro;
 using CQC.Game.UI.Palette;
@@ -28,6 +32,12 @@ namespace CQC.Game.Menu.MainMenu
         private RectTransform canvasRect;
         [SerializeField] private MenuFlybyDirector flybys;
         [SerializeField, Tooltip("Where Play goes (Game Mode Select).")] private SceneTransitionTrigger playTrigger;
+
+        [Header("Playlists")]
+        [SerializeField, Tooltip("Where a playlist picked on the Playlists screen goes (Playlist Menu).")]
+        private SceneTransitionTrigger playlistTrigger;
+        [SerializeField, Tooltip("Turns saved content IDs back into game modes and maps.")] private GameModeDatabase gameModeDatabase;
+        [SerializeField, Tooltip("UI/Remove: deletes the focused saved playlist.")] private InputActionReference removeAction;
 
         [Header("Hints")]
         [SerializeField, Tooltip("\"[Submit] Select\" hint, shown on the menu.")] private CanvasGroup selectHint;
@@ -58,6 +68,8 @@ namespace CQC.Game.Menu.MainMenu
         private float m_CreditsTime;
         private bool m_CreditsOpen;
         private SettingsPanel m_Settings;
+        private PlaylistBrowserPanel m_Playlists;
+        private MainMenuButton m_PlaylistsButton;
         private MainMenuButton m_SettingsButton;
         private bool m_Ready;
         private bool m_Leaving;
@@ -79,6 +91,16 @@ namespace CQC.Game.Menu.MainMenu
             BuildCredits();
             m_Settings = new SettingsPanel(juice, canvasRect, backHint);
             m_Settings.Closed += CloseSettings;
+#if !CQC_DEMO
+            if (gameModeDatabase != null) {
+                m_Playlists = new PlaylistBrowserPanel(juice, canvasRect, backHint, new PlatformToolkitPlaylistStorage(),
+                    new GameModeDatabaseResolver(gameModeDatabase), removeAction);
+                m_Playlists.Closed += ClosePlaylists;
+                m_Playlists.PlaylistChosen += OnPlaylistChosen;
+            } else {
+                Debug.LogWarning($"{nameof(MainMenuController)} has no Game Mode Database; Playlists is unavailable.", this);
+            }
+#endif
             if (backPrompt != null)
                 backPrompt.OnClick.AddListener(() => OnCancel(default));
             if (selectHint != null)
@@ -103,6 +125,7 @@ namespace CQC.Game.Menu.MainMenu
         {
             DOTween.Kill(TweenId);
             m_Settings?.Dispose();
+            m_Playlists?.Dispose();
         }
 
         private void Start() => PlayEntrance();
@@ -120,6 +143,10 @@ namespace CQC.Game.Menu.MainMenu
             }
             if (m_Settings != null && m_Settings.IsOpen) {
                 m_Settings.Tick();
+                return;
+            }
+            if (m_Playlists != null && m_Playlists.IsOpen) {
+                m_Playlists.Tick();
                 return;
             }
 
@@ -212,6 +239,8 @@ namespace CQC.Game.Menu.MainMenu
                 CloseCredits();
             else if (m_Settings != null && m_Settings.IsOpen)
                 m_Settings.Back();
+            else if (m_Playlists != null && m_Playlists.IsOpen)
+                m_Playlists.Back();
         }
 
         private void OnButtonFocused(MainMenuButton button)
@@ -288,6 +317,38 @@ namespace CQC.Game.Menu.MainMenu
             }
             if (m_FocusBrackets != null)
                 m_FocusBrackets.Root.gameObject.SetActive(visible);
+        }
+
+        // ---------------------------------------------------------------- Playlists
+
+        private void OpenPlaylists(MainMenuButton button)
+        {
+            if (m_Leaving || m_CreditsOpen || m_Settings.IsOpen || m_Playlists == null || m_Playlists.IsOpen)
+                return;
+            m_PlaylistsButton = button;
+            m_ColumnGroup.interactable = false;
+            SetMenuVisible(false);
+            m_Playlists.Open();
+            SetHints(menu: false, back: false);
+        }
+
+        private void ClosePlaylists()
+        {
+            if (m_Leaving)
+                return;
+            SetMenuVisible(true);
+            m_ColumnGroup.interactable = true;
+            Select(m_PlaylistsButton);
+            SetHints(menu: true, back: false);
+        }
+
+        private void OnPlaylistChosen()
+        {
+            if (m_Leaving || playlistTrigger == null || !playlistTrigger.TryTrigger()) {
+                GameStartupInfo.ClearPlaylist();
+                return;
+            }
+            m_Leaving = true;
         }
 
         // ---------------------------------------------------------------- Credits
@@ -380,7 +441,11 @@ namespace CQC.Game.Menu.MainMenu
 #if CQC_DEMO
             AddButton("MainMenu.Wishlist", OnWishlist);
 #endif
-            AddButton("MainMenu.Playlists", null, "MainMenu.ComingSoon");
+#if CQC_DEMO
+            AddButton("MainMenu.Playlists", null, "MainMenu.ComingSoon"); // Not in the Demo.
+#else
+            AddButton("MainMenu.Playlists", OpenPlaylists);
+#endif
             AddButton("MainMenu.Settings", OpenSettings);
             m_CreditsButton = AddButton("MainMenu.Credits", OpenCredits);
 #if UNITY_STANDALONE || UNITY_EDITOR

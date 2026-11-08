@@ -19,6 +19,7 @@ namespace CQC.Game.Menu.MainMenu
         private TMP_Text m_Label;
         private TMP_Text m_Tag;
         private bool m_Focused;
+        private Color? m_Accent;
         private Tween m_ColorTween;
         private Tween m_ScaleTween;
 
@@ -108,11 +109,27 @@ namespace CQC.Game.Menu.MainMenu
             Focused?.Invoke(this);
         }
 
+        /// <summary>
+        /// Replaces Cyan as the button's colour (e.g. Danger for an entry that can't be used): idle text takes it, and
+        /// focus fills the plate with it under the usual dark text. Null restores the default.
+        /// </summary>
+        internal Color? Accent {
+            get => m_Accent;
+            set {
+                m_Accent = value;
+                Refresh(false);
+            }
+        }
+
         private void Refresh(bool animate)
         {
             if (m_Juice == null || m_Plate == null)
                 return;
             var colors = !IsInteractable() ? m_Juice.disabled : m_Focused ? m_Juice.focused : m_Juice.idle;
+            if (m_Accent.HasValue && IsInteractable())
+                colors = m_Focused
+                    ? new MenuButtonColors(m_Accent.Value, colors.foreground)
+                    : new MenuButtonColors(colors.background, m_Accent.Value);
             float plateAlpha = m_Focused && IsInteractable() ? 1f : m_Juice.idlePlateAlpha;
             m_ColorTween?.Kill();
             if (!animate || m_Juice.colorFade <= 0f) {

@@ -1,0 +1,26 @@
+{
+    "name": "CQC.Game.Playlists.Steam",
+    "rootNamespace": "CQC.Game.Playlists.Steam",
+    "references": [
+        "CQC.Game.Playlists",
+        "Unity.Steam.Interop",
+        "Unity.PlatformToolkit.Steam"
+    ],
+    "includePlatforms": [
+        "Editor",
+        "LinuxStandalone64",
+        "macOSStandalone",
+        "WindowsStandalone32",
+        "WindowsStandalone64"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "ENABLE_STEAM"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

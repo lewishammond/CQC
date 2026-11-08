@@ -40,6 +40,57 @@ namespace CQC.Game.Playlists.PlatformToolkit
             return saveName;
         }
 
+        public async Task<IReadOnlyList<SavedPlaylistInfo>> ListAsync(CancellationToken cancellationToken = default)
+        {
+            var savingSystem = await GetSavingSystemAsync();
+            cancellationToken.ThrowIfCancellationRequested();
+
+            var results = new List<SavedPlaylistInfo>();
+            foreach (var saveName in await savingSystem.EnumerateSaveNames()) {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (!saveName.StartsWith(PlaylistSerializer.SaveNamePrefix, StringComparison.Ordinal))
+                    continue;
+                byte[] bytes;
+                try {
+                    bytes = await ReadSaveAsync(savingSystem, saveName);
+                } catch (Exception e) when (e is not OperationCanceledException) {
+                    Debug.LogWarning($"[Playlist] Couldn't read save '{saveName}': {e.Message}");
+                    continue;
+                }
+                if (PlaylistSerializer.TryReadInfo(bytes, saveName, PlaylistSource.Local, out var info))
+                    results.Add(info);
+                else
+                    Debug.LogWarning($"[Playlist] Save '{saveName}' is unreadable; skipped.");
+            }
+            results.Sort((a, b) => Nullable.Compare(b.SavedAtUtc, a.SavedAtUtc)); // Newest first.
+            return results;
+        }
+
+        public async Task<byte[]> ReadAsync(SavedPlaylistInfo info, CancellationToken cancellationToken = default)
+        {
+            if (info == null)
+                throw new ArgumentNullException(nameof(info));
+            var savingSystem = await GetSavingSystemAsync();
+            cancellationToken.ThrowIfCancellationRequested();
+            return await ReadSaveAsync(savingSystem, info.Id);
+        }
+
+        public async Task DeleteAsync(SavedPlaylistInfo info, CancellationToken cancellationToken = default)
+        {
+            if (info == null)
+                throw new ArgumentNullException(nameof(info));
+            var savingSystem = await GetSavingSystemAsync();
+            cancellationToken.ThrowIfCancellationRequested();
+            await savingSystem.DeleteSave(info.Id);
+            Debug.Log($"[Playlist] Deleted '{info.DisplayName}' ('{info.Id}').");
+        }
+
+        private static async Task<byte[]> ReadSaveAsync(ISavingSystem savingSystem, string saveName)
+        {
+            await using var readable = await savingSystem.OpenSaveReadable(saveName);
+            return await readable.ReadFile(PlaylistSerializer.FileName);
+        }
+
         /// <exception cref="NotSupportedException">This platform has neither account nor local saving.</exception>
         private static async Task<ISavingSystem> GetSavingSystemAsync()
         {

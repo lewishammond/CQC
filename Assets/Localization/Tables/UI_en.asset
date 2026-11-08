@@ -1898,6 +1898,112 @@ MonoBehaviour:
     m_Localized: <size=125%>[Input:UI/Cancel]</size> Resume
     m_Metadata:
       m_Items: []
+  - m_Id: 10302371792867328
+    m_Localized: Playlists
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10302371843198976
+    m_Localized: "Loading playlists\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10302371843198977
+    m_Localized: No saved playlists yet. Build one from Play and save it.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10302371843198978
+    m_Localized: Couldn't load that playlist.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10302371843198979
+    m_Localized: Couldn't delete that playlist.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10302371843198980
+    m_Localized: '{0:plural:1 match can''t be played|{} matches can''t be played} and will be left out:'
+    m_Metadata:
+      m_Items:
+      - rid: 2003796429262815377
+  - m_Id: 10302371843198981
+    m_Localized: '{0:plural:1 match|{} matches}'
+    m_Metadata:
+      m_Items:
+      - rid: 2003796429262815377
+  - m_Id: 10302371843198982
+    m_Localized: "Workshop \xB7 {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10302371847393280
+    m_Localized: "Downloading\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10302371847393281
+    m_Localized: Untitled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10302371847393282
+    m_Localized: Random map
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10302371847393283
+    m_Localized: "{0}. {1} \u2014 {2}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10302371847393284
+    m_Localized: Delete this playlist?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10302371847393285
+    m_Localized: Unsubscribe from this playlist?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10302371847393286
+    m_Localized: Delete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10302371851587584
+    m_Localized: Keep
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10302371851587585
+    m_Localized: <size=125%>[Input:UI/Submit]</size> Open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10302371851587586
+    m_Localized: <size=125%>[Input:UI/Remove]</size> Delete
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10302371851587587
+    m_Localized: <size=125%>[Input:UI/Cancel]</size> Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10302371851587588
+    m_Localized: "Publishing to the Workshop\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10302371851587589
+    m_Localized: Published to the Workshop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10302371851587590
+    m_Localized: Couldn't publish to the Workshop
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10302371851587591
+    m_Localized: <size=125%>[Input:UI/Publish]</size> Publish
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304254284582912
+    m_Localized: '{0} on {1}: game mode not found'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304254330720256
+    m_Localized: '{0} on {1}: not available in this version'
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10304254330720257
+    m_Localized: '{0} on {1}: player counts don''t match the rest'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds:
@@ -1910,3 +2016,5 @@ MonoBehaviour:
         - id: 2539143188099072
         - id: 2547342230335489
         - id: 5238528628674560
+        - id: 10302371843198980
+        - id: 10302371843198981

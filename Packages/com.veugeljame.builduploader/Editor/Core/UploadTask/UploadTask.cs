@@ -144,20 +144,7 @@ namespace Wireframe
             CurrentStepType = AUploadTask_Step.StepType.Validation;
             BuildUploaderProjectSettings.BumpUploadNumber();
 
-            for (var i = 0; i < m_uploadConfigs.Count; i++)
-            {
-                m_uploadConfigs[i].SetContextAndCacheCallbacks(m_context);
-            }
-            m_context.CacheCallbacks();
-            
-            for (var i = 0; i < m_actions.Count; i++)
-            {
-                if (m_actions[i].UploadAction != null)
-                {
-                    m_actions[i].UploadAction.Context.SetParent(m_context);
-                    m_actions[i].UploadAction.Context.CacheCallbacks();
-                }
-            }
+            CacheContexts(prepareSources: true);
 
             // Executed in order
             AUploadTask_Step[] steps = new AUploadTask_Step[]
@@ -226,6 +213,28 @@ namespace Wireframe
             {
                 Debug.LogError($"[BuildUploader] Failed to write report to {reportPath}");
                 Debug.LogException(e);
+            }
+        }
+
+        /// <summary>
+        /// Snapshot every context's formatted values. Called at start and again after the OnTaskStarted actions,
+        /// since those can change values like {bundleVersion} that the build and destinations then use.
+        /// </summary>
+        public void CacheContexts(bool prepareSources = false)
+        {
+            for (var i = 0; i < m_uploadConfigs.Count; i++)
+            {
+                m_uploadConfigs[i].SetContextAndCacheCallbacks(m_context, prepareSources);
+            }
+            m_context.CacheCallbacks();
+            
+            for (var i = 0; i < m_actions.Count; i++)
+            {
+                if (m_actions[i].UploadAction != null)
+                {
+                    m_actions[i].UploadAction.Context.SetParent(m_context);
+                    m_actions[i].UploadAction.Context.CacheCallbacks();
+                }
             }
         }
 

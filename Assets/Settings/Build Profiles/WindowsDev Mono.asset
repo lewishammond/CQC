@@ -23,6 +23,7 @@ MonoBehaviour:
   m_Scenes: []
   m_HasScriptingDefines: 1
   m_ScriptingDefines:
+  - ENABLE_STEAM
   - CQC_DEBUG_ALLOW_BREAKABLE_DEBUG
   - CQC_DEBUG_ALLOW_FLAG_DEBUG
   - CQC_DEBUG_ALLOW_LVL_MENU

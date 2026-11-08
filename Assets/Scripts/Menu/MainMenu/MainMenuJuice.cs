@@ -155,6 +155,10 @@ namespace CQC.Game.Menu.MainMenu
         [Tooltip("Seconds the player has to keep a display change before it reverts.")] [Min(1f)] public float settingsKeepSeconds = 10f;
         [Tooltip("Seconds menu input stays off after a rebind, so the bound press doesn't also click.")] [Min(0f)] public float settingsRebindSettle = 0.25f;
 
+        [Header("Playlists")]
+        [Tooltip("Height of the saved-playlist list; rows past it scroll. Layout otherwise follows the Settings values above.")]
+        [Min(100f)] public float playlistsListHeight = 600f;
+
         [Header("Background")]
         [Tooltip("Camera drift in world units per second, so the sky's parallax layers slide slowly.")]
         public Vector2 cameraDrift = new(0.35f, 0.12f);

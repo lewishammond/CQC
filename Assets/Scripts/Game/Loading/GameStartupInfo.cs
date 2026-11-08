@@ -32,6 +32,7 @@ namespace CQC.Game.Loading
         private readonly Dictionary<IPlayer, IShipDefinition> m_LastShipsByPlayer = new();
         private readonly Playlist m_Playlist = new();
         private int m_PlaylistIndex;
+        private bool m_PlaylistLoaded;
         private PlaylistStandings m_Standings;
         private readonly System.Random m_Random = new();
         private BotSettings m_Bots = new();
@@ -50,6 +51,24 @@ namespace CQC.Game.Loading
         public static Playlist CurrentPlaylist => s_Instance != null ? s_Instance.m_Playlist : null;
 
         public static bool HasPlaylist => s_Instance != null && !s_Instance.m_Playlist.IsEmpty;
+
+        /// <summary>True when the active playlist was loaded from a save (the Playlists browser) rather than built in the menus.</summary>
+        public static bool IsPlaylistLoaded => s_Instance != null && s_Instance.m_PlaylistLoaded && !s_Instance.m_Playlist.IsEmpty;
+
+        /// <summary>Replaces the active playlist with a copy of <paramref name="source"/>'s name and entries.</summary>
+        public static void LoadPlaylist(Playlist source)
+        {
+            if (source == null)
+                throw new System.ArgumentNullException(nameof(source));
+            ClearPlaylist();
+            var info = GetOrCreate();
+            info.m_GameMode = null;
+            info.m_Map = null;
+            foreach (var entry in source.Entries)
+                info.m_Playlist.Add(entry);
+            info.m_Playlist.Name = source.Name;
+            info.m_PlaylistLoaded = true;
+        }
 
         /// <summary>Index of the playlist entry the next match loads.</summary>
         public static int PlaylistIndex {
@@ -275,6 +294,7 @@ namespace CQC.Game.Loading
 
             s_Instance.m_Playlist.Clear();
             s_Instance.m_PlaylistIndex = 0;
+            s_Instance.m_PlaylistLoaded = false;
             s_Instance.m_Standings = null;
         }
 
@@ -294,6 +314,7 @@ namespace CQC.Game.Loading
             info.m_LastShipsByPlayer.Clear();
             info.m_Playlist.Clear();
             info.m_PlaylistIndex = 0;
+            info.m_PlaylistLoaded = false;
             info.m_Standings = null;
             info.m_Bots = new BotSettings();
             info.m_Match = new MatchSettings();

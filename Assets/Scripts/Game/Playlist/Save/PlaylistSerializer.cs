@@ -49,9 +49,11 @@ namespace CQC.Game.Playlists.Save
 
         /// <summary>
         /// Rebuilds a playlist. Entries whose content can't be found, or that no longer share a player count with the
-        /// rest, are skipped and described in <paramref name="warnings"/>. Returns false only for unreadable data.
+        /// rest, are skipped, described in <paramref name="warnings"/> and listed in <paramref name="skipped"/>. Returns
+        /// false only for unreadable data.
         /// </summary>
-        public static bool TryFromJson(string json, IPlaylistContentResolver resolver, out Playlist playlist, List<string> warnings = null)
+        public static bool TryFromJson(string json, IPlaylistContentResolver resolver, out Playlist playlist, List<string> warnings = null,
+            List<SkippedPlaylistEntry> skipped = null)
         {
             if (resolver == null)
                 throw new ArgumentNullException(nameof(resolver));
@@ -77,17 +79,26 @@ namespace CQC.Game.Playlists.Save
                     continue;
                 if (!resolver.TryGetMode(saved.mode, out var mode)) {
                     warnings?.Add($"Skipped '{saved.modeName}': game mode not found.");
+                    skipped?.Add(new SkippedPlaylistEntry(saved.modeName, saved.mapName, PlaylistSkipReason.Missing));
                     continue;
                 }
                 Maps.Map map = null;
                 Maps.MapVariant variant = null;
                 if (!string.IsNullOrEmpty(saved.map)
                     && (!resolver.TryGetMap(mode, saved.map, out map) || !resolver.TryGetMapVariant(mode, map, saved.variant, out variant))) {
-                    warnings?.Add($"Skipped '{saved.modeName}' on '{saved.mapName}': map not found.");
+                    // Dev-only and other unlisted maps aren't offered by the mode in this build, so they land here too.
+                    warnings?.Add($"Skipped '{saved.modeName}' on '{saved.mapName}': map not offered in this build.");
+                    skipped?.Add(new SkippedPlaylistEntry(saved.modeName, saved.mapName, PlaylistSkipReason.Unavailable));
+                    continue;
+                }
+                if (PlaylistRules.RangeOf(mode, map).IsEmpty) {
+                    warnings?.Add($"Skipped '{saved.modeName}' on '{saved.mapName}': no map it can be played on in this build.");
+                    skipped?.Add(new SkippedPlaylistEntry(saved.modeName, saved.mapName, PlaylistSkipReason.Unavailable));
                     continue;
                 }
                 if (!playlist.CanAdd(mode, map)) {
                     warnings?.Add($"Skipped '{saved.modeName}' on '{saved.mapName}': player counts don't match the rest.");
+                    skipped?.Add(new SkippedPlaylistEntry(saved.modeName, saved.mapName, PlaylistSkipReason.PlayerCounts));
                     continue;
                 }
                 playlist.Add(mode, map, variant);
@@ -95,8 +106,28 @@ namespace CQC.Game.Playlists.Save
             return true;
         }
 
-        public static bool TryFromBytes(byte[] bytes, IPlaylistContentResolver resolver, out Playlist playlist, List<string> warnings = null)
-            => TryFromJson(bytes != null ? Encoding.UTF8.GetString(bytes) : null, resolver, out playlist, warnings);
+        /// <summary>Reads just the name, entry count and save time, for listing saves. False for unreadable data.</summary>
+        public static bool TryReadInfo(byte[] bytes, string id, PlaylistSource source, out SavedPlaylistInfo info)
+        {
+            info = null;
+            PlaylistSaveData data;
+            try {
+                data = bytes == null || bytes.Length == 0 ? null : JsonUtility.FromJson<PlaylistSaveData>(Encoding.UTF8.GetString(bytes));
+            } catch (ArgumentException) {
+                return false;
+            }
+            if (data == null || data.entries == null)
+                return false;
+            DateTime? savedAt = DateTime.TryParse(data.savedAt, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var parsed)
+                ? parsed
+                : null;
+            info = new SavedPlaylistInfo(id, data.name, data.entries.Count, savedAt, source);
+            return true;
+        }
+
+        public static bool TryFromBytes(byte[] bytes, IPlaylistContentResolver resolver, out Playlist playlist, List<string> warnings = null,
+            List<SkippedPlaylistEntry> skipped = null)
+            => TryFromJson(bytes != null ? Encoding.UTF8.GetString(bytes) : null, resolver, out playlist, warnings, skipped);
 
         /// <summary>
         /// A Platform Toolkit save name for <paramref name="displayName"/>: "playlist-" plus a lowercase [a-z0-9-] slug,

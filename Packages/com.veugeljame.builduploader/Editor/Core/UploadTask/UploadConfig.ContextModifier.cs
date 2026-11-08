@@ -1,4 +1,4 @@
-namespace Wireframe
+﻿namespace Wireframe
 {
     public partial class UploadConfig
     {
@@ -62,7 +62,7 @@ namespace Wireframe
             }
         }
 
-        public void SetContextAndCacheCallbacks(Context context)
+        public void SetContextAndCacheCallbacks(Context context, bool prepareSources = true)
         {
             m_context.SetParent(context);
 
@@ -70,7 +70,10 @@ namespace Wireframe
             {
                 if (sourceData.Enabled && sourceData.Source != null)
                 {
-                    sourceData.Source.PrepareContextForCaching();
+                    if (prepareSources)
+                    {
+                        sourceData.Source.PrepareContextForCaching(); // Bumps the build number - once per task
+                    }
                     sourceData.Source.Context.CacheCallbacks();
                 }
             }

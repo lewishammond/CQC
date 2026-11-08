@@ -154,6 +154,39 @@ namespace CQC.Game.Loading.Tests
             Assert.That(GameStartupInfo.PlaylistIndex, Is.EqualTo(0));
         }
 
+        [Test]
+        public void LoadPlaylist_CopiesEntriesAndNameAndMarksItLoaded()
+        {
+            GameStartupInfo.Playlist.Add(m_ModeA, m_Map, m_Variant);
+            GameStartupInfo.PlaylistIndex = 1;
+            var saved = new CQC.Game.Playlists.Playlist { Name = "Friday" };
+            saved.Add(m_ModeB, null, null);
+            saved.Add(m_ModeA, m_Map, m_Variant);
+
+            GameStartupInfo.LoadPlaylist(saved);
+
+            var active = GameStartupInfo.Playlist;
+            Assert.AreNotSame(saved, active);
+            Assert.AreEqual("Friday", active.Name);
+            Assert.AreEqual(2, active.Count);
+            Assert.AreSame(m_ModeB, active[0].Mode);
+            Assert.AreEqual(0, GameStartupInfo.PlaylistIndex);
+            Assert.IsTrue(GameStartupInfo.IsPlaylistLoaded);
+        }
+
+        [Test]
+        public void ClearPlaylist_ForgetsThatThePlaylistWasLoaded()
+        {
+            var saved = new CQC.Game.Playlists.Playlist { Name = "Friday" };
+            saved.Add(m_ModeA, m_Map, m_Variant);
+            GameStartupInfo.LoadPlaylist(saved);
+
+            GameStartupInfo.ClearPlaylist();
+            GameStartupInfo.Playlist.Add(m_ModeB, m_Map, m_Variant);
+
+            Assert.IsFalse(GameStartupInfo.IsPlaylistLoaded);
+        }
+
         private GameModeDescription CreateMode()
         {
             var mode = Create<GameModeDescription>();

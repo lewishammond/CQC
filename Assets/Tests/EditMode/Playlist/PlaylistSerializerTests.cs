@@ -44,6 +44,34 @@ namespace CQC.Game.Playlists.Tests
         }
 
         [Test]
+        public void TryReadInfo_ReadsNameCountAndSaveTime()
+        {
+            var map = m_Content.Map(1, 4);
+            var a = m_Content.Mode("A", 1, 4, map);
+            var playlist = new Playlist { Name = "Friday Night" };
+            playlist.Add(a, map, map.Variants[0]);
+            playlist.Add(a, null, null);
+
+            bool ok = PlaylistSerializer.TryReadInfo(PlaylistSerializer.ToBytes(playlist, SavedAt), "playlist-friday-night",
+                PlaylistSource.Local, out var info);
+
+            Assert.That(ok, Is.True);
+            Assert.That(info.Id, Is.EqualTo("playlist-friday-night"));
+            Assert.That(info.DisplayName, Is.EqualTo("Friday Night"));
+            Assert.That(info.EntryCount, Is.EqualTo(2));
+            Assert.That(info.SavedAtUtc, Is.EqualTo(SavedAt));
+            Assert.That(info.Source, Is.EqualTo(PlaylistSource.Local));
+            Assert.That(info.IsReady, Is.True);
+        }
+
+        [Test]
+        public void TryReadInfo_ReturnsFalse_ForUnreadableData()
+        {
+            Assert.That(PlaylistSerializer.TryReadInfo(null, "x", PlaylistSource.Local, out _), Is.False);
+            Assert.That(PlaylistSerializer.TryReadInfo(System.Text.Encoding.UTF8.GetBytes("not json"), "x", PlaylistSource.Local, out _), Is.False);
+        }
+
+        [Test]
         public void SaveData_StoresContentIdsAndVersion()
         {
             var map = m_Content.Map(1, 4);

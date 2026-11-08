@@ -19,7 +19,12 @@
         "CQC.Game.Ship",
         "CQC.Settings",
         "CQC.Settings.GameSettings",
-        "CQC.Game.Settings"
+        "CQC.Game.Settings",
+        "CQC.Game.Playlists",
+        "CQC.Game.Playlists.PlatformToolkit",
+        "CQC.Game.Loading",
+        "CQC.Game.GameModes",
+        "CQC.Game.Maps"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

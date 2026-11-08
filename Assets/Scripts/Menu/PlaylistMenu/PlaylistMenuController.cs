@@ -22,8 +22,9 @@ namespace CQC.Game.Menu.PlaylistMenu
 {
     /// <summary>
     /// Shows every entry in <see cref="GameStartupInfo.Playlist"/>. Submit (A) starts the playlist, Add More (X) goes
-    /// back to Game Mode Select to add another, Save (Y) names the playlist and saves it through Platform Toolkit, and
-    /// Remove deletes the selected entry. Removing the only entry ends the playlist and returns to Game Mode Select.
+    /// back to Game Mode Select to add another, Save (Y) names the playlist and saves it through Platform Toolkit,
+    /// Publish shares it on the Workshop (Steam builds) and Remove deletes the selected entry. Removing the only entry
+    /// ends the playlist and returns to Game Mode Select (Main Menu for a playlist loaded from the Playlists browser).
     /// </summary>
     [AddComponentMenu("CQC/Menu/Playlist Menu Controller")]
     public sealed class PlaylistMenuController : MonoBehaviour
@@ -61,6 +62,9 @@ namespace CQC.Game.Menu.PlaylistMenu
         [SerializeField, Tooltip("{0} is the playlist name. Edit the text in the UI string table.")] private LocalizedString savedFormatText = new();
         [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString saveFailedTextText = new();
         [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString nameTitleText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString publishingText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString publishedText = new();
+        [SerializeField, Tooltip("Edit the text in the UI string table.")] private LocalizedString publishFailedText = new();
         [SerializeField, Min(1)] private int maxNameLength = 24;
 
         [Header("Flow")]
@@ -69,11 +73,16 @@ namespace CQC.Game.Menu.PlaylistMenu
         private SceneTransitionTrigger gameModeSelect;
         [SerializeField, Tooltip("Map Select; where Cancel goes, taking back the entry added last.")]
         private SceneTransitionTrigger back;
+        [SerializeField, Tooltip("Main Menu; where Cancel goes for a playlist loaded from the Playlists browser.")]
+        private SceneTransitionTrigger mainMenu;
 
         [Header("Input")]
         [SerializeField, Tooltip("UI/AddMore")] private InputActionReference addMoreAction;
         [SerializeField, Tooltip("UI/Save")] private InputActionReference saveAction;
         [SerializeField, Tooltip("UI/Remove")] private InputActionReference removeAction;
+        [SerializeField, Tooltip("UI/Publish: shares the playlist on the Workshop (Steam builds only).")]
+        private InputActionReference publishAction;
+        [SerializeField, Tooltip("Publish hint; hidden where there is no Workshop. Optional.")] private GameObject publishHint;
 
         [Header("Preview")]
         [SerializeField, Tooltip("Editor only: up to four of these fill the playlist when the scene is played with it empty.")]
@@ -88,6 +97,16 @@ namespace CQC.Game.Menu.PlaylistMenu
         private float m_StatusHideTime;
         private bool m_Saving;
         private int m_SelectedIndex;
+
+        // Falls back to finding UI/Publish next to Add More when the reference isn't wired.
+        private InputAction PublishAction {
+            get {
+                if (publishAction != null && publishAction.action != null)
+                    return publishAction.action;
+                var asset = addMoreAction != null && addMoreAction.action != null ? addMoreAction.action.actionMap.asset : null;
+                return asset != null ? asset.FindAction("UI/Publish") : null;
+            }
+        }
 
         private bool Busy => m_Saving || TextInputService.IsBusy || SceneTransitioner.IsTransitioning;
 
@@ -104,6 +123,8 @@ namespace CQC.Game.Menu.PlaylistMenu
             m_SelectedIndex = m_Playlist.Count - 1;
             Rebuild();
             SetStatus(null);
+            if (publishHint != null)
+                publishHint.SetActive(PlaylistWorkshop.Available != null);
         }
 
         private void OnEnable()
@@ -111,6 +132,7 @@ namespace CQC.Game.Menu.PlaylistMenu
             Bind(addMoreAction, OnAddMore);
             Bind(saveAction, OnSave);
             Bind(removeAction, OnRemove);
+            Bind(PublishAction, OnPublish);
         }
 
         private void OnDisable()
@@ -118,6 +140,7 @@ namespace CQC.Game.Menu.PlaylistMenu
             Unbind(addMoreAction, OnAddMore);
             Unbind(saveAction, OnSave);
             Unbind(removeAction, OnRemove);
+            Unbind(PublishAction, OnPublish);
         }
 
         private void OnDestroy()
@@ -263,10 +286,20 @@ namespace CQC.Game.Menu.PlaylistMenu
 
         private void OnRowCancelled(GameModeSelectButton _) => Back();
 
-        /// <summary>Back to Map Select, undoing the last add so the player can pick that match again.</summary>
+        /// <summary>
+        /// Back to Map Select, undoing the last add so the player can pick that match again. A playlist loaded from the
+        /// Playlists browser goes back to the Main Menu instead and is dropped.
+        /// </summary>
         public void Back()
         {
-            if (Busy || back == null || m_Playlist.IsEmpty)
+            if (Busy || m_Playlist.IsEmpty)
+                return;
+            if (GameStartupInfo.IsPlaylistLoaded && mainMenu != null) {
+                if (mainMenu.TryTrigger())
+                    GameStartupInfo.ClearPlaylist();
+                return;
+            }
+            if (back == null)
                 return;
             UndoLastAdd(m_Playlist);
             back.TryTrigger();
@@ -323,11 +356,13 @@ namespace CQC.Game.Menu.PlaylistMenu
                 return;
 
             if (m_Playlist.Count == 1) {
+                bool loaded = GameStartupInfo.IsPlaylistLoaded;
                 GameStartupInfo.ClearPlaylist();
                 GameStartupInfo.SetGameMode(null);
                 GameStartupInfo.SetMap(null);
-                if (gameModeSelect != null)
-                    gameModeSelect.TryTrigger();
+                var next = loaded && mainMenu != null ? mainMenu : gameModeSelect;
+                if (next != null)
+                    next.TryTrigger();
                 return;
             }
 
@@ -376,6 +411,48 @@ namespace CQC.Game.Menu.PlaylistMenu
             }
         }
 
+        private void OnPublish(InputAction.CallbackContext _) => Publish();
+
+        /// <summary>Shares the playlist on the Workshop, naming it first when unsaved. Does nothing without a Workshop.</summary>
+        public void Publish()
+        {
+            var workshop = PlaylistWorkshop.Available;
+            if (Busy || m_Playlist.IsEmpty || workshop == null)
+                return;
+            _ = PublishAsync(workshop);
+        }
+
+        private async Awaitable PublishAsync(IPlaylistWorkshop workshop)
+        {
+            m_Saving = true;
+            m_SaveCts?.Dispose();
+            m_SaveCts = CancellationTokenSource.CreateLinkedTokenSource(destroyCancellationToken);
+            var token = m_SaveCts.Token;
+            try {
+                if (string.IsNullOrWhiteSpace(m_Playlist.Name)) {
+                    var result = await TextInputService.RequestAsync(new TextInputRequest(nameTitleText.Resolve(), defaultNameText.Resolve(), maxNameLength), token);
+                    await Awaitable.MainThreadAsync();
+                    if (token.IsCancellationRequested || !result.Submitted || string.IsNullOrWhiteSpace(result.Text))
+                        return;
+                    m_Playlist.Name = result.Text;
+                    Rebuild();
+                }
+                SetStatus(publishingText.Resolve(), false);
+                await workshop.PublishAsync(m_Playlist, token);
+                await Awaitable.MainThreadAsync();
+                SetStatus(publishedText.Resolve());
+            } catch (OperationCanceledException) {
+            } catch (Exception e) {
+                Debug.LogException(e, this);
+                if (this != null)
+                    SetStatus(publishFailedText.Resolve());
+            } finally {
+                m_Saving = false;
+                if (this != null)
+                    SelectRow(m_SelectedIndex);
+            }
+        }
+
         private void SetStatus(string text, bool autoHide = true)
         {
             if (status == null)
@@ -400,17 +477,21 @@ namespace CQC.Game.Menu.PlaylistMenu
 
         // The UI module only enables its own actions, so these are enabled here.
         private static void Bind(InputActionReference reference, Action<InputAction.CallbackContext> callback)
+            => Bind(reference != null ? reference.action : null, callback);
+
+        private static void Unbind(InputActionReference reference, Action<InputAction.CallbackContext> callback)
+            => Unbind(reference != null ? reference.action : null, callback);
+
+        private static void Bind(InputAction action, Action<InputAction.CallbackContext> callback)
         {
-            var action = reference != null ? reference.action : null;
             if (action == null)
                 return;
             action.performed += callback;
             action.Enable();
         }
 
-        private static void Unbind(InputActionReference reference, Action<InputAction.CallbackContext> callback)
+        private static void Unbind(InputAction action, Action<InputAction.CallbackContext> callback)
         {
-            var action = reference != null ? reference.action : null;
             if (action == null)
                 return;
             action.performed -= callback;

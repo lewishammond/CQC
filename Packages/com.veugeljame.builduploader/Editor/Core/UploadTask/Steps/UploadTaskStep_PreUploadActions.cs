@@ -25,6 +25,9 @@ namespace Wireframe
 
             await uploadTask.ExecuteTaskActions(uploadTask.IsSuccessful, UploadConfig.UploadActionData.UploadTrigger.OnTaskStarted);
             
+            // Actions may have changed cached values (eg Bump Version Number), so refresh before building/uploading
+            uploadTask.CacheContexts();
+            
             ProgressUtils.Remove(preActionID);
             return true;
         }
