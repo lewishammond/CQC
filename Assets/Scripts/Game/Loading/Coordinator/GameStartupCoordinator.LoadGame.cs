@@ -19,6 +19,8 @@ namespace CQC.Game.Loading
         [SerializeField, Tooltip("Per-player HUD every mode shares: the death screen and respawn countdown. Don't also " +
                                  "list it in a mode's player HUD prefabs.")]
         private GameObject deathScreenPrefab;
+        [SerializeField, Tooltip("Per-player HUD every mode shares: the hold-to-show quick scoreboard.")]
+        private GameObject quickScoreboardPrefab;
 
         private async Awaitable LoadGameAsync(GameLoadingParams loadingParams)
         {
@@ -130,6 +132,7 @@ namespace CQC.Game.Loading
             // Per-player HUDs sit under the HUD roots, so the intro hides them until GO like the rest of the HUD.
             CQC.Game.UI.GameModeHud.GameModeHudSpawner.Spawn(runner, hudRootsByPlayer, levelScene);
             CQC.Game.UI.GameModeHud.GameModeHudSpawner.SpawnPlayerHud(deathScreenPrefab, runner, hudRootsByPlayer);
+            CQC.Game.UI.GameModeHud.GameModeHudSpawner.SpawnPlayerHud(quickScoreboardPrefab, runner, hudRootsByPlayer);
             CQC.Game.UI.GameModeHud.GameModeHudSpawner.SpawnMatchHud(matchResultsPrefab, runner, levelScene);
         }
 

@@ -18,6 +18,12 @@
         "CQC.Game.Menu.Transitions",
         "CQC.Game.Utils.Singleton",
         "CQC.Game.ShipDefinition",
+        "CQC.Game.Palette",
+        "CQC.Settings",
+        "CQC.Settings.GameSettings",
+        "Unity.InputSystem",
+        "Unity.TextMeshPro",
+        "Unity.ugui",
         "Unity.Addressables",
         "Unity.ResourceManager",
         "Eflatun.SceneReference"
