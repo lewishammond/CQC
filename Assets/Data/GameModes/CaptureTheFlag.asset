@@ -54,8 +54,9 @@ MonoBehaviour:
   <IntroMusic>k__BackingField: {fileID: 11400000, guid: e60521bce2104db4d9f492ca4d8572a5, type: 2}
   <AnnouncerLine>k__BackingField: {fileID: 0}
   <ThemeColor>k__BackingField: {r: 0.21176471, g: 0.47058824, b: 0.70980394, a: 1}
+  teamVariant: {fileID: 0}
   <UIMode>k__BackingField: 0
-  <MinPlayers>k__BackingField: 2
+  <MinPlayers>k__BackingField: 4
   <MaxPlayers>k__BackingField: 4
   winConditionText:
     m_TableReference:

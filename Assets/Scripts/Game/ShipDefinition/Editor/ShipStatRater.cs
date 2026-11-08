@@ -137,8 +137,9 @@ namespace CQC.Game.ShipDefinition.Editor
                 var cost = F(w, "charge.costPerShot");
                 var recharge = F(w, "charge.rechargePerSecond");
 
-                raw.Dps += ShipStatMath.Dps(perShot, rate, maxCharge, cost, recharge);
-                energyTotal += ShipStatMath.Energy(rate, maxCharge, cost, recharge, F(w, "charge.rechargeDelay"));
+                var delay = F(w, "charge.rechargeDelay");
+                raw.Dps += ShipStatMath.Dps(perShot, rate, maxCharge, cost, recharge, delay);
+                energyTotal += ShipStatMath.Energy(rate, maxCharge, cost, recharge, delay);
                 weaponCount++;
             }
             raw.Energy = weaponCount > 0 ? energyTotal / weaponCount : 0f;

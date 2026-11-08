@@ -12,37 +12,37 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bc8aa49923394a1fbaf9e05625a5262c, type: 3}
   m_Name: Draco Movement
   m_EditorClassIdentifier: CQC.Game.Ship::CQC.Game.Ship.ShipMovementProfile
-  topSpeed: 12
-  accelTime: 2.1191747
-  stopTime: 2.65
-  grip: 0.25540197
-  strafeEfficiency: 0.6150002
-  reverseEfficiency: 0.46000016
-  thrustAuthority: 45.635017
-  massInfluence: 0.5
-  impactStagger: 0.5
-  staggerAuthority: 0.15
-  turnSettleTime: 0.613
-  turnDamping: 0.56000006
-  turnAuthority: 605.0001
-  maxTurnRate: 180.99995
+  topSpeed: 10.174369
+  accelTime: 2.600068
+  stopTime: 2.0216665
+  grip: 0.20867708
+  strafeEfficiency: 0.7242424
+  reverseEfficiency: 0.58484846
+  thrustAuthority: 31.535992
+  massInfluence: 0.5987462
+  impactStagger: 0.2034632
+  staggerAuthority: 0.23896106
+  turnSettleTime: 0.9569357
+  turnDamping: 0.47688317
+  turnAuthority: 328.96484
+  maxTurnRate: 107.1575
   driftThrustAccel: 28
-  driftMaxSpeed: 17.999996
+  driftMaxSpeed: 15.261548
   driftDrag: 0.15
-  momentumCarry: 0.57999986
-  turnSpeedPenalty: 0.14000005
-  inputWindUp: 0
-  accelCurve: -0.87000006
+  momentumCarry: 0.48259726
+  turnSpeedPenalty: 0.17246757
+  inputWindUp: 0.07405962
+  accelCurve: 0.04168829
   brakeCurve: 0
-  pivotTurnMultiplier: 1.25
-  highSpeedTurnMultiplier: 0.9
+  pivotTurnMultiplier: 1.1265674
+  highSpeedTurnMultiplier: 0.85062695
   driftSteering: 8
   driftTurnMultiplier: 1.15
   driftAssist: 0
-  collisionMassScale: 1
-  bounciness: 0.6
+  collisionMassScale: 1.7157917
+  bounciness: 0.4765673
   wallFriction: 0.2
-  impactSpin: 1.5
+  impactSpin: 1.2034632
   targets:
     timeToTopSpeed: 2.3
     stopTime: 2.9

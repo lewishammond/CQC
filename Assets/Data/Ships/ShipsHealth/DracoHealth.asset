@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a678b0609034b9cb8ed801a0d5922d8, type: 3}
+  m_Name: DracoHealth
+  m_EditorClassIdentifier: CQC.Game.Ship::CQC.Game.Ship.ShipDamageProfile
+  startingHealth: 128
+  safeImpactSpeed: 3.8354976
+  wallDamagePerSpeed: 3.3209634
+  criticalWallDamage: 150
+  damageResistance: 0.06753248
+  ramDamageMultiplier: 0.75
+  bulletDamageMultiplier: 1
+  explosionDamageMultiplier: 1
+  hitInvulnerability: 0.2
+  regenDelay: 4
+  regenPerSecond: 0
+  shieldCapacity: 48
+  shieldRechargeDelay: 2.0064936
+  shieldRechargePerSecond: 16.961039
+  shieldRebootTime: 5.012987

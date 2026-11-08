@@ -28,19 +28,19 @@ MonoBehaviour:
     m_WaitForCompletion: 0
     m_LocalVariables: []
   stats:
-    speed: 6
-    agility: 6
-    dps: 6
-    hp: 6
-    shield: 6
-    energy: 6
+    speed: 2
+    agility: 2
+    dps: 10
+    hp: 10
+    shield: 10
+    energy: 10
   shipGameObject:
     m_AssetGUID: f44fb73a4d9345c419260f0400e6bf76
     m_SubObjectName: 
     m_SubObjectType: 
     m_SubObjectGUID: 
     m_EditorAssetChanged: 0
-  shipMovement: {fileID: 11400000, guid: 23d44c9530d83f843a3b28a33c1e74d0, type: 2}
+  shipMovement: {fileID: 11400000, guid: ef921d9095df3a748b339a1d1e429c2f, type: 2}
   includeInDemo: 1
   references:
     version: 2

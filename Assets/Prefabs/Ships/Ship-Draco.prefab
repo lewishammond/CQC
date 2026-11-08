@@ -593,7 +593,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.Weapons::Game.Weapons.PulseWeapon
   launchTransform: {fileID: 4519768913449392199}
-  profile: {fileID: 11400000, guid: 651a38c79a814224784fa180c5678d8c, type: 2}
+  profile: {fileID: 11400000, guid: 4fd1cb87a179ca741b5d09c622d9b0d1, type: 2}
   bulletPrefab:
     m_AssetGUID: e53cb2dec13ec4243a3c83b2c62d05b6
     m_SubObjectName: 
@@ -2568,7 +2568,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.Weapons::Game.Weapons.PulseWeapon
   launchTransform: {fileID: 494433317256788168}
-  profile: {fileID: 11400000, guid: 651a38c79a814224784fa180c5678d8c, type: 2}
+  profile: {fileID: 11400000, guid: 4fd1cb87a179ca741b5d09c622d9b0d1, type: 2}
   bulletPrefab:
     m_AssetGUID: e53cb2dec13ec4243a3c83b2c62d05b6
     m_SubObjectName: 
@@ -2888,7 +2888,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 772fa6ceab3f4e588b2308ed13c462b8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.Ship::CQC.Game.Ship.ShipHealth
-  profile: {fileID: 11400000, guid: e3a0f3c6db74d6840b684a0b370a9c41, type: 2}
+  profile: {fileID: 11400000, guid: 7aaf923a371f439a963573fdf777f275, type: 2}
   impactReceiver: {fileID: 5340367385856299322}
 --- !u!114 &5340367385856299322
 MonoBehaviour:

@@ -21,17 +21,18 @@ namespace CQC.Game.ShipDefinition.Tests
         }
 
         [Test]
-        public void SustainedShotsPerSecond_IsCappedByRecharge()
+        public void SustainedShotsPerSecond_CyclesBurstDelayAndRefill()
         {
-            Assert.AreEqual(5f, ShipStatMath.SustainedShotsPerSecond(10f, 100f, 4f, 20f), 1e-4f);
-            Assert.AreEqual(10f, ShipStatMath.SustainedShotsPerSecond(10f, 0f, 4f, 20f), 1e-4f);
+            // 25 shots in 2.5 s, 0.5 s delay, 5 s refill -> 25 / 8.
+            Assert.AreEqual(3.125f, ShipStatMath.SustainedShotsPerSecond(10f, 100f, 4f, 20f, 0.5f), 1e-4f);
+            Assert.AreEqual(10f, ShipStatMath.SustainedShotsPerSecond(10f, 0f, 4f, 20f, 0.5f), 1e-4f);
         }
 
         [Test]
         public void Dps_EnergyStarvedWeapon_IsLowerThanUnlimited()
         {
-            var starved = ShipStatMath.Dps(3f, 10f, 40f, 4f, 10f);
-            var unlimited = ShipStatMath.Dps(3f, 10f, 0f, 0f, 0f);
+            var starved = ShipStatMath.Dps(3f, 10f, 40f, 4f, 10f, 0.5f);
+            var unlimited = ShipStatMath.Dps(3f, 10f, 0f, 0f, 0f, 0f);
             Assert.AreEqual(30f, unlimited, 1e-4f);
             Assert.Less(starved, unlimited);
         }
@@ -40,6 +41,12 @@ namespace CQC.Game.ShipDefinition.Tests
         public void EffectiveHp_AccountsForResistance()
         {
             Assert.AreEqual(200f, ShipStatMath.EffectiveHp(100f, 0.5f), 1e-3f);
+        }
+
+        [Test]
+        public void Energy_BiggerPoolWithMatchingRecharge_ScoresHigher()
+        {
+            Assert.Greater(ShipStatMath.Energy(11f, 110f, 4f, 44f, 0.5f), ShipStatMath.Energy(10f, 100f, 4f, 40f, 0.5f));
         }
 
         [Test]
