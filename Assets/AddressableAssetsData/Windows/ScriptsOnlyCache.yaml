@@ -17,6 +17,7 @@ ScriptsOnlyBuild:
     - CQC.Game.AI.Ship.Implementations.FlankTarget
     - CQC.Game.AI.Ship.Implementations.FleeFromTarget
     - CQC.Game.AI.Ship.Implementations.FollowBearing
+    - CQC.Game.AI.Ship.Implementations.GoToObjective
     - CQC.Game.AI.Ship.Implementations.HoldFire
     - CQC.Game.AI.Ship.Implementations.HoldRange
     - CQC.Game.AI.Ship.Implementations.InterceptTarget
@@ -60,6 +61,7 @@ ScriptsOnlyBuild:
     - CQC.Game.Audio.Hooks.MenuAudio
     - CQC.Game.Audio.Hooks.PlayerJoinAudio
     - CQC.Game.Audio.Hooks.PowerUpAudio
+    - CQC.Game.Audio.Hooks.PowerUpSpawnerAudio
     - CQC.Game.Audio.Hooks.ProjectileSounds
     - CQC.Game.Audio.Hooks.ShipAudio
     - CQC.Game.Audio.Hooks.WeaponAudio
@@ -99,9 +101,14 @@ ScriptsOnlyBuild:
     - CQC.Game.ParticleSim.Spawner
     CQC.Game.Physics.dll:
     - CQC.Game.Physics.ImpactReceiver
+    CQC.Game.PowerUps.Presentation.dll:
+    - CQC.Game.PowerUps.Presentation.PowerUpBuoyView
+    - CQC.Game.PowerUps.Presentation.PowerUpJuice
     CQC.Game.PowerUps.dll:
     - CQC.Game.PowerUps.PowerUpCallout
     - CQC.Game.PowerUps.PowerUpCalloutJuice
+    - CQC.Game.PowerUps.PowerUpSpawner
+    - CQC.Game.PowerUps.PowerUpSpawnerProfile
     - CQC.Game.PowerUps.ShipPowerUps
     - CQC.Game.PowerUps.StatBuffEffect
     CQC.Game.Props.CTF.Presentation.dll:
@@ -274,6 +281,9 @@ ScriptsOnlyBuild:
     - CQC.Game.AI.Ship.Modes.MatchUrgency
     - CQC.Game.AI.Ship.Modes.ScoreDeficit
     - CQC.Game.AI.Ship.Modes.ScoreLeaderTarget
+    CQC.Game.AI.Ship.PowerUps:
+    - CQC.Game.AI.Ship.PowerUps.PowerUpDesire
+    - CQC.Game.AI.Ship.PowerUps.ReadyPowerUpsTarget
     CQC.Game.AI.Utility:
     - CQC.Game.AI.Utility.Definitions.BrainDefinition
     - CQC.Game.AI.Utility.Definitions.UtilityGraphAsset/DifficultyVariant

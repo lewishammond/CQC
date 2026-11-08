@@ -787,7 +787,7 @@ namespace CQC.Editor.DemoBuild
         /// </summary>
         private void AddShipCharacteristics(GameObject prefab)
         {
-            var entries = ShipCharacteristicsFinder.Find(prefab);
+            var entries = ShipCharacteristicsFinder.FindCore(prefab);
             if (entries.Count == 0)
                 return;
 

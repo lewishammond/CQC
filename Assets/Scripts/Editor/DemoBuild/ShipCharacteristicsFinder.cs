@@ -24,6 +24,18 @@ namespace CQC.Editor.DemoBuild
 
         private const string GameAssemblyPrefix = "CQC";
 
+        /// <summary>Weapon / shooting, movement and health profiles only.</summary>
+        public static List<Entry> FindCore(GameObject prefab)
+        {
+            var entries = Find(prefab);
+            entries.RemoveAll(entry => !IsCore(entry.Asset.GetType()));
+            return entries;
+        }
+
+        private static bool IsCore(System.Type type) =>
+            type.Namespace?.Contains(".Weapons") == true
+            || type.Name is "ShipMovementProfile" or "ShipDamageProfile";
+
         /// <summary>One entry per distinct asset, labelled "Component › Field" of its first reference.</summary>
         public static List<Entry> Find(GameObject prefab)
         {
