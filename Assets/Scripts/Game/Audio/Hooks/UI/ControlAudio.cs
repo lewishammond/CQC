@@ -1,6 +1,7 @@
 using CQC.Game.Menu.BotSetup;
 using CQC.Game.Menu.GameModeSelect;
 using CQC.Game.Menu.PlayerJoin.NameSelection;
+using CQC.Game.Menu.PlayerJoin.ShipBrowse;
 using UnityEngine;
 
 namespace CQC.Game.Audio.Hooks
@@ -18,6 +19,10 @@ namespace CQC.Game.Audio.Hooks
         [SerializeField] private SoundCue callsignCursor;
         [Tooltip("A callsign letter changes. It rolls quickly, so set a Min Gap on the cue.")]
         [SerializeField] private SoundCue callsignLetter;
+        [Tooltip("A player tabs to another ship in the join menu: the UI click.")]
+        [SerializeField] private SoundCue shipBrowse;
+        [Tooltip("A player tabs to another ship in the join menu: the whoosh as the ship slides in.")]
+        [SerializeField] private SoundCue shipWhoosh;
 
         private void OnEnable()
         {
@@ -26,6 +31,7 @@ namespace CQC.Game.Audio.Hooks
             ValueClickStepper.AnyStepped += OnStepped;
             CallsignLetterSelector.AnyCursorMoved += OnCursor;
             CallsignLetterSelector.AnyLetterChanged += OnLetter;
+            ShipBrowseFlow.AnyBrowsed += OnShipBrowsed;
         }
 
         private void OnDisable()
@@ -35,6 +41,7 @@ namespace CQC.Game.Audio.Hooks
             ValueClickStepper.AnyStepped -= OnStepped;
             CallsignLetterSelector.AnyCursorMoved -= OnCursor;
             CallsignLetterSelector.AnyLetterChanged -= OnLetter;
+            ShipBrowseFlow.AnyBrowsed -= OnShipBrowsed;
         }
 
         private void OnStepped(int direction) =>
@@ -42,5 +49,11 @@ namespace CQC.Game.Audio.Hooks
 
         private void OnCursor() => Sound.Player.Play(callsignCursor, Vector2.zero, this);
         private void OnLetter() => Sound.Player.Play(callsignLetter, Vector2.zero, this);
+
+        private void OnShipBrowsed(int direction) {
+            var pitch = direction < 0 ? 0.95f : 1.05f;
+            Sound.Player.Play(shipBrowse, Vector2.zero, this, 1f, pitch);
+            Sound.Player.Play(shipWhoosh, Vector2.zero, this, 1f, pitch);
+        }
     }
 }

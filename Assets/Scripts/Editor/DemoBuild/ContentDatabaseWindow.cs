@@ -27,6 +27,7 @@ namespace CQC.Editor.DemoBuild
         private const string ShipFolder = "Assets/Data/Ships";
         private const string GameModeFolder = "Assets/Data/GameModes";
         private const string MapFolder = "Assets/Data/Maps";
+        private const long SaveDebounceMs = 500;
         private const float CardHeight = 68f;
 
         private enum Tab { Ships, GameModes, Maps }
@@ -805,7 +806,10 @@ namespace CQC.Editor.DemoBuild
                 var inspector = new InspectorElement(serialized);
                 inspector.AddToClassList("cdb-inspector");
                 HideScriptField(inspector);
-                inspector.TrackSerializedObjectValue(serialized, _ => AssetDatabase.SaveAssetIfDirty(asset));
+                // Debounced: saving every tick of a slider drag reimports the asset (and re-rates ships) each frame.
+                var save = inspector.schedule.Execute(() => AssetDatabase.SaveAssetIfDirty(asset));
+                save.Pause();
+                inspector.TrackSerializedObjectValue(serialized, _ => save.ExecuteLater(SaveDebounceMs));
                 foldout.Add(inspector);
 
                 var actions = new VisualElement();

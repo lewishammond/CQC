@@ -13,12 +13,12 @@ MonoBehaviour:
   m_Name: Aries Movement
   m_EditorClassIdentifier: CQC.Game.Ship::CQC.Game.Ship.ShipMovementProfile
   topSpeed: 12
-  accelTime: 2.1
+  accelTime: 2.1191747
   stopTime: 2.65
   grip: 0.25540197
   strafeEfficiency: 0.6150002
   reverseEfficiency: 0.46000016
-  thrustAuthority: 46.051704
+  thrustAuthority: 45.635017
   massInfluence: 0.5
   impactStagger: 0.5
   staggerAuthority: 0.15

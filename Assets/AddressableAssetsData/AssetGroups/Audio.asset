@@ -46,6 +46,12 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 05a9ab7789eb441d978daeda1b6b33b9
+    m_Address: Assets/Audio/Cues/UI/ShipWhoosh.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 06cd86ba33c04718b7e92786cc19efdf
     m_Address: Assets/Audio/Cues/Hill/HillActivated.asset
     m_ReadOnly: 0
@@ -259,6 +265,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3f77cd22a0ee8ac488f19288824920a7
+    m_Address: Assets/Audio/SoundPack/Interface/swoosh02.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4076d30c4d2a211499bc3a98c48bcea4
     m_Address: Assets/Audio/SoundPack/Impacts/FuturisticImpacts01.wav
     m_ReadOnly: 0
@@ -300,6 +311,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 4b3948a24b8e13c4b80d868124581818
     m_Address: Assets/Audio/SoundPack/Interface/ClickSFX09.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4dad45e412541aa48b5ca73aaa1930c9
+    m_Address: Assets/Audio/SoundPack/Interface/swoosh03.wav
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -743,6 +759,17 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: e2503e2fa8bdf5a42b0582b11ae52022
     m_Address: Assets/Audio/Cues/Ship/ShipBump.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e2c5be55d0bb07949b4b1ab8198fce55
+    m_Address: Assets/Audio/SoundPack/Interface/swoosh01.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e346e1f935b441648ce0183f908173a7
+    m_Address: Assets/Audio/Cues/UI/ShipBrowse.asset
     m_ReadOnly: 0
     m_SerializedLabels:
     - SoundCue

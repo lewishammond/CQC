@@ -15,6 +15,11 @@ MonoBehaviour:
   m_GroupName: Ships
   m_GUID: 7e1af5699109a4249b448af88a36912f
   m_SerializeEntries:
+  - m_GUID: 1bc6640b587408f44a0c69aadb3782c1
+    m_Address: DracoAsePreview
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 3da3b1c93550a6f419d73e82c97a2e7a
     m_Address: AriesPixelRedPreview
     m_ReadOnly: 0
@@ -27,6 +32,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: f2322c3ac6910c64f85f9e6362cad7d1
     m_Address: AriesAsePreview
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f44fb73a4d9345c419260f0400e6bf76
+    m_Address: Draco
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

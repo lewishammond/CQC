@@ -145,6 +145,8 @@ MonoBehaviour:
   step: {fileID: 11400000, guid: 9e11241f31717f6479bf276557204b16, type: 2}
   callsignCursor: {fileID: 11400000, guid: d51857d2ee2451c4cb91b0fb3ebb2392, type: 2}
   callsignLetter: {fileID: 11400000, guid: 270795d2c6349d348a31277a621bdcd9, type: 2}
+  shipBrowse: {fileID: 11400000, guid: e346e1f935b441648ce0183f908173a7, type: 2}
+  shipWhoosh: {fileID: 11400000, guid: 05a9ab7789eb441d978daeda1b6b33b9, type: 2}
 --- !u!114 &7235027946293689128
 MonoBehaviour:
   m_ObjectHideFlags: 0

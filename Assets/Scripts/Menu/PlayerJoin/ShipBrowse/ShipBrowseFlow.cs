@@ -1,4 +1,5 @@
 using CQC.Game.DebugMenu;
+using Unity.Scripting.LifecycleManagement;
 using System;
 using CQC.Game.ShipDefinition;
 using Game.Player;
@@ -18,7 +19,8 @@ namespace CQC.Game.Menu.PlayerJoin.ShipBrowse
     /// Each layout below the root (JoinUI-1/2/4) has its own <see cref="ShipBrowseView"/>: the one in the active
     /// layout is driven, and the selection is kept here so it follows the player if the active layout changes.
     /// </summary>
-    public class ShipBrowseFlow : MonoBehaviour
+    [AutoStaticsCleanup]
+    public partial class ShipBrowseFlow : MonoBehaviour
     {
         private const string JoinMap = "JoinUI";
 
@@ -30,6 +32,9 @@ namespace CQC.Game.Menu.PlayerJoin.ShipBrowse
         public UnityEvent<ShipDefinition> onSelectionChanged;
 
         public event Action<ShipDefinition> SelectionChanged;
+
+        /// <summary>Any player tabbed to another ship (+1 next, -1 previous). For presentation such as audio.</summary>
+        public static event Action<int> AnyBrowsed;
 
         private InputAction nextShip;
         private InputAction prevShip;
@@ -95,8 +100,8 @@ namespace CQC.Game.Menu.PlayerJoin.ShipBrowse
 
         // Not named On<ActionName>: PlayerInput's Send Messages behaviour looks up methods by that name for every
         // action and throws when the signature isn't the one it sends.
-        private void HandleNextShip(InputAction.CallbackContext context) => Select(cursor.Next());
-        private void HandlePrevShip(InputAction.CallbackContext context) => Select(cursor.Prev());
+        private void HandleNextShip(InputAction.CallbackContext context) => Select(cursor.Next(), 1);
+        private void HandlePrevShip(InputAction.CallbackContext context) => Select(cursor.Prev(), -1);
 
         // Views are pooled, so start from the ship the newly bound player already owns (if any), not the last
         // player's selection.
@@ -128,7 +133,7 @@ namespace CQC.Game.Menu.PlayerJoin.ShipBrowse
             #endif
         }
 
-        private void Select(ShipRosterCursor next)
+        private void Select(ShipRosterCursor next, int direction)
         {
             if (roster == null || roster.Count < 2)
                 return;
@@ -141,6 +146,7 @@ namespace CQC.Game.Menu.PlayerJoin.ShipBrowse
             if (activeView != null)
                 activeView.Show(roster, cursor, instant: false);
             RaiseSelectionChanged();
+            AnyBrowsed?.Invoke(direction);
         }
 
         private bool IsReady() =>

@@ -94,7 +94,7 @@ Empty slots are silent. Current hooks:
 | `HillAudio` | `HillZone` prefab (King of the Hill) | Activated, Live, Captured, Contested, Lost, Moving, Hold Loop (placeholder flag clips in `Cues/Hill`) |
 | `DestructionAudio` | props with pixel destruction (rocks, cargo...) | Chip (throttle with Min Gap), Severed |
 | `BreakableAudio` | props that shatter | Broken |
-| `MatchTimeAudio`, `ControlAudio` | `GlobalAudio.prefab` | final-seconds clock ticks (+ last ticks); value steppers, callsign cursor and letter roll |
+| `MatchTimeAudio`, `ControlAudio` | `GlobalAudio.prefab` | final-seconds clock ticks (+ last ticks); value steppers, callsign cursor and letter roll; join-menu ship change (click + whoosh) |
 | `PlayerJoinAudio` | `GlobalAudio.prefab` | join menu only: player joined, readied up, un-readied (leave Unready empty for silence) |
 | `VolumeSliderBinding` | any uGUI Slider (0-1) | not a sound: makes the slider a saved volume slider for a channel |
 | `MatchAudio`, `MatchIntroAudio`, `MatchResultsAudio`, `MenuAudio`, `AmbienceAudio` | **`Assets/Audio/GlobalAudio.prefab`** | match end, flag scored; intro card (also the match-start sting; per-mode override on the GameModeDescription, plus its announcer line, fades out over the countdown, silent by GO) / tags / 3-2-1 / GO; results beats; menu move / confirm / back; space ambience bed |

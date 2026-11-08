@@ -106,6 +106,8 @@ namespace CQC.Game.Menu.BotSetup
         private int previewPilots = 1;
         [SerializeField, Tooltip("Editor only: the ship preview pilots (and so their bots) fly.")]
         private ShipDefinition.ShipDefinition previewShip;
+        [SerializeField, Tooltip("Ships bots pick from at random; each bot keeps its pick until it is removed.")]
+        private ShipRoster botShips;
 
         [Header("Teams")]
         [SerializeField, Tooltip("Finds each mode's implementation; a mode with the Teams Required rule asks the host to assign teams.")]
@@ -830,9 +832,17 @@ namespace CQC.Game.Menu.BotSetup
             return target;
         }
 
-        // A bot flies the ship of the pilot it is paired with, as the match spawns them.
+        // A bot flies a random roster ship, picked once and kept; without a roster it borrows its paired pilot's ship.
         private IShipDefinition BotShip(int bot)
         {
+            var assigned = m_Bots.Bots[bot].Ship;
+            if (assigned != null)
+                return assigned;
+            if (botShips != null && botShips.Count > 0) {
+                var pick = botShips.Ships[m_Random.Next(botShips.Count)];
+                m_Bots.SetShip(bot, pick);
+                return pick;
+            }
             int humans = m_PlayerDatabase != null ? m_PlayerDatabase.PlayerCount : 0;
             return humans > 0 ? m_PlayerDatabase.Players[bot % humans].SelectedShip : previewShip;
         }
