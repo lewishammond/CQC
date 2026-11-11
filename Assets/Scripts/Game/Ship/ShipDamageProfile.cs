@@ -21,6 +21,12 @@ namespace CQC.Game.Ship
         [Tooltip("A single wall or ram hit dealing at least this much damage (before resistance) explodes the ship instantly, whatever its health. 0 = off.")]
         [SerializeField, Min(0f)] internal float criticalWallDamage = 60f;
 
+        [Header("Loose Rocks")]
+        [Tooltip("A loose (movable) rock at least this many times the ship's mass hits as hard as a wall. Lighter rocks deal proportionally less. Static walls are unaffected.")]
+        [SerializeField, Min(0.01f)] internal float fullDamageMassRatio = 2f;
+        [Tooltip("Share of wall damage the lightest rocks still deal, so a pebble at full speed still chips the hull.")]
+        [SerializeField, Range(0f, 1f)] internal float minRockDamageMultiplier = 0.15f;
+
         [Header("Resistance")]
         [Tooltip("Share of all incoming damage ignored. 0.25 = takes 75% damage.")]
         [SerializeField, Range(0f, 0.9f)] internal float damageResistance;

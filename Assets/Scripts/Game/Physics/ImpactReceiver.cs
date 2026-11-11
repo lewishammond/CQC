@@ -27,8 +27,10 @@ namespace CQC.Game.Physics
     public readonly struct ImpactInfo
     {
         public ImpactInfo(ImpactSource source, Vector2 point, Vector2 normal, Vector2 velocity, float damage = 0f,
-            GameObject instigator = null)
+            GameObject instigator = null, float otherMass = 0f, float receiverMass = 0f)
         {
+            OtherMass = otherMass;
+            ReceiverMass = receiverMass;
             Source = source;
             Point = point;
             Normal = normal;
@@ -55,6 +57,12 @@ namespace CQC.Game.Physics
 
         /// <summary>Who caused the impact, e.g. the ship that fired the bullet; null when unknown or for walls.</summary>
         public GameObject Instigator { get; }
+
+        /// <summary>Mass of the body that hit the receiver; 0 when it is static/kinematic (immovable) or unknown.</summary>
+        public float OtherMass { get; }
+
+        /// <summary>Mass of the receiver's own body; 0 when unknown.</summary>
+        public float ReceiverMass { get; }
     }
 
     [Serializable]
@@ -174,7 +182,8 @@ namespace CQC.Game.Physics
                     continue;
 
                 reportedThisStep.Add(other);
-                Raise(new ImpactInfo(SourceOf(otherTransform), point, normalIntoReceiver, velocity));
+                float otherMass = other.type == PhysicsBody.BodyType.Dynamic ? other.mass : 0f;
+                Raise(new ImpactInfo(SourceOf(otherTransform), point, normalIntoReceiver, velocity, 0f, null, otherMass, body.mass));
             }
         }
 

@@ -197,7 +197,7 @@ namespace CQC.Game.Ship
                 return;
             }
 
-            float raw = ShipDamageModel.ImpactDamage(profile, impactInfo.Speed, impactInfo.Source);
+            float raw = ShipDamageModel.ImpactDamage(profile, impactInfo);
             TakeDamage(raw, impactInfo.Source, ShipDamageModel.IsCritical(profile, raw), impactInfo.Point, impactInfo.Normal,
                 impactInfo.Instigator);
         }

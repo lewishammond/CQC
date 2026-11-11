@@ -28,7 +28,6 @@ namespace CQC.Game.AI.Ship
         private IShipDecisionSource m_DecisionSource;
         private ShipPilot m_Pilot;
         private ShipControls m_Controls;
-        private int m_ToggleFrame = -1;
 
         /// <summary>The running pipeline, or null with no profile. Read it for debugging and Values.</summary>
         public ShipPilot Pilot => m_Pilot;
@@ -125,16 +124,22 @@ namespace CQC.Game.AI.Ship
             Feed(ShipChannel.Trigger);
 
             m_Controls = m_Pilot.Tick(Time.time, Time.fixedDeltaTime, m_Agent.Difficulty);
-
-            // Fixed steps run before Update in the same frame, so the toggle shows for exactly that frame's readers.
-            if (m_Controls.ToggleFlightAssist)
-                m_ToggleFrame = Time.frameCount;
+            if (m_Controls.Dash)
+            {
+                m_DashFrame = Time.frameCount;
+                m_DashSide = m_Controls.DashSide;
+            }
         }
+
+        // A dash decided in a physics step is a press on this frame only, so later reads don't dash again.
+        private int m_DashFrame = -1;
+        private int m_DashSide;
 
         public ShipControls Read()
         {
             ShipControls controls = m_Controls;
-            controls.ToggleFlightAssist = m_ToggleFrame == Time.frameCount;
+            controls.Dash = m_DashFrame == Time.frameCount;
+            controls.DashSide = controls.Dash ? m_DashSide : 0;
             return controls;
         }
 

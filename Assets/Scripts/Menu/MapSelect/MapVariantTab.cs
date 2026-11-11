@@ -1,6 +1,7 @@
 using System;
 using CQC.Game.Menu.GameModeSelect;
 using TMPro;
+using CQC.Game.UI.InputGlyphs;
 using CQC.Game.UI.Palette;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -54,6 +55,8 @@ namespace CQC.Game.Menu.MapSelect
 
         public void OnPointerEnter(PointerEventData eventData)
         {
+            if (!PointerHover.Allowed)
+                return;
             m_Hovered = true;
             Refresh(false);
         }

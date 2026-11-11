@@ -1,3 +1,29 @@
-﻿{
-  "name": "CQC.Game.UI.Match.Minimap"
+{
+    "name": "CQC.Game.UI.Match.Minimap",
+    "rootNamespace": "CQC.Game.UI.Match.Minimap",
+    "references": [
+        "Unity.ugui",
+        "CQC.Game.Splitscreen",
+        "CQC.Game.Match",
+        "CQC.Game.Utils.Singleton",
+        "CQC.Game.Ship",
+        "CQC.Game.Player",
+        "CQC.Game.Arena",
+        "CQC.Game.Props",
+        "CQC.Game.Props.CTF",
+        "CQC.Game.Props.Hill",
+        "CQC.Game.PowerUps",
+        "CQC.Game.Teams",
+        "CQC.Game.Palette",
+        "CQC.Settings.GameSettings"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
 }

@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8006edc900ad0a344add1a7af4e30196, type: 3}
+  m_Name: FlagPointerJuice
+  m_EditorClassIdentifier: CQC.Game.UI.Ctf::CQC.Game.UI.Ctf.FlagPointerJuice
+  ringRadius: 150
+  iconOffset: 40
+  edgeInset: 48
+  offscreenMargin: 1
+  arrowSize: 30
+  iconSize: 32
+  alpha: 0.95
+  alertPulseRate: 2
+  fadeTime: 0.2
+  pingScale: 1.35
+  pingTime: 0.4

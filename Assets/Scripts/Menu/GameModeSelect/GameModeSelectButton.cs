@@ -3,6 +3,7 @@ using System.Collections;
 using CQC.Game.GameModes;
 using CQC.Game.Localization;
 using TMPro;
+using CQC.Game.UI.InputGlyphs;
 using CQC.Game.UI.Palette;
 using UnityEngine;
 using UnityEngine.Events;
@@ -232,7 +233,7 @@ namespace CQC.Game.Menu.GameModeSelect
         {
             base.OnPointerEnter(eventData);
             // Hover moves the selection so mouse and keyboard/gamepad share one highlighted button.
-            if (IsActive() && IsInteractable() && EventSystem.current != null)
+            if (IsActive() && IsInteractable() && EventSystem.current != null && PointerHover.Allowed)
                 EventSystem.current.SetSelectedGameObject(gameObject);
             Focused?.Invoke(this);
         }

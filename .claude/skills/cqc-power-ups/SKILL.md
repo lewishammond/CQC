@@ -24,7 +24,7 @@ PowerUpSpawner (PropScript, OnTouchStart)
   ShipStatModifiers.Get(stat, base)          (base + sum add) * product multiply
      -> ShipMovement (TopSpeed, Acceleration, DriftMaxSpeed, HullRegen via ShipHealth)
      -> ShipShield (capacity, recharge rate, recharge delay)
-     -> ShipShooting (WeaponRechargeRate, WeaponShotCost, passed to BulletWeapon charge)
+     -> ShipShooting (EnergyRechargeRate, EnergyShotCost, passed to BulletWeapon energy)
 ```
 
 - Expiry: `ShipPowerUps.Tick` calls `OnEnd`, which calls `ShipStatModifiers.RemoveAll(effect)`. Stacks are never
@@ -69,7 +69,7 @@ it allocation-free per tick.
 values are stored in the effect assets as integers, so inserting or reordering silently rewires every buff. Then
 read the stat at the consumer with `m_Stats.Get(ShipStat.X, baseValue)` (guard for null, as the existing consumers
 do). The current values: 0 TopSpeed, 1 Acceleration, 2 DriftMaxSpeed, 3 HullRegenPerSecond, 4 ShieldCapacity,
-5 ShieldRechargeRate, 6 ShieldRechargeDelay, 7 WeaponRechargeRate, 8 WeaponShotCost.
+5 ShieldRechargeRate, 6 ShieldRechargeDelay, 7 EnergyRechargeRate, 8 EnergyShotCost.
 
 Existing assets: `SpeedBoost`, `ShieldBoost`, `WeaponEnergy` (stat buffs), `Heal` (a regen buff on stat 3, not an
 instant heal).

@@ -47,6 +47,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7335072863401040736}
   - component: {fileID: 4367642186298799835}
+  - component: {fileID: 3402789798911979882}
   m_Layer: 0
   m_Name: Position
   m_TagString: Untagged
@@ -88,6 +89,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.UI.Player.Position::CQC.Game.UI.Player.PositionUI
   placementText: {fileID: 2381417797643301267}
+--- !u!114 &3402789798911979882
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2109137838874992618}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 405ca64631d9ddb4ba3774c973077dd8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.UI.HudLayout::CQC.Game.UI.HudLayout.HudStackItem
+  edge: 1
+  order: 20
+  gapBelow: 8
+  designedForRightEdge: 1
+  mirrorContent: 1
 --- !u!1 &5532178353302897790
 GameObject:
   m_ObjectHideFlags: 0

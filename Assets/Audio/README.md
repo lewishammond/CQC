@@ -84,7 +84,7 @@ Empty slots are silent. Current hooks:
 | Hook | Lives on | Slots |
 |---|---|---|
 | `EngineAudio` | each `Engine` on a ship | Loop (follows throttle), Ignite, Cut Off, Silent Below |
-| `ShipAudio` | ship root | Hull Hit (+Critical), Shield Hit / Broken / Back Online, Collision light + Collision Hard (scaled by speed; Hard Bump Threshold picks which), Low Health Loop, Out Of Bounds Left / Tick / Final Tick / Returned, Death, Death Burst, Respawn Warning / Arrive |
+| `ShipAudio` | ship root | Hull Hit (+Critical), Shield Hit / Broken / Back Online, Collision light + Collision Hard (scaled by speed; Hard Bump Threshold picks which), Low Health Loop, Out Of Bounds Left / Tick / Final Tick / Returned, Death, Death Burst, Respawn Warning / Arrive, Dash (from `ShipMovement.Dashed`) |
 | `WeaponAudio` | ship root | Shot, Empty, Recharged, Hit Damageable, Hit Other, Fizzle |
 | `PowerUpAudio` | ship root | Default Started / Refreshed / Ended, plus a row per power-up effect (own cues + a loop while active) |
 | `ProjectileSounds` | **bullet prefab** | Hit Damageable, Hit Other, Fizzle — overrides the firing weapon's cue for this bullet only |
@@ -188,6 +188,23 @@ container, put it in a single-entry cue. "Create Sound Cue From Clips" accepts e
 
 `AudioVolumes.Set(VolumeChannel.Sfx, 0.5f)` / `.Save()` change and store the five volumes (saved in `GameSettings`,
 applied to the mixer). To make a settings screen: add a uGUI Slider (0-1) and a `VolumeSliderBinding`; pick the channel.
+
+## Loudness targets
+
+"Level" = how loud the clip is at its loudest moment + the cue's Loudness + the mixer group's volume.
+Everything is set relative to the gunshot (`WeaponShot`, about −36 dB). Pick a new cue's Loudness to land in its band:
+
+| Sound | vs gunshot |
+|---|---|
+| Ship death, big match stingers, announcer | +10 to +20 |
+| Objective events (flag captured/returned, hill) | +6 to +14 (captured loudest) |
+| Menu confirm, match timer last tick | +5 to +8 |
+| Menu move/back, timer tick, power-up ready | +2 to +6 |
+| Gunshot, hits, own-ship feedback (shield, low health, respawn) | −4 to +1 |
+| Engine, out-of-bounds ticks, debris chips, callsign typing | −8 to −4 |
+| Ambience | about −10 |
+
+The `Ship` group sits at −12 dB. If a cue at Loudness 1.0 is still too quiet, the clip needs normalising or replacing.
 
 ## Mixer (`Assets/Audio/Mixers/GameMixer.mixer`)
 

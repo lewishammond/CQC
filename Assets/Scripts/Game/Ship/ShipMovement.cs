@@ -80,6 +80,7 @@ namespace CQC.Game.Ship
 
             m_FlightAssist = true;
             m_Engines = GetComponentsInChildren<Engine>(true);
+            ResetDash();
         }
 
         /// <summary>Queues the input that the next physics step applies to the ship. Call once per fixed update.</summary>
@@ -91,6 +92,7 @@ namespace CQC.Game.Ship
             ShipPhysicsSystem.Submit(this);
         }
 
+        /// <summary>Flight assist is always on in play; drift (off) is only for tests and the tuning simulator.</summary>
         public void SetFlightAssist(bool enabled)
         {
             m_FlightAssist = enabled;
@@ -130,6 +132,7 @@ namespace CQC.Game.Ship
             m_HasExpectedVelocity = false;
             m_WasKicked = false;
             m_StaggerTimer = 0f;
+            ResetDash();
         }
 
         internal bool TryCreateFlightRequest(out ShipFlightRequest request)
@@ -140,6 +143,7 @@ namespace CQC.Game.Ship
                 return false;
 
             UpdateStagger(body, Time.fixedDeltaTime);
+            StepDash(body, Time.fixedDeltaTime);
 
             var input = new ShipFlightInput
             {
@@ -159,7 +163,7 @@ namespace CQC.Game.Ship
             {
                 Body = body,
                 Input = input,
-                Tuning = ApplyStats(movementProfile.CreateTuning(m_FlightAssist)),
+                Tuning = ApplyDash(ApplyStats(movementProfile.CreateTuning(m_FlightAssist))),
                 DeltaTime = Time.fixedDeltaTime
             };
             return true;
@@ -227,6 +231,9 @@ namespace CQC.Game.Ship
 
             // Support thrusters answer the rest of the motion: whatever push or spin-up the solver asked for this step.
             Vector2 linearDemand = SupportLinearDemand(command);
+            // Dashing: the thrusters that push sideways fire flat out for the whole burst.
+            if (IsDashing && body.isValid)
+                linearDemand = DashRight(body.rotation.degrees) * m_LastDashSide;
             float spinDemand = SupportSpinDemand(body, command);
             Vector2 centerOfMass = WorldCenterOfMass(body);
 

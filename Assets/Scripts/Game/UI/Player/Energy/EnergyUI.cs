@@ -5,13 +5,13 @@ using DG.Tweening;
 using Game.Player;
 using UnityEngine;
 
-namespace CQC.Game.UI.Player.WeaponCharge
+namespace CQC.Game.UI.Player.Energy
 {
     /// <summary>
     /// Shows the player's primary weapon charge as the slim bottom row of the HUD pip rail. Firing drains it quietly; when
     /// it fills back up a white flash sweeps the row to say the weapon is ready.
     /// </summary>
-    public class WeaponChargeUI : MonoBehaviour, IPipRowPulse
+    public class EnergyUI : MonoBehaviour, IPipRowPulse
     {
         // Row position in the rail, for the entrance stagger: shield, hull, charge.
         private const int k_RowIndex = 2;
@@ -30,7 +30,7 @@ namespace CQC.Game.UI.Player.WeaponCharge
             if (m_Shooting == null)
                 return;
 
-            float charge = m_Shooting.PrimaryCharge01;
+            float charge = m_Shooting.PrimaryEnergy01;
             m_Row.Show(charge, PipRowBoost.Apply(juice.charge.lit, m_Boosted, m_BoostTint, juice));
 
             bool full = charge >= k_Full;
@@ -39,7 +39,7 @@ namespace CQC.Game.UI.Player.WeaponCharge
             m_WasFull = full;
         }
 
-        public HudRow Row => HudRow.Charge;
+        public HudRow Row => HudRow.Energy;
 
         private bool m_Boosted;
         private Color m_BoostTint;
@@ -94,7 +94,7 @@ namespace CQC.Game.UI.Player.WeaponCharge
 
         private void PlayEntrance()
         {
-            float charge = m_Shooting.PrimaryCharge01;
+            float charge = m_Shooting.PrimaryEnergy01;
             m_WasFull = charge >= k_Full;
             m_Row.Show(charge, juice.charge.lit, juicy: false);
             m_Row.PlayEntrance(k_RowIndex * juice.entranceRowStagger);

@@ -14,8 +14,6 @@ namespace CQC.Game.Loading
     [Serializable]
     public sealed class MatchSettings
     {
-        /// <summary>Whether ships start with flight assist on. Pilots can still toggle it during the match.</summary>
-        public bool FlightAssist = true;
         /// <summary>Ship health relative to normal. Not applied yet: ships have no health system.</summary>
         public ShipHealthScale ShipHealth = ShipHealthScale.Normal;
         /// <summary>Whether ramming and hull impacts deal damage. Not applied yet: there is no damage system.</summary>

@@ -28,7 +28,7 @@ namespace CQC.Game.Ship
         private InputActionAsset actions;
         private InputUser user;
         private bool disconnected;
-        private InputAction m_Move, m_Rotate, m_PrimaryFire, m_FlightAssistToggle;
+        private InputAction m_Move, m_Rotate, m_PrimaryFire, m_Dash;
 
         // Controls tab: the profile for this pilot's pad (its override, else the default controls).
         private string m_PadKey;
@@ -68,7 +68,7 @@ namespace CQC.Game.Ship
                 m_Move = Actions["Move"];
                 m_Rotate = Actions["Rotate"];
                 m_PrimaryFire = Actions["PrimaryFire"];
-                m_FlightAssistToggle = Actions["FlightAssistToggle"];
+                m_Dash = Actions["Dash"];
             }
 
             // Toggle fire: each press flips firing on or off instead of holding.
@@ -86,7 +86,7 @@ namespace CQC.Game.Ship
                 Move = ControlPads.ApplyDeadZone(m_Move.ReadValue<Vector2>(), m_Controls.MoveDeadZone),
                 Aim = ControlPads.ApplyDeadZone(m_Rotate.ReadValue<Vector2>(), m_Controls.AimDeadZone),
                 PrimaryFire = fire,
-                ToggleFlightAssist = m_FlightAssistToggle.WasPressedThisFrame()
+                Dash = m_Dash.WasPressedThisFrame()
             };
         }
 

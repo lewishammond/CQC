@@ -848,7 +848,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5791975438471172
-    m_Localized: Weapon Energy
+    m_Localized: Energy
     m_Metadata:
       m_Items: []
   - m_Id: 7360486707220480
@@ -2010,6 +2010,14 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 10311802773491712
     m_Localized: Couldn't open the Workshop. Is the Steam overlay on?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11362236241989632
+    m_Localized: 3-player minimap in centre
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11368520622198784
+    m_Localized: With three players, show the minimap in the centre of the screen instead of the empty corner.
     m_Metadata:
       m_Items: []
   references:

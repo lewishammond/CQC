@@ -68,7 +68,7 @@ namespace CQC.Game.AI.Ship.PowerUps
             float need = PowerUpAdvisor.Need(spawner.Effect.AiRole,
                 health != null ? health.Normalized : 1f,
                 shield != null ? shield.Charge01 : 1f,
-                armament != null ? armament.PrimaryCharge01 : 1f,
+                armament != null ? armament.PrimaryEnergy01 : 1f,
                 inFight, !inFight);
             float distance = Vector2.Distance(brain.Agent.Owner.transform.position, target.Position);
             return PowerUpAdvisor.Desire(need, distance, UtilityDifficulty.SkillOf(brain.Agent.Difficulty));

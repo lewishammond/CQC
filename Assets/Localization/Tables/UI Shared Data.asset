@@ -892,7 +892,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 5791975438471172
-    m_Key: PowerUp.WeaponEnergy
+    m_Key: PowerUp.Energy
     m_Metadata:
       m_Items: []
   - m_Id: 7360486707220480
@@ -2049,6 +2049,14 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 10311802773491712
     m_Key: Playlists.WorkshopUnavailable
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11362236241989632
+    m_Key: Settings.MinimapCentreThreePlayers
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11368520622198784
+    m_Key: Settings.MinimapCentreThreePlayers.Desc
     m_Metadata:
       m_Items: []
   m_Metadata:

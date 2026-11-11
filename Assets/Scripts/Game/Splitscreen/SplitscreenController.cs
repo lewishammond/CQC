@@ -21,12 +21,10 @@ namespace CQC.Game.Splitscreen
         [SerializeField] private SplitscreenDivider divider;
         [SerializeField] private SplitScreenCameraRects cameraRects;
         [SerializeField] private SplitScreenPlayerUiManager playerUiManager;
-        [SerializeField] private RectTransform miniMapRt;
         [SerializeField, Range(0, PlayerCapacity.MaxSupported)] private int playerCount;
 
         private SplitscreenCamera[] cams;
         private SplitscreenCamera emptySlotCamera;
-        private Vector2 miniMapRtSize;
         private bool m_HasAwoken;
         private bool m_UpdateCamsPending;
         private IPlayer[] m_Players;
@@ -34,12 +32,15 @@ namespace CQC.Game.Splitscreen
         public int PlayerCount => playerCount;
         public event Action<int> PlayerCountChanged;
 
+        /// <summary>The players shown in the views, in view order. Empty before setup.</summary>
+        public System.Collections.Generic.IReadOnlyList<IPlayer> Players => m_Players ?? Array.Empty<IPlayer>();
+
+        /// <summary>Raised after the views are rebuilt (player count or players changed).</summary>
+        public event Action ViewsChanged;
+
         private void Awake()
         {
             m_HasAwoken = true;
-
-            if (miniMapRt != null)
-                miniMapRtSize = miniMapRt.sizeDelta;
 
             UpdateCams();
             RegisterSplitScreenDebugMenu();
@@ -171,7 +172,7 @@ namespace CQC.Game.Splitscreen
                 divider.SetupScreenDividers(playerCount, splitMode);
                 playerUiManager ??= GetComponent<SplitScreenPlayerUiManager>();
                 playerUiManager?.SetupPlayerUis(cams, m_Players);
-                ConfigureMiniMapRt(default);
+                ViewsChanged?.Invoke();
                 return;
             }
             
@@ -187,21 +188,20 @@ namespace CQC.Game.Splitscreen
                 ApplySplitScreenDebugCameraAppearance(cams[i], i);
             }
 
-            if (TryGetEmptySlotRect(out var emptySlotRect))
+            if (TryGetEmptySlotViewport(playerCount, out var emptySlotRect))
             {
                 cameraManager.GetCameraForEmptySlot(out emptySlotCamera);
                 emptySlotCamera.ConfigureEmptySlot();
                 emptySlotCamera.SetViewPort(emptySlotRect);
             }
 
-            ConfigureMiniMapRt(emptySlotRect);
-            
             divider.SetupScreenDividers(playerCount, splitMode);
             cameraRects.SetupCameraRects(playerCount, cams, splitMode);
             playerUiManager ??= GetComponent<SplitScreenPlayerUiManager>();
             playerUiManager ??= gameObject.AddComponent<SplitScreenPlayerUiManager>();
             playerUiManager?.SetupPlayerUis(cams, m_Players);
             SetPlayersForViews();
+            ViewsChanged?.Invoke();
         }
 
         private void SetPlayersForViews()
@@ -218,7 +218,11 @@ namespace CQC.Game.Splitscreen
             playerUiManager?.SetPlayers(m_Players);
         }
 
-        private bool TryGetEmptySlotRect(out Rect emptySlotRect)
+        /// <summary>
+        /// The normalised viewport of the unused grid cell for an odd player count above two (3 players: the
+        /// bottom-right quarter). False when every cell has a player.
+        /// </summary>
+        public static bool TryGetEmptySlotViewport(int playerCount, out Rect emptySlotRect)
         {
             if (playerCount <= 2 || playerCount % 2 == 0)
             {
@@ -230,27 +234,6 @@ namespace CQC.Game.Splitscreen
             float width = 1f / columns;
             emptySlotRect = new Rect((playerCount % columns) * width, 0f, width, 0.5f);
             return true;
-        }
-
-        private void ConfigureMiniMapRt(Rect emptySlotRect)
-        {
-            if (miniMapRt == null)
-                return;
-
-            if (emptySlotRect.size != Vector2.zero)
-            {
-                miniMapRt.anchorMin = emptySlotRect.position;
-                miniMapRt.anchorMax = emptySlotRect.position + emptySlotRect.size;
-                miniMapRt.sizeDelta = Vector2.zero;
-            }
-            else
-            {
-                miniMapRt.anchorMin = Vector2.one * 0.5f;
-                miniMapRt.anchorMax = Vector2.one * 0.5f;
-                miniMapRt.sizeDelta = miniMapRtSize;
-            }
-
-            miniMapRt.anchoredPosition = Vector2.zero;
         }
 
         partial void RegisterSplitScreenDebugMenu();

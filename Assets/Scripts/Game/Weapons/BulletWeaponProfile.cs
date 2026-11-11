@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace CQC.Game.Weapons
 {
@@ -28,9 +29,10 @@ namespace CQC.Game.Weapons
         [SerializeField] private AreaDamageData areaDamage = new();
         public AreaDamageData AreaDamage => areaDamage;
 
-        [Header("Charge")]
-        [SerializeField] private WeaponChargeData charge = new();
-        public WeaponChargeData Charge => charge;
+        [Header("Energy")]
+        [FormerlySerializedAs("charge")]
+        [SerializeField] private EnergyData energy = new();
+        public EnergyData Energy => energy;
 
         /// <summary>Damage multiplier for a bullet <paramref name="age"/> seconds into its life.</summary>
         public float DamageScaleAt(float age)

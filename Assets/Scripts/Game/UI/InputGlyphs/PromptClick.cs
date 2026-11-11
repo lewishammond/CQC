@@ -80,7 +80,7 @@ namespace CQC.Game.UI.InputGlyphs
                 ExecuteEvents.Execute(focused, data, ExecuteEvents.cancelHandler);
         }
 
-        public void OnPointerEnter(PointerEventData eventData) => SetHovered(true);
+        public void OnPointerEnter(PointerEventData eventData) => SetHovered(PointerHover.Allowed);
 
         public void OnPointerExit(PointerEventData eventData) => SetHovered(false);
 

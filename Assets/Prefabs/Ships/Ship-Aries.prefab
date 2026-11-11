@@ -1330,6 +1330,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.Destruction::CQC.Game.Destruction.DestructionObject
   targetArea: {fileID: 1930262324244037656}
+  colliderRebuildIntervalSteps: 3
   customDebris: 1
   debris:
     Speed: {x: 1, y: 3.5}
@@ -2702,6 +2703,8 @@ GameObject:
   - component: {fileID: 6628819214782365276}
   - component: {fileID: 2634595003311746547}
   - component: {fileID: 5064740224662448458}
+  - component: {fileID: 7930733853823870990}
+  - component: {fileID: 6251653032999444189}
   m_Layer: 0
   m_Name: Ship-Aries
   m_TagString: Untagged
@@ -2983,6 +2986,7 @@ MonoBehaviour:
   hardBumpThreshold: 0.5
   quietestBumpSpeed: 1.5
   loudestBumpSpeed: 12
+  dash: {fileID: 11400000, guid: 5916c9fe3b359bb49825f1bdb2ee7ba6, type: 2}
   lowHealthLoop: {fileID: 11400000, guid: 9c619f18c7f157548ba35f95418f0088, type: 2}
   lowHealthBelow: 0.3
   outOfBoundsLeft: {fileID: 11400000, guid: ec5abdd63e626e64fab3033a7d9a62f5, type: 2}
@@ -3049,6 +3053,35 @@ MonoBehaviour:
     refreshed: {fileID: 0}
     ended: {fileID: 0}
     whileActive: {fileID: 0}
+--- !u!114 &7930733853823870990
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810542678088090448}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 85514bd87300a7741a39c4b403ee42bc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.UI.ShipHealthBar::CQC.Game.UI.ShipHealthBar.ShipHealthBar
+  health: {fileID: 849836945692399286}
+  juice: {fileID: 11400000, guid: 0f9fd237824374541ad0e66cd5ef143a, type: 2}
+--- !u!114 &6251653032999444189
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8810542678088090448}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 780c0c865a5ba0f4191c339c2a48c46a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.Ship.LifecycleFx::CQC.Game.Ship.ShipDashFx
+  juice: {fileID: 11400000, guid: 61ef53ca1e0fb2e4d98f86e822aa73b9, type: 2}
+  movement: {fileID: 0}
+  hull: {fileID: 0}
 --- !u!1 &9084950357874191170
 GameObject:
   m_ObjectHideFlags: 0

@@ -4,7 +4,7 @@ using CQC.Game.UI.Player.Health;
 using CQC.Game.UI.Player.PowerUps;
 using CQC.Game.UI.Player.Shield;
 using CQC.Game.UI.Player.ShipIndicators;
-using CQC.Game.UI.Player.WeaponCharge;
+using CQC.Game.UI.Player.Energy;
 using Game.Player;
 using System.Collections.Generic;
 using UnityEngine;
@@ -14,7 +14,7 @@ namespace CQC.Game.Splitscreen
     internal sealed class DefaultSplitscreenPlayerUI : SplitscreenPlayerUI
     {
         [SerializeField] private HealthUI healthUI;
-        [SerializeField] private WeaponChargeUI weaponChargeUI;
+        [SerializeField] private EnergyUI weaponChargeUI;
         [SerializeField] private ShieldUI shieldUI;
         [SerializeField] private PowerUpHudUI powerUpHudUI;
         [SerializeField] private OutOfBoundsWarning outOfBoundsWarning;

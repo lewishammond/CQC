@@ -13,38 +13,38 @@ MonoBehaviour:
   m_Name: Draco Movement
   m_EditorClassIdentifier: CQC.Game.Ship::CQC.Game.Ship.ShipMovementProfile
   topSpeed: 10.174369
-  accelTime: 2.600068
-  stopTime: 2.0216665
-  grip: 0.20867708
+  accelTime: 1.2
+  stopTime: 1
+  grip: 1
   strafeEfficiency: 0.7242424
   reverseEfficiency: 0.58484846
-  thrustAuthority: 31.535992
+  thrustAuthority: 85
   massInfluence: 0.5987462
-  impactStagger: 0.2034632
+  impactStagger: 0.2
   staggerAuthority: 0.23896106
-  turnSettleTime: 0.9569357
-  turnDamping: 0.47688317
-  turnAuthority: 328.96484
-  maxTurnRate: 107.1575
+  turnSettleTime: 0.3
+  turnDamping: 0.75
+  turnAuthority: 1100
+  maxTurnRate: 320
   driftThrustAccel: 28
   driftMaxSpeed: 15.261548
   driftDrag: 0.15
-  momentumCarry: 0.48259726
-  turnSpeedPenalty: 0.17246757
-  inputWindUp: 0.07405962
+  momentumCarry: 0.35
+  turnSpeedPenalty: 0.08
+  inputWindUp: 0.02
   accelCurve: 0.04168829
   brakeCurve: 0
   pivotTurnMultiplier: 1.1265674
-  highSpeedTurnMultiplier: 0.85062695
+  highSpeedTurnMultiplier: 0.9
   driftSteering: 8
   driftTurnMultiplier: 1.15
   driftAssist: 0
   collisionMassScale: 1.7157917
   bounciness: 0.4765673
-  wallFriction: 0.2
+  wallFriction: 0.15
   impactSpin: 1.2034632
   targets:
-    timeToTopSpeed: 2.3
-    stopTime: 2.9
-    turn180Time: 1.6
+    timeToTopSpeed: 1.3
+    stopTime: 1.1
+    turn180Time: 0.8
     turnOvershoot: 20

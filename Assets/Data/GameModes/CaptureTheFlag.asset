@@ -112,7 +112,8 @@ MonoBehaviour:
       m_LocalVariables: []
   matchHudPrefabs:
   - {fileID: 2313891424331695555, guid: 6aed380722e4d7e40b9a3770298b350b, type: 3}
-  playerHudPrefabs: []
+  playerHudPrefabs:
+  - {fileID: 5578258982509434815, guid: e1c42a5c1f8d50840a1770e7110ebd5c, type: 3}
   botBrainLayer: {fileID: -7448829376150066833, guid: 59c4d4bf2e140714db492b9009c60e4f, type: 3}
   <InRelease>k__BackingField: -1
   allowedMaps:

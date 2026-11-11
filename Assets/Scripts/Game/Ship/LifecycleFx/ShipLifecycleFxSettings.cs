@@ -13,6 +13,7 @@ namespace CQC.Game.Ship
         public ShipDeathJuice deathJuice;
         public ShipRespawnJuice respawnJuice;
         public ShipShieldJuice shieldJuice;
+        public ShipHitJuice hitJuice;
 
         [Tooltip("Pooled blast for the death chain and burst, e.g. BulletExplosion.")]
         public AssetReferenceGameObject explosionPrefab;

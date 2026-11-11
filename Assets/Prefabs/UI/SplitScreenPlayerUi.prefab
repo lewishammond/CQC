@@ -88,6 +88,7 @@ GameObject:
   - component: {fileID: 1721346470499544812}
   - component: {fileID: 2425335606765832903}
   - component: {fileID: 7680535081953830470}
+  - component: {fileID: 3055304007322911847}
   m_Layer: 0
   m_Name: UI Parent
   m_TagString: Untagged
@@ -211,6 +212,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.ContentSizeFitter
   m_HorizontalFit: 0
   m_VerticalFit: 2
+--- !u!114 &3055304007322911847
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2169417757587397746}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 405ca64631d9ddb4ba3774c973077dd8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.UI.HudLayout::CQC.Game.UI.HudLayout.HudStackItem
+  order: 0
+  gapBelow: 8
+  designedForRightEdge: 0
+  mirrorContent: 0
 --- !u!1 &2438251229191524609
 GameObject:
   m_ObjectHideFlags: 0
@@ -221,6 +238,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8298941679191268600}
   - component: {fileID: 7214938501017198715}
+  - component: {fileID: 570342104544026880}
   m_Layer: 0
   m_Name: PowerUps
   m_TagString: Untagged
@@ -262,6 +280,22 @@ MonoBehaviour:
   m_EditorClassIdentifier: CQC.Game.UI.Player.PowerUps::CQC.Game.UI.Player.PowerUps.PowerUpHudUI
   juice: {fileID: 11400000, guid: e492542d2ed5451cbcdd01677b8c93dd, type: 2}
   rail: {fileID: 3887537816382772131}
+--- !u!114 &570342104544026880
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2438251229191524609}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 405ca64631d9ddb4ba3774c973077dd8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.UI.HudLayout::CQC.Game.UI.HudLayout.HudStackItem
+  order: 10
+  gapBelow: 8
+  designedForRightEdge: 0
+  mirrorContent: 0
 --- !u!1 &2852329331827851531
 GameObject:
   m_ObjectHideFlags: 0
@@ -421,6 +455,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6738818554602988979}
+  - component: {fileID: 1720580611785150827}
   m_Layer: 0
   m_Name: SafeArea
   m_TagString: Untagged
@@ -454,6 +489,18 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: -40, y: -40}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1720580611785150827
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6667805316866173876}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1d3b2285f8c14044851bacf4138845b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.UI.HudLayout::CQC.Game.UI.HudLayout.HudStackArranger
 --- !u!1 &7902529407145528610
 GameObject:
   m_ObjectHideFlags: 0
@@ -915,7 +962,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5942102038744636652, guid: 7b6c2cc0033d4ee488a97137297800c4, type: 3}
       propertyPath: m_Name
-      value: WeaponCharge
+      value: Energy
       objectReference: {fileID: 0}
     - target: {fileID: 6303584527391493497, guid: 7b6c2cc0033d4ee488a97137297800c4, type: 3}
       propertyPath: m_Pivot.x
@@ -1035,7 +1082,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2d4206221298468e97efd29825e5ae75, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: CQC.Game.UI.Player.WeaponCharge::CQC.Game.UI.Player.WeaponCharge.WeaponChargeUI
+  m_EditorClassIdentifier: CQC.Game.UI.Player.Energy::CQC.Game.UI.Player.Energy.EnergyUI
   juice: {fileID: 11400000, guid: 695fba08be9a4724487ea79ae476fa75, type: 2}
 --- !u!224 &2054724596845726460 stripped
 RectTransform:

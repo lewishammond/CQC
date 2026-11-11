@@ -346,6 +346,12 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5916c9fe3b359bb49825f1bdb2ee7ba6
+    m_Address: Assets/Audio/Cues/Ship/ShipDash.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5a7dece7d58cf05408e41c0e98ef1e30
     m_Address: Assets/Audio/Cues/Flag/FlagPickedUp.asset
     m_ReadOnly: 0

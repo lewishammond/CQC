@@ -1,5 +1,50 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1149635872113397957
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3662558611739407103}
+  - component: {fileID: 5765371995775032885}
+  m_Layer: 0
+  m_Name: Minimap
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3662558611739407103
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1149635872113397957}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1277165313711291943}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5765371995775032885
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1149635872113397957}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01ed9e1a54fbcdd43b00c4b9934de6ea, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.UI.Match.Minimap::CQC.Game.UI.Match.Minimap.MinimapView
+  juice: {fileID: 11400000, guid: 19d4ca28cf637f94eb0bf0b4831c8b43, type: 2}
 --- !u!1 &7508302164786966526
 GameObject:
   m_ObjectHideFlags: 0
@@ -35,7 +80,8 @@ Transform:
   m_LocalPosition: {x: 0, y: 9.48999, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 3662558611739407103}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &8480934342766679566
@@ -55,7 +101,6 @@ MonoBehaviour:
   divider: {fileID: 747486279970740901}
   cameraRects: {fileID: 6328055437674667190}
   playerUiManager: {fileID: 3212790792219213692}
-  miniMapRt: {fileID: 0}
   playerCount: 8
 --- !u!114 &747486279970740901
 MonoBehaviour:
@@ -97,6 +142,7 @@ MonoBehaviour:
   cameraPrefab: {fileID: 3032502559778383146, guid: 1699c2b84283416489d67b9cfafeca45, type: 3}
   useCinemachine: 1
   cinemachineCameraPrefab: {fileID: 3840183065503462791, guid: 5519f219f77aece409a21463db412803, type: 3}
+  prewarmCount: 8
 --- !u!114 &3212790792219213692
 MonoBehaviour:
   m_ObjectHideFlags: 0

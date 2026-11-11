@@ -36,6 +36,10 @@ namespace CQC.Game.Audio.Hooks
         [Tooltip("Hits this fast or faster play at full loudness.")]
         [SerializeField, Min(0.1f)] private float loudestBumpSpeed = 12f;
 
+        [Header("Dash")]
+        [Tooltip("The ship dashes sideways.")]
+        [SerializeField] private SoundCue dash;
+
         [Header("Low health")]
         [Tooltip("Loop that plays while health is low; its input rises as health falls.")]
         [SerializeField] private SoundCue lowHealthLoop;
@@ -67,6 +71,7 @@ namespace CQC.Game.Audio.Hooks
         private ShipLifecycle m_Lifecycle;
         private ImpactReceiver m_Impacts;
         private ShipDeathFx m_DeathFx;
+        private ShipMovement m_Movement;
         private SoundLoop m_LowHealth;
         private MatchContext m_Match;
         private int m_ShipId;
@@ -82,6 +87,10 @@ namespace CQC.Game.Audio.Hooks
             m_Lifecycle = GetComponentInChildren<ShipLifecycle>(true);
             m_Impacts = GetComponentInChildren<ImpactReceiver>(true);
             m_DeathFx = GetComponentInChildren<ShipDeathFx>(true);
+            m_Movement = GetComponentInChildren<ShipMovement>(true);
+
+            if (m_Movement != null)
+                m_Movement.Dashed += OnDashed;
 
             if (m_Health != null)
             {
@@ -107,6 +116,9 @@ namespace CQC.Game.Audio.Hooks
 
         private void OnDisable()
         {
+            if (m_Movement != null)
+                m_Movement.Dashed -= OnDashed;
+
             if (m_Health != null)
             {
                 m_Health.Damaged -= OnDamaged;
@@ -135,6 +147,8 @@ namespace CQC.Game.Audio.Hooks
 
             m_LowHealth.Stop();
         }
+
+        private void OnDashed(int side) => Sound.Player.Play(dash, transform, this);
 
         private void Update()
         {

@@ -1,4 +1,4 @@
-namespace CQC.Settings
+﻿namespace CQC.Settings
 {
     /// <summary>
     /// The player's settings, saved as GameSettings.xml. A public field with a widget attribute shows up in the
@@ -6,7 +6,7 @@ namespace CQC.Settings
     /// <see cref="GameSettingsHub.Subscribe"/>. Add settings with CQC/Windows/Settings Editor or by hand.
     /// Per-pad controls live in <see cref="PlayerControlSettings"/>.
     /// </summary>
-    [SettingsDefinition(5)]
+    [SettingsDefinition(6)]
     public sealed class GameSettings
     {
         // <generated-settings> Rewritten by CQC/Windows/Settings Editor. Hand edits are fine; keep the same attribute pattern.
@@ -153,6 +153,10 @@ namespace CQC.Settings
         [SettingCategory("Settings.Category.Hud", 5)]
         [SettingToggle("Settings.DamageNumbers", 2)]
         public bool DamageNumbers = true;
+
+        [SettingCategory("Settings.Category.Hud", 5)]
+        [SettingToggle("Settings.MinimapCentreThreePlayers", 3)]
+        public bool MinimapCentreThreePlayers = false;
 
         // Settings.Category.Language
         [SettingCategory("Settings.Category.Language", 6)]

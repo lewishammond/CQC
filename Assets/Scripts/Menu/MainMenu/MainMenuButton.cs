@@ -1,4 +1,5 @@
 using System;
+using CQC.Game.UI.InputGlyphs;
 using DG.Tweening;
 using TMPro;
 using UnityEngine;
@@ -66,7 +67,7 @@ namespace CQC.Game.Menu.MainMenu
         public override void OnPointerEnter(PointerEventData eventData)
         {
             base.OnPointerEnter(eventData);
-            if (IsInteractable() && EventSystem.current != null)
+            if (IsInteractable() && EventSystem.current != null && PointerHover.Allowed)
                 EventSystem.current.SetSelectedGameObject(gameObject);
         }
 

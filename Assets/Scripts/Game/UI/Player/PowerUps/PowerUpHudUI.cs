@@ -1,6 +1,7 @@
-using System;
+﻿using System;
 using CQC.Game.PowerUps;
 using CQC.Game.Ship;
+using CQC.Game.UI.HudLayout;
 using CQC.Game.UI.Player.Hud;
 using DG.Tweening;
 using Game.Player;
@@ -15,7 +16,7 @@ namespace CQC.Game.UI.Player.PowerUps
     /// collected again, blinks its icon just before it ends and fades out when it does; the rest slide over to close the
     /// gap. Plates are built once, so pickups allocate nothing.
     /// </summary>
-    public sealed class PowerUpHudUI : MonoBehaviour
+    public sealed class PowerUpHudUI : MonoBehaviour, IHudStackClient
     {
         // Running effects plus a couple still fading out.
         private const int PoolSize = ShipPowerUps.Capacity + 2;
@@ -43,6 +44,41 @@ namespace CQC.Game.UI.Player.PowerUps
         }
 
         private readonly Plate[] m_Plates = new Plate[PoolSize];
+        private bool m_Arranged;
+        private bool m_Mirrored;
+
+        /// <summary>One plate row while any power-up shows, else nothing.</summary>
+        public float StackHeight
+        {
+            get
+            {
+                foreach (Plate plate in m_Plates)
+                {
+                    if (plate != null && plate.Root.gameObject.activeSelf)
+                        return juice != null ? juice.plateSize.y : 0f;
+                }
+                return 0f;
+            }
+        }
+
+        /// <summary>A split-view HUD stack places the row itself; on the right edge the plates grow leftwards.</summary>
+        public void OnArranged(bool arranged, bool mirrored)
+        {
+            m_Arranged = arranged;
+            m_Mirrored = arranged && mirrored;
+            foreach (Plate plate in m_Plates)
+            {
+                if (plate != null)
+                    ApplySide(plate);
+            }
+        }
+
+        private void ApplySide(Plate plate)
+        {
+            var corner = new Vector2(m_Mirrored ? 1f : 0f, 1f);
+            plate.Root.anchorMin = plate.Root.anchorMax = corner;
+            plate.Root.pivot = corner;
+        }
         private RectTransform m_Rect;
         private ShipPowerUps m_PowerUps;
         private float m_GlowScale = 1f;
@@ -152,7 +188,7 @@ namespace CQC.Game.UI.Player.PowerUps
             HudRow.Shield => effect.Affects(ShipStat.ShieldCapacity) || effect.Affects(ShipStat.ShieldRechargeRate) ||
                              effect.Affects(ShipStat.ShieldRechargeDelay),
             HudRow.Hull => effect.Affects(ShipStat.HullRegenPerSecond),
-            HudRow.Charge => effect.Affects(ShipStat.WeaponRechargeRate) || effect.Affects(ShipStat.WeaponShotCost),
+            HudRow.Energy => effect.Affects(ShipStat.EnergyRechargeRate) || effect.Affects(ShipStat.EnergyShotCost),
             _ => false,
         };
 
@@ -186,7 +222,7 @@ namespace CQC.Game.UI.Player.PowerUps
         // The rail grows and shrinks with its content, so keep the row tucked under it.
         private void FollowRail()
         {
-            if (rail == null || m_Rect == null)
+            if (rail == null || m_Rect == null || m_Arranged)
                 return;
             m_Rect.anchoredPosition = rail.anchoredPosition + Vector2.down * (rail.rect.height + juice.railGap);
         }
@@ -223,7 +259,7 @@ namespace CQC.Game.UI.Player.PowerUps
             }
 
             plate.X = DOVirtual.EasedValue(plate.FromX, plate.ToX, Mathf.Clamp01((now - plate.SlideStart) / j.slideTime), Ease.OutCubic);
-            plate.Root.anchoredPosition = new Vector2(plate.X, rise);
+            plate.Root.anchoredPosition = new Vector2(m_Mirrored ? -plate.X : plate.X, rise);
             plate.Root.localScale = Vector3.one * scale;
             plate.Group.alpha = alpha;
         }
@@ -324,8 +360,7 @@ namespace CQC.Game.UI.Player.PowerUps
             var root = new GameObject($"Power-Up {index}", typeof(RectTransform), typeof(CanvasGroup));
             plate.Root = (RectTransform)root.transform;
             plate.Root.SetParent(transform, false);
-            plate.Root.anchorMin = plate.Root.anchorMax = new Vector2(0f, 1f);
-            plate.Root.pivot = new Vector2(0f, 1f);
+            ApplySide(plate);
             plate.Root.sizeDelta = j.plateSize;
             plate.Group = root.GetComponent<CanvasGroup>();
             plate.Group.blocksRaycasts = false;

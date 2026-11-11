@@ -31,10 +31,10 @@ namespace CQC.Game.Ship
         float PrimaryAreaDamage { get; }
 
         /// <summary>Primary weapon charge, 1 = full. Always 1 for a weapon that needs no charge.</summary>
-        float PrimaryCharge01 { get; }
+        float PrimaryEnergy01 { get; }
 
         /// <summary>Whether the primary weapon has enough charge for one more shot.</summary>
-        bool PrimaryHasChargeForShot { get; }
+        bool PrimaryHasEnergyForShot { get; }
 
         /// <summary>Minimum seconds between primary shots.</summary>
         float PrimaryShotInterval { get; }
@@ -43,6 +43,6 @@ namespace CQC.Game.Ship
         float PrimarySecondsUntilReady { get; }
 
         /// <summary>Whether the primary weapon would fire a shot this instant if the trigger were held.</summary>
-        bool PrimaryReady => PrimaryProjectileSpeed > 0f && PrimaryHasChargeForShot && PrimarySecondsUntilReady <= 0f;
+        bool PrimaryReady => PrimaryProjectileSpeed > 0f && PrimaryHasEnergyForShot && PrimarySecondsUntilReady <= 0f;
     }
 }

@@ -31,6 +31,12 @@ namespace CQC.Game.Ship
 
         bool FlightAssistOn { get; }
 
+        /// <summary>True when the ship can dash right now (has the energy for one).</summary>
+        bool CanAffordDash { get; }
+
+        /// <summary>Sideways speed a dash adds, units per second.</summary>
+        float DashSpeed { get; }
+
         /// <summary>
         /// Speed multiplier for thrusting along <paramref name="direction"/> while the nose points along
         /// <paramref name="nose"/> (both unit vectors): 1 forward, <see cref="StrafeEfficiency"/> side-on,

@@ -1,0 +1,20 @@
+{
+    "name": "CQC.Game.UI.ShipHealthBar",
+    "rootNamespace": "CQC.Game.UI.ShipHealthBar",
+    "references": [
+        "ShapesRuntime",
+        "CQC.Game.Palette",
+        "CQC.Game.Ship",
+        "CQC.Game.UI.Player.Hud",
+        "DOTween.Modules"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

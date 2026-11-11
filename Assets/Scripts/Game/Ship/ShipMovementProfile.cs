@@ -91,6 +91,16 @@ namespace CQC.Game.Ship
         [Tooltip("How much harder hits spin the ship than the raw physics would. 1 = realistic; higher = glancing blows knock the nose round.")]
         [SerializeField, Range(1f, 3f)] internal float impactSpin = 1.5f;
 
+        [Header("Dash")]
+        [Tooltip("Sideways speed (u/s) a dash adds on top of the ship's current velocity. 0 = this ship cannot dash.")]
+        [SerializeField, Min(0f)] internal float dashSpeed = 14f;
+        [Tooltip("Seconds the engines hold the dash before flight handling takes back over.")]
+        [SerializeField, Range(0.05f, 0.6f)] internal float dashDuration = 0.2f;
+        [Tooltip("Seconds the ship ignores damage after dashing.")]
+        [SerializeField, Range(0f, 0.6f)] internal float dashInvulnerability;
+        [Tooltip("Energy one dash costs, from the same pool shots use (see the weapon's Energy settings).")]
+        [SerializeField, Min(0f)] internal float dashEnergyCost = 45f;
+
         [Header("Feel Targets")]
         [Tooltip("What this ship should feel like. Graphs, the playtest harness and tests check against these.")]
         [SerializeField] internal ShipFeelTargets targets = ShipFeelTargets.Default;

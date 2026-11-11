@@ -16,6 +16,23 @@ namespace CQC.Game.Ship
             return source == ImpactSource.Ship ? damage * profile.ramDamageMultiplier : damage;
         }
 
+        /// <summary>
+        /// Share of wall damage a loose body of <paramref name="otherMass"/> deals to a ship of <paramref name="shipMass"/>:
+        /// 1 for static walls (mass 0), ships and unknown masses; light rocks scale down to the profile's floor.
+        /// </summary>
+        public static float MassMultiplier(ShipDamageProfile profile, ImpactSource source, float otherMass, float shipMass)
+        {
+            if (source != ImpactSource.Wall || otherMass <= 0f || shipMass <= 0f)
+                return 1f;
+            float t = Mathf.Clamp01(otherMass / shipMass / profile.fullDamageMassRatio);
+            return Mathf.Lerp(profile.minRockDamageMultiplier, 1f, t);
+        }
+
+        /// <summary>Raw damage from a wall, rock or ram hit, scaled down for light loose rocks.</summary>
+        public static float ImpactDamage(ShipDamageProfile profile, in ImpactInfo impact) =>
+            ImpactDamage(profile, impact.Speed, impact.Source) *
+            MassMultiplier(profile, impact.Source, impact.OtherMass, impact.ReceiverMass);
+
         /// <summary>Whether one hit of this raw damage explodes the ship outright.</summary>
         public static bool IsCritical(ShipDamageProfile profile, float rawDamage) =>
             profile.criticalWallDamage > 0f && rawDamage >= profile.criticalWallDamage;

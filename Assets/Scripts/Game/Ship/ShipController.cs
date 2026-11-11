@@ -13,6 +13,9 @@ namespace CQC.Game.Ship
 
         private IShipControlSource m_Source;
         private ShipControls lastControls;
+        // Dash presses arrive in Update; held until the next physics step uses them.
+        private bool m_DashQueued;
+        private int m_DashSide;
 
         /// <summary>Who flies the ship. Defaults to the ship's <see cref="ShipInput"/>; an AI pilot sets itself here.</summary>
         public IShipControlSource ControlSource
@@ -22,6 +25,7 @@ namespace CQC.Game.Ship
             {
                 m_Source = value;
                 lastControls = ShipControls.None;
+                m_DashQueued = false;
             }
         }
 
@@ -30,12 +34,20 @@ namespace CQC.Game.Ship
             IShipControlSource source = ControlSource;
             lastControls = source != null ? source.Read() : ShipControls.None;
 
-            if (lastControls.ToggleFlightAssist)
-                shipMovement.SetFlightAssist(!shipMovement.FlightAssistOn);
+            if (lastControls.Dash)
+            {
+                m_DashQueued = true;
+                m_DashSide = lastControls.DashSide;
+            }
         }
 
         private void FixedUpdate()
         {
+            if (m_DashQueued)
+            {
+                m_DashQueued = false;
+                shipMovement.RequestDash(lastControls.Move, m_DashSide);
+            }
             shipMovement.UpdateMovement(lastControls.Aim, lastControls.Move);
         }
     }

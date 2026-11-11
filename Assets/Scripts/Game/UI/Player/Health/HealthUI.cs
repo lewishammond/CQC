@@ -87,15 +87,6 @@ namespace CQC.Game.UI.Player.Health
             m_Row.PlayEntrance(k_RowIndex * juice.entranceRowStagger);
         }
 
-        private Color LitColour(float health)
-        {
-            if (health > juice.criticalThreshold || health <= 0f)
-                return juice.hull.lit;
-
-            float criticality = Mathf.InverseLerp(juice.criticalThreshold, 0f, health);
-            float rate = Mathf.Lerp(juice.criticalMinRate, juice.criticalMaxRate, criticality);
-            bool pulseOn = Mathf.FloorToInt(Time.unscaledTime * rate * 2f) % 2 == 1;
-            return pulseOn ? juice.criticalPulseColor : juice.hull.lit;
-        }
+        private Color LitColour(float health) => HullPipColour.Lit(juice, health);
     }
 }

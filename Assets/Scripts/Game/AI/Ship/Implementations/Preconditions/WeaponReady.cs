@@ -24,7 +24,7 @@ namespace CQC.Game.AI.Ship.Implementations
         {
             AIShipPilot pilot = brain.Agent.GetCachedComponent<AIShipPilot>();
             IShipArmament armament = pilot != null && pilot.Pilot != null ? pilot.Pilot.Armament : null;
-            bool ready = armament != null && armament.PrimaryProjectileSpeed > 0f && armament.PrimaryHasChargeForShot
+            bool ready = armament != null && armament.PrimaryProjectileSpeed > 0f && armament.PrimaryHasEnergyForShot
                          && armament.PrimarySecondsUntilReady <= Leeway;
             return ready != Not;
         }

@@ -31,6 +31,8 @@ namespace CQC.Game.AI.Ship.Tests
         public float StrafeEfficiency => 0.65f;
         public float ReverseEfficiency => 0.5f;
         public bool FlightAssistOn => true;
+        public bool CanAffordDash { get; set; }
+        public float DashSpeed { get; set; } = 14f;
     }
 
     public sealed class CallLog
@@ -125,7 +127,7 @@ namespace CQC.Game.AI.Ship.Tests
         public float Damage = 10f;
         public float AreaRadius;
         public float AreaDamage;
-        public float Charge01 = 1f;
+        public float Energy01 = 1f;
         public bool HasCharge = true;
         public float ShotInterval = 0.1f;
         public float SecondsUntilReady;
@@ -133,8 +135,8 @@ namespace CQC.Game.AI.Ship.Tests
         public float PrimaryDamageAfter(float flightSeconds) => Damage;
         public float PrimaryAreaRadius => AreaRadius;
         public float PrimaryAreaDamage => AreaDamage;
-        public float PrimaryCharge01 => Charge01;
-        public bool PrimaryHasChargeForShot => HasCharge;
+        public float PrimaryEnergy01 => Energy01;
+        public bool PrimaryHasEnergyForShot => HasCharge;
         public float PrimaryShotInterval => ShotInterval;
         public float PrimarySecondsUntilReady => SecondsUntilReady;
     }

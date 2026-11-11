@@ -89,7 +89,7 @@ Brain decisions → Perception filters → Behaviours (Move → Facing → Trigg
 - Gameplay: bullets deal damage (`BulletWeaponProfile.Damage` × `damageOverLifetime` curve); `ImpactInfo`/`ShipDamage`
   carry `Damage` + `Instigator`; own bullets can hit the shooter after clearing the hull. Optional splash
   (`AreaDamageData`, radius 0 = off; `AreaDamage.Apply` on any bullet contact, `ImpactSource.Explosion`). Energy charge
-  (`WeaponChargeData`/`WeaponCharge`); shot spacing timer runs even with the trigger up. `LiveProjectiles` (static,
+  (`EnergyData`/`Energy`); shot spacing timer runs even with the trigger up. `LiveProjectiles` (static,
   `IProjectileInfo`) lists shots in flight. `IShipArmament` exposes damage after flight time, splash, charge, interval,
   seconds until ready, `PrimaryReady`.
 - AI: `ShotAssessment` (HitChance, SelfHitRisk, IncomingDamage, PlannedVelocity). Trigger behaviours `FireAtTarget`
@@ -110,6 +110,10 @@ Brain decisions → Perception filters → Behaviours (Move → Facing → Trigg
 - `IShipDecisionSource` on the AI ship overrides brains per channel; `ShipPilot.IgnoreSensors` = pilot sees truth.
 - Preview: `Assets/Scenes/Devs/AIBehaviourPreview.unity` (runtime code in `AI/Ship/Preview`, asmdef `CQC.Game.AI.Ship.Preview`, dev-only). Shapes immediate-mode instancing drops multi-line batches here; the preview drawer turns it off while drawing.
 - Spring-style humanisers: integrate implicitly (explicit Euler blows up when ω·dt ≈ 1).
+
+- Dash: `DodgeTranslator` (last in the profile's translator list) sets `ShipControls.Dash`/`DashSide` to sidestep the
+  soonest shot predicted to hit, gated by `IShipKinematics.CanAffordDash` (dash spends the shared ship Energy pool
+  that shots use) and a skill-scaled chance/retry time. `AIShipPilot` turns it into a one-frame press.
 
 ### Mode layers, bots, navigation (implemented)
 

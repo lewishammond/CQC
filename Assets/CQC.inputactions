@@ -27,16 +27,6 @@
                     "priority": 0
                 },
                 {
-                    "name": "FlightAssistToggle",
-                    "type": "Button",
-                    "id": "e48b1652-8963-4c80-bb1e-231f9b153959",
-                    "expectedControlType": "",
-                    "processors": "",
-                    "interactions": "",
-                    "initialStateCheck": false,
-                    "priority": 0
-                },
-                {
                     "name": "PrimaryFire",
                     "type": "Button",
                     "id": "42e164cb-54e6-4578-8705-ab6943d8698c",
@@ -55,6 +45,15 @@
                     "interactions": "",
                     "initialStateCheck": false,
                     "priority": 0
+                },
+                {
+                    "name": "Dash",
+                    "type": "Button",
+                    "id": "df88e074-091d-4b7e-96f7-bf2ad15fd412",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
                 }
             ],
             "bindings": [
@@ -247,28 +246,6 @@
                 },
                 {
                     "name": "",
-                    "id": "19366604-dee0-46c3-980a-a69315fdfb39",
-                    "path": "<Gamepad>/leftStickPress",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": ";Gamepad",
-                    "action": "FlightAssistToggle",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "d6613a2e-fd67-42aa-a8dc-6a265e6ba323",
-                    "path": "<Keyboard>/leftShift",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": ";Keyboard&Mouse",
-                    "action": "FlightAssistToggle",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
                     "id": "a14f7e08-2b6c-4d93-b5e1-60c8d7f3924a",
                     "path": "<Gamepad>/dpad/up",
                     "interactions": "",
@@ -286,6 +263,28 @@
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
                     "action": "Scoreboard",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "5ce99271-50ee-4300-aa5c-c1d16153afcc",
+                    "path": "<Gamepad>/leftShoulder",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Gamepad",
+                    "action": "Dash",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "905a3dcf-c57f-4f1f-a96f-a06b5ac063a8",
+                    "path": "<Mouse>/rightButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "Dash",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

@@ -26,6 +26,7 @@ MonoBehaviour:
   translators:
   - {fileID: 11400000, guid: 2e7c4c9a2d111ee41a6f857407451b47, type: 2}
   - {fileID: 11400000, guid: 1f70eae19ec54d6448913f36292e758d, type: 2}
+  - {fileID: 11400000, guid: 63de77adecc3c61448111c58659c3e2b, type: 2}
   humanisers:
   - {fileID: 11400000, guid: ad08e7e8c39929a4681f90b1f3f3f2bf, type: 2}
   - {fileID: 11400000, guid: 6a0d23f64bdf90f4bbe217656174ebbf, type: 2}
@@ -34,3 +35,38 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 9d5c1983d6477004b826a300cbed797a, type: 2}
   - {fileID: 11400000, guid: e6bde4715facac54f91e8acef8b5d49e, type: 2}
   - {fileID: 11400000, guid: b5ffe6479b6e6d14ba657fe57bb29a29, type: 2}
+  navigation:
+    enabled: 1
+    hullRadius: 0.7
+    marginAtLowSkill: 1.2
+    marginAtHighSkill: 0.3
+    boldMarginScale: 0.5
+    lookAhead: 3.5
+    replanInterval: 1
+    goalMoveToReplan: 3
+    cornerSpeed: 0.5
+    tightSpeed: 0.6
+    wideClearance: 4
+    boldSpeedBonus: 0.25
+    brakingMargin: 0.8
+    probeSeconds: 1.2
+    minProbeLength: 4
+    maxProbeLength: 16
+    probeAngles:
+    - 25
+    - 55
+    - 90
+    laneBias: 0.75
+    snapRadius: 12
+    brushSmallRocks: 1
+    smallObstacleRadius: 0.6
+    acceptableHitShare: 0.1
+    stuckHitShare: 0.2
+    cautiousBelowHealth: 0.35
+    confidentAboveHealth: 0.7
+    boldHitBonus: 0.5
+    lowSkillHitScale: 0.6
+    minBrushSpeed: 0.3
+    softCost: 4
+    stuckSeconds: 2
+    stuckProgress: 2

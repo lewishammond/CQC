@@ -17,8 +17,11 @@ namespace CQC.Game.Ship
         /// <summary>Primary fire held.</summary>
         public bool PrimaryFire;
 
-        /// <summary>True on the frame flight assist should toggle.</summary>
-        public bool ToggleFlightAssist;
+        /// <summary>True on the frame the pilot asks for a sideways dash.</summary>
+        public bool Dash;
+
+        /// <summary>Side to dash: +1 = ship's right, -1 = left, 0 = from the move stick's sideways lean.</summary>
+        public int DashSide;
 
         public static ShipControls None => default;
     }

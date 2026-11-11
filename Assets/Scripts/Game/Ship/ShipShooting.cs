@@ -40,9 +40,15 @@ namespace CQC.Game.Ship
 
         public float PrimaryAreaDamage => PrimaryWeapon != null ? PrimaryWeapon.AreaDamage : 0f;
 
-        public float PrimaryCharge01 => PrimaryWeapon != null ? PrimaryWeapon.Charge01 : 0f;
+        /// <summary>Spends from the shared energy pool (shots and dashes both draw on it). False when there isn't enough.</summary>
+        public bool TrySpendEnergy(float amount) => PrimaryWeapon == null || PrimaryWeapon.TrySpendEnergy(amount);
 
-        public bool PrimaryHasChargeForShot => PrimaryWeapon != null && PrimaryWeapon.HasChargeForShot;
+        /// <summary>Whether the shared energy pool holds at least <paramref name="amount"/>.</summary>
+        public bool HasEnergy(float amount) => PrimaryWeapon == null || PrimaryWeapon.HasEnergy(amount);
+
+        public float PrimaryEnergy01 => PrimaryWeapon != null ? PrimaryWeapon.Energy01 : 0f;
+
+        public bool PrimaryHasEnergyForShot => PrimaryWeapon != null && PrimaryWeapon.HasEnergyForShot;
 
         public float PrimaryShotInterval => PrimaryWeapon != null ? PrimaryWeapon.ShotInterval : 0f;
 
@@ -81,12 +87,12 @@ namespace CQC.Game.Ship
         {
             if (weapons == null)
                 return;
-            float recharge = m_Stats.Get(ShipStat.WeaponRechargeRate, 1f);
-            float cost = m_Stats.Get(ShipStat.WeaponShotCost, 1f);
+            float recharge = m_Stats.Get(ShipStat.EnergyRechargeRate, 1f);
+            float cost = m_Stats.Get(ShipStat.EnergyShotCost, 1f);
             foreach (var weapon in weapons)
             {
                 if (weapon != null)
-                    weapon.SetChargeModifiers(recharge, cost);
+                    weapon.SetEnergyModifiers(recharge, cost);
             }
         }
 

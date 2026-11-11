@@ -125,10 +125,10 @@ namespace CQC.Game.Weapons
             PhysicsBody struck = bodyA == pose.body ? beginEvent.beginEvent.shapeB.body : bodyA;
             var receiver = otherTransform.GetComponentInParent<ImpactReceiver>();
             var hitDamage = Damage;
+            Vector2 normalAToB = PhysicsContacts2D.TryGetFirstPoint(beginEvent.beginEvent, out _, out Vector2 n) ? n : Vector2.zero;
+            Vector2 normalIntoReceiver = beginEvent.areaA == area ? normalAToB : -normalAToB;
             if (receiver != null)
             {
-                Vector2 normalAToB = PhysicsContacts2D.TryGetFirstPoint(beginEvent.beginEvent, out _, out Vector2 n) ? n : Vector2.zero;
-                Vector2 normalIntoReceiver = beginEvent.areaA == area ? normalAToB : -normalAToB;
                 receiver.ReportBulletHit(point, normalIntoReceiver, pose.body.linearVelocity, hitDamage, shooter.Instigator);
             }
 
@@ -139,7 +139,11 @@ namespace CQC.Game.Weapons
 
             pool ??= PrefabPoolManager.Instance.GetPool(explosionPrefab);
             pool.Pool.Get(out GameObject explosionVFX);
-            explosionVFX.transform.SetPositionAndRotation(point, otherTransform.rotation);
+            // The blast's up axis faces out of the struck surface, so its sparks spray back towards the shooter.
+            Quaternion facing = normalIntoReceiver.sqrMagnitude > 1e-4f
+                ? Quaternion.LookRotation(Vector3.forward, -normalIntoReceiver)
+                : otherTransform.rotation;
+            explosionVFX.transform.SetPositionAndRotation(point, facing);
 
             isReturnedToPool = true;
             LiveProjectiles.Remove(this);

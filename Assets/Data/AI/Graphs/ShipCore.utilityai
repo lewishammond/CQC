@@ -14517,7 +14517,7 @@ MonoBehaviour:
             serializedVersion: 2
             Hash: 00000000000000000000000000000000
     - rid: 2003796726129099101
-      type: {class: Value_CQC_Game_AI_Ship_Implementations_OwnWeaponCharge, ns: CQC.Game.AI.Utility.Editor.Generated, asm: CQC.Game.AI.Utility.Editor}
+      type: {class: Value_CQC_Game_AI_Ship_Implementations_OwnEnergy, ns: CQC.Game.AI.Utility.Editor.Generated, asm: CQC.Game.AI.Utility.Editor}
       data: 
     - rid: 2003796726129099102
       type: {class: 'Constant`1[[CQC.Game.AI.Utility.Editor.Nodes.ResponseCurveSlot, CQC.Game.AI.Utility.Editor]]', ns: Unity.GraphToolkit.Editor, asm: UnityEditor.GraphToolkitModule}

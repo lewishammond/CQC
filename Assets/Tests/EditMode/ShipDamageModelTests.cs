@@ -48,6 +48,21 @@ namespace CQC.Game.Ship.Tests
         }
 
         [Test]
+        public void LightLooseRocks_DealLessDamage_StaticWallsAndHeavyRocksDealFull()
+        {
+            m_Profile.fullDamageMassRatio = 2f;
+            m_Profile.minRockDamageMultiplier = 0.2f;
+            ImpactInfo Hit(float otherMass, ImpactSource source = ImpactSource.Wall) =>
+                new(source, Vector2.zero, Vector2.right, new Vector2(13f, 0f), 0f, null, otherMass, 1f);
+
+            Assert.That(ShipDamageModel.ImpactDamage(m_Profile, Hit(0f)), Is.EqualTo(40f).Within(1e-4f));
+            Assert.That(ShipDamageModel.ImpactDamage(m_Profile, Hit(5f)), Is.EqualTo(40f).Within(1e-4f));
+            Assert.That(ShipDamageModel.ImpactDamage(m_Profile, Hit(1f)), Is.EqualTo(24f).Within(1e-4f));
+            Assert.That(ShipDamageModel.ImpactDamage(m_Profile, Hit(1e-4f)), Is.EqualTo(8f).Within(1e-2f));
+            Assert.That(ShipDamageModel.ImpactDamage(m_Profile, Hit(0.1f, ImpactSource.Ship)), Is.EqualTo(20f).Within(1e-4f));
+        }
+
+        [Test]
         public void CriticalHit_NeedsThresholdAndCanBeTurnedOff()
         {
             Assert.That(ShipDamageModel.IsCritical(m_Profile, 59f), Is.False);

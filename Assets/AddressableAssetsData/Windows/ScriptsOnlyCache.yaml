@@ -11,6 +11,7 @@ ScriptsOnlyBuild:
     - CQC.Game.AI.Ship.Implementations.AvoidWalls
     - CQC.Game.AI.Ship.Implementations.ChaseTarget
     - CQC.Game.AI.Ship.Implementations.DodgeFire
+    - CQC.Game.AI.Ship.Implementations.DodgeTranslator
     - CQC.Game.AI.Ship.Implementations.FaceTargetLead
     - CQC.Game.AI.Ship.Implementations.FaceTravelDirection
     - CQC.Game.AI.Ship.Implementations.FireAtTarget
@@ -130,7 +131,10 @@ ScriptsOnlyBuild:
     - CQC.Game.Props.AsteroidSpin
     - CQC.Game.Props.LevelProp
     CQC.Game.Ship.LifecycleFx.dll:
+    - CQC.Game.Ship.ShipDashFx
+    - CQC.Game.Ship.ShipDashJuice
     - CQC.Game.Ship.ShipDeathJuice
+    - CQC.Game.Ship.ShipHitJuice
     - CQC.Game.Ship.ShipLifecycleFxGlobalSettings
     - CQC.Game.Ship.ShipLifecycleFxSettings
     - CQC.Game.Ship.ShipRespawnJuice
@@ -166,6 +170,14 @@ ScriptsOnlyBuild:
     CQC.Game.UI.DamageNumbers.dll:
     - CQC.Game.UI.DamageNumbers.DamageNumberDrawer
     - CQC.Game.UI.DamageNumbers.DamageNumberJuice
+    CQC.Game.UI.HudLayout.dll:
+    - CQC.Game.UI.HudLayout.HudStackArranger
+    - CQC.Game.UI.HudLayout.HudStackItem
+    CQC.Game.UI.Match.Minimap.dll:
+    - CQC.Game.UI.Match.Minimap.MinimapJuice
+    - CQC.Game.UI.Match.Minimap.MinimapView
+    CQC.Game.UI.Player.Energy.dll:
+    - CQC.Game.UI.Player.Energy.EnergyUI
     CQC.Game.UI.Player.Health.dll:
     - CQC.Game.UI.Player.Health.HealthUI
     CQC.Game.UI.Player.Hud.dll:
@@ -184,8 +196,9 @@ ScriptsOnlyBuild:
     CQC.Game.UI.Player.ShipIndicators.dll:
     - CQC.Game.UI.Player.ShipIndicators.OffscreenShipIndicators
     - CQC.Game.UI.Player.ShipIndicators.ShipIndicatorJuice
-    CQC.Game.UI.Player.WeaponCharge.dll:
-    - CQC.Game.UI.Player.WeaponCharge.WeaponChargeUI
+    CQC.Game.UI.ShipHealthBar.dll:
+    - CQC.Game.UI.ShipHealthBar.ShipHealthBar
+    - CQC.Game.UI.ShipHealthBar.ShipHealthBarJuice
     CQC.Game.Utils.ObjectPool.dll:
     - CQC.Game.Utils.ObjectPools.PrefabPoolManager
     - CQC.Game.Utils.ObjectPools.ReturnToPool
@@ -265,7 +278,6 @@ ScriptsOnlyBuild:
     - CQC.Game.AI.Ship.Implementations.MoveStanceIs
     - CQC.Game.AI.Ship.Implementations.MoveUrgency
     - CQC.Game.AI.Ship.Implementations.OwnHealth
-    - CQC.Game.AI.Ship.Implementations.OwnWeaponCharge
     - CQC.Game.AI.Ship.Implementations.RelativeSpeed
     - CQC.Game.AI.Ship.Implementations.SecondsSinceSeen
     - CQC.Game.AI.Ship.Implementations.SelfHitRisk
@@ -348,8 +360,8 @@ ScriptsOnlyBuild:
     - CQC.Game.Utils.ObjectPools.PoolDefinition
     CQC.Game.Weapons:
     - CQC.Game.Weapons.AreaDamageData
+    - CQC.Game.Weapons.EnergyData
     - CQC.Game.Weapons.FirePatternData
-    - CQC.Game.Weapons.WeaponChargeData
     Eflatun.SceneReference:
     - Eflatun.SceneReference.SceneReference
     ShapesRuntime:

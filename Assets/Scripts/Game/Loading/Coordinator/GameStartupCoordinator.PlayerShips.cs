@@ -45,7 +45,7 @@ namespace CQC.Game.Loading
                     m_Coordinator.m_BotShips.AddRange(spawned.BotShips);
                     foreach (var (player, ship) in spawned.ShipsByPlayer)
                         m_Coordinator.m_PlayerShipsByPlayer.Add(player, ship);
-                    ApplyMatchSettings(loadingParams.Match, spawned.Ships);
+                    ApplyMatchSettings(loadingParams.Match);
 
                     SetupPlayerCameras(loadingParams.Players);
 
@@ -109,17 +109,9 @@ namespace CQC.Game.Loading
                 };
             }
 
-            // Ships start with the match's flight assist; pilots can still toggle it from there.
-            private static void ApplyMatchSettings(MatchSettings match, IEnumerable<GameObject> ships)
+            private static void ApplyMatchSettings(MatchSettings match)
             {
                 FriendlyFire.Enabled = match != null && match.FriendlyFire;
-                if (match == null)
-                    return;
-                foreach (var ship in ships) {
-                    var movement = ship != null ? ship.GetComponentInChildren<ShipMovement>(true) : null;
-                    if (movement != null)
-                        movement.SetFlightAssist(match.FlightAssist);
-                }
             }
 
             private void SetupPlayerCameras(IReadOnlyCollection<IPlayer> players)

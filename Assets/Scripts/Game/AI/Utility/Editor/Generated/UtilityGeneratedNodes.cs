@@ -79,18 +79,18 @@ namespace CQC.Game.AI.Utility.Editor.Generated
         public override string RuntimeTooltip => "How hard the current movement wants to go (0 = lazy, 1 = flat out).";
     }
 
+    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Weapons", UtilityAIGraphStyles.ValueIcon, "Energy")]
+    public sealed class Value_CQC_Game_AI_Ship_Implementations_OwnEnergy : ValueNode
+    {
+        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Implementations.OwnEnergy, CQC.Game.AI.Ship.Implementations";
+        public override string RuntimeTooltip => "Our energy (1 = full, 0 = empty).";
+    }
+
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Self", UtilityAIGraphStyles.ValueIcon, "Own Health")]
     public sealed class Value_CQC_Game_AI_Ship_Implementations_OwnHealth : ValueNode
     {
         public override string RuntimeTypeName => "CQC.Game.AI.Ship.Implementations.OwnHealth, CQC.Game.AI.Ship.Implementations";
         public override string RuntimeTooltip => "Our health as a fraction (1 = full, 0 = dead).";
-    }
-
-    [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Weapons", UtilityAIGraphStyles.ValueIcon, "Weapon Charge")]
-    public sealed class Value_CQC_Game_AI_Ship_Implementations_OwnWeaponCharge : ValueNode
-    {
-        public override string RuntimeTypeName => "CQC.Game.AI.Ship.Implementations.OwnWeaponCharge, CQC.Game.AI.Ship.Implementations";
-        public override string RuntimeTooltip => "Our primary weapon's charge (1 = full, 0 = empty).";
     }
 
     [Serializable, UseWithGraph(typeof(UtilityAIGraph)), Node("Values/Ship/Threat", UtilityAIGraphStyles.ValueIcon, "Recent Damage Taken")]

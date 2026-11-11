@@ -24,7 +24,7 @@ namespace CQC.Game.Weapons
         private bool m_DryFireRaised;
         private PhysicsPose ownerPose;
         private int ownerCollisionGroup;
-        private WeaponCharge charge;
+        private Energy energy;
         private float rechargeMultiplier = 1f;
         private float costMultiplier = 1f;
 
@@ -46,9 +46,9 @@ namespace CQC.Game.Weapons
 
         public override float AreaDamage => profile != null && profile.AreaDamage.IsEnabled ? profile.AreaDamage.damage : 0f;
 
-        public override float Charge01 => charge != null ? charge.Charge01 : 1f;
+        public override float Energy01 => energy != null ? energy.Energy01 : 1f;
 
-        public override bool HasChargeForShot => charge == null || charge.CanAfford;
+        public override bool HasEnergyForShot => energy == null || energy.CanAfford;
 
         public override float ShotInterval => profile != null ? 1f / profile.FirePattern.bulletsPerSecond : 0f;
 
@@ -59,8 +59,8 @@ namespace CQC.Game.Weapons
             ownerPose = GetComponentInParent<PhysicsPose>();
             var ownerRoot = ownerPose != null ? ownerPose.transform : transform.root;
             ownerCollisionGroup = BulletCollisionGroups.Assign(ownerRoot);
-            charge = new WeaponCharge(profile != null ? profile.Charge : null);
-            SetChargeModifiers(rechargeMultiplier, costMultiplier);
+            energy = new Energy(profile != null ? profile.Energy : null);
+            SetEnergyModifiers(rechargeMultiplier, costMultiplier);
         }
 
         // OnEnable, not Start: deactivating the ship stops the coroutine, so a ship switched off before the pool
@@ -86,8 +86,8 @@ namespace CQC.Game.Weapons
 
         private void Update()
         {
-            charge.Tick(Time.deltaTime);
-            var canAfford = charge.CanAfford;
+            energy.Tick(Time.deltaTime);
+            var canAfford = energy.CanAfford;
             if (canAfford && !m_CouldAfford)
                 RaiseRecharged();
             m_CouldAfford = canAfford;
@@ -101,7 +101,7 @@ namespace CQC.Game.Weapons
             if (!m_IsFiring || !bulletTimer.IsDone())
                 return;
 
-            if (!charge.TrySpend())
+            if (!energy.TrySpend())
             {
                 if (!m_DryFireRaised)
                 {
@@ -114,26 +114,36 @@ namespace CQC.Game.Weapons
             m_DryFireRaised = false;
             FireBullet();
             RaiseFired();
-            m_CouldAfford = charge.CanAfford;
+            m_CouldAfford = energy.CanAfford;
             bulletTimer.Start(ShotInterval);
         }
 
         public override void ResetState()
         {
             m_IsFiring = false;
-            charge.Refill();
+            energy.Refill();
             bulletTimer?.Start(0f);
         }
 
-        public override void SetChargeModifiers(float rechargeMultiplier, float costMultiplier)
+        public override bool TrySpendEnergy(float amount)
         {
-            // Kept so values pushed before Awake still reach the charge.
+            if (energy == null || !energy.TrySpend(amount))
+                return energy == null;
+            m_CouldAfford = energy.CanAfford;
+            return true;
+        }
+
+        public override bool HasEnergy(float amount) => energy == null || energy.Max <= 0f || energy.Current >= amount;
+
+        public override void SetEnergyModifiers(float rechargeMultiplier, float costMultiplier)
+        {
+            // Kept so values pushed before Awake still reach the energy.
             this.rechargeMultiplier = rechargeMultiplier;
             this.costMultiplier = costMultiplier;
-            if (charge == null)
+            if (energy == null)
                 return;
-            charge.RechargeMultiplier = rechargeMultiplier;
-            charge.CostMultiplier = costMultiplier;
+            energy.RechargeMultiplier = rechargeMultiplier;
+            energy.CostMultiplier = costMultiplier;
         }
 
         public override void PrimaryFireStarted()

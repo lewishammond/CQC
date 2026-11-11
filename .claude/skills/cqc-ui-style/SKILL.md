@@ -125,6 +125,17 @@ was picked from a contact sheet over a bar plate, ship-side arcs and a hybrid.
   restored shield and a full weapon sweep a white flash along the row. Rows tick in on spawn and respawn once the HUD is
   visible.
 
+### Split-view HUD layout (user choice, 2026-11-11)
+- In any split view that isn't full width, the per-view HUD hugs the view's **outer** screen edge. Views on the left
+  use the left edge, and right-column views (P2/P4, P2 in 2-player left/right) mirror to the right. The inner corners
+  stay clear for shared HUD where views meet: the minimap (centre / empty 3P slot), the team score (top centre) and
+  the match clock (bottom centre).
+- **Top outer corner:** the player's own status (pip rail, then the power-up row). **Bottom outer corner:** mode info
+  (place, then kills / hold time along the bottom edge). Stacking under the pip rail was rejected, and so was padding the HUD away from the centre.
+- Mechanism: `HudStackArranger` on the player HUD's SafeArea and a `HudStackItem` (edge, order, mirror content) on
+  each block (`Assets/Scripts/Game/UI/HudLayout`). New per-view HUD blocks need a `HudStackItem`. Code-built rows
+  implement `IHudStackClient` (see `PowerUpHudUI`). A full-width view (1 player) keeps the authored layout.
+
 ### Menu input and hint bars (user request: consistency pass)
 - **Back everywhere:** every screen that can go back handles Cancel (B / Esc) and shows `[Input:UI/Cancel] Back`.
   Show the hint only while Back actually goes somewhere (e.g. Game Mode Select only with a playlist; Join only while

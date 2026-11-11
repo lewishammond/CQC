@@ -21,6 +21,8 @@ namespace CQC.Game.Ship
                 ship.AddComponent<ShipRespawnFx>();
             if (!ship.TryGetComponent(out ShipShieldFx _))
                 ship.AddComponent<ShipShieldFx>();
+            if (!ship.TryGetComponent(out ShipHitFx _))
+                ship.AddComponent<ShipHitFx>();
         }
 
         /// <summary>

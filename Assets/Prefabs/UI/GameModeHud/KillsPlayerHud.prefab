@@ -47,6 +47,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3870254400255967084}
   - component: {fileID: 1605558889109117249}
+  - component: {fileID: 7978215122616880776}
   m_Layer: 0
   m_Name: Kills
   m_TagString: Untagged
@@ -90,6 +91,23 @@ MonoBehaviour:
   valueText: {fileID: 1819651140747289225}
   settleScale: 1.15
   settleSeconds: 0.25
+--- !u!114 &7978215122616880776
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1716881754098034693}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 405ca64631d9ddb4ba3774c973077dd8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CQC.Game.UI.HudLayout::CQC.Game.UI.HudLayout.HudStackItem
+  edge: 1
+  order: 30
+  gapBelow: 8
+  designedForRightEdge: 1
+  mirrorContent: 1
 --- !u!1 &1778954720816862754
 GameObject:
   m_ObjectHideFlags: 0

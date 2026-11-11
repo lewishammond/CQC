@@ -7,7 +7,7 @@ namespace CQC.Game.UI.Player.Hud
     {
         Shield,
         Hull,
-        Charge,
+        Energy,
     }
 
     /// <summary>A HUD row that can flash in a tint to show something is acting on it, such as a power-up.</summary>

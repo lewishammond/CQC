@@ -16,8 +16,8 @@ namespace CQC.Game.Ship
         ShieldCapacity,
         ShieldRechargeRate,
         ShieldRechargeDelay,
-        WeaponRechargeRate,
-        WeaponShotCost,
+        EnergyRechargeRate,
+        EnergyShotCost,
     }
 
     /// <summary>

@@ -30,6 +30,8 @@ namespace CQC.Game.Ship
 
         public float StrafeEfficiency => movementProfile != null ? movementProfile.strafeEfficiency : 0f;
 
+        public float DashSpeed => movementProfile != null ? movementProfile.dashSpeed : 0f;
+
         public float ReverseEfficiency => movementProfile != null ? movementProfile.reverseEfficiency : 0f;
     }
 }
