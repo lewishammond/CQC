@@ -142,6 +142,8 @@ MonoBehaviour:
       m_Mass: 1
       m_Center: {x: 0, y: 0}
       m_RotationalInertia: 1
+    m_DrawTarget: 0
+    m_DrawDepth: 0
   m_Composite: {fileID: 0}
 --- !u!114 &1639431020619553168
 MonoBehaviour:
