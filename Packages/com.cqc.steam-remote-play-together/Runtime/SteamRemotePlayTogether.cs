@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CQC.Steam.Accounts;
-using Unity.Steam.Interop;
+using Unity.Steamworks.Interop;
 
 namespace CQC.Steam.RemotePlayTogether
 {

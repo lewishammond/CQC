@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Text;
-using Unity.Steam.Interop;
+using Unity.Steamworks.Interop;
 
 namespace CQC.Game.Playlists.Steam
 {

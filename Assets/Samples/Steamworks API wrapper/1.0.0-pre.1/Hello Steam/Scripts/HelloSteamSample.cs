@@ -1,7 +1,7 @@
 using UnityEngine;
-using Unity.Steam.Interop;
+using Unity.Steamworks.Interop;
 
-namespace Unity.Steam.Samples
+namespace Unity.Steamworks.Samples
 {
     /// <summary>
     /// A minimal end-to-end tour of the Steamworks package: initialize the API, read a few

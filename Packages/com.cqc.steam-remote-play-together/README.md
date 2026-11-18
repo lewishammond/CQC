@@ -8,7 +8,7 @@ The package is embedded at `Packages/com.cqc.steam-remote-play-together` and is 
 
 ```csharp
 using CQC.Steam.RemotePlayTogether;
-using Unity.Steam.Interop;
+using Unity.Steamworks.Interop;
 
 // After SteamAPI.InitEx succeeds:
 var remotePlay = new SteamRemotePlayTogether();

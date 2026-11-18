@@ -1,5 +1,5 @@
 using System;
-using Unity.Steam.Interop;
+using Unity.Steamworks.Interop;
 
 namespace CQC.Steam.Accounts
 {

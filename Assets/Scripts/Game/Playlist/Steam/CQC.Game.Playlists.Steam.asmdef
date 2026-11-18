@@ -3,7 +3,7 @@
     "rootNamespace": "CQC.Game.Playlists.Steam",
     "references": [
         "CQC.Game.Playlists",
-        "Unity.Steam.Interop",
+        "Unity.Steamworks.Interop",
         "Unity.PlatformToolkit.Steam"
     ],
     "includePlatforms": [

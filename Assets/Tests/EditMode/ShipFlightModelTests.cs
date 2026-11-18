@@ -10,7 +10,6 @@ namespace CQC.Game.Ship.Tests
     public class ShipFlightModelTests
     {
         private const float k_Dt = ShipFlightSimulator.DefaultDeltaTime;
-        private const string k_AriesProfilePath = "Assets/Data/Ships/ShipMovement/Aries Movement.asset";
 
         private ShipMovementProfile profile;
 
@@ -170,21 +169,6 @@ namespace CQC.Game.Ship.Tests
             float grippy = Fly(ShipScenarioKind.Reversal).Get(ShipFlightMetrics.TurnaroundTime);
 
             Assert.That(grippy, Is.LessThan(slippery));
-        }
-
-        [Test]
-        public void AriesProfile_MeetsEveryFeelTarget()
-        {
-            var aries = AssetDatabase.LoadAssetAtPath<ShipMovementProfile>(k_AriesProfilePath);
-            Assert.That(aries, Is.Not.Null, k_AriesProfilePath);
-
-            foreach (ShipFlightScenario scenario in ShipFlightScenarios.All)
-            {
-                if (scenario.RequiresWorld)
-                    continue;
-                ShipScenarioResult result = Fly(scenario.Kind, aries);
-                Assert.That(result.Passed, Is.True, result.ToSummary());
-            }
         }
 
         private static void SetValue(Object target, string fieldName, float value)

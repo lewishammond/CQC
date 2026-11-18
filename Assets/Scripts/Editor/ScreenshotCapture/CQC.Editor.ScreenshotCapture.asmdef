@@ -2,7 +2,7 @@
   "name": "CQC.Editor.ScreenshotCapture",
   "rootNamespace": "CQC.Editor.ScreenshotCapture",
   "references": [
-    "Unity.Pipeline"
+    "Unity.Pipeline.Attributes"
   ],
   "includePlatforms": [
     "Editor"

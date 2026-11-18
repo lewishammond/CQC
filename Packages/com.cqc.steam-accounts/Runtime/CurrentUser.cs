@@ -1,6 +1,6 @@
 using System;
 using UnityEngine;
-using Unity.Steam.Interop;
+using Unity.Steamworks.Interop;
 
 namespace CQC.Steam.Accounts
 {

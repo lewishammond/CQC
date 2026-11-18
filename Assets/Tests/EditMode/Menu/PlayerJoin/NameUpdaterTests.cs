@@ -3,6 +3,7 @@ using NUnit.Framework;
 using Unity.PlatformToolkit;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Events;
 
 namespace CQC.Game.Menu.PlayerJoin.NameSelection.Tests
 {
@@ -31,6 +32,8 @@ namespace CQC.Game.Menu.PlayerJoin.NameSelection.Tests
             var selectionObject = new GameObject("NameSelection");
             selectionObject.transform.SetParent(updaterObject.transform);
             m_NameSelectionFlow = selectionObject.AddComponent<NameSelectionFlow>();
+            // Prefabs serialize this event; a component added from code starts without one.
+            m_NameSelectionFlow.onConfirmed = new UnityEvent<string>();
 
             SetNameUpdaterFields(m_NameUpdater, m_NameText, m_NameSelectionFlow);
         }
@@ -53,10 +56,8 @@ namespace CQC.Game.Menu.PlayerJoin.NameSelection.Tests
         }
 
         [Test]
-        public void OnEnable_HandlesNullPlayer()
+        public void OnEnable_WithoutPlayer_ShowsPlaceholder()
         {
-            m_PlayerJoinUI.SetPlayer(null);
-
             EnableUpdater(m_NameUpdater);
 
             Assert.That(m_NameText.text, Does.Contain("???"));
@@ -101,14 +102,13 @@ namespace CQC.Game.Menu.PlayerJoin.NameSelection.Tests
         }
 
         [Test]
-        public void OnNameUpdated_IgnoresWhenPlayerIsNull()
+        public void OnNameUpdated_WithoutPlayer_ShowsConfirmedName()
         {
-            m_PlayerJoinUI.SetPlayer(null);
             EnableUpdater(m_NameUpdater);
 
             InvokeOnNameUpdated(m_NameUpdater, "FOX");
 
-            Assert.That(m_NameText.text, Does.Contain("???"));
+            Assert.That(m_NameText.text, Does.Contain("FOX"));
         }
 
         private static void EnableUpdater(NameUpdater updater)

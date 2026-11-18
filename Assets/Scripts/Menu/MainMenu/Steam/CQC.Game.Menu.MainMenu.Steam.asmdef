@@ -3,7 +3,7 @@
     "rootNamespace": "CQC.Game.Menu.MainMenu.Steam",
     "references": [
         "CQC.Game.Menu.MainMenu",
-        "Unity.Steam.Interop"
+        "Unity.Steamworks.Interop"
     ],
     "includePlatforms": [
         "Editor",

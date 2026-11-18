@@ -5,7 +5,7 @@
       "depth": 0,
       "source": "embedded",
       "dependencies": {
-        "com.unity.steamworks-api": "1.0.0-pre.1"
+        "com.unity.steamworks-api": "1.0.0"
       }
     },
     "com.cqc.steam-remote-play-together": {
@@ -14,7 +14,7 @@
       "source": "embedded",
       "dependencies": {
         "com.cqc.steam-accounts": "file:../com.cqc.steam-accounts",
-        "com.unity.steamworks-api": "1.0.0-pre.1"
+        "com.unity.steamworks-api": "1.0.0"
       }
     },
     "com.eflatun.scenereference": {
@@ -340,7 +340,7 @@
       "url": "https://packages.unity.com"
     },
     "com.unity.pipeline": {
-      "version": "0.6.0-exp.1",
+      "version": "1.0.0",
       "depth": 0,
       "source": "registry",
       "dependencies": {

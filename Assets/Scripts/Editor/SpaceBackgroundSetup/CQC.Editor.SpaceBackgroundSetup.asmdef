@@ -2,7 +2,7 @@
   "name": "CQC.Editor.SpaceBackgroundSetup",
   "rootNamespace": "CQC.Editor.SpaceBackgroundSetup",
   "references": [
-    "Unity.Pipeline",
+    "Unity.Pipeline.Attributes",
     "CQC.Game.Background",
     "CQC.Game.Palette",
     "Unity.RenderPipelines.Universal.Runtime"

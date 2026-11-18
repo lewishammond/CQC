@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using CQC.Game.Playlists.Save;
-using Unity.Steam.Interop;
+using Unity.Steamworks.Interop;
 using UnityEngine;
 using PtSteamCallbacks = Unity.PlatformToolkit.Steam.SteamCallbacks;
 

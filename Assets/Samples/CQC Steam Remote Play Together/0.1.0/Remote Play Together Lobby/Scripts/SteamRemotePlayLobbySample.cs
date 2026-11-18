@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
-using Unity.Steam.Interop;
+using Unity.Steamworks.Interop;
 
 namespace CQC.Steam.RemotePlayTogether.Samples.GameLobby
 {
