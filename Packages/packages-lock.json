@@ -48,7 +48,7 @@
       }
     },
     "com.unity.2d.animation": {
-      "version": "17.0.1",
+      "version": "17.0.2",
       "depth": 0,
       "source": "registry",
       "dependencies": {
@@ -61,7 +61,7 @@
       "url": "https://packages.unity.com"
     },
     "com.unity.2d.aseprite": {
-      "version": "7.0.0",
+      "version": "7.0.1",
       "depth": 0,
       "source": "registry",
       "dependencies": {
@@ -88,7 +88,7 @@
       "url": "https://packages.unity.com"
     },
     "com.unity.2d.physics": {
-      "version": "1.0.0",
+      "version": "1.1.0",
       "depth": 0,
       "source": "registry",
       "dependencies": {
@@ -107,7 +107,7 @@
       "url": "https://packages.unity.com"
     },
     "com.unity.2d.psdimporter": {
-      "version": "16.0.0",
+      "version": "16.0.1",
       "depth": 0,
       "source": "registry",
       "dependencies": {
@@ -124,7 +124,7 @@
       "dependencies": {}
     },
     "com.unity.2d.spriteshape": {
-      "version": "17.0.0",
+      "version": "17.0.1",
       "depth": 0,
       "source": "registry",
       "dependencies": {
@@ -146,7 +146,7 @@
       }
     },
     "com.unity.2d.tilemap.extras": {
-      "version": "10.0.0",
+      "version": "10.0.1",
       "depth": 0,
       "source": "registry",
       "dependencies": {
@@ -159,7 +159,7 @@
       "url": "https://packages.unity.com"
     },
     "com.unity.2d.tooling": {
-      "version": "5.0.0",
+      "version": "5.0.1",
       "depth": 0,
       "source": "registry",
       "dependencies": {
@@ -168,7 +168,7 @@
       "url": "https://packages.unity.com"
     },
     "com.unity.addressables": {
-      "version": "4.0.1",
+      "version": "4.1.2",
       "depth": 0,
       "source": "registry",
       "dependencies": {
@@ -178,7 +178,7 @@
         "com.unity.modules.jsonserialize": "1.0.0",
         "com.unity.modules.imageconversion": "1.0.0",
         "com.unity.modules.unitywebrequest": "1.0.0",
-        "com.unity.scriptablebuildpipeline": "4.0.0",
+        "com.unity.scriptablebuildpipeline": "4.0.2",
         "com.unity.modules.unitywebrequestassetbundle": "1.0.0"
       },
       "url": "https://packages.unity.com"
@@ -208,7 +208,7 @@
       }
     },
     "com.unity.collab-proxy": {
-      "version": "2.13.6",
+      "version": "2.14.0",
       "depth": 0,
       "source": "registry",
       "dependencies": {},
@@ -226,7 +226,7 @@
       }
     },
     "com.unity.dt.app-ui": {
-      "version": "2.2.2",
+      "version": "2.3.0",
       "depth": 0,
       "source": "registry",
       "dependencies": {
@@ -254,15 +254,15 @@
       "depth": 0,
       "source": "builtin",
       "dependencies": {
-        "com.unity.2d.animation": "17.0.1",
+        "com.unity.2d.animation": "17.0.2",
         "com.unity.2d.pixel-perfect": "6.0.0",
-        "com.unity.2d.psdimporter": "16.0.0",
+        "com.unity.2d.psdimporter": "16.0.1",
         "com.unity.2d.sprite": "1.0.0",
-        "com.unity.2d.spriteshape": "17.0.0",
+        "com.unity.2d.spriteshape": "17.0.1",
         "com.unity.2d.tilemap": "1.0.0",
-        "com.unity.2d.tilemap.extras": "10.0.0",
-        "com.unity.2d.aseprite": "7.0.0",
-        "com.unity.2d.tooling": "5.0.0"
+        "com.unity.2d.tilemap.extras": "10.0.1",
+        "com.unity.2d.aseprite": "7.0.1",
+        "com.unity.2d.tooling": "5.0.1"
       }
     },
     "com.unity.graph-authoring": {
@@ -281,12 +281,10 @@
       "url": "https://packages.unity.com"
     },
     "com.unity.ide.visualstudio": {
-      "version": "2.0.26",
+      "version": "2.0.29",
       "depth": 0,
       "source": "registry",
-      "dependencies": {
-        "com.unity.test-framework": "1.1.33"
-      },
+      "dependencies": {},
       "url": "https://packages.unity.com"
     },
     "com.unity.inputsystem": {
@@ -391,7 +389,7 @@
       "dependencies": {}
     },
     "com.unity.project-auditor-rules": {
-      "version": "2.0.0",
+      "version": "3.1.0",
       "depth": 0,
       "source": "registry",
       "dependencies": {},
@@ -439,7 +437,7 @@
       }
     },
     "com.unity.scriptablebuildpipeline": {
-      "version": "4.0.0",
+      "version": "4.0.2",
       "depth": 1,
       "source": "registry",
       "dependencies": {
@@ -480,7 +478,7 @@
       "url": "https://packages.unity.com"
     },
     "com.unity.splines": {
-      "version": "2.9.0",
+      "version": "2.9.2",
       "depth": 1,
       "source": "registry",
       "dependencies": {
@@ -491,7 +489,7 @@
       "url": "https://packages.unity.com"
     },
     "com.unity.steamworks-api": {
-      "version": "1.0.0-pre.1",
+      "version": "1.0.0",
       "depth": 0,
       "source": "registry",
       "dependencies": {},
@@ -570,7 +568,7 @@
       }
     },
     "com.unity.visualscripting": {
-      "version": "1.9.12",
+      "version": "1.9.13",
       "depth": 0,
       "source": "registry",
       "dependencies": {
