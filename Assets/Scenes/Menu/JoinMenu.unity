@@ -1631,8 +1631,8 @@ MonoBehaviour:
   action: {fileID: 258106733025487245, guid: 9493d8923cd790d49b16cd8c9e043744, type: 3}
   glyphSets: 15
   separator: ' / '
-  showAllBindingsPerType: 1
-  followLastUsedDevice: 0
+  showAllBindingsPerType: 0
+  followLastUsedDevice: 1
   references:
     version: 2
     RefIds: []

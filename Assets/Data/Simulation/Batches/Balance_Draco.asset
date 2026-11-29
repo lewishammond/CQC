@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f35d44a7b894aa445959c10afee81fd1, type: 3}
+  m_Name: Balance_Draco
+  m_EditorClassIdentifier: CQC.Game.Simulation::CQC.Game.Simulation.SimBatch
+  Map: {fileID: 11400000, guid: 309821dbb6ab4b0f87962b7591096f58, type: 2}
+  Mode: {fileID: 11400000, guid: ea86915ef498c4549bdf4d4c33f327a5, type: 2}
+  Pilots: 4
+  CameraSlots: 1
+  Difficulties: 01000000i
+  TeamsPerSlot: 
+  ShipSelection: 2
+  ShipPool:
+  - {fileID: 11400000, guid: fcd0ee856914abd4781418f86ef35f1f, type: 2}
+  - {fileID: 11400000, guid: 8d57994a2a253ed4abb3351c470bfd9e, type: 2}
+  MatchSeconds: 0
+  ScoreLimit: 0
+  RunsPerVariant: 12
+  BaseSeed: 1
+  Speed: 4
+  WallTimeoutSeconds: 600
+  Thresholds: {fileID: 11400000, guid: 9617359774260784fa38d326e568e00c, type: 2}
+  Variants:
+  - Name: Draco current
+    Map: {fileID: 0}
+    Mode: {fileID: 0}
+    Overrides: []
+  - Name: Draco damage 3 to 2.75
+    Map: {fileID: 0}
+    Mode: {fileID: 0}
+    Overrides:
+    - Target: {fileID: 11400000, guid: 4fd1cb87a179ca741b5d09c622d9b0d1, type: 2}
+      Field: damage
+      Value: 2.75
+  - Name: Draco fire rate 11 to 10
+    Map: {fileID: 0}
+    Mode: {fileID: 0}
+    Overrides:
+    - Target: {fileID: 11400000, guid: 4fd1cb87a179ca741b5d09c622d9b0d1, type: 2}
+      Field: firePattern.bulletsPerSecond
+      Value: 10
+  - Name: Draco shield 24, hull 112
+    Map: {fileID: 0}
+    Mode: {fileID: 0}
+    Overrides:
+    - Target: {fileID: 11400000, guid: 7aaf923a371f439a963573fdf777f275, type: 2}
+      Field: shieldCapacity
+      Value: 24
+    - Target: {fileID: 11400000, guid: 7aaf923a371f439a963573fdf777f275, type: 2}
+      Field: startingHealth
+      Value: 112

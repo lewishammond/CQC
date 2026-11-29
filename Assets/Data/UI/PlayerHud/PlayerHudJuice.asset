@@ -18,8 +18,8 @@ MonoBehaviour:
   shield:
     sprite: {fileID: 0}
     count: 10
-    pipSize: {x: 16, y: 10}
-    step: 19
+    pipSize: {x: 24, y: 15}
+    step: 28
     lit: {r: 0.21176471, g: 0.47058824, b: 0.70980394, a: 1}
     empty: {r: 0.19215687, g: 0.15686275, b: 0.21176471, a: 1}
     popOnLoss: 1
@@ -27,8 +27,8 @@ MonoBehaviour:
   hull:
     sprite: {fileID: 0}
     count: 10
-    pipSize: {x: 16, y: 24}
-    step: 19
+    pipSize: {x: 24, y: 36}
+    step: 28
     lit: {r: 0.7411765, g: 0.28235295, b: 0.26666668, a: 1}
     empty: {r: 0.19215687, g: 0.15686275, b: 0.21176471, a: 1}
     popOnLoss: 1
@@ -36,8 +36,8 @@ MonoBehaviour:
   charge:
     sprite: {fileID: 0}
     count: 10
-    pipSize: {x: 16, y: 6}
-    step: 19
+    pipSize: {x: 24, y: 9}
+    step: 28
     lit: {r: 0.96862745, g: 0.92941177, b: 0.48235294, a: 1}
     empty: {r: 0.19215687, g: 0.15686275, b: 0.21176471, a: 1}
     popOnLoss: 0

@@ -20,6 +20,7 @@ MonoBehaviour:
     - rid: 7315402866151800339
     - rid: 7315402866151800340
     - rid: 7315402866151800341
+    - rid: 7315402866151800342
   respawnPoints:
     threatFalloffDistance: 12
     facingWeight: 1.5
@@ -68,6 +69,10 @@ MonoBehaviour:
       type: {class: ScoreOnHold, ns: CQC.Game.GameModes.Modes.Rules, asm: CQC.Game.GameModes.Modes.Rules}
       data:
         pointsPerSecond: 1
+    - rid: 7315402866151800342
+      type: {class: ScoreOnKillInHill, ns: CQC.Game.GameModes.Modes.Rules, asm: CQC.Game.GameModes.Modes.Rules}
+      data:
+        bonusPoints: 3
     - rid: 7315402866151800339
       type: {class: HillSelectionRule, ns: CQC.Game.GameModes.Modes.Rules, asm: CQC.Game.GameModes.Modes.Rules}
       data:

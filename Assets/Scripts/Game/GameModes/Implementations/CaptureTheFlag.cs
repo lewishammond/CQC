@@ -35,7 +35,7 @@ namespace CQC.Game.GameModes.Implementations
             if (FlagBaseSpawner.SpawnFromMarkers(LevelRoot.Current, flagBasePrefab) == 0 && FlagBase.All.Count == 0)
                 Debug.LogWarning($"{name}: the level has no Flag Base markers, so there are no flags to capture.", this);
 
-            return Awaitable.EndOfFrameAsync();
+            return Awaitable.NextFrameAsync(); // EndOfFrameAsync never completes in batchmode (no rendering).
         }
 
         protected override bool ShouldEndMatch_Internal()

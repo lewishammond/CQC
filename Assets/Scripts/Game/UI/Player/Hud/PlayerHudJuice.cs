@@ -53,9 +53,9 @@ namespace CQC.Game.UI.Player.Hud
         public Color flashColor = Superficial35Palette.White;
 
         [Header("Rows")]
-        public Row shield = new(null, 10, new Vector2(16f, 10f), 19f, Superficial35Palette.Blue, Superficial35Palette.Plum, true, true);
-        public Row hull = new(null, 10, new Vector2(16f, 24f), 19f, Superficial35Palette.Red, Superficial35Palette.Plum, true, true);
-        public Row charge = new(null, 10, new Vector2(16f, 6f), 19f, Superficial35Palette.Yellow, Superficial35Palette.Plum, false, false);
+        public Row shield = new(null, 10, new Vector2(24f, 15f), 28f, Superficial35Palette.Blue, Superficial35Palette.Plum, true, true);
+        public Row hull = new(null, 10, new Vector2(24f, 36f), 28f, Superficial35Palette.Red, Superficial35Palette.Plum, true, true);
+        public Row charge = new(null, 10, new Vector2(24f, 9f), 28f, Superficial35Palette.Yellow, Superficial35Palette.Plum, false, false);
         [Tooltip("Shield pips while a broken shield recharges in the background.")]
         public Color shieldRebootingColor = Superficial35Palette.Ocean;
 

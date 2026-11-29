@@ -17,6 +17,8 @@ namespace CQC.Game.AI.Ship.Modes
         {
             public ShipMovement Self;
             public bool LookedUp;
+            public float StagingSince = float.NegativeInfinity;
+            public float PushInUntil = float.NegativeInfinity;
         }
 
         [Tooltip("Metres outside the hill's edge to wait.")]
@@ -31,6 +33,17 @@ namespace CQC.Game.AI.Ship.Modes
         [Tooltip("Stop within this many metres of the waiting spot.")]
         [SerializeField, Min(0f)] private float arriveRadius = 2f;
 
+        [Tooltip("Longest to wait outside, in seconds, before pushing in anyway (so a crowded hill can't park us). 0 = no limit.")]
+        [SerializeField, Min(0f)] private float maxStageSeconds = 8f;
+
+        [Tooltip("Seconds to keep pushing into the hill once the wait runs out.")]
+        [SerializeField, Min(0f)] private float pushInSeconds = 4f;
+
+        protected override void Enter(in ShipPilotContext ctx, State state)
+        {
+            state.StagingSince = float.NegativeInfinity;
+        }
+
         protected override void Tick(in ShipPilotContext ctx, State state, in ShipSnapshot target, ref MoveIntent move)
         {
             if (!state.LookedUp)
@@ -40,9 +53,21 @@ namespace CQC.Game.AI.Ship.Modes
             }
 
             float radius = ctx.Target.Source is HillObjective hill && hill.Radius > 0f ? hill.Radius : fallbackRadius;
-            if (!StageOutsideHill.ShouldStageNow(state.Self))
+            bool pushingIn = ctx.Time < state.PushInUntil;
+            if (pushingIn || !StageOutsideHill.ShouldStageNow(state.Self))
             {
+                state.StagingSince = float.NegativeInfinity;
                 // Nothing to wait for: go and take the hill.
+                move.GoTo(target.Position, 1f, radius * 0.5f);
+                return;
+            }
+
+            if (float.IsNegativeInfinity(state.StagingSince))
+                state.StagingSince = ctx.Time;
+            else if (maxStageSeconds > 0f && ctx.Time - state.StagingSince >= maxStageSeconds)
+            {
+                state.PushInUntil = ctx.Time + pushInSeconds;
+                state.StagingSince = float.NegativeInfinity;
                 move.GoTo(target.Position, 1f, radius * 0.5f);
                 return;
             }

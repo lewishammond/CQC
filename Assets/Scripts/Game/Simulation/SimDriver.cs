@@ -165,6 +165,7 @@ namespace CQC.Game.Simulation
                 while (!recorder.IsFinished)
                 {
                     await Awaitable.NextFrameAsync();
+                    DisableCamerasWithoutGraphics();
                     if (recorder.IsStarted)
                         Status = $"{info.Variant} run {repetition + 1}/{m_Batch.RunsPerVariant}: {recorder.MatchTime:0}s";
                     if (runner == null)
@@ -283,6 +284,26 @@ namespace CQC.Game.Simulation
             Time.maximumDeltaTime = Mathf.Max(m_MaximumDeltaTime, FrameSeconds * m_Batch.Speed + 0.01f);
             Application.targetFrameRate = -1;
             QualitySettings.vSyncCount = 0;
+        }
+
+        private Camera[] m_CameraBuffer = new Camera[16];
+
+        /// <summary>
+        /// Under -nographics there is no GPU, yet URP still renders every camera each frame and logs thousands of
+        /// errors per match. Cameras only show the match, so switching them off changes nothing the recorder measures.
+        /// </summary>
+        private void DisableCamerasWithoutGraphics()
+        {
+            if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+                return;
+            if (Camera.allCamerasCount > m_CameraBuffer.Length)
+                m_CameraBuffer = new Camera[Camera.allCamerasCount * 2];
+            int count = Camera.GetAllCameras(m_CameraBuffer);
+            for (int i = 0; i < count; i++)
+            {
+                m_CameraBuffer[i].enabled = false;
+                m_CameraBuffer[i] = null;
+            }
         }
 
         private void RestoreTimeSettings()

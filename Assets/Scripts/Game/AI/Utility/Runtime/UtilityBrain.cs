@@ -10,6 +10,13 @@ namespace CQC.Game.AI.Utility.Runtime
         private readonly float[] m_Scores;
         private readonly float[] m_StoppedWinningAt;
         private float m_WinnerSince;
+        private float m_WinnerLastScoredAt = float.NegativeInfinity;
+
+        /// <summary>
+        /// A committed winner survives its score dropping to 0 for this long (a target flickering out of perception for a
+        /// frame or two), so the brain doesn't snap to its fallback and back.
+        /// </summary>
+        public const float CommitDropoutGrace = 0.25f;
         private Object m_ScoringTarget;
         private bool m_ScoringTargets;
         private BrainDecision m_Pending;
@@ -119,6 +126,20 @@ namespace CQC.Game.AI.Utility.Runtime
                     winner = i;
             }
 
+            if (previous >= 0 && m_Scores[previous] > 0f)
+                m_WinnerLastScoredAt = time;
+
+            // A committed winner whose score blinks to 0 for a tick (a flickering precondition) keeps the decision,
+            // even when another option would win that tick; otherwise two exclusive options flip-flop every frame.
+            if (previous >= 0 && winner != previous && m_Scores[previous] <= 0f && RidesOutDropout(previous, time))
+            {
+                Trace.Option(previous).Committed = true;
+                Object heldTarget = Current.Target != null ? Current.Target : null;
+                m_Pending = new BrainDecision(previous, Definition.Options[previous], GetOptionAction(previous), heldTarget,
+                    GetOptionName(previous), 0f, -1, 0f, time, frame, false);
+                return;
+            }
+
             if (previous >= 0 && winner != previous && IsCommitted(previous, time))
             {
                 winner = previous;
@@ -132,6 +153,7 @@ namespace CQC.Game.AI.Utility.Runtime
                 if (previous >= 0)
                     m_StoppedWinningAt[previous] = time;
                 m_WinnerSince = time;
+                m_WinnerLastScoredAt = time;
             }
 
             int runnerUp = -1;
@@ -200,6 +222,14 @@ namespace CQC.Game.AI.Utility.Runtime
             Utility utility = Set.GetUtility(Definition.Options[option]);
             return utility != null && utility.CommitTime > 0f && m_Scores[option] > 0f
                    && time - m_WinnerSince < utility.CommitTime;
+        }
+
+        /// <summary>The current winner is inside its Commit Time and scored above 0 less than <see cref="CommitDropoutGrace"/> ago.</summary>
+        private bool RidesOutDropout(int option, float time)
+        {
+            Utility utility = Set.GetUtility(Definition.Options[option]);
+            return utility != null && utility.CommitTime > 0f && time - m_WinnerSince < utility.CommitTime + CommitDropoutGrace
+                   && time - m_WinnerLastScoredAt < CommitDropoutGrace;
         }
 
         internal void BeginTarget(Object target)

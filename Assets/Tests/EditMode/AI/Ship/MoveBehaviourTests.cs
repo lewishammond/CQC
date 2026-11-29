@@ -42,6 +42,34 @@ namespace CQC.Game.AI.Ship.Tests
         }
 
         [Test]
+        public void HoldRange_CirclesWhileAtRange()
+        {
+            // Already at the preferred range (12 m), straight above us: it should aim round the target, not sit still.
+            Target.At = new Vector2(0f, 12f);
+            ShipPilot pilot = Pilot(Make<HoldRange>("HoldRange"), null);
+
+            Step(pilot, Target);
+
+            Assert.That(Mathf.Abs(pilot.Intent.Move.Point.x), Is.GreaterThan(3f), "aims a spot round the target");
+            Assert.That(pilot.Intent.Move.Urgency, Is.GreaterThan(0.3f), "keeps flying at range");
+        }
+
+        [Test]
+        public void HoldRange_ReversesWhenBlocked()
+        {
+            // We never move (as if pinned against an asteroid), so it should turn round and circle the other way.
+            Target.At = new Vector2(0f, 14.1f);
+            ShipPilot pilot = Pilot(Make<HoldRange>("HoldRange"), null);
+
+            Step(pilot, Target);
+            float firstSide = Mathf.Sign(pilot.Intent.Move.Point.x);
+            for (int i = 0; i < Mathf.CeilToInt(1.4f / k_Dt); i++)
+                Step(pilot, Target);
+
+            Assert.That(Mathf.Sign(pilot.Intent.Move.Point.x), Is.EqualTo(-firstSide), "circles the other way once blocked");
+        }
+
+        [Test]
         public void HoldRange_TooClose_BacksOff()
         {
             Target.At = new Vector2(0f, 3f);

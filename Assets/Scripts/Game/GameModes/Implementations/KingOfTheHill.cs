@@ -7,7 +7,7 @@ namespace CQC.Game.GameModes.Implementations
 {
     /// <summary>
     /// Hold the hill alone to score: one point per second (<see cref="ScoreOnHold"/>), nobody scores while rivals share
-    /// it. The level's Objective Zone markers become hills (<see cref="HillSpawner"/>); <see cref="HillSelectionRule"/>
+    /// it, and a kill in or of a ship in the hill earns a bonus (<see cref="ScoreOnKillInHill"/>). The level's Objective Zone markers become hills (<see cref="HillSpawner"/>); <see cref="HillSelectionRule"/>
     /// picks which one is live and when it moves. The match ends on the time or hold limit. The same class runs Solo and
     /// Teams: the Teams asset adds <see cref="TeamsRequired"/>, so ships score for their team.
     /// </summary>
@@ -15,6 +15,7 @@ namespace CQC.Game.GameModes.Implementations
     [RequireMatchRule(typeof(TimeLimitRule))]
     [RequireMatchRule(typeof(HoldLimitRule))]
     [RequireMatchRule(typeof(ScoreOnHold))]
+    [RequireMatchRule(typeof(ScoreOnKillInHill))]
     [RequireMatchRule(typeof(HillSelectionRule))]
     [RequireMatchRule(typeof(RespawnTimeRule))]
     public class KingOfTheHill : AbstractGameModeImplementation
@@ -35,7 +36,7 @@ namespace CQC.Game.GameModes.Implementations
             if (HillSpawner.SpawnFromMarkers(LevelRoot.Current, hillPrefab) == 0 && HillZone.All.Count == 0)
                 Debug.LogWarning($"{name}: the level has no Objective Zone markers, so there is no hill to hold.", this);
 
-            return Awaitable.EndOfFrameAsync();
+            return Awaitable.NextFrameAsync(); // EndOfFrameAsync never completes in batchmode (no rendering).
         }
 
         protected override bool ShouldEndMatch_Internal()

@@ -56,9 +56,13 @@ namespace CQC.Game.Props.CTF
         [Tooltip("How long a dropped flag waits before it returns to its base, in seconds.")]
         [SerializeField, Min(0.1f)] private float returnTime = 10f;
 
+        [Tooltip("The carrier's top speed is multiplied by this while it tows the flag, so hunters can catch it. 1 = no slow.")]
+        [SerializeField, Range(0.3f, 1f)] private float carrierTopSpeedMultiplier = 0.85f;
+
         private FlagPhase m_Phase;
         private ShipMovement m_Carrier;
         private ShipLifecycle m_CarrierLifecycle;
+        private ShipStatModifiers m_CarrierStats;
         private float m_DropTimer;
         private bool m_Releasing;
         private Vector2 m_BasePosition;
@@ -202,6 +206,9 @@ namespace CQC.Game.Props.CTF
             m_CarrierLifecycle = ship.GetComponentInParent<ShipLifecycle>();
             if (m_CarrierLifecycle != null)
                 m_CarrierLifecycle.Died += OnCarrierDied;
+            m_CarrierStats = ship.GetComponentInParent<ShipStatModifiers>();
+            if (m_CarrierStats != null && carrierTopSpeedMultiplier < 1f)
+                m_CarrierStats.Add(this, ShipStat.TopSpeed, 0f, carrierTopSpeedMultiplier);
 
             flagTrigger.SetIsTrigger(false);
             flagAttachment.AttachTo(shipPose);
@@ -376,6 +383,9 @@ namespace CQC.Game.Props.CTF
             if (m_CarrierLifecycle != null)
                 m_CarrierLifecycle.Died -= OnCarrierDied;
             m_CarrierLifecycle = null;
+            if (m_CarrierStats != null)
+                m_CarrierStats.RemoveAll(this);
+            m_CarrierStats = null;
             m_Carrier = null;
         }
 

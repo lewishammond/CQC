@@ -122,6 +122,19 @@ namespace CQC.Game.Props.Hill
         /// <summary>The live ships inside at the last physics step (pending or live hills only). Don't keep it.</summary>
         public IReadOnlyList<ShipMovement> Occupants => m_Occupants;
 
+        /// <summary>Whether ship <paramref name="shipId"/> was inside this live hill at its last occupancy check.</summary>
+        public bool HasOccupant(int shipId) => IsLive && shipId != ShipOwner.NoOwner && m_OccupantIds.Contains(shipId);
+
+        /// <summary>Whether ship <paramref name="shipId"/> is inside any live hill.</summary>
+        public static bool IsInAnyHill(int shipId)
+        {
+            for (int i = 0; i < s_Active.Count; i++) {
+                if (s_Active[i] != null && s_Active[i].HasOccupant(shipId))
+                    return true;
+            }
+            return false;
+        }
+
         /// <summary>The first enabled hill with marker index <paramref name="hillIndex"/>, or null.</summary>
         public static HillZone Find(int hillIndex)
         {

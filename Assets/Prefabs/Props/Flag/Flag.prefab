@@ -320,6 +320,7 @@ MonoBehaviour:
   flagView: {fileID: 2454315934015038174}
   flagPose: {fileID: 6565017003780523406}
   returnTime: 10
+  carrierTopSpeedMultiplier: 0.85
 --- !u!114 &8679530967702574148
 MonoBehaviour:
   m_ObjectHideFlags: 0

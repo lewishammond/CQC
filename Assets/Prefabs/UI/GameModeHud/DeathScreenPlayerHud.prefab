@@ -287,7 +287,7 @@ MonoBehaviour:
   killedByText: {fileID: 6600205587334200138}
   panel: {fileID: 1944597669157694932}
   backgroundImage: {fileID: 4493719632280246422}
-  tintAlpha: 0.35
+  tintAlpha: 0.6
   fadeInSeconds: 0.35
   fadeInEase: 6
   fadeOutSeconds: 0.18
@@ -495,8 +495,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0.5}
   m_AnchorMax: {x: 1, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -232}
-  m_SizeDelta: {x: -221.40002, y: 64}
+  m_AnchoredPosition: {x: 0, y: -245}
+  m_SizeDelta: {x: -221.40002, y: 104}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7479069694114021888
 CanvasRenderer:

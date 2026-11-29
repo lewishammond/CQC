@@ -33,6 +33,9 @@ namespace CQC.Game.Simulation.PlayModeTests
 #endif
             Assert.IsNotNull(batch, $"No SimBatch at '{path}'.");
 
+            // The recorder already reports console errors as red flags. Under -nographics Unity also logs engine
+            // asserts for renderers with no graphics device, which must not abort the whole batch.
+            LogAssert.ignoreFailingMessages = true;
             var driver = SimDriver.Run(batch);
             while (!driver.IsDone)
                 yield return null;

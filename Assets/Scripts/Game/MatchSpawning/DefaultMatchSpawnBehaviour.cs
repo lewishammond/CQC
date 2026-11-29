@@ -63,6 +63,9 @@ namespace CQC.Game.MatchSpawning
                     choice.Player.SpawnedShip = ship;
                     ShipFactory.AssignPilot(choice.Player, ship);
                     ShipOwner.Assign(ship, choice.Player.PlayerID);
+                    // Registered up front, like bots, so announcements can name the pilot before their first kill.
+                    if (MatchContext.Instance != null && !MatchContext.Instance.HasScoreable(choice.Player.PlayerID))
+                        MatchContext.Instance.RegisterScoreable(choice.Player.PlayerID, choice.Player);
                     // The assigned team stays on the player between matches; only the colour follows the mode.
                     choice.Player.ShowsTeamColour = teams != null;
                     if (teams != null)

@@ -141,8 +141,9 @@ was picked from a contact sheet over a bar plate, ship-side arcs and a hybrid.
   Show the hint only while Back actually goes somewhere (e.g. Game Mode Select only with a playlist; Join only while
   nobody has joined). Playlist's Back returns to Map Select and undoes the last add.
 - **One device's glyphs:** shared-screen hints use `EventSystemGlyphText` or `GenericInputGlyphText` with Follow Last
-  Used Device, both driven by `LastUsedInputDevice`. Never list "Enter / A". The exception is an invitation any device
-  can answer before it's in use, like Join's "Press [input] to join".
+  Used Device, both driven by `LastUsedInputDevice`. Never list "Enter / A". Even the empty Join screen's "[input] Join"
+  shows one glyph for the last-used device: playtests found "Y / A / X / B JOIN" confusing (2026-11-18). Headings name
+  the action ("JOIN THE FIGHT"), not the state ("NO PLAYERS CONNECTED").
 - **Hints match the input:** value changes and map browsing step on left/right navigation (stick, D-pad, arrows, A/D),
   hinted as `[Input:UI/Navigate:left,right]`. Don't hint `UI/Previous`/`UI/Next` for them.
 - **Mouse parity:** every actionable hint gets a `PromptClick`, and "◀ value ▶" labels get a `ValueClickStepper`.

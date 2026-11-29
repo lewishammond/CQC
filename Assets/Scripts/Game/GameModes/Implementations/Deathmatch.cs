@@ -18,7 +18,7 @@ namespace CQC.Game.GameModes.Implementations
         {
             m_TimeLimit = GetRule<TimeLimitRule>();
             m_KillLimit = GetRule<KillLimitRule>();
-            return Awaitable.EndOfFrameAsync();
+            return Awaitable.NextFrameAsync(); // EndOfFrameAsync never completes in batchmode (no rendering).
         }
 
         protected override bool ShouldEndMatch_Internal()
