@@ -29,32 +29,4 @@ MonoBehaviour:
   Speed: 4
   WallTimeoutSeconds: 600
   Thresholds: {fileID: 11400000, guid: 9617359774260784fa38d326e568e00c, type: 2}
-  Variants:
-  - Name: Draco current
-    Map: {fileID: 0}
-    Mode: {fileID: 0}
-    Overrides: []
-  - Name: Draco damage 3 to 2.75
-    Map: {fileID: 0}
-    Mode: {fileID: 0}
-    Overrides:
-    - Target: {fileID: 11400000, guid: 4fd1cb87a179ca741b5d09c622d9b0d1, type: 2}
-      Field: damage
-      Value: 2.75
-  - Name: Draco fire rate 11 to 10
-    Map: {fileID: 0}
-    Mode: {fileID: 0}
-    Overrides:
-    - Target: {fileID: 11400000, guid: 4fd1cb87a179ca741b5d09c622d9b0d1, type: 2}
-      Field: firePattern.bulletsPerSecond
-      Value: 10
-  - Name: Draco shield 24, hull 112
-    Map: {fileID: 0}
-    Mode: {fileID: 0}
-    Overrides:
-    - Target: {fileID: 11400000, guid: 7aaf923a371f439a963573fdf777f275, type: 2}
-      Field: shieldCapacity
-      Value: 24
-    - Target: {fileID: 11400000, guid: 7aaf923a371f439a963573fdf777f275, type: 2}
-      Field: startingHealth
-      Value: 112
+  Variants: []

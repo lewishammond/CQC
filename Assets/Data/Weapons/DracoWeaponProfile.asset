@@ -19,7 +19,7 @@ MonoBehaviour:
     burstInterval: 0.1
   bulletSpeed: 20
   bulletLifetime: 1
-  damage: 3
+  damage: 2.85
   damageOverLifetime:
     serializedVersion: 2
     m_Curve:
