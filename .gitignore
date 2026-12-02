@@ -127,7 +127,7 @@ steam_appid.txt
 /SimResults/
 ProjectSettings/ProjectAuditorSettings.asset
 
-# Sound library lives outside the repo (G:/games/CQC-SoundPack-backup); copy in only clips you use and un-ignore them here
+# Sound library lives outside the repo (G:/Asset Dump/SciFiSounds); copy in only clips you use and un-ignore them here
 /Assets/Audio/SoundPack/**
 !/Assets/Audio/SoundPack/**/
 !/Assets/Audio/SoundPack/SpaceAmbience.meta
