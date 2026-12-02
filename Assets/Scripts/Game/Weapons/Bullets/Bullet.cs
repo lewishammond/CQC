@@ -10,6 +10,8 @@ namespace CQC.Game.Weapons
     public class Bullet : MonoBehaviour, IBullet, IProjectile, IProjectileInfo, PhysicsAreaCallbacks.IContactCallback
     {
         [SerializeField] private AssetReferenceGameObject explosionPrefab;
+        [SerializeField, Tooltip("Per-surface impact sparks, dust and chips. Empty = only the blast, on every surface.")]
+        private BulletImpactJuice impactJuice;
         [SerializeField] private PhysicsArea area;
         [SerializeField] private ReturnToPool returnToPool;
         [SerializeField] private Transform bulletTransform;
@@ -127,23 +129,32 @@ namespace CQC.Game.Weapons
             var hitDamage = Damage;
             Vector2 normalAToB = PhysicsContacts2D.TryGetFirstPoint(beginEvent.beginEvent, out _, out Vector2 n) ? n : Vector2.zero;
             Vector2 normalIntoReceiver = beginEvent.areaA == area ? normalAToB : -normalAToB;
+            // Read before the hit lands: the shot that breaks a shield still struck the shield.
+            ImpactSurface surface = receiver != null ? receiver.Surface : ImpactSurface.Solid;
+            Vector2 outward = normalIntoReceiver.sqrMagnitude > 1e-4f ? -normalIntoReceiver : -Velocity;
             if (receiver != null)
             {
                 receiver.ReportBulletHit(point, normalIntoReceiver, pose.body.linearVelocity, hitDamage, shooter.Instigator);
             }
 
-            ProjectileEvents.RaiseHit(new ProjectileHit(point, shooter.Instigator, otherTransform.gameObject, receiver != null, hitDamage, gameObject));
+            ProjectileEvents.RaiseHit(new ProjectileHit(point, shooter.Instigator, otherTransform.gameObject, receiver != null, hitDamage, gameObject, surface));
 
             if (profile != null)
                 AreaDamage.Apply(profile.AreaDamage, point, shooter.Instigator, shooter.Body, struck);
 
-            pool ??= PrefabPoolManager.Instance.GetPool(explosionPrefab);
-            pool.Pool.Get(out GameObject explosionVFX);
-            // The blast's up axis faces out of the struck surface, so its sparks spray back towards the shooter.
-            Quaternion facing = normalIntoReceiver.sqrMagnitude > 1e-4f
-                ? Quaternion.LookRotation(Vector3.forward, -normalIntoReceiver)
-                : otherTransform.rotation;
-            explosionVFX.transform.SetPositionAndRotation(point, facing);
+            if (impactJuice != null)
+                impactJuice.Play(surface, point, outward, hitDamage);
+
+            if (impactJuice == null || impactJuice.ShowsBlast(surface))
+            {
+                pool ??= PrefabPoolManager.Instance.GetPool(explosionPrefab);
+                pool.Pool.Get(out GameObject explosionVFX);
+                // The blast's up axis faces out of the struck surface, so its sparks spray back towards the shooter.
+                Quaternion facing = normalIntoReceiver.sqrMagnitude > 1e-4f
+                    ? Quaternion.LookRotation(Vector3.forward, -normalIntoReceiver)
+                    : otherTransform.rotation;
+                explosionVFX.transform.SetPositionAndRotation(point, facing);
+            }
 
             isReturnedToPool = true;
             LiveProjectiles.Remove(this);

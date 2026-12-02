@@ -7,7 +7,8 @@ namespace CQC.Game.Ship
 {
     /// <summary>
     /// A ship's shield bubble. Invisible during normal play: each shot the shield soaks lights a thin arc of the bubble's rim
-    /// where it landed, fading out to the sides (brighter for the hit that breaks it). When a broken shield comes back
+    /// where it landed, fading out to the sides (brighter for the hit that breaks it), pops a light there and jolts the
+    /// pilot's own view (the shooter's gets a small tap). When a broken shield comes back
     /// online the whole rim flashes, a ring pulses out with a light.
     /// The bubble is a quad drawn with the CQC/Ship/Shield shader, only enabled while something is showing.
     /// Tune it with a <see cref="ShipShieldJuice"/>.
@@ -38,6 +39,7 @@ namespace CQC.Game.Ship
         private MeshRenderer m_Bubble;
         private MaterialPropertyBlock m_Block;
         private WorldFxPool m_Fx;
+        private ShipCameraShake m_Shake;
 
         private void Awake()
         {
@@ -52,7 +54,8 @@ namespace CQC.Game.Ship
             m_Radius = Mathf.Max(size.x, size.y) * juice.radiusScale;
             m_Extent = juice.material.HasFloat(s_ExtentId) ? juice.material.GetFloat(s_ExtentId) : 1.25f;
             BuildBubble();
-            m_Fx = new WorldFxPool($"{name} Shield FX", gameObject.scene, 1, 1, SortingOrder);
+            m_Fx = new WorldFxPool($"{name} Shield FX", gameObject.scene, 1, 2, SortingOrder);
+            m_Shake = ShipCameraShake.Of(gameObject);
         }
 
         private void ResolveDefaults()
@@ -110,11 +113,28 @@ namespace CQC.Game.Ship
                 toImpact = Vector2.up;
             toImpact.Normalize();
 
-            float strength = health.Shield.IsOnline ? juice.hitStrength : juice.breakStrength;
+            var j = juice;
+            bool broke = !health.Shield.IsOnline;
+            float strength = broke ? j.breakStrength : j.hitStrength;
             m_Hits[m_NextHit] = new Vector4(toImpact.x, toImpact.y, 0f, strength);
             m_HitStart[m_NextHit] = Time.time;
             m_NextHit = (m_NextHit + 1) % HitCount;
             m_Bubble.enabled = true;
+
+            Vector2 rim = centre + toImpact * m_Radius;
+            if (j.hitLightIntensity > 0f)
+                m_Fx.Light(rim, Superficial35PaletteUtility.Get(j.colour), j.hitLightIntensity * strength, j.hitLightRadius,
+                    0.02f, j.hitLightTime, 0f);
+
+            Vector2 push = -toImpact;
+            if (m_Shake != null)
+                m_Shake.Shake(push, broke ? j.breakShake : j.hitShake, j.shakeCooldown);
+            if (j.shooterShake > 0f)
+            {
+                var shooter = ShipCameraShake.Of(hit.Instigator);
+                if (shooter != null && shooter != m_Shake)
+                    shooter.Shake(push, j.shooterShake, j.shakeCooldown);
+            }
         }
 
         private void OnShieldRestored()

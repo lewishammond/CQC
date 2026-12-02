@@ -3,6 +3,7 @@
   "rootNamespace": "CQC.Game.Loading",
   "references": [
     "CQC.Game.DebugMenu",
+    "CQC.Game.Ship.LifecycleFx",
     "CQC.Game.Teams",
         "CQC.Game.GameModes.Implementations",
     "CQC.Game.GameModes.Rules",

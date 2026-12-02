@@ -153,6 +153,16 @@ namespace CQC.Game.Splitscreen.Game.Splitscreen
                 throw new System.InvalidOperationException("The split-screen camera prefab has no CinemachineBrain component.");
 
             brain.ChannelMask = channel;
+
+            // Impulse channel bit 0 is shared (deaths, blasts); each player also gets a private bit for hits on them.
+            if (cinemachineCamera.TryGetComponent(out CinemachineImpulseListener listener))
+            {
+                int shakeChannel = 1 << (playerIndex + 1);
+                listener.ChannelMask |= shakeChannel;
+                var splitscreenCamera = cameraObject.GetComponentInChildren<SplitscreenCamera>(true);
+                if (splitscreenCamera != null)
+                    splitscreenCamera.ShakeChannel = shakeChannel;
+            }
         }
 
         public bool GetCameraForPlayer(int playerIndex, out SplitscreenCamera camera)

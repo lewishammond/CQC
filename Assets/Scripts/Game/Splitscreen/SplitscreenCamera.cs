@@ -10,6 +10,10 @@ namespace CQC.Game.Splitscreen
             
         public IPlayer Player { get; private set; }
 
+        /// <summary>Cinemachine impulse channel only this player's view listens on (beside the shared one); 0 = none.
+        /// Hit shakes go here so they jolt the players involved and nobody else.</summary>
+        public int ShakeChannel { get; internal set; }
+
         public Camera WorldCamera => GetWorldCamera();
 
         public void SetPlayer(IPlayer player)

@@ -2863,6 +2863,8 @@ MonoBehaviour:
       m_Mass: 2000
       m_Center: {x: -0.00012734687, y: 0.064048626}
       m_RotationalInertia: 433.18823
+    m_DrawTarget: 0
+    m_DrawDepth: 0
   m_Composite: {fileID: 0}
 --- !u!114 &5327815069567628756
 MonoBehaviour:
@@ -3015,8 +3017,10 @@ MonoBehaviour:
   empty: {fileID: 11400000, guid: d1eb3e7021de4974f94a57b20e38e9d6, type: 2}
   recharged: {fileID: 11400000, guid: 7bab302fc34d3e04faa15d95d3deb55e, type: 2}
   hitDamageable: {fileID: 11400000, guid: 198f4f3eca5de6a4cb85e093715629af, type: 2}
+  hitShield: {fileID: 11400000, guid: 7dae0eca9b304684e993a5f9237b5f5b, type: 2}
   hitOther: {fileID: 11400000, guid: e0be6e8e493eac244b2552d1681afec6, type: 2}
   fizzle: {fileID: 0}
+  hitConfirm: {fileID: 11400000, guid: b1e6ab48b19816b42a16db082c990878, type: 2}
 --- !u!114 &5064740224662448458
 MonoBehaviour:
   m_ObjectHideFlags: 0

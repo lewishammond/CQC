@@ -11,7 +11,7 @@ namespace CQC.Game.Ship
     /// crash explodes the ship outright, and health regenerates after a quiet spell. Bullets and explosions hit the
     /// <see cref="Shield"/> first and only the overflow reaches the hull.
     /// </summary>
-    public partial class ShipHealth : MonoBehaviour, IRespawnable
+    public partial class ShipHealth : MonoBehaviour, IRespawnable, IImpactSurface
     {
         [SerializeField] private ShipDamageProfile profile;
         [SerializeField] private ImpactReceiver impactReceiver;
@@ -44,6 +44,9 @@ namespace CQC.Game.Ship
         public ShipShield Shield => m_Shield ??= new ShipShield(profile, GetComponentInParent<ShipStatModifiers>());
 
         public ShipDamageProfile Profile => profile;
+
+        /// <summary>A shot landing now strikes the shield while it holds charge, otherwise the hull.</summary>
+        ImpactSurface IImpactSurface.Surface => Shield.IsOnline && Shield.Charge > 0f ? ImpactSurface.Shield : ImpactSurface.Hull;
         private float m_Current;
 
         public float Current
@@ -78,12 +81,15 @@ namespace CQC.Game.Ship
         private void OnEnable()
         {
             impactReceiver.OnImpact.AddListener(OnImpact);
+            impactReceiver.SurfaceProvider = this;
             RegisterDebugMenu();
         }
 
         private void OnDisable()
         {
             impactReceiver.OnImpact.RemoveListener(OnImpact);
+            if (ReferenceEquals(impactReceiver.SurfaceProvider, this))
+                impactReceiver.SurfaceProvider = null;
             UnregisterDebugMenu();
         }
 

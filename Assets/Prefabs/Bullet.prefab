@@ -115,6 +115,7 @@ MonoBehaviour:
     m_SubObjectType: 
     m_SubObjectGUID: 
     m_EditorAssetChanged: 0
+  impactJuice: {fileID: 11400000, guid: 11075b9e39396894d9f5346ae717ec7d, type: 2}
   area: {fileID: 1479390319985499319}
   returnToPool: {fileID: -2266136802245969696}
   bulletTransform: {fileID: 2350476063893324359}
@@ -187,6 +188,8 @@ MonoBehaviour:
       m_Mass: 1
       m_Center: {x: -0.0010000002, y: -3.1164148e-11}
       m_RotationalInertia: 0.00027639183
+    m_DrawTarget: 0
+    m_DrawDepth: 0
   m_Composite: {fileID: 0}
 --- !u!114 &1479390319985499319
 MonoBehaviour:
@@ -287,5 +290,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: CQC.Game.Audio.Hooks::CQC.Game.Audio.Hooks.ProjectileSounds
   hitDamageable: {fileID: 0}
+  hitShield: {fileID: 0}
   hitOther: {fileID: 0}
   fizzle: {fileID: 0}

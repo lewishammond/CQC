@@ -21,6 +21,13 @@ MonoBehaviour:
   hitTime: 0.3
   hitStrength: 1
   breakStrength: 1.6
+  hitLightIntensity: 0.8
+  hitLightRadius: 2
+  hitLightTime: 0.2
+  hitShake: 0.15
+  breakShake: 0.35
+  shooterShake: 0.06
+  shakeCooldown: 0.06
   onlineFlashTime: 0.6
   onlineFlash: 1
   onlineRingScale: 2
@@ -29,5 +36,3 @@ MonoBehaviour:
   onlineLightIntensity: 0.2
   onlineLightRadius: 3
   onlineLightTime: 0.4
-  onlineClip: {fileID: 0}
-  onlineVolume: 1

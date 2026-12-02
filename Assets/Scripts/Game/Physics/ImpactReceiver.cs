@@ -23,6 +23,21 @@ namespace CQC.Game.Physics
         OutOfBounds
     }
 
+    /// <summary>What a shot lands on, so hit effects and sounds can differ.</summary>
+    public enum ImpactSurface
+    {
+        /// <summary>Rocks, walls, props: anything without a hull or shield.</summary>
+        Solid,
+        Hull,
+        Shield
+    }
+
+    /// <summary>Tells an <see cref="ImpactReceiver"/> what a hit on it would land on right now, e.g. a ship's shield or hull.</summary>
+    public interface IImpactSurface
+    {
+        ImpactSurface Surface { get; }
+    }
+
     /// <summary>One impact on an <see cref="ImpactReceiver"/>.</summary>
     public readonly struct ImpactInfo
     {
@@ -91,6 +106,12 @@ namespace CQC.Game.Physics
         public event Action<ImpactInfo> Impacted;
 
         public ImpactUnityEvent OnImpact => onImpact;
+
+        /// <summary>Set by whatever owns this receiver's health (a ship) so hits can tell hull from shield; null = solid.</summary>
+        public IImpactSurface SurfaceProvider { get; set; }
+
+        /// <summary>What a hit landing now would strike.</summary>
+        public ImpactSurface Surface => SurfaceProvider != null ? SurfaceProvider.Surface : ImpactSurface.Solid;
 
         /// <summary>The body hits are reported for; invalid until the pose has created it.</summary>
         public PhysicsBody Body => TryResolveBody() ? body : default;

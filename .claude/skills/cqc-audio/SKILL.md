@@ -40,6 +40,11 @@ the system changes (it's the user's documentation).
 - Always-on / runtime-created things (match, menus, intro/results, ambience): components on
   `Assets/Audio/GlobalAudio.prefab` (Addressable `GlobalAudio`, loaded by `AudioBootstrap`). Use `ObjectWatcher<T>`
   for objects that appear at runtime. Don't add AudioSources to gameplay/UI prefabs.
+- Bullet hits: `ProjectileHit.Surface` (`ImpactSurface.Hull/Shield/Solid`, from `ImpactReceiver.Surface`) picks the cue in
+  `WeaponAudio`/`ProjectileSounds` (Hit Damageable / Hit Shield / Hit Other); `hitConfirm` follows the shooter's ship.
+- Clips come from the library outside the repo (`G:/Asset Dump/SciFiSounds`). Copy only used clips into
+  `Assets/Audio/SoundPack/<Folder>/` and un-ignore each `.wav`, its `.meta` and the folder `.meta` in `.gitignore`:
+  the `.meta` GUIDs are what cues reference, so they must be committed.
 - Presentation code exposes beats as plain events (`MatchIntroSequence.Beat`, `ShipDeathFx.Bursting`) — never clips.
 
 ## Editor driving

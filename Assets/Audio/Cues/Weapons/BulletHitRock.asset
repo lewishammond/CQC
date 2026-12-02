@@ -14,18 +14,29 @@ MonoBehaviour:
   m_EditorClassIdentifier: CQC.Game.Audio::CQC.Game.Audio.SoundCue
   notes: A bullet hits a rock or wall. WeaponAudio.HitOther.
   clipReferences:
-  - m_AssetGUID: f784430f04bcb0b449f5e2369843cc67
+  - m_AssetGUID: 3cb8541197004332928c4027a973bf3d
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 53db9a290ed74b498dd7dbae1b07d650
+    m_SubObjectName: 
+    m_SubObjectType: 
+    m_SubObjectGUID: 
+    m_EditorAssetChanged: 0
+  - m_AssetGUID: 4541bba939a74859992314ee8e31cdab
     m_SubObjectName: 
     m_SubObjectType: 
     m_SubObjectGUID: 
     m_EditorAssetChanged: 0
   mixerGroup: {fileID: -1299592046171467409, guid: 49fb3a452f306294891ca901a7df9676, type: 2}
-  loudness: 0.4
+  playsWhilePaused: 0
+  loudness: 0.5
   loudnessVariety: 0.1
   pitch: 1
-  pitchVariety: 0.334
-  maxLength: 0
-  fadeOutTime: 0.5
+  pitchVariety: 0.3
+  maxLength: 0.5
+  fadeOutTime: 0.15
   heardEverywhere: 0
   fullLoudnessDistance: 1
   silentDistance: 25

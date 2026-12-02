@@ -1,4 +1,5 @@
-﻿using CQC.Game.Weapons;
+﻿using CQC.Game.Physics;
+using CQC.Game.Weapons;
 using UnityEngine;
 
 namespace CQC.Game.Audio.Hooks
@@ -21,12 +22,18 @@ namespace CQC.Game.Audio.Hooks
         [SerializeField] private SoundCue recharged;
 
         [Header("Where shots land")]
-        [Tooltip("A shot hits a ship or a destructible prop.")]
+        [Tooltip("A shot hits a ship's hull or a destructible prop.")]
         [SerializeField] private SoundCue hitDamageable;
+        [Tooltip("A shot hits a ship's shield. Empty = Hit Damageable.")]
+        [SerializeField] private SoundCue hitShield;
         [Tooltip("A shot hits anything else (rock, wall).")]
         [SerializeField] private SoundCue hitOther;
         [Tooltip("A shot fizzles out at the end of its range.")]
         [SerializeField] private SoundCue fizzle;
+
+        [Header("Hit confirmation")]
+        [Tooltip("Plays on the shooter's own ship when their shot lands on another ship (hull or shield), so they know they hit.")]
+        [SerializeField] private SoundCue hitConfirm;
 
         private Transform m_Owner;
 
@@ -76,10 +83,25 @@ namespace CQC.Game.Audio.Hooks
             if (!IsMine(hit.Instigator))
                 return;
             var own = hit.Projectile != null && hit.Projectile.TryGetComponent(out ProjectileSounds sounds) ? sounds : null;
-            var cue = hit.StruckDamageable
-                ? (own != null && own.HitDamageable != null ? own.HitDamageable : hitDamageable)
-                : (own != null && own.HitOther != null ? own.HitOther : hitOther);
-            Sound.Player.Play(cue, hit.Point, this);
+            Sound.Player.Play(PickHitCue(hit, own), hit.Point, this);
+
+            // Played at the shooter's ship so it is loudest in their own split-screen view.
+            if (hit.Surface != ImpactSurface.Solid)
+                Sound.Player.Play(hitConfirm, m_Owner, this);
+        }
+
+        private SoundCue PickHitCue(in ProjectileHit hit, ProjectileSounds own)
+        {
+            if (hit.Surface == ImpactSurface.Shield)
+            {
+                if (own != null && own.HitShield != null)
+                    return own.HitShield;
+                if (hitShield != null)
+                    return hitShield;
+            }
+            if (hit.StruckDamageable)
+                return own != null && own.HitDamageable != null ? own.HitDamageable : hitDamageable;
+            return own != null && own.HitOther != null ? own.HitOther : hitOther;
         }
 
         private void OnExpired(Vector2 position, GameObject instigator, GameObject projectile)

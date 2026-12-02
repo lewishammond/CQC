@@ -1,4 +1,5 @@
 using System;
+using CQC.Game.Physics;
 using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 
@@ -7,8 +8,10 @@ namespace CQC.Game.Weapons
     /// <summary>What a projectile hit, for feedback (sound, VFX, rumble) listeners.</summary>
     public readonly struct ProjectileHit
     {
-        public ProjectileHit(Vector2 point, GameObject instigator, GameObject struck, bool struckDamageable, float damage, GameObject projectile)
+        public ProjectileHit(Vector2 point, GameObject instigator, GameObject struck, bool struckDamageable, float damage, GameObject projectile,
+            ImpactSurface surface = ImpactSurface.Solid)
         {
+            Surface = surface;
             Point = point;
             Instigator = instigator;
             Struck = struck;
@@ -27,6 +30,8 @@ namespace CQC.Game.Weapons
         public float Damage { get; }
         /// <summary>The bullet that hit, so listeners can read per-bullet settings from its prefab.</summary>
         public GameObject Projectile { get; }
+        /// <summary>What the shot landed on: a ship's hull or shield, or something solid.</summary>
+        public ImpactSurface Surface { get; }
     }
 
     /// <summary>

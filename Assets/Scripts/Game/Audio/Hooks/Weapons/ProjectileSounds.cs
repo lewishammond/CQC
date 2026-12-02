@@ -12,12 +12,15 @@ namespace CQC.Game.Audio.Hooks
     {
         [Tooltip("This bullet hits a ship or a destructible prop. Empty = the weapon's own.")]
         [SerializeField] private SoundCue hitDamageable;
+        [Tooltip("This bullet hits a ship's shield. Empty = the weapon's own.")]
+        [SerializeField] private SoundCue hitShield;
         [Tooltip("This bullet hits a rock or wall. Empty = the weapon's own.")]
         [SerializeField] private SoundCue hitOther;
         [Tooltip("This bullet fizzles out at the end of its range. Empty = the weapon's own.")]
         [SerializeField] private SoundCue fizzle;
 
         public SoundCue HitDamageable => hitDamageable;
+        public SoundCue HitShield => hitShield;
         public SoundCue HitOther => hitOther;
         public SoundCue Fizzle => fizzle;
     }

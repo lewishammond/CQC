@@ -1,16 +1,15 @@
 using CQC.Game.Lifecycle;
 using CQC.Game.Physics;
-using CQC.Game.Settings;
 using CQC.Game.UI.Palette;
 using DG.Tweening;
-using Unity.Cinemachine;
 using UnityEngine;
 
 namespace CQC.Game.Ship
 {
     /// <summary>
     /// Makes a hull hit land: the hull flashes hot, its sprite is kicked along the shot and pops, light flares where the
-    /// shot struck, the ship is shoved a little and nearby cameras jolt. Played on <see cref="ShipHealth.Damaged"/> for
+    /// shot struck, the ship is shoved a little, the pilot's own view jolts and the shooter's view gets a small tap
+    /// (other players' views stay still). Played on <see cref="ShipHealth.Damaged"/> for
     /// shots and splash only; shield hits are left to <see cref="ShipShieldFx"/>. Never touches time.
     /// Tune it with a <see cref="ShipHitJuice"/>.
     /// </summary>
@@ -23,7 +22,6 @@ namespace CQC.Game.Ship
         [SerializeField] private ShipLifecycle lifecycle;
         [SerializeField, Tooltip("Leave empty for the shared look.")] private ShipHitJuice juice;
         [SerializeField, Tooltip("Hull sprite that flashes. Empty = the ship's hull sprite.")] private SpriteRenderer hull;
-        [SerializeField, Tooltip("Empty = the ship's own, added if it has none.")] private CinemachineImpulseSource impulse;
 
         private ShipHealth m_Health;
         private ImpactReceiver m_Receiver;
@@ -32,7 +30,7 @@ namespace CQC.Game.Ship
         private Vector3 m_VisualsPosition;
         private Color m_HullColour;
         private WorldFxPool m_Fx;
-        private float m_NextShake;
+        private ShipCameraShake m_Shake;
 
         private void Awake()
         {
@@ -43,8 +41,6 @@ namespace CQC.Game.Ship
                 juice = shared.hitJuice;
             if (hull == null && lifecycle != null)
                 hull = ShipLifecycleRig.FindHull(lifecycle);
-            if (impulse == null)
-                impulse = ShipLifecycleRig.GetOrAddImpulse(gameObject, shared);
 
             m_Health = lifecycle != null && lifecycle.Health != null ? lifecycle.Health : GetComponentInChildren<ShipHealth>(true);
             m_Receiver = GetComponentInChildren<ImpactReceiver>(true);
@@ -53,6 +49,7 @@ namespace CQC.Game.Ship
             m_VisualsPosition = m_Visuals.localPosition;
             m_HullColour = hull != null ? hull.color : Color.white;
             m_Fx = new WorldFxPool($"{name} Hit FX", gameObject.scene, 0, LightCount, SortingOrder);
+            m_Shake = ShipCameraShake.Of(gameObject);
         }
 
         private void OnEnable()
@@ -91,7 +88,7 @@ namespace CQC.Game.Ship
             m_Fx.Light(hit.Point, Superficial35PaletteUtility.Get(j.lightColour), j.lightIntensity * scale, j.lightRadius,
                 j.lightRise, j.lightFall, 0f);
             Shove(j, direction, scale);
-            Jolt(j, direction, scale);
+            Jolt(j, hit, direction, scale);
         }
 
         private void Flash(ShipHitJuice j, bool critical)
@@ -121,15 +118,15 @@ namespace CQC.Game.Ship
                 body.linearVelocity += direction * (j.shoveSpeed * scale);
         }
 
-        private void Jolt(ShipHitJuice j, Vector2 direction, float scale)
+        private void Jolt(ShipHitJuice j, in ShipDamage hit, Vector2 direction, float scale)
         {
-            if (impulse == null || Time.time < m_NextShake)
+            if (m_Shake != null)
+                m_Shake.Shake(direction, Mathf.Min(j.shake * scale, j.maxShake), j.shakeCooldown);
+            if (j.shooterShake <= 0f)
                 return;
-            float force = Mathf.Min(j.shake * scale, j.maxShake) * AccessibilitySettings.Shake;
-            if (force <= 0f)
-                return;
-            m_NextShake = Time.time + j.shakeCooldown;
-            impulse.GenerateImpulseWithVelocity(direction * force);
+            var shooter = ShipCameraShake.Of(hit.Instigator);
+            if (shooter != null && shooter != m_Shake)
+                shooter.Shake(direction, j.shooterShake, j.shakeCooldown);
         }
 
         private void ResetLook()

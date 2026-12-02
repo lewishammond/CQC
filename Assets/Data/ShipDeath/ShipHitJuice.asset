@@ -16,17 +16,18 @@ MonoBehaviour:
   minScale: 0.4
   flashColour: 34
   criticalFlashColour: 9
-  flashHold: 0.04
+  flashHold: 0.06
   flashFade: 0.12
-  kickDistance: 0.18
+  kickDistance: 0.22
   kickScale: 0.12
   kickTime: 0.18
   lightColour: 1
-  lightIntensity: 1.5
-  lightRadius: 2.5
+  lightIntensity: 2.2
+  lightRadius: 3
   lightRise: 0.02
   lightFall: 0.15
   shoveSpeed: 0.6
-  shake: 0.25
-  maxShake: 0.4
+  shake: 0.35
+  maxShake: 0.5
   shakeCooldown: 0.06
+  shooterShake: 0.08

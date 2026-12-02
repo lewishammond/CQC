@@ -58,6 +58,11 @@ namespace CQC.Game.Loading
                         var speedLines = ship.GetComponentInChildren<ShipSpeedLines>(true);
                         if (speedLines != null)
                             speedLines.SetOwnerCamera(camera.WorldCamera);
+
+                        // Hit shakes go to the pilot's own view only.
+                        var shake = ShipCameraShake.Of(ship);
+                        if (shake != null)
+                            shake.SetViewChannel(camera.ShakeChannel);
                     }
 
                     return true;

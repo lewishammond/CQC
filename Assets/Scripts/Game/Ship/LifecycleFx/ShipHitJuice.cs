@@ -5,7 +5,7 @@ namespace CQC.Game.Ship
 {
     /// <summary>
     /// Every tunable of how a ship reacts when a shot hits its hull: a hot flash, a kick of the sprite, a pop of light,
-    /// a physical shove and a camera jolt. Never touches time. Damage-scaled values reach full size at <see cref="fullDamage"/>.
+    /// a physical shove, a jolt of the pilot's view and a tap on the shooter's. Never touches time. Damage-scaled values reach full size at <see cref="fullDamage"/>.
     /// </summary>
     [CreateAssetMenu(fileName = "ShipHitJuice", menuName = "CQC/Ship/Juice/Ship Hit")]
     public sealed class ShipHitJuice : ScriptableObject
@@ -36,8 +36,10 @@ namespace CQC.Game.Ship
         [Min(0f), Tooltip("Speed, in metres per second, a full hit adds along the shot. 0 = off.")] public float shoveSpeed = 0.6f;
 
         [Header("Camera jolt")]
-        [Min(0f), Tooltip("Impulse strength of a full hit, along the shot.")] public float shake = 0.25f;
+        [Min(0f), Tooltip("Impulse strength of a full hit on the pilot's own view, along the shot.")] public float shake = 0.35f;
         [Min(0f), Tooltip("Cap per hit so sustained fire stays readable.")] public float maxShake = 0.4f;
         [Min(0f), Tooltip("Seconds between jolts; rapid fire inside this window doesn't stack.")] public float shakeCooldown = 0.06f;
+        [Min(0f), Tooltip("Small tap on the shooter's view when their shot lands, as hit confirmation. 0 = off.")]
+        public float shooterShake = 0.08f;
     }
 }

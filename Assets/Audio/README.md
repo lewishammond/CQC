@@ -85,9 +85,9 @@ Empty slots are silent. Current hooks:
 |---|---|---|
 | `EngineAudio` | each `Engine` on a ship | Loop (follows throttle), Ignite, Cut Off, Silent Below |
 | `ShipAudio` | ship root | Hull Hit (+Critical), Shield Hit / Broken / Back Online, Collision light + Collision Hard (scaled by speed; Hard Bump Threshold picks which), Low Health Loop, Out Of Bounds Left / Tick / Final Tick / Returned, Death, Death Burst, Respawn Warning / Arrive, Dash (from `ShipMovement.Dashed`) |
-| `WeaponAudio` | ship root | Shot, Empty, Recharged, Hit Damageable, Hit Other, Fizzle |
+| `WeaponAudio` | ship root | Shot, Empty, Recharged, Hit Damageable, Hit Shield, Hit Other, Fizzle, Hit Confirm (plays on the shooter's own ship when their shot lands on a ship's hull or shield) |
 | `PowerUpAudio` | ship root | Default Started / Refreshed / Ended, plus a row per power-up effect (own cues + a loop while active) |
-| `ProjectileSounds` | **bullet prefab** | Hit Damageable, Hit Other, Fizzle — overrides the firing weapon's cue for this bullet only |
+| `ProjectileSounds` | **bullet prefab** | Hit Damageable, Hit Shield, Hit Other, Fizzle — overrides the firing weapon's cue for this bullet only |
 | `ExplosionAudio` | **explosion prefab** (`ShipExplosion`, `BulletExplosion`, new ones) | Blast, played each time the pooled explosion spawns |
 | `PowerUpSpawnerAudio` | power-up buoy prefab | Ready, Collected |
 | `FlagAudio` | `Flag` prefab | Picked Up, Dropped, Returned, Captured, Respawned, Carried Loop |

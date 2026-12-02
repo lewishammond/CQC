@@ -20,6 +20,14 @@ namespace CQC.Game.Ship
         [Min(0.01f), Tooltip("Seconds an impact's arc takes to fade.")] public float hitTime = 0.3f;
         [Range(0f, 2f), Tooltip("Brightness of a routine hit.")] public float hitStrength = 1f;
         [Range(0f, 2f), Tooltip("Brightness of the hit that breaks the shield.")] public float breakStrength = 1.6f;
+        [Min(0f), Tooltip("Light popped where a shot lands, in the rim colour. 0 = off.")] public float hitLightIntensity = 0.8f;
+        [Min(0f)] public float hitLightRadius = 2f;
+        [Min(0.01f)] public float hitLightTime = 0.2f;
+        [Min(0f), Tooltip("Jolt of the pilot's own view per shield hit (gentler than a hull hit). 0 = off.")] public float hitShake = 0.15f;
+        [Min(0f), Tooltip("Jolt when the hit breaks the shield.")] public float breakShake = 0.35f;
+        [Min(0f), Tooltip("Small tap on the shooter's view when their shot lands, as hit confirmation. 0 = off.")]
+        public float shooterShake = 0.06f;
+        [Min(0f), Tooltip("Seconds between jolts; rapid fire inside this window doesn't stack.")] public float shakeCooldown = 0.06f;
 
         [Header("Back online")]
         [Min(0.01f), Tooltip("Seconds the whole rim takes to fade after flashing on.")] public float onlineFlashTime = 0.6f;

@@ -260,6 +260,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3cb8541197004332928c4027a973bf3d
+    m_Address: Assets/Audio/SoundPack/Impacts/Stone07.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 3df3abf3d8b2e8442a3ea5692ead0a87
     m_Address: Assets/Audio/SoundPack/Explosions/ExplosionWithDebris01.wav
     m_ReadOnly: 0
@@ -283,6 +288,16 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 426c0463673372346965c8433a8c3eb8
     m_Address: Assets/Audio/SoundPack/Impacts/Stone01.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4541bba939a74859992314ee8e31cdab
+    m_Address: Assets/Audio/SoundPack/Impacts/Stone13.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 462e252bc03f4b3eb66325f0593d79b8
+    m_Address: Assets/Audio/SoundPack/Interface/bleep11.wav
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -329,6 +344,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels:
     - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 53db9a290ed74b498dd7dbae1b07d650
+    m_Address: Assets/Audio/SoundPack/Impacts/Stone12.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5466f877c552bd941a9ff23d9c2dcefb
     m_Address: Assets/Audio/Cues/World/ExplosionSmall.asset
@@ -377,6 +397,11 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 6323590c7a4243d409325204ed1699f8
     m_Address: Assets/Audio/SoundPack/Explosions/Smallexplosion04.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 64ed99cd3a5f4db195ccd7ddf37ec708
+    m_Address: Assets/Audio/SoundPack/Interface/ElectricalSFX09.wav
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -454,6 +479,12 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 7bab302fc34d3e04faa15d95d3deb55e
     m_Address: Assets/Audio/Cues/Weapons/WeaponRecharged.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7dae0eca9b304684e993a5f9237b5f5b
+    m_Address: Assets/Audio/Cues/Weapons/BulletHitShield.asset
     m_ReadOnly: 0
     m_SerializedLabels:
     - SoundCue
@@ -571,6 +602,11 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9fe07b70a1044dee9341e3ca1252fc1b
+    m_Address: Assets/Audio/SoundPack/Interface/ElectricalSFX02.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: a3846bbffa018ca4fb8a5eac998a0d50
     m_Address: Assets/Audio/Cues/UI/MenuConfirm.asset
     m_ReadOnly: 0
@@ -635,6 +671,12 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b1e6ab48b19816b42a16db082c990878
+    m_Address: Assets/Audio/Cues/Weapons/BulletHitConfirm.asset
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - SoundCue
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: b286fe2ed9e5c8747b57b43d13ec32a5
     m_Address: Assets/Audio/Cues/Ship/ShipDeathBurst.asset
     m_ReadOnly: 0
@@ -679,8 +721,18 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c20221bcc6f146938bc9c0232465547b
+    m_Address: Assets/Audio/SoundPack/Interface/ElectricalSFX05.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: c41349b56aa31384db8d3224477900af
     m_Address: Assets/Audio/SoundPack/Impacts/Stone04.wav
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c42a8f62a6bb4e49954a24b20f9923c4
+    m_Address: Assets/Audio/SoundPack/Interface/bleep12.wav
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
