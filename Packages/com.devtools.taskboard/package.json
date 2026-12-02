@@ -1,0 +1,9 @@
+{
+  "name": "com.devtools.taskboard",
+  "displayName": "Task Board",
+  "version": "0.1.0",
+  "unity": "6000.0",
+  "description": "Editor kanban for tasks stored as Markdown in the repo. Assign tasks to Claude Code (runs on its own git branch/worktree), request mockups, review in Testing, and leave feedback with screenshots and gameplay recordings.",
+  "keywords": ["tasks", "kanban", "claude", "git", "workflow"],
+  "dependencies": {}
+}

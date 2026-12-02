@@ -1,0 +1,23 @@
+{
+  "name": "DevTools.TaskBoard.Editor",
+  "rootNamespace": "DevTools.TaskBoard",
+  "references": [
+    "Unity.Recorder",
+    "Unity.Recorder.Editor"
+  ],
+  "includePlatforms": ["Editor"],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [
+    {
+      "name": "com.unity.recorder",
+      "expression": "4.0.0",
+      "define": "TASKBOARD_RECORDER"
+    }
+  ],
+  "noEngineReferences": false
+}

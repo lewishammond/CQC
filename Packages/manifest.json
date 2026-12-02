@@ -70,5 +70,8 @@
     "com.unity.modules.vectorgraphics": "1.0.0",
     "com.unity.modules.vehicles": "1.0.0",
     "com.unity.modules.video": "1.0.0"
-  }
+  },
+  "testables": [
+    "com.devtools.taskboard"
+  ]
 }

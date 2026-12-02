@@ -17,6 +17,12 @@
         "com.unity.steamworks-api": "1.0.0"
       }
     },
+    "com.devtools.taskboard": {
+      "version": "file:com.devtools.taskboard",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {}
+    },
     "com.eflatun.scenereference": {
       "version": "git+https://github.com/starikcetin/Eflatun.SceneReference.git#5.0.0",
       "depth": 0,
