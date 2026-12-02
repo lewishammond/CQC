@@ -126,3 +126,10 @@ steam_appid.txt
 # Bot simulation harness output (CQC_SIM_HARNESS)
 /SimResults/
 ProjectSettings/ProjectAuditorSettings.asset
+
+# Sound library lives outside the repo (G:/games/CQC-SoundPack-backup); copy in only clips you use and un-ignore them here
+/Assets/Audio/SoundPack/**
+!/Assets/Audio/SoundPack/**/
+!/Assets/Audio/SoundPack/SpaceAmbience.meta
+!/Assets/Audio/SoundPack/SpaceAmbience/SpaceAmbient01.wav
+!/Assets/Audio/SoundPack/SpaceAmbience/SpaceAmbient01.wav.meta
