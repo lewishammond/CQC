@@ -41,22 +41,22 @@ MonoBehaviour:
     size: {x: 0.05, y: 0.1}
     lifetime: {x: 0.15, y: 0.3}
   solidDust:
-    count: 6
+    count: 5
     colours: 1b0000001c00000019000000i
-    glow: 1
+    glow: 0.3
     spray: 0
     spread: 80
-    speed: {x: 0.8, y: 2.5}
-    size: {x: 0.25, y: 0.45}
+    speed: {x: 1.5, y: 3.5}
+    size: {x: 0.15, y: 0.3}
     lifetime: {x: 0.4, y: 0.8}
   solidChips:
-    count: 4
+    count: 5
     colours: 030000001c000000i
-    glow: 1
+    glow: 1.6
     spray: 0
     spread: 60
-    speed: {x: 2, y: 4.5}
-    size: {x: 0.08, y: 0.14}
+    speed: {x: 3, y: 6}
+    size: {x: 0.06, y: 0.11}
     lifetime: {x: 0.5, y: 0.9}
   solidSparks:
     count: 5
